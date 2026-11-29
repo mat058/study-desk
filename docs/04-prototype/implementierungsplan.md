@@ -122,22 +122,24 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
+**Stand:** Vorbereitung abgeschlossen (29.11.) · als Nächstes: Plan prüfen (Rezept 00), dann AP 0+1
+
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
-| AP | Inhalt | Issue | Akzeptanz (Kurzform) | Doku / Screenshot |
-|---|---|---|---|---|
-| 0 | Grundlage: `app.css` mit Tokens, Bootstrap-Reste aus dem Layout entfernen, `AGENTS.md` | #50 | App startet, Schrift und Farben stimmen | – |
-| 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 |
-| 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar |
-| 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` |
-| 4 | Module: Liste, erfassen, bearbeiten, löschen | #19, #20 | CRUD mit Feedback | Screenshots Module |
-| 5 | Toast-Komponente für Erfolg/Fehler | #48 | nach jeder Action sichtbar | Screenshot Toast |
-| 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status |
-| 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | #26, #32 | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer |
-| 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot |
-| 9 | Testdaten (Seed) und Demo-Konto, Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions |
-| 10 | Should: Filter/Sortierung (US-13), Notizen (US-14), Kanban, Archiv (US-07/08) | #29, #30, #31, #27, #28 | je nach Story | je Screenshot |
-| 11 | Getestete Version: Git-Tag, separat deployt, Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version |
+| AP | Inhalt | Issue | Akzeptanz (Kurzform) | Doku / Screenshot | Status |
+|---|---|---|---|---|---|
+| 0 | Grundlage: `app.css` mit Tokens, Bootstrap-Reste aus dem Layout entfernen, `AGENTS.md` | #50 | App startet, Schrift und Farben stimmen | – | offen |
+| 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 | offen |
+| 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar | offen |
+| 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` | offen |
+| 4 | Module: Liste, erfassen, bearbeiten, löschen | #19, #20 | CRUD mit Feedback | Screenshots Module | offen |
+| 5 | Toast-Komponente für Erfolg/Fehler | #48 | nach jeder Action sichtbar | Screenshot Toast | offen |
+| 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | offen |
+| 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | #26, #32 | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer | offen |
+| 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot | offen |
+| 9 | Testdaten (Seed) und Demo-Konto, Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | offen |
+| 10 | Should: Filter/Sortierung (US-13), Notizen (US-14), Kanban, Archiv (US-07/08) | #29, #30, #31, #27, #28 | je nach Story | je Screenshot | offen |
+| 11 | Getestete Version: Git-Tag, separat deployt, Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
 Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört.
 
