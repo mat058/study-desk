@@ -1,6 +1,7 @@
 import { MongoClient, ObjectId } from 'mongodb';
 import { DB_URI, DB_NAME } from '$app/env/private';
 import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
+import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 
 // Der einzige Ort mit Datenbankzugriff (siehe CLAUDE.md).
 // Regeln, die für ALLE Funktionen gelten:
@@ -123,11 +124,17 @@ async function modulGehoertUser(userId, moduleId) {
 // Module
 // ---------------------------------------------------------------------------
 
-// Alle Module des Users, neueste Semester zuerst
+// Alle Module des Users: neuestes Semester zuerst, innerhalb des Semesters nach Name.
+// Sortiert wird hier in JavaScript, weil MongoDB 'HS26' und 'FS27' nur als Text
+// vergleicht (dann stünde HS26 vor FS27). Ein User hat nur wenige Module.
 async function getModules(userId) {
 	pruefeUserId(userId);
 	const sammlung = await modules();
-	const liste = await sammlung.find({ userId }).sort({ semester: -1, name: 1 }).toArray();
+	const liste = await sammlung.find({ userId }).toArray();
+	liste.sort(
+		(a, b) =>
+			vergleicheSemesterNeuesteZuerst(a.semester, b.semester) || a.name.localeCompare(b.name, 'de')
+	);
 	return liste.map(alsText);
 }
 

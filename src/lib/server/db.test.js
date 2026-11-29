@@ -150,6 +150,23 @@ describe('db.js', () => {
 			expect(liste.map((m) => m.name)).toEqual(['A']);
 		});
 
+		it('getModules sortiert nach Semester (neuestes zuerst), dann nach Name', async () => {
+			await neuesModul('anna', { name: 'Datenbanken', semester: 'HS26' });
+			await neuesModul('anna', { name: 'Analysis', semester: 'FS26' });
+			await neuesModul('anna', { name: 'Webentwicklung', semester: 'FS27' });
+			await neuesModul('anna', { name: 'Ökonomie', semester: 'HS26' });
+			await neuesModul('anna', { name: 'Algorithmen', semester: 'HS26' });
+
+			const liste = await db.getModules('anna');
+			expect(liste.map((m) => `${m.semester} ${m.name}`)).toEqual([
+				'FS27 Webentwicklung',
+				'HS26 Algorithmen',
+				'HS26 Datenbanken',
+				'HS26 Ökonomie',
+				'FS26 Analysis'
+			]);
+		});
+
 		it('getModule gibt null bei fremdem Modul zurück', async () => {
 			const modul = await neuesModul('anna');
 			expect(await db.getModule('anna', modul._id)).not.toBeNull();
