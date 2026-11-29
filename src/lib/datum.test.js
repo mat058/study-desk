@@ -1,0 +1,127 @@
+import { describe, it, expect } from 'vitest';
+import {
+	heuteZuerich,
+	jetztZuerich,
+	istUeberfaellig,
+	tageBis,
+	formatiereDatum,
+	istEchtesDatum
+} from './datum.js';
+
+// Alle Zeitpunkte sind UTC (Z). Zürich ist im Winter UTC+1, im Sommer UTC+2.
+
+describe('heuteZuerich / jetztZuerich', () => {
+	it('rechnet im Winter UTC+1', () => {
+		expect(jetztZuerich(new Date('2026-12-13T21:00:00Z'))).toEqual({
+			datum: '2026-12-13',
+			zeit: '22:00'
+		});
+	});
+
+	it('rechnet im Sommer UTC+2', () => {
+		expect(jetztZuerich(new Date('2026-07-01T10:30:00Z'))).toEqual({
+			datum: '2026-07-01',
+			zeit: '12:30'
+		});
+	});
+
+	it('ist in Zürich schon der nächste Tag, wenn es in UTC noch spät ist', () => {
+		// 23:30 UTC = 00:30 am 14.12. in Zürich
+		expect(heuteZuerich(new Date('2026-12-13T23:30:00Z'))).toBe('2026-12-14');
+	});
+
+	it('zeigt Mitternacht als 00:00 (nicht 24:00)', () => {
+		expect(jetztZuerich(new Date('2026-12-13T23:00:00Z')).zeit).toBe('00:00');
+	});
+});
+
+describe('istUeberfaellig', () => {
+	it('Deadline heute 23:59, es ist 22:00 in Zürich = nicht überfällig', () => {
+		const jetzt = new Date('2026-12-13T21:00:00Z'); // 22:00 in Zürich
+		expect(istUeberfaellig('2026-12-13', '23:59', jetzt)).toBe(false);
+	});
+
+	it('Deadline gestern 23:59, es ist 00:00 in Zürich = überfällig', () => {
+		const jetzt = new Date('2026-12-13T23:00:00Z'); // 00:00 am 14.12. in Zürich
+		expect(istUeberfaellig('2026-12-13', '23:59', jetzt)).toBe(true);
+	});
+
+	it('rechnet in Zürcher Zeit, nicht in UTC (Netlify-Server)', () => {
+		// Sommer: 22:30 UTC am 1.7. = 00:30 am 2.7. in Zürich.
+		// In UTC wäre die Frist «1.7. 23:59» noch offen, in Zürich ist sie vorbei.
+		const jetzt = new Date('2026-07-01T22:30:00Z');
+		expect(istUeberfaellig('2026-07-01', '23:59', jetzt)).toBe(true);
+	});
+
+	it('vergleicht auch die Uhrzeit: genau zur Frist noch nicht überfällig, eine Minute später schon', () => {
+		const jetzt = new Date('2026-12-13T17:00:00Z'); // 18:00 in Zürich
+		expect(istUeberfaellig('2026-12-13', '18:00', jetzt)).toBe(false);
+		expect(istUeberfaellig('2026-12-13', '17:59', jetzt)).toBe(true);
+	});
+
+	it('Deadline in der Zukunft = nicht überfällig', () => {
+		const jetzt = new Date('2026-12-13T12:00:00Z');
+		expect(istUeberfaellig('2026-12-20', '23:59', jetzt)).toBe(false);
+	});
+
+	it('ohne Uhrzeit gilt 23:59', () => {
+		const jetzt = new Date('2026-12-13T21:00:00Z'); // 22:00 in Zürich
+		expect(istUeberfaellig('2026-12-13', undefined, jetzt)).toBe(false);
+	});
+});
+
+describe('tageBis', () => {
+	const jetzt = new Date('2026-12-13T21:00:00Z'); // 13.12., 22:00 in Zürich
+
+	it('heute = 0, morgen = 1, gestern = -1', () => {
+		expect(tageBis('2026-12-13', jetzt)).toBe(0);
+		expect(tageBis('2026-12-14', jetzt)).toBe(1);
+		expect(tageBis('2026-12-12', jetzt)).toBe(-1);
+	});
+
+	it('zählt über den Monatswechsel', () => {
+		expect(tageBis('2027-01-10', jetzt)).toBe(28);
+	});
+
+	it('bleibt über die Umstellung auf Sommerzeit korrekt', () => {
+		// Sommerzeit beginnt am 29.3.2026 (der Tag hat nur 23 Stunden)
+		const vorher = new Date('2026-03-28T12:00:00Z');
+		expect(tageBis('2026-03-30', vorher)).toBe(2);
+	});
+
+	it('rechnet mit dem Zürcher Tag, nicht mit dem UTC-Tag', () => {
+		const spaet = new Date('2026-12-13T23:30:00Z'); // in Zürich schon der 14.12.
+		expect(tageBis('2026-12-14', spaet)).toBe(0);
+	});
+});
+
+describe('formatiereDatum', () => {
+	it('macht aus YYYY-MM-DD ein DD.MM.YYYY', () => {
+		expect(formatiereDatum('2026-12-13')).toBe('13.12.2026');
+	});
+
+	it('gibt bei ungültigem Format einen leeren Text zurück', () => {
+		expect(formatiereDatum('13.12.2026')).toBe('');
+		expect(formatiereDatum('')).toBe('');
+	});
+});
+
+describe('istEchtesDatum', () => {
+	it('akzeptiert echte Daten, auch den 29. Februar im Schaltjahr', () => {
+		expect(istEchtesDatum('2026-12-13')).toBe(true);
+		expect(istEchtesDatum('2028-02-29')).toBe(true);
+	});
+
+	it('lehnt Daten ab, die es nicht gibt', () => {
+		expect(istEchtesDatum('2026-02-30')).toBe(false);
+		expect(istEchtesDatum('2026-02-29')).toBe(false);
+		expect(istEchtesDatum('2026-13-01')).toBe(false);
+		expect(istEchtesDatum('2026-00-10')).toBe(false);
+	});
+
+	it('lehnt falsche Formate und Nicht-Texte ab', () => {
+		expect(istEchtesDatum('13.12.2026')).toBe(false);
+		expect(istEchtesDatum('')).toBe(false);
+		expect(istEchtesDatum(undefined)).toBe(false);
+	});
+});
