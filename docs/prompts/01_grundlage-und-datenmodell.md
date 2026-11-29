@@ -38,8 +38,8 @@ Kein git push.
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: _keine_
-- **Commands/Skills:** _nach der Ausführung eintragen (z. B. `/doku-check`, `/session-end`)_
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: Die Session lief auf Sonnet 5.5 statt `opusplan`; Plan und Umsetzung machte damit dasselbe Modell (kein Opus-Plan). Review lief wie vorgesehen mit Opus (`pr-reviewer`).
+- **Commands/Skills:** Subagent `pr-reviewer`; `/doku-check` und `/session-end` noch offen
 
 ## Akzeptanzkriterien
 - [ ] `npm test`, `npm run lint`, `npm run build` laufen ohne Fehler
@@ -54,4 +54,8 @@ Kein git push.
 4. Committen, Pull Request, Merge, Netlify prüfen
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung ausfüllen_
+Ausgeführt am 29.11.2026 auf Branch `feat/datenmodell-crud`. Der eingesetzte Prompt war gegenüber dem Rezept erweitert (Inter als woff2, Lizenz in `sources.md`, Anzahl gelöschter Abgaben, `countDeadlinesOfModule`, Fall «23:59 / 22:00 in Zürich»).
+- `npm test`: 64 Tests grün (`datum`, `validierung`, `db` mit Fake-Datenbank); Build und Dev-Server laufen; `npm run lint` meldet nur die 38 bereits bestehenden Markdown-Warnungen (auch auf `main`), `src/` ist sauber.
+- Zusätzlich zum Auftrag: `validierung.js` gibt `werte` zurück, Abgaben prüfen das Modul des Users, `db.js` bricht ohne `userId` ab (D31).
+- **Review (`pr-reviewer`, Opus):** «bereit für PR nach einer kleinen Korrektur». Gefunden: Grossgeschriebene IDs wurden von `alsObjectId` akzeptiert (Flag `i`), `moduleId` aber als Kleinbuchstaben-Text verglichen → beim Modul-Löschen wären Abgaben ohne Modul zurückgeblieben (auslösbar über eine angepasste URL). Behoben: nur Kleinbuchstaben gelten, Test dafür ergänzt (rot, dann grün). Zusätzlich übernommen: Lesbarkeit in `db.js` (`const sammlung = await …`), Kommentare zu Promise, fehlendem `connect()`, `en-CA`/`formatToParts` und dem Fake-Test, leeres `$set` bei `updateModule`, `STANDARD_ZEIT` und `#lib`-Imports. Bewusst nicht geändert: Kürzel bleibt Pflichtfeld (Mockup M09 markiert es mit *; US-04 nennt es nicht), `ObjectId.isValid()` bleibt (Vorgabe D30).
+- Offen: `db.js` einmal gegen Atlas von Hand prüfen (`DB_NAME` in `.env` setzen oder weglassen), Screenshot `npm test`, Figma-Werte der Tokens (Rot/Grün) mit Seite «0 Komponenten» abgleichen.

@@ -1,12 +1,285 @@
 import { MongoClient, ObjectId } from 'mongodb';
-import { DB_URI } from '$app/env/private';
+import { DB_URI, DB_NAME } from '$app/env/private';
+import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
 
-// Verbindung zur MongoDB (Atlas). DB_URI kommt aus .env – nie ins Repo committen!
-const client = new MongoClient(DB_URI);
-await client.connect();
-const db = client.db('studydesk');
+// Der einzige Ort mit Datenbankzugriff (siehe CLAUDE.md).
+// Regeln, die für ALLE Funktionen gelten:
+//  - Der erste Parameter ist immer die userId, und jede Abfrage filtert danach.
+//    So sieht und ändert ein User nur seine eigenen Daten (US-03).
+//  - Ungültige oder fremde IDs ergeben null (die Seite antwortet dann mit 404).
+//  - Zurückgegeben werden normale Objekte, bei denen _id ein String ist.
+//  - userId und moduleId werden als String gespeichert (nicht als ObjectId).
 
-// TODO: Collections und CRUD-Funktionen ergänzen, sobald das Datenmodell steht.
-// Muster: getItems(), getItem(id), createItem(item), updateItem(item), deleteItem(id)
+// ---------------------------------------------------------------------------
+// Verbindung
+// ---------------------------------------------------------------------------
 
-export default {};
+// Die Verbindung wird erst beim ersten Zugriff aufgebaut (nicht beim Import),
+// damit der Build ohne Datenbank läuft und ein Ausfall nur die Anfrage trifft.
+//
+// Gemerkt wird das PROMISE der Verbindung, nicht die fertige Datenbank:
+// Kommen zwei Anfragen gleichzeitig, bekommen beide dasselbe Promise und es
+// entsteht nur ein MongoClient. Schlägt der Aufbau fehl, wird das Promise
+// verworfen, und die nächste Anfrage versucht es nochmals.
+let dbPromise = null;
+
+function holeDb() {
+	if (!dbPromise) {
+		dbPromise = verbinden().catch((fehler) => {
+			dbPromise = null;
+			throw fehler;
+		});
+	}
+	return dbPromise;
+}
+
+async function verbinden() {
+	const client = new MongoClient(DB_URI);
+	try {
+		const db = client.db(DB_NAME);
+		// Ein client.connect() ist hier nicht nötig: Der Treiber verbindet sich
+		// selbst beim ersten Befehl, hier also beim ersten createIndex.
+		// Indizes anlegen (tut nichts, wenn es sie schon gibt):
+		await db.collection('users').createIndex({ email: 1 }, { unique: true });
+		// TTL-Index: MongoDB löscht abgelaufene Sessions von selbst (etwa im Minutentakt)
+		await db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+		return db;
+	} catch (fehler) {
+		await client.close();
+		throw fehler;
+	}
+}
+
+async function modules() {
+	const db = await holeDb();
+	return db.collection('modules');
+}
+
+async function deadlines() {
+	const db = await holeDb();
+	return db.collection('deadlines');
+}
+
+// ---------------------------------------------------------------------------
+// Hilfsfunktionen
+// ---------------------------------------------------------------------------
+
+// Wandelt einen Text in eine ObjectId um; bei ungültigem Text null.
+// Gültig sind nur 24 KLEINGESCHRIEBENE Hex-Zeichen, so wie ObjectId.toString() sie
+// liefert. Grossgeschriebene IDs würden zwar von ObjectId erkannt, aber beim
+// Textvergleich (z. B. moduleId bei den Abgaben) nichts finden. Die eigene Prüfung
+// ist auch nötig, weil isValid() beliebige 12-Zeichen-Texte akzeptieren kann.
+function alsObjectId(id) {
+	if (typeof id !== 'string' || !/^[0-9a-f]{24}$/.test(id)) return null;
+	return ObjectId.isValid(id) ? new ObjectId(id) : null;
+}
+
+// Wandelt ein MongoDB-Dokument in ein normales Objekt um (_id als String).
+function alsText(dokument) {
+	if (!dokument) return null;
+	return { ...dokument, _id: dokument._id.toString() };
+}
+
+// Die userId muss ein nicht-leerer Text sein. Sonst wäre das ein Programmierfehler
+// (z. B. nicht angemeldet) – dann lieber abbrechen, als falsche Daten zu liefern.
+function pruefeUserId(userId) {
+	if (typeof userId !== 'string' || userId === '') {
+		throw new Error('userId fehlt: DB-Funktionen brauchen einen angemeldeten User');
+	}
+}
+
+// Übernimmt nur die erlaubten Felder. So kann niemand z. B. userId oder createdAt
+// über ein manipuliertes Formular überschreiben.
+function nurErlaubte(daten, felder) {
+	const ergebnis = {};
+	for (const feld of felder) {
+		if (daten[feld] !== undefined) ergebnis[feld] = daten[feld];
+	}
+	return ergebnis;
+}
+
+const MODUL_FELDER = ['name', 'kuerzel', 'semester', 'ects', 'dozierende', 'farbe'];
+const ABGABE_FELDER = [
+	'moduleId',
+	'titel',
+	'typ',
+	'datum',
+	'zeit',
+	'prioritaet',
+	'status',
+	'notiz'
+];
+
+// Gehört das Modul diesem User? (Schutz davor, eine Abgabe an ein fremdes Modul zu hängen)
+async function modulGehoertUser(userId, moduleId) {
+	const oid = alsObjectId(moduleId);
+	if (!oid) return false;
+	const sammlung = await modules();
+	const treffer = await sammlung.findOne({ _id: oid, userId }, { projection: { _id: 1 } });
+	return treffer !== null;
+}
+
+// ---------------------------------------------------------------------------
+// Module
+// ---------------------------------------------------------------------------
+
+// Alle Module des Users, neueste Semester zuerst
+async function getModules(userId) {
+	pruefeUserId(userId);
+	const sammlung = await modules();
+	const liste = await sammlung.find({ userId }).sort({ semester: -1, name: 1 }).toArray();
+	return liste.map(alsText);
+}
+
+// Ein Modul oder null (ungültige oder fremde ID)
+async function getModule(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const sammlung = await modules();
+	return alsText(await sammlung.findOne({ _id: oid, userId }));
+}
+
+// Legt ein Modul an und gibt es zurück. `daten` kommt aus validierung.js.
+async function createModule(userId, daten) {
+	pruefeUserId(userId);
+	const dokument = {
+		...nurErlaubte(daten, MODUL_FELDER),
+		userId,
+		archived: false,
+		createdAt: new Date()
+	};
+	const sammlung = await modules();
+	const ergebnis = await sammlung.insertOne(dokument);
+	return alsText({ ...dokument, _id: ergebnis.insertedId });
+}
+
+// Ändert ein Modul und gibt es zurück; null, wenn es nicht existiert oder nicht dem User gehört
+async function updateModule(userId, id, daten) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const felder = nurErlaubte(daten, MODUL_FELDER);
+	// Ein leeres $set wäre für MongoDB ein Fehler; ohne Änderung gibt es nichts zu tun
+	if (Object.keys(felder).length === 0) return getModule(userId, id);
+	const sammlung = await modules();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, userId },
+		{ $set: felder },
+		{ returnDocument: 'after' }
+	);
+	return alsText(geaendert);
+}
+
+// Wie viele Abgaben hängen an diesem Modul? (für die Rückfrage vor dem Löschen)
+async function countDeadlinesOfModule(userId, moduleId) {
+	pruefeUserId(userId);
+	if (!alsObjectId(moduleId)) return 0;
+	const sammlung = await deadlines();
+	return sammlung.countDocuments({ userId, moduleId });
+}
+
+// Löscht das Modul MIT seinen Abgaben (Entscheid D30) und gibt die Anzahl der
+// gelöschten Abgaben zurück; null, wenn das Modul nicht existiert oder fremd ist.
+// Die Abgaben werden zuerst gelöscht: Bricht es dazwischen ab, bleibt höchstens
+// ein Modul ohne Abgaben übrig, aber nie Abgaben ohne Modul.
+async function deleteModule(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const modulSammlung = await modules();
+	const modul = await modulSammlung.findOne({ _id: oid, userId }, { projection: { _id: 1 } });
+	if (!modul) return null;
+	const abgabenSammlung = await deadlines();
+	const abgaben = await abgabenSammlung.deleteMany({ userId, moduleId: id });
+	await modulSammlung.deleteOne({ _id: oid, userId });
+	return abgaben.deletedCount;
+}
+
+// ---------------------------------------------------------------------------
+// Abgaben (Collection «deadlines»)
+// ---------------------------------------------------------------------------
+
+// Abgaben des Users, nach Datum und Uhrzeit sortiert.
+// Optionaler Filter: { moduleId, status }
+async function getDeadlines(userId, filter = {}) {
+	pruefeUserId(userId);
+	const abfrage = { userId };
+	if (filter.moduleId) abfrage.moduleId = String(filter.moduleId);
+	if (filter.status) abfrage.status = String(filter.status);
+	const sammlung = await deadlines();
+	const liste = await sammlung.find(abfrage).sort({ datum: 1, zeit: 1 }).toArray();
+	return liste.map(alsText);
+}
+
+// Eine Abgabe oder null (ungültige oder fremde ID)
+async function getDeadline(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const sammlung = await deadlines();
+	return alsText(await sammlung.findOne({ _id: oid, userId }));
+}
+
+// Legt eine Abgabe an und gibt sie zurück; null, wenn das Modul nicht dem User gehört.
+async function createDeadline(userId, daten) {
+	pruefeUserId(userId);
+	if (!(await modulGehoertUser(userId, daten.moduleId))) return null;
+	const jetzt = new Date();
+	const dokument = {
+		zeit: STANDARD_ZEIT,
+		prioritaet: STANDARD_PRIORITAET,
+		status: STANDARD_STATUS,
+		notiz: '',
+		...nurErlaubte(daten, ABGABE_FELDER),
+		userId,
+		createdAt: jetzt,
+		updatedAt: jetzt
+	};
+	const sammlung = await deadlines();
+	const ergebnis = await sammlung.insertOne(dokument);
+	return alsText({ ...dokument, _id: ergebnis.insertedId });
+}
+
+// Ändert eine Abgabe (auch nur einzelne Felder, z. B. { status: 'erledigt' }).
+// Gibt die Abgabe zurück; null bei fremder ID oder fremdem Modul.
+async function updateDeadline(userId, id, daten) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const felder = nurErlaubte(daten, ABGABE_FELDER);
+	if (felder.moduleId !== undefined && !(await modulGehoertUser(userId, felder.moduleId))) {
+		return null;
+	}
+	const sammlung = await deadlines();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, userId },
+		{ $set: { ...felder, updatedAt: new Date() } },
+		{ returnDocument: 'after' }
+	);
+	return alsText(geaendert);
+}
+
+// Löscht eine Abgabe; true, wenn sie gelöscht wurde, false bei ungültiger oder fremder ID
+async function deleteDeadline(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return false;
+	const sammlung = await deadlines();
+	const ergebnis = await sammlung.deleteOne({ _id: oid, userId });
+	return ergebnis.deletedCount === 1;
+}
+
+export default {
+	getModules,
+	getModule,
+	createModule,
+	updateModule,
+	deleteModule,
+	countDeadlinesOfModule,
+	getDeadlines,
+	getDeadline,
+	createDeadline,
+	updateDeadline,
+	deleteDeadline
+};

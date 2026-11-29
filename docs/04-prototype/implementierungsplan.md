@@ -140,14 +140,14 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** Vorbereitung und Plan-Prüfung (Rezept 00) abgeschlossen (29.11.) · als Nächstes: AP 0+1
+**Stand:** AP 0+1 umgesetzt auf Branch `feat/datenmodell-crud` (29.11.), Review erledigt, Commit offen · als Nächstes: AP 2
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
 | AP | Inhalt | Issue | Akzeptanz (Kurzform) | Doku / Screenshot | Status |
 |---|---|---|---|---|---|
-| 0 | Grundlage: `app.css` mit Tokens, Bootstrap-Reste aus dem Layout entfernen, `AGENTS.md` | #50 | App startet, Schrift und Farben stimmen | – | offen |
-| 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 | offen |
+| 0 | Grundlage: `app.css` mit Tokens, Bootstrap-Reste aus dem Layout entfernen, `AGENTS.md` | #50 | App startet, Schrift und Farben stimmen | – | umgesetzt (29.11.), PR offen |
+| 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 | umgesetzt (29.11.), PR offen |
 | 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar | offen |
 | 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` | offen |
 | 4 | Toast-Komponente für Erfolg/Fehler mit Flash-Cookie (D30) | #48 | nach jeder Action sichtbar | Screenshot Toast | offen |

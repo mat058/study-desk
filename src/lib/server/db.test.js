@@ -1,0 +1,381 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+// Diese Tests laufen OHNE echte Datenbank: MongoClient wird durch eine kleine
+// Fake-Datenbank im Speicher ersetzt. Geprüft wird die Logik von db.js
+// (userId-Filter, ungültige IDs, Löschen mit Abgaben), nicht MongoDB selbst.
+//
+// So funktioniert der Trick:
+//  - vi.mock('mongodb', ...) ersetzt das Paket «mongodb», BEVOR db.js es importiert.
+//    Darum wird db.js weiter unten erst mit `await import(...)` geladen (nicht oben
+//    mit `import`, das würde zuerst ausgeführt).
+//  - vi.hoisted(...) legt die gemeinsamen Daten (fake) so früh an, dass die
+//    Mock-Funktionen sie benutzen können.
+//  - Die FakeCollection kann nur, was db.js braucht (gleiche Felder vergleichen,
+//    einfügen, ändern, löschen, zählen, sortieren).
+
+const fake = vi.hoisted(() => ({
+	speicher: {}, // Collection-Name → Liste von Dokumenten
+	verbindungen: 0 // wie oft ein MongoClient erzeugt wurde
+}));
+
+vi.mock('$app/env/private', () => ({ DB_URI: 'mongodb://fake', DB_NAME: 'test' }));
+
+vi.mock('mongodb', async (importOriginal) => {
+	const echt = await importOriginal();
+
+	// Gleichheit wie bei MongoDB-Filtern; ObjectId und Text werden gleich behandelt
+	const passt = (dokument, filter) =>
+		Object.entries(filter).every(([feld, wert]) => String(dokument[feld]) === String(wert));
+
+	class FakeCollection {
+		constructor(name) {
+			this.name = name;
+			fake.speicher[name] ??= [];
+		}
+		get liste() {
+			return fake.speicher[this.name];
+		}
+		async createIndex() {}
+		async findOne(filter) {
+			const treffer = this.liste.find((d) => passt(d, filter));
+			return treffer ? { ...treffer } : null;
+		}
+		find(filter) {
+			let treffer = this.liste.filter((d) => passt(d, filter)).map((d) => ({ ...d }));
+			return {
+				sort(sortierung) {
+					treffer.sort((a, b) => {
+						for (const [feld, richtung] of Object.entries(sortierung)) {
+							if (a[feld] < b[feld]) return -richtung;
+							if (a[feld] > b[feld]) return richtung;
+						}
+						return 0;
+					});
+					return this;
+				},
+				async toArray() {
+					return treffer;
+				}
+			};
+		}
+		async insertOne(dokument) {
+			const _id = new echt.ObjectId();
+			this.liste.push({ ...dokument, _id });
+			return { insertedId: _id };
+		}
+		async findOneAndUpdate(filter, aenderung) {
+			const treffer = this.liste.find((d) => passt(d, filter));
+			if (!treffer) return null;
+			Object.assign(treffer, aenderung.$set);
+			return { ...treffer };
+		}
+		async deleteOne(filter) {
+			const index = this.liste.findIndex((d) => passt(d, filter));
+			if (index >= 0) this.liste.splice(index, 1);
+			return { deletedCount: index >= 0 ? 1 : 0 };
+		}
+		async deleteMany(filter) {
+			const vorher = this.liste.length;
+			fake.speicher[this.name] = this.liste.filter((d) => !passt(d, filter));
+			return { deletedCount: vorher - fake.speicher[this.name].length };
+		}
+		async countDocuments(filter) {
+			return this.liste.filter((d) => passt(d, filter)).length;
+		}
+	}
+
+	class FakeClient {
+		constructor() {
+			fake.verbindungen += 1;
+		}
+		db() {
+			return { collection: (name) => new FakeCollection(name) };
+		}
+		async close() {}
+	}
+
+	return { ...echt, MongoClient: FakeClient };
+});
+
+const { default: db } = await import('./db.js');
+
+const modulDaten = {
+	name: 'Prototyping',
+	kuerzel: 'PT',
+	semester: 'HS26',
+	ects: 6,
+	farbe: '#3b82f6'
+};
+
+// Legt für einen User ein Modul an und gibt es zurück
+const neuesModul = (userId, daten = {}) => db.createModule(userId, { ...modulDaten, ...daten });
+
+describe('db.js', () => {
+	beforeEach(() => {
+		fake.speicher = {};
+	});
+
+	it('baut beim Import noch keine Verbindung auf', () => {
+		// (Der Zähler wird in diesem Testfile erst durch spätere Tests erhöht.)
+		expect(fake.verbindungen).toBe(0);
+	});
+
+	describe('userId', () => {
+		it('wird verlangt: ohne gültige userId bricht jede Funktion ab', async () => {
+			await expect(db.getModules(undefined)).rejects.toThrow('userId');
+			await expect(db.getModules('')).rejects.toThrow('userId');
+			await expect(db.getDeadlines(null)).rejects.toThrow('userId');
+			// Ein Objekt als userId wäre eine Einschleusung wie { $ne: '' } → wird abgelehnt
+			await expect(db.getModules({ $ne: '' })).rejects.toThrow('userId');
+		});
+	});
+
+	describe('Module', () => {
+		it('createModule gibt das Modul mit _id als Text zurück und setzt userId', async () => {
+			const modul = await neuesModul('anna');
+			expect(typeof modul._id).toBe('string');
+			expect(modul).toMatchObject({ ...modulDaten, userId: 'anna', archived: false });
+		});
+
+		it('createModule ignoriert eine mitgeschickte userId', async () => {
+			const modul = await neuesModul('anna', { userId: 'hacker', archived: true });
+			expect(modul.userId).toBe('anna');
+			expect(modul.archived).toBe(false);
+		});
+
+		it('getModules liefert nur die Module des Users', async () => {
+			await neuesModul('anna', { name: 'A' });
+			await neuesModul('ben', { name: 'B' });
+			const liste = await db.getModules('anna');
+			expect(liste.map((m) => m.name)).toEqual(['A']);
+		});
+
+		it('getModule gibt null bei fremdem Modul zurück', async () => {
+			const modul = await neuesModul('anna');
+			expect(await db.getModule('anna', modul._id)).not.toBeNull();
+			expect(await db.getModule('ben', modul._id)).toBeNull();
+		});
+
+		it('gibt bei ungültigen IDs null zurück statt abzustürzen', async () => {
+			expect(await db.getModule('anna', 'abc')).toBeNull();
+			expect(await db.getModule('anna', '')).toBeNull();
+			expect(await db.getModule('anna', undefined)).toBeNull();
+			expect(await db.getModule('anna', { $ne: null })).toBeNull();
+			// Genau 12 Zeichen: wäre als ObjectId «gültig», ist aber keine echte ID
+			expect(await db.getModule('anna', 'aaaaaaaaaaaa')).toBeNull();
+			expect(await db.updateModule('anna', 'abc', { name: 'x' })).toBeNull();
+			expect(await db.deleteModule('anna', 'abc')).toBeNull();
+		});
+
+		it('updateModule ändert das eigene Modul, ein fremdes nicht', async () => {
+			const modul = await neuesModul('anna');
+			const geaendert = await db.updateModule('anna', modul._id, { name: 'Neu' });
+			expect(geaendert.name).toBe('Neu');
+
+			expect(await db.updateModule('ben', modul._id, { name: 'Gehackt' })).toBeNull();
+			expect((await db.getModule('anna', modul._id)).name).toBe('Neu');
+		});
+
+		it('updateModule ohne erlaubte Felder ändert nichts und gibt das Modul zurück', async () => {
+			const modul = await neuesModul('anna');
+			expect(await db.updateModule('anna', modul._id, {})).toMatchObject({ name: 'Prototyping' });
+			expect(await db.updateModule('ben', modul._id, {})).toBeNull();
+		});
+
+		it('updateModule kann userId nicht überschreiben', async () => {
+			const modul = await neuesModul('anna');
+			const geaendert = await db.updateModule('anna', modul._id, { userId: 'ben' });
+			expect(geaendert.userId).toBe('anna');
+		});
+	});
+
+	describe('Abgaben', () => {
+		const abgabeDaten = (moduleId, daten = {}) => ({
+			moduleId,
+			titel: 'Zwischenabgabe',
+			typ: 'abgabe',
+			datum: '2026-12-13',
+			...daten
+		});
+
+		it('createDeadline setzt Standardwerte und gibt _id als Text zurück', async () => {
+			const modul = await neuesModul('anna');
+			const abgabe = await db.createDeadline('anna', abgabeDaten(modul._id));
+			expect(typeof abgabe._id).toBe('string');
+			expect(abgabe).toMatchObject({
+				userId: 'anna',
+				zeit: '23:59',
+				prioritaet: 'mittel',
+				status: 'offen',
+				notiz: ''
+			});
+		});
+
+		it('createDeadline gibt null zurück, wenn das Modul einem anderen User gehört', async () => {
+			const fremdesModul = await neuesModul('ben');
+			expect(await db.createDeadline('anna', abgabeDaten(fremdesModul._id))).toBeNull();
+			expect(await db.createDeadline('anna', abgabeDaten('abc'))).toBeNull();
+			expect(await db.getDeadlines('anna')).toEqual([]);
+		});
+
+		it('getDeadlines sortiert nach Datum und Uhrzeit und filtert nach User', async () => {
+			const modul = await neuesModul('anna');
+			const fremd = await neuesModul('ben');
+			await db.createDeadline('anna', abgabeDaten(modul._id, { titel: 'C', datum: '2026-12-14' }));
+			await db.createDeadline(
+				'anna',
+				abgabeDaten(modul._id, { titel: 'B', datum: '2026-12-13', zeit: '18:00' })
+			);
+			await db.createDeadline(
+				'anna',
+				abgabeDaten(modul._id, { titel: 'A', datum: '2026-12-13', zeit: '09:00' })
+			);
+			await db.createDeadline('ben', abgabeDaten(fremd._id, { titel: 'X' }));
+
+			const liste = await db.getDeadlines('anna');
+			expect(liste.map((a) => a.titel)).toEqual(['A', 'B', 'C']);
+		});
+
+		it('getDeadlines filtert nach Status und Modul', async () => {
+			const m1 = await neuesModul('anna');
+			const m2 = await neuesModul('anna', { kuerzel: 'DB' });
+			await db.createDeadline('anna', abgabeDaten(m1._id, { titel: 'eins' }));
+			await db.createDeadline('anna', abgabeDaten(m2._id, { titel: 'zwei', status: 'erledigt' }));
+
+			expect((await db.getDeadlines('anna', { status: 'erledigt' })).map((a) => a.titel)).toEqual([
+				'zwei'
+			]);
+			expect((await db.getDeadlines('anna', { moduleId: m1._id })).map((a) => a.titel)).toEqual([
+				'eins'
+			]);
+		});
+
+		it('getDeadline gibt null bei fremder oder ungültiger ID zurück', async () => {
+			const modul = await neuesModul('anna');
+			const abgabe = await db.createDeadline('anna', abgabeDaten(modul._id));
+			expect(await db.getDeadline('anna', abgabe._id)).not.toBeNull();
+			expect(await db.getDeadline('ben', abgabe._id)).toBeNull();
+			expect(await db.getDeadline('anna', 'abc')).toBeNull();
+		});
+
+		it('updateDeadline ändert nur einzelne Felder (z. B. den Status)', async () => {
+			const modul = await neuesModul('anna');
+			const abgabe = await db.createDeadline('anna', abgabeDaten(modul._id));
+			const geaendert = await db.updateDeadline('anna', abgabe._id, { status: 'erledigt' });
+			expect(geaendert).toMatchObject({
+				status: 'erledigt',
+				titel: 'Zwischenabgabe',
+				userId: 'anna'
+			});
+		});
+
+		it('updateDeadline ändert keine fremde Abgabe und hängt sie nicht an ein fremdes Modul', async () => {
+			const modul = await neuesModul('anna');
+			const fremdesModul = await neuesModul('ben');
+			const abgabe = await db.createDeadline('anna', abgabeDaten(modul._id));
+
+			expect(await db.updateDeadline('ben', abgabe._id, { titel: 'Gehackt' })).toBeNull();
+			expect(
+				await db.updateDeadline('anna', abgabe._id, { moduleId: fremdesModul._id })
+			).toBeNull();
+			expect(await db.updateDeadline('anna', abgabe._id, { userId: 'ben' })).toMatchObject({
+				userId: 'anna'
+			});
+			expect((await db.getDeadline('anna', abgabe._id)).moduleId).toBe(modul._id);
+		});
+
+		it('deleteDeadline: true bei Erfolg, false bei fremder oder ungültiger ID', async () => {
+			const modul = await neuesModul('anna');
+			const abgabe = await db.createDeadline('anna', abgabeDaten(modul._id));
+			expect(await db.deleteDeadline('ben', abgabe._id)).toBe(false);
+			expect(await db.deleteDeadline('anna', 'abc')).toBe(false);
+			expect(await db.deleteDeadline('anna', abgabe._id)).toBe(true);
+			expect(await db.getDeadlines('anna')).toEqual([]);
+		});
+	});
+
+	describe('IDs in Grossbuchstaben', () => {
+		// MongoDB-IDs sind kleingeschriebener Hex-Text. Eine grossgeschriebene ID ist
+		// ungültig (null); sonst fände ObjectId das Modul, der Textvergleich bei den
+		// Abgaben aber nicht → Abgaben ohne Modul blieben übrig.
+		it('werden wie ungültige IDs behandelt', async () => {
+			const modul = await neuesModul('anna');
+			const gross = modul._id.toUpperCase();
+			await db.createDeadline('anna', {
+				moduleId: modul._id,
+				titel: 'T',
+				typ: 'abgabe',
+				datum: '2026-12-13'
+			});
+
+			expect(await db.getModule('anna', gross)).toBeNull();
+			expect(await db.deleteModule('anna', gross)).toBeNull();
+			expect(await db.countDeadlinesOfModule('anna', gross)).toBe(0);
+			expect(
+				await db.createDeadline('anna', {
+					moduleId: gross,
+					titel: 'T',
+					typ: 'abgabe',
+					datum: '2026-12-13'
+				})
+			).toBeNull();
+			// Modul und Abgabe sind unverändert da
+			expect(await db.getModule('anna', modul._id)).not.toBeNull();
+			expect(await db.getDeadlines('anna')).toHaveLength(1);
+		});
+	});
+
+	describe('Modul löschen', () => {
+		it('löscht das Modul mit seinen Abgaben und gibt deren Anzahl zurück', async () => {
+			const m1 = await neuesModul('anna');
+			const m2 = await neuesModul('anna', { kuerzel: 'DB' });
+			const abgabe = (moduleId) => ({ moduleId, titel: 'T', typ: 'abgabe', datum: '2026-12-13' });
+			await db.createDeadline('anna', abgabe(m1._id));
+			await db.createDeadline('anna', abgabe(m1._id));
+			await db.createDeadline('anna', abgabe(m2._id));
+
+			expect(await db.countDeadlinesOfModule('anna', m1._id)).toBe(2);
+			expect(await db.deleteModule('anna', m1._id)).toBe(2);
+
+			expect(await db.getModule('anna', m1._id)).toBeNull();
+			expect(await db.getDeadlines('anna')).toHaveLength(1); // die Abgabe des anderen Moduls bleibt
+		});
+
+		it('ein Modul ohne Abgaben ergibt 0 (nicht null)', async () => {
+			const modul = await neuesModul('anna');
+			expect(await db.deleteModule('anna', modul._id)).toBe(0);
+		});
+
+		it('ein fremdes Modul wird nicht gelöscht (null), die Abgaben bleiben', async () => {
+			const modul = await neuesModul('anna');
+			await db.createDeadline('anna', {
+				moduleId: modul._id,
+				titel: 'T',
+				typ: 'abgabe',
+				datum: '2026-12-13'
+			});
+
+			expect(await db.deleteModule('ben', modul._id)).toBeNull();
+			expect(await db.getModule('anna', modul._id)).not.toBeNull();
+			expect(await db.getDeadlines('anna')).toHaveLength(1);
+		});
+
+		it('countDeadlinesOfModule zählt nur Abgaben des Users und gibt bei ungültiger ID 0', async () => {
+			const modul = await neuesModul('anna');
+			await db.createDeadline('anna', {
+				moduleId: modul._id,
+				titel: 'T',
+				typ: 'abgabe',
+				datum: '2026-12-13'
+			});
+			expect(await db.countDeadlinesOfModule('ben', modul._id)).toBe(0);
+			expect(await db.countDeadlinesOfModule('anna', 'abc')).toBe(0);
+		});
+	});
+
+	it('verbindet nur einmal, egal wie viele Funktionen aufgerufen werden', async () => {
+		await db.getModules('anna');
+		await db.getDeadlines('anna');
+		expect(fake.verbindungen).toBe(1);
+	});
+});
