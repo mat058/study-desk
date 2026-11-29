@@ -21,8 +21,8 @@ Für die Bewertung zählt, dass die Wahl begründet ist. Jede Session steht mit 
 | Aufgabe | Werkzeug / Modell | Warum dieses Modell |
 |---|---|---|
 | Planung, Analyse, Entscheide, Doku-Texte (Chat) | Claude Opus 5.5 | Viele Vorgaben gleichzeitig im Blick (Bewertungsraster, Übungen, Requirements); Fehler im Plan sind später teuer |
-| Mockup in Figma (24.11.) | Claude Fable 5.2 | _Grund ergänzt Matteo_ |
-| Vorbereitung der Implementierung (29.11., ab 14:32, Chat) | Claude Fable 5.2 | Bewusster Test: Ich wollte das stärkste Modell einmal in der normalen Chat-Umgebung ausprobieren (Planung und Doku, kein Code, kein Security-Thema). Für Claude Code gilt weiterhin die Modellregel D29 |
+| Mockup in Figma (24.11.) | Claude Fable 5.2 | Bewusster Test des stärksten Modells nach dem Wechsel auf den Claude-Max-Plan, zum Vergleich mit Opus und mit anderen eigenen Projekten |
+| Vorbereitung der Implementierung (29.11., ab 14:32, Chat) | Claude Fable 5.2 | Bewusster Test: Ich wollte das stärkste Modell einmal in der normalen Chat-Umgebung ausprobieren (Planung und Doku, kein Code, kein Security-Thema). Für Claude Code gilt weiterhin die Modellregel D29. Ab 20:46 wieder Opus 5.5 im Chat |
 | Plan pro Arbeitspaket (Claude Code, Plan-Modus) | Opus über `opusplan` | Architektur und Reihenfolge festlegen, bevor Code entsteht |
 | Umsetzung des freigegebenen Plans (Claude Code) | Sonnet über `opusplan` | Klar umrissene Aufgabe; schneller, schont das Kontingent |
 | Bug, den Sonnet nach zwei Versuchen nicht löst | Opus (`/model opus`), danach zurück | Diagnose braucht mehr Tiefe als Umsetzung |
