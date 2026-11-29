@@ -37,6 +37,23 @@
 		min-width: 0; /* breite Tabellen dürfen das Grid nicht sprengen */
 	}
 
+	/* Schmale Bildschirme: Sidebar wird zur Kopfzeile über dem Inhalt (Menü-Button in Sidebar.svelte) */
+	@media (max-width: 767px) {
+		.app {
+			grid-template-columns: 1fr;
+			grid-template-rows: auto 1fr;
+		}
+
+		.app > :global(.sidebar) {
+			z-index: 5;
+			height: auto;
+		}
+
+		main {
+			padding: var(--abstand-4);
+		}
+	}
+
 	main:focus {
 		outline: none; /* Fokus nach dem Skip-Link ohne Rahmen um die ganze Seite */
 	}

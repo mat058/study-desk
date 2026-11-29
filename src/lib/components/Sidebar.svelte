@@ -4,41 +4,77 @@
 -->
 <script>
 	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
 	import Icon from '#lib/components/Icon.svelte';
 	import { NAV_EINTRAEGE, istAktiv, initialen } from '#lib/navigation.js';
 
 	// name: angemeldeter User. Bis AP 3 (Login) ein Platzhalter, danach aus data.user
 	let { name = 'Max Muster' } = $props();
+
+	// Nur auf schmalen Bildschirmen (< 768 px) wichtig: ist das Menü aufgeklappt?
+	let offen = $state(false);
+	let menueButton;
+
+	// Nach jedem Seitenwechsel das Menü wieder zuklappen
+	afterNavigate(() => {
+		offen = false;
+	});
+
+	// Escape schliesst das Menü und setzt den Fokus zurück auf den Button
+	function beiTaste(event) {
+		if (offen && event.key === 'Escape') {
+			offen = false;
+			menueButton.focus();
+		}
+	}
 </script>
 
-<aside class="sidebar">
-	<a class="logo" href="/">StudyDesk</a>
+<svelte:window onkeydown={beiTaste} />
 
-	<nav aria-label="Hauptnavigation">
-		<ul>
-			{#each NAV_EINTRAEGE as eintrag (eintrag.pfad)}
-				<li>
-					<!-- aria-current sagt Screenreadern, auf welcher Seite man ist; das CSS nutzt es für die Markierung -->
-					<a
-						href={eintrag.pfad}
-						aria-current={istAktiv(eintrag.pfad, page.url.pathname) ? 'page' : undefined}
-					>
-						<Icon name={eintrag.icon} />
-						{eintrag.titel}
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</nav>
+<aside class="sidebar" class:offen>
+	<div class="kopf">
+		<a class="logo" href="/">StudyDesk</a>
+		<!-- Nur unter 768 px sichtbar. aria-expanded sagt Screenreadern, ob das Menü offen ist -->
+		<button
+			class="menue-button"
+			type="button"
+			aria-label="Menü"
+			aria-expanded={offen}
+			aria-controls="sidebar-menue"
+			onclick={() => (offen = !offen)}
+			bind:this={menueButton}
+		>
+			<Icon name={offen ? 'x' : 'menu'} groesse={20} />
+		</button>
+	</div>
 
-	<div class="user">
-		<span class="avatar" aria-hidden="true">{initialen(name)}</span>
-		<div>
-			<p class="user-name">{name}</p>
-			<!-- Abmelden per POST, nicht per Link: ein Link könnte schon beim Vorladen abmelden. Endpunkt folgt in AP 3 -->
-			<form method="POST" action="/abmelden">
-				<button type="submit">Abmelden</button>
-			</form>
+	<div class="menue" id="sidebar-menue">
+		<nav aria-label="Hauptnavigation">
+			<ul>
+				{#each NAV_EINTRAEGE as eintrag (eintrag.pfad)}
+					<li>
+						<!-- aria-current sagt Screenreadern, auf welcher Seite man ist; das CSS nutzt es für die Markierung -->
+						<a
+							href={eintrag.pfad}
+							aria-current={istAktiv(eintrag.pfad, page.url.pathname) ? 'page' : undefined}
+						>
+							<Icon name={eintrag.icon} />
+							{eintrag.titel}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</nav>
+
+		<div class="user">
+			<span class="avatar" aria-hidden="true">{initialen(name)}</span>
+			<div>
+				<p class="user-name">{name}</p>
+				<!-- Abmelden per POST, nicht per Link: ein Link könnte schon beim Vorladen abmelden. Endpunkt folgt in AP 3 -->
+				<form method="POST" action="/abmelden">
+					<button type="submit">Abmelden</button>
+				</form>
+			</div>
 		</div>
 	</div>
 </aside>
@@ -57,6 +93,59 @@
 	/* Fokusrahmen hell, weil das Akzentgrün auf dem dunklen Hintergrund kaum sichtbar ist */
 	.sidebar :focus-visible {
 		outline-color: var(--farbe-icon);
+	}
+
+	.kopf {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	/* Navigation und User; flex: 1, damit der User-Block unten steht */
+	.menue {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--abstand-6);
+	}
+
+	/* Auf dem Desktop gibt es keinen Menü-Button */
+	.menue-button {
+		display: none;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: none;
+		border-radius: var(--radius-klein);
+		background: none;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	.menue-button:hover {
+		background: var(--farbe-sidebar-hover);
+	}
+
+	/* Schmale Bildschirme: Kopfzeile mit Menü-Button, Menü nur wenn aufgeklappt */
+	@media (max-width: 767px) {
+		.sidebar {
+			gap: var(--abstand-4);
+			padding: var(--abstand-2) var(--abstand-4);
+		}
+
+		.menue-button {
+			display: grid;
+		}
+
+		.menue {
+			display: none;
+			padding-bottom: var(--abstand-4);
+		}
+
+		.sidebar.offen .menue {
+			display: flex;
+		}
 	}
 
 	.logo {
