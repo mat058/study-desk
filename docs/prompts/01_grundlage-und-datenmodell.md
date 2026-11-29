@@ -22,7 +22,14 @@ Arbeitspaket 0 und 1 aus docs/04-prototype/implementierungsplan.md, Issues #36 u
    Indizes beim Start anlegen (users.email unique, sessions.expiresAt TTL).
 3. src/lib/validierung.js und src/lib/datum.js als reine Funktionen (ohne DB), Rückgabe { ok, fehler: { feld: text } }.
 4. Vitest einrichten (npm test) und Tests für validierung.js und datum.js schreiben.
-5. Noch keine Seiten bauen.
+5. src/lib/konstanten.js (Typ, Status, Priorität, Modulfarben) und src/app.d.ts (locals.user, Flash).
+6. Bestehende Startseite nach src/routes/(app)/+page.svelte verschieben (Platzhalter bleibt).
+7. db.js ohne top-level await client.connect(); ObjectId.isValid() prüfen; DB-Name aus DB_NAME (Standard studydesk,
+   in src/env.js und .env.example ergänzen – .env selbst nicht anfassen, das macht Matteo).
+8. datum.js rechnet in Europe/Zurich; deadlines speichern datum 'YYYY-MM-DD' und zeit 'HH:MM' (Standard 23:59).
+9. Noch keine Seiten bauen.
+
+Grundlage: Abschnitte 3, 5, 6 des Plans inkl. «Technische Regeln aus der Plan-Prüfung» (D30).
 
 Regeln: CLAUDE.md. Code einfach halten und auf Deutsch kommentieren, ich muss jede Funktion erklären können.
 Am Schluss: npm run lint, npm test, npm run build ausführen und mir sagen, was ich im Browser prüfen soll.

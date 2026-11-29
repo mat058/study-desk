@@ -21,7 +21,8 @@ Arbeitspaket 3 aus dem Implementierungsplan (US-01 bis US-03, Entscheid D25).
 4. (app)/+layout.server.js: ohne User Weiterleitung zu /login. (auth)-Seiten: mit User Weiterleitung zu /.
 5. /registrieren und /login mit Form Actions, Validierung nach den Akzeptanzkriterien,
    Fehler beim Feld, Eingaben bleiben erhalten. Meldung bei falschem Login: «E-Mail oder Passwort ist falsch.»
-6. /abmelden als POST-Action.
+6. src/routes/abmelden/+server.js mit POST: Session löschen, Cookie löschen, Weiterleitung zu /login.
+   hooks.server.js prüft expiresAt selbst (TTL-Index löscht nur verzögert); cookies.set immer mit path: '/'.
 7. Cookie: httpOnly, secure, sameSite lax, 30 Tage wenn «Angemeldet bleiben», sonst Session-Cookie.
 8. Gestaltung nach Mockup M01/M02 (Karte zentriert vor dem Herbstwald-Foto aus docs/03-decide/mockup/assets/).
 

@@ -130,7 +130,7 @@ Jeder Wechsel weg von `opusplan` wird mit Grund im Prompt-Rezept des Arbeitspake
 
 | Datum | Arbeitspaket / Issue | Modell (Plan / Umsetzung / Review) und warum | Was der Agent gemacht hat | Wie geprüft | Was ich geändert oder abgelehnt habe | Beleg (PR, Commit) |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 29.11. | Rezept 00 Plan-Prüfung (#36, #37) | Sonnet statt Opus – Plan-Modus war nicht aktiv; der Agent hat die Abweichung selbst gemeldet | Plan gegen Code und SvelteKit 3.2 geprüft, Risiken (Zeitzone, Top-level-Connect, Sessions) und 4 Fragen | Vorschläge mit eigenem Wissen und Mockup abgeglichen (Mockup zeigt Uhrzeit → Datum + Zeit) | Alle vier Fragen selbst entschieden (D30); nichts abgelehnt | Plan, D30 |
 
 ## 6 Was sich bewährt hat / was ich anders machen würde
 

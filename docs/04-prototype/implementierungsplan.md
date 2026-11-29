@@ -42,6 +42,11 @@ Ziel ist die Note 6. Die Punkte kommen aus dem Bewertungsraster, darum richtet s
 | Routen | Zwei Layout-Gruppen: `(auth)` ohne Sidebar, `(app)` mit Sidebar und Login-Pflicht | D26 |
 | Formulare | Eigene Seiten statt Modal (`/abgaben/neu`, `/abgaben/[id]`) mit derselben Formular-Komponente; Modal über der Liste als späterer Feinschliff | D26 |
 | Sidebar | Zeigt nur Bereiche, die es schon gibt (keine toten Links) | D26 |
+| Feedback nach Weiterleitung | Flash-Cookie: Action setzt eine kurze Meldung, `(app)/+layout.server.js` liest und löscht sie, `Toast` zeigt sie an (Post/Redirect/Get, funktioniert auch ohne JavaScript) | D30 |
+| Datum und Zeit | `datum` als `'YYYY-MM-DD'`, `zeit` als `'HH:MM'` (Standard `23:59`, wie im Mockup M06); «überfällig», «diese Woche», «in X Tagen» werden in `Europe/Zurich` berechnet, nicht in der Server-Zeit (Netlify = UTC) | D30 |
+| Modul löschen | Abgaben des Moduls werden mit gelöscht; die Rückfrage nennt die Anzahl («3 Abgaben werden mit gelöscht») | D30 |
+| Datenbank pro Umgebung | Name der DB über die Variable `DB_NAME` (Standard `studydesk`); die getestete Version (AP 11) bekommt eine eigene DB `studydesk-test` | D30 |
+| Abmelden | `src/routes/abmelden/+server.js` mit POST und Weiterleitung (keine eigene Seite) | D30 |
 | Sprache | JavaScript, Kommentare auf Deutsch, einfach vor clever | CLAUDE.md |
 
 ### Design-Tokens (aus dem Mockup)
@@ -66,7 +71,7 @@ Genaue Werte beim Bau aus der Figma-Datei übernehmen (Seite «0 Komponenten»).
 |---|---|---|---|---|
 | `/login` | (auth) | M01 | Anmelden | Action `default`: prüfen, Session setzen |
 | `/registrieren` | (auth) | M02 | Konto erstellen | Action `default`: validieren, User anlegen, anmelden |
-| `/abmelden` | – | Sidebar | nur Action (POST) | Session löschen, zu `/login` |
+| `/abmelden` | – | Sidebar | `+server.js`, nur POST | Session löschen, Cookie löschen, zu `/login` |
 | `/` | (app) | M03, M19 | Dashboard: Kennzahlen, nächste 5 Abgaben, Module; Leer-Zustand | `load`: Kennzahlen, Abgaben, Module |
 | `/abgaben` | (app) | M04 (später M05) | Liste, Statuswechsel, «X von Y», Badge «Überfällig» | `load`; Actions `status`, `loeschen` |
 | `/abgaben/neu` | (app) | M06 | Formular | Action `default`: validieren, erstellen |
@@ -82,14 +87,17 @@ Später (Should/Could): `/abgaben?ansicht=kanban`, `/kalender`, `/lernzeit`, `/n
 
 ```
 src/
-  app.css                      Design-Tokens, Grundstile
-  hooks.server.js              Session-Cookie lesen → event.locals.user
+  app.css                      Design-Tokens, Grundstile, Schrift Inter (woff2 in static/fonts)
+  app.d.ts                     Typ für locals.user und Flash-Meldung (Editor-Hilfe, auch für JS)
+  hooks.server.js              Session-Cookie lesen, expiresAt selbst prüfen → event.locals.user
   lib/
     server/
       db.js                    einziger Ort mit DB-Zugriff (alle CRUD-Funktionen)
       auth.js                  Passwort hashen/prüfen, Session-ID erzeugen (kein DB-Zugriff)
     validierung.js             reine Funktionen: Abgabe, Modul, Registrierung prüfen (mit Tests)
-    datum.js                   istUeberfaellig, formatiereDatum, tageBis (mit Tests)
+    datum.js                   heuteZuerich, istUeberfaellig, formatiereDatum, tageBis (mit Tests, Zeitzone Europe/Zurich)
+    konstanten.js              Listen für Typ, Status, Priorität, Modulfarben (eine Quelle für Validierung und Formulare)
+    flash.js                   Flash-Meldung setzen/lesen (Cookie)
     components/
       Sidebar.svelte           eine Sidebar für alle Seiten, aktiver Punkt aus der Route
       Icon.svelte              Lucide-Icons als SVG (Quelle: docs/03-decide/mockup-review/icons)
@@ -103,26 +111,36 @@ src/
       ModulFormular.svelte     Erfassen und Bearbeiten
       BestaetigenDialog.svelte Rückfrage vor dem Löschen
   routes/
+    +error.svelte              Fehlerseite (404 bei fremder oder ungültiger ID, US-03)
+    abmelden/+server.js        POST: Session löschen, Weiterleitung
     (auth)/login, registrieren
-    (app)/+layout.server.js    Login-Pflicht (redirect zu /login)
+    (app)/+layout.server.js    Login-Pflicht (redirect zu /login), Flash-Meldung lesen und löschen
+    (app)/+page.svelte         Dashboard (bisheriges src/routes/+page.svelte wandert hierher)
     (app)/+layout.svelte       Sidebar + Inhalt
     (app)/…                    siehe Abschnitt 4
 ```
 
-## 6 Datenmodell (MongoDB, DB `studydesk`)
+## 6 Datenmodell (MongoDB, DB aus `DB_NAME`, Standard `studydesk`)
 
 | Collection | Felder | Hinweise |
 |---|---|---|
 | `users` | `_id`, `email` (eindeutig, klein geschrieben), `name`, `passwordHash`, `createdAt` | Index unique auf `email` |
 | `sessions` | `_id` (zufällige ID), `userId`, `expiresAt` | TTL-Index auf `expiresAt` |
 | `modules` | `_id`, `userId`, `name`, `kuerzel`, `semester`, `ects`, `dozierende`, `farbe`, `archived`, `createdAt` | `assessments[]` (Noten) erst mit der Noten-Erweiterung |
-| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum`, `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
+| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum` (`'YYYY-MM-DD'`), `zeit` (`'HH:MM'`, Standard `23:59`), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
+
+**Technische Regeln aus der Plan-Prüfung (29.11.):**
+- Kein `await client.connect()` auf oberster Ebene in `db.js`: Der Treiber verbindet beim ersten Zugriff selbst. So bricht der Build nicht ab, und ein Atlas-Ausfall legt nicht die ganze App lahm. Indizes einmal beim ersten Zugriff anlegen.
+- Ungültige IDs: `ObjectId.isValid()` prüfen, sonst `null` zurückgeben (404 statt 500).
+- Sessions: Der TTL-Index löscht nur etwa jede Minute; `hooks.server.js` prüft `expiresAt` deshalb selbst. `cookies.set` immer mit `path: '/'`.
+- Passwort: `scrypt` in der asynchronen Variante, zufälliges Salt pro User, Vergleich mit `timingSafeEqual`.
+- Netlify: `adapter-netlify` mit `edge: false` (Edge Functions können den Mongo-Treiber nicht nutzen). Atlas: IP-Allowlist `0.0.0.0/0`, starkes DB-Passwort. Der Gratis-Cluster M0 pausiert nach längerer Inaktivität – vor dem Usability-Test die App einmal aufrufen.
 
 **Regeln (US-03):** Jede Funktion in `db.js` bekommt die `userId` und filtert danach. Fremde oder ungültige IDs ergeben `null` → Seite antwortet mit 404. `ObjectId` wird in `db.js` in Strings umgewandelt, damit die Daten an die Seite gegeben werden können.
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** Vorbereitung abgeschlossen (29.11.) · als Nächstes: Plan prüfen (Rezept 00), dann AP 0+1
+**Stand:** Vorbereitung und Plan-Prüfung (Rezept 00) abgeschlossen (29.11.) · als Nächstes: AP 0+1
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
@@ -132,16 +150,16 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 | offen |
 | 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar | offen |
 | 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` | offen |
-| 4 | Module: Liste, erfassen, bearbeiten, löschen | #19, #20 | CRUD mit Feedback | Screenshots Module | offen |
-| 5 | Toast-Komponente für Erfolg/Fehler | #48 | nach jeder Action sichtbar | Screenshot Toast | offen |
+| 4 | Toast-Komponente für Erfolg/Fehler mit Flash-Cookie (D30) | #48 | nach jeder Action sichtbar | Screenshot Toast | offen |
+| 5 | Module: Liste, erfassen, bearbeiten, löschen (Abgaben werden mit gelöscht, Anzahl in der Rückfrage); Seed-Skript mit Testdaten für die Entwicklung | #19, #20, #38 | CRUD mit Feedback | Screenshots Module | offen |
 | 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | offen |
 | 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | #26, #32 | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer | offen |
 | 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot | offen |
-| 9 | Testdaten (Seed) und Demo-Konto, Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | offen |
+| 9 | Demo-Konto mit Beispieldaten (Seed erweitern), Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | offen |
 | 10 | Should: Filter/Sortierung (US-13), Notizen (US-14), Kanban, Archiv (US-07/08) | #29, #30, #31, #27, #28 | je nach Story | je Screenshot | offen |
-| 11 | Getestete Version: Git-Tag, separat deployt, Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
+| 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
-Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört.
+Toast kommt vor den Modulen, damit jedes Formular von Anfang an Feedback hat (D30). Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört. Das Seed-Skript entsteht mit den Modulen, weil ab dann Testdaten zum Entwickeln nötig sind.
 
 ## 8 Qualität (für die 15 Punkte «technische Qualität»)
 
@@ -156,7 +174,7 @@ Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört.
 
 | Woche | Ziel |
 |---|---|
-| W12 (30.11.–06.12.) | AP 0–5: Grundlage, Datenmodell, Sidebar, Login, Module, Toast |
+| W12 (30.11.–06.12.) | AP 0–5: Grundlage, Datenmodell, Sidebar, Login, Toast, Module |
 | W13 (07.–13.12., Coaching) | AP 6–9: Abgaben, Dashboard, Modul-Space, Seed, CI → Mindestumfang fertig; Should beginnen |
 | bis 13.12. | AP 11: getestete Version mit Tag deployt, Testskript vorbereitet (#12) |
 | W14 (14.–20.12.) | Usability-Test (Präsenzpflicht) |
@@ -167,6 +185,7 @@ Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört.
 - Datum der Zwischenabgabe auf Moodle prüfen.
 - Coaching-Termin auf Moodle buchen.
 - Modal statt eigener Seite für die Formulare: nach dem Mindestumfang entscheiden.
+- Rate-Limit für den Login (Schutz gegen Durchprobieren von Passwörtern): Could, nach dem Mindestumfang.
 
 ## 11 Erweiterungen (Fahrplan, Entscheid D27)
 

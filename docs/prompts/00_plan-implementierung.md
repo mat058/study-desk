@@ -35,4 +35,6 @@ Prüfe den Implementierungsplan gegen den aktuellen Code (src/) und die SvelteKi
 - [ ] Änderungen am Plan in `implementierungsplan.md` und `decisions.md` nachgeführt
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung ausfüllen_
+- **Ausgeführt:** 29.11.2026 in Claude Code. **Modell: Sonnet** – nach D29 wäre eine Architektur-Prüfung ein Fall für Opus. Ursache: Der Prompt lief nicht im Plan-Modus, darum hat `opusplan` nicht auf Opus geschaltet. Claude Code hat selbst darauf hingewiesen. Das Ergebnis war trotzdem brauchbar; künftig vor dem Einfügen Shift+Tab und das Modell in der Fusszeile prüfen.
+- **Ergebnis:** Struktur bestätigt; fünf Änderungen (Toast nach Weiterleitung über Flash-Cookie und vor die Module, Seed früher, bestehende Dateien verschieben, fehlende Dateien `+error.svelte`/`app.d.ts`/`konstanten.js`, Abmelden als `+server.js`), Risiken (Zeitzone, Top-level-Connect, Atlas/Netlify, Sessions, ObjectId, Env, Passwort-Details, Rate-Limit), nur `vitest` als neues Paket.
+- **Eigene Entscheide:** vier Rückfragen beantwortet (Flash-Cookie + Reihenfolge, Datum mit Uhrzeit in Zürcher Zeit, Modul-Löschen mit Anzahl, eigene Test-DB) → D30; Plan in `implementierungsplan.md` nachgeführt.

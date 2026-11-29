@@ -20,8 +20,9 @@ Arbeitspaket 2 aus dem Implementierungsplan, Issue #37.
    Nur Bereiche anzeigen, die es schon gibt.
 3. src/lib/components/Icon.svelte: die Lucide-SVGs aus docs/03-decide/mockup-review/icons/ als Komponente,
    Farbe über currentColor, ohne Hintergrund-Kachel.
-4. Unten in der Sidebar: Name des Users und «Abmelden» (Formular mit POST, Action folgt in AP 3).
-5. Tastaturbedienung und aria-current="page" für den aktiven Eintrag.
+4. Unten in der Sidebar: Name des Users und «Abmelden» (Formular mit POST an /abmelden, der Endpunkt folgt in AP 3).
+5. src/routes/+error.svelte für 404 und andere Fehler, im Stil der App.
+6. Tastaturbedienung und aria-current="page" für den aktiven Eintrag.
 
 Vergleiche das Ergebnis mit dem Mockup-Screenshot und nenne mir die Unterschiede.
 ```
