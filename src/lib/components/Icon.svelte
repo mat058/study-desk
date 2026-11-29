@@ -1,0 +1,68 @@
+<!--
+	Icons von Lucide (https://lucide.dev), ISC-Lizenz, Copyright Lucide Icons and Contributors.
+	Lizenztext: docs/03-decide/mockup-review/icons/LICENSE-lucide.txt, Eintrag in docs/sources.md.
+	Pfade aus den SVG-Dateien in docs/03-decide/mockup-review/icons/ übernommen, ohne feste Farbe
+	und ohne Hintergrund-Kachel (Mockup-Befund 2). Die Farbe kommt über currentColor vom Elternelement.
+	Ein neues Icon: Pfade aus der Lucide-Datei als weiteren {:else if}-Zweig einfügen.
+-->
+<script>
+	// name: welches Icon, groesse: Breite und Höhe in Pixel
+	let { name, groesse = 16 } = $props();
+</script>
+
+<!-- aria-hidden: Das Icon ist Schmuck, der Text daneben sagt, worum es geht -->
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	width={groesse}
+	height={groesse}
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="2"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+	focusable="false"
+>
+	{#if name === 'dashboard'}
+		<!-- layout-dashboard -->
+		<rect width="7" height="9" x="3" y="3" rx="1" />
+		<rect width="7" height="5" x="14" y="3" rx="1" />
+		<rect width="7" height="9" x="14" y="12" rx="1" />
+		<rect width="7" height="5" x="3" y="16" rx="1" />
+	{:else if name === 'abgaben'}
+		<!-- list-checks -->
+		<path d="M13 5h8" />
+		<path d="M13 12h8" />
+		<path d="M13 19h8" />
+		<path d="m3 17 2 2 4-4" />
+		<path d="m3 7 2 2 4-4" />
+	{:else if name === 'module'}
+		<!-- book-open -->
+		<path d="M12 5v16" />
+		<path
+			d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"
+		/>
+	{:else if name === 'einstellungen'}
+		<!-- settings (vorbereitet, Seite folgt später) -->
+		<path
+			d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+		/>
+		<circle cx="12" cy="12" r="3" />
+	{:else if name === 'menu'}
+		<!-- menu: Menü-Button auf schmalen Bildschirmen -->
+		<path d="M4 5h16" />
+		<path d="M4 12h16" />
+		<path d="M4 19h16" />
+	{:else if name === 'x'}
+		<!-- x: Menü schliessen -->
+		<path d="M18 6 6 18" />
+		<path d="m6 6 12 12" />
+	{/if}
+</svg>
+
+<style>
+	svg {
+		flex-shrink: 0; /* in Flex-Zeilen nicht zusammendrücken */
+	}
+</style>

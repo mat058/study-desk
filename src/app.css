@@ -16,6 +16,7 @@
 	--farbe-sidebar: #1c3a32;
 	--farbe-akzent: #2f7d6d;
 	--farbe-akzent-dunkel: #256558; /* Hover-Zustand von Primär-Buttons */
+	--farbe-text-auf-akzent: #ffffff; /* Text auf Primär-Buttons */
 	--farbe-icon: #9fd3c7;
 	--farbe-flaeche: #f4f4f5;
 	--farbe-karte: #ffffff;
@@ -26,6 +27,12 @@
 	--farbe-fehler-bg: #fee2e2;
 	--farbe-erfolg: #166534;
 	--farbe-erfolg-bg: #dcfce7;
+
+	/* Sidebar (dunkler Hintergrund, darum eigene Text- und Hover-Farben) */
+	--farbe-sidebar-text: #ffffff;
+	--farbe-sidebar-text-gedaempft: #a7c4bc; /* «Abmelden» unter dem Namen */
+	--farbe-sidebar-hover: rgba(255, 255, 255, 0.08);
+	--sidebar-breite: 232px;
 
 	/* Schrift */
 	--schrift: 'Inter', system-ui, sans-serif;

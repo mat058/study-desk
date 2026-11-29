@@ -3,3 +3,11 @@ build/
 .svelte-kit/
 .netlify/
 docs/**/*.pdf
+
+# Doku ist kein Code: Prettier würde die Markdown-Tabellen in README, CLAUDE.md und docs/
+# auffüllen und umbrechen (riesige Diffs in der bewerteten Doku). Lint prüft nur Code (#47).
+*.md
+
+# Konfiguration von Claude Code: wird von Claude Code selbst geschrieben (2 Leerzeichen),
+# Umformatieren auf Tabs würde nur Diffs erzeugen
+.claude/
