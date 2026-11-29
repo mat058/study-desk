@@ -28,6 +28,6 @@
 - [ ] Agent-Workflow: `/model` mit «opusplan» in Claude Code → `docs/extensions/JJJJ-MM-TT_agent-opusplan.png` (4.2.2)
 - [ ] Ausgabe `/security-check` nach Login → `docs/extensions/JJJJ-MM-TT_security-check.png` (4.2.2)
 - [x] Hook blockiert `.env`-Zugriff (Claude Code) → `docs/extensions/2026-11-29_hook-env-blockiert.png` (4.2.2)
-- [x] Ausgabe Review-Subagent `pr-reviewer` (AP 2) → `docs/extensions/2026-11-29_pr-reviewer.png` (4.2.2)
+- [x] Review-Subagent `pr-reviewer` (AP 2), Zusammenfassung in Claude Code → `docs/extensions/2026-11-29_pr-reviewer.png` (4.2.2); bei AP 3 besser den Originalbericht des Subagents aufnehmen
 - [ ] Commit-Historie (Conventional Commits) → `docs/organisation/JJJJ-MM-TT_commit-historie.png` (4.2.3)
 - [ ] Erster Pull Request → `docs/organisation/JJJJ-MM-TT_pull-request.png` (4.2.3)
