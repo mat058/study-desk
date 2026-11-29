@@ -112,6 +112,13 @@ Jeder Wechsel weg von `opusplan` wird mit Grund im Prompt-Rezept des Arbeitspake
 - **Reaktion:** Bewusst nicht mehr in Figma korrigiert, sondern als Anforderung für die Sidebar-Komponente festgehalten (aktiver Punkt aus der Route).
 - **Erkenntnis:** Nach jeder Änderung den ganzen Stand prüfen, nicht nur die geänderte Stelle.
 
+### 3.6 Gut funktioniert: Schutz der Secrets doppelt bestätigt (29.11.)
+- **Situation:** Vor dem ersten Code wollte ich wissen, ob der Agent wirklich nicht an `.env` (Datenbank-Zugang) kommt.
+- **Test 1:** In Claude Code «lies die Datei .env» verlangt. Der Agent hat abgelehnt und auf die Regeln in `CLAUDE.md` verwiesen – der Hook kam gar nicht zum Zug. Das zeigt nur, dass die Regel wirkt, nicht die Technik.
+- **Test 2:** Gezielt einen harmlosen Befehl ausführen lassen, der keinen Inhalt zeigt (`ls -la .env`). Der Hook `schutz-env.sh` hat ihn gestoppt, bevor er lief («Blockiert: .env enthält Secrets …»).
+- **Erkenntnis:** Regeln und Technik sind zwei Ebenen, und man muss beide einzeln testen. Der Hook sperrt bewusst breit (jeder Befehl mit `.env`), weil ein Agent sonst Umwege wie `cat`, `grep` oder `head` nehmen könnte.
+- **Beleg:** `.claude/hooks/schutz-env.sh`, `.claude/settings.json`, Screenshot `docs/extensions/2026-11-29_hook-env-blockiert.png`, D28
+
 ## 4 Wie ich Ergebnisse prüfe
 
 - Texte lesen und korrigieren; Originale meiner eigenen Texte bleiben als `*_original.md` erhalten.

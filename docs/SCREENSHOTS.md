@@ -21,7 +21,7 @@
 - [ ] Agent-Workflow: Ausgabe `/doku-check` in Claude Code → `docs/extensions/JJJJ-MM-TT_agent-doku-check.png` (4.2.2)
 - [ ] Agent-Workflow: `/model` mit «opusplan» in Claude Code → `docs/extensions/JJJJ-MM-TT_agent-opusplan.png` (4.2.2)
 - [ ] Ausgabe `/security-check` nach Login → `docs/extensions/JJJJ-MM-TT_security-check.png` (4.2.2)
-- [ ] Hook blockiert `.env`-Zugriff (Claude Code) → `docs/extensions/JJJJ-MM-TT_hook-env-blockiert.png` (4.2.2)
+- [x] Hook blockiert `.env`-Zugriff (Claude Code) → `docs/extensions/2026-11-29_hook-env-blockiert.png` (4.2.2)
 - [ ] Ausgabe Review-Subagent `pr-reviewer` → `docs/extensions/JJJJ-MM-TT_pr-reviewer.png` (4.2.2)
 - [ ] Commit-Historie (Conventional Commits) → `docs/organisation/JJJJ-MM-TT_commit-historie.png` (4.2.3)
 - [ ] Erster Pull Request → `docs/organisation/JJJJ-MM-TT_pull-request.png` (4.2.3)
