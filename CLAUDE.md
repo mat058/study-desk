@@ -64,5 +64,8 @@ Bei **jeder** Antwort **ganz oben** einen kurzen Block «⚡ JETZT WICHTIG» aus
 - Code: erst Grundgerüst (`db.js` ohne CRUD, Platzhalter-Startseite, Layout mit Bootstrap-Resten); keine Tests.
 - Reihenfolge: AP 0 Grundlage → AP 1 Datenmodell/CRUD + Vitest (#36, #46) → AP 2 Sidebar (#37) → AP 3 Login → AP 4 Module → AP 5 Toast → AP 6 Abgaben → AP 7 Dashboard.
 - Befunde aus der Mockup-Prüfung, die im Code umzusetzen sind: aktiver Menüpunkt aus der Route, Icons ohne Kachel, Leer-Zustand (M19), «X von Y Einträgen», Badge «Überfällig», Erfolgs-Toast, ausgefüllte Werte nicht grau.
+- Hooks (`.claude/hooks/`): `.env` ist gesperrt; nach jeder Änderung laufen Prettier und (bei `src/lib`) die Tests. Vor jedem Pull Request: Subagent `pr-reviewer` (D28).
+- **Modellregel (D29):** Standard `opusplan` (Opus plant, Sonnet setzt um). Sonnet: normales Coding, abgegrenzte Bugs, Tests, Terminal. Opus (`/model opus`): wenn Sonnet hängt, Bugs über mehrere Dateien, Architektur, Security-Review, wichtige Reviews. Fable: nur wenn Opus scheitert oder für lange autonome Läufe, nie für Security. Haiku: einfache Syntax-/Regex-Fragen. Wenn ein Modellwechsel sinnvoll wäre, Matteo darauf hinweisen. Details: `docs/ki-einsatz.md` Abschnitt 1a.
+- **Modell dokumentieren:** pro Arbeitspaket im Prompt-Rezept und in `docs/ki-einsatz.md` festhalten, welches Modell für Plan, Umsetzung und Review lief und warum; jede Abweichung von `opusplan` mit Grund.
 - Nach jedem Arbeitspaket: `docs/ki-einsatz.md` Abschnitt 5, `docs/ai-log.md`, README 3.4, Screenshots.
 - Offen: Quelle des Login-Hintergrundbilds (Herbstwald) in `docs/sources.md`.

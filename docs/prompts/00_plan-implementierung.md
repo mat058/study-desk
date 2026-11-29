@@ -1,6 +1,6 @@
 # 00 – Implementierung planen (Start Übung 11)
 
-**Datum:** 2026-11-29 · **Phase:** Prototype · **Issue:** #36, #37 (Überblick über alle Arbeitspakete)
+**Datum:** 2026-11-29 · **Phase:** Prototype · **Issue:** #36, #37, #50 (Überblick über alle Arbeitspakete)
 
 ## Ziel
 Der Agent kennt Projekt, Plan und Regeln und bestätigt den Implementierungsplan, bevor Code entsteht.
@@ -23,6 +23,11 @@ Prüfe den Implementierungsplan gegen den aktuellen Code (src/) und die SvelteKi
 
 Ändere noch keinen Code. Antworte kurz und auf Deutsch. Stelle mir Fragen, wenn etwas unklar ist.
 ```
+
+## Modell und Werkzeuge
+- **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: _keine_
+- **Commands/Skills:** _nach der Ausführung eintragen (z. B. `/doku-check`, `/session-end`)_
 
 ## Akzeptanzkriterien
 - [ ] Agent fasst den Plan korrekt zusammen

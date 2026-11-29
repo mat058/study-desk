@@ -1,6 +1,6 @@
 # 03 – Registrieren, Anmelden, Abmelden (AP 3)
 
-**Datum:** 2026-11-29 · **Phase:** Prototype · **Issue:** Issues zu US-01, US-02, US-03
+**Datum:** 2026-11-29 · **Phase:** Prototype · **Issue:** #16, #17, #18
 
 ## Ziel
 Eigenes Konto mit E-Mail und Passwort; alle Seiten der App nur angemeldet erreichbar; Daten gehören genau einem User.
@@ -29,11 +29,22 @@ Erkläre mir danach in einfachen Worten, wie eine Anmeldung abläuft (Schritt f�
 Führe vor dem Merge /security-check aus.
 ```
 
+## Modell und Werkzeuge
+- **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: _keine_
+- **Commands/Skills:** _nach der Ausführung eintragen (z. B. `/doku-check`, `/session-end`)_
+
 ## Akzeptanzkriterien
 - [ ] Alle AK von US-01, US-02, US-03 erfüllt (inkl. fremde ID → 404)
 - [ ] `/security-check` ohne offene kritische Punkte; Ausgabe als Screenshot → `docs/extensions/`
 - [ ] Ich kann den Ablauf der Anmeldung selbst erklären
 - [ ] Screenshots Login, Fehlermeldung, Registrieren → `docs/04-prototype/screenshots/`
+
+## Nach der Umsetzung
+1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen
+2. Selbst im Browser testen, die drei Verständnisfragen des Reviewers beantworten
+3. `/doku-check`, dann `/session-end`
+4. Committen, Pull Request, Merge, Netlify prüfen
 
 ## Ergebnis & eigene Anpassungen
 _nach der Ausführung ausfüllen_

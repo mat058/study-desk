@@ -26,10 +26,21 @@ Arbeitspaket 2 aus dem Implementierungsplan, Issue #37.
 Vergleiche das Ergebnis mit dem Mockup-Screenshot und nenne mir die Unterschiede.
 ```
 
+## Modell und Werkzeuge
+- **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: _keine_
+- **Commands/Skills:** _nach der Ausführung eintragen (z. B. `/doku-check`, `/session-end`)_
+
 ## Akzeptanzkriterien
 - [ ] Aktiver Menüpunkt stimmt auf jeder Seite (Mockup-Befund 2a)
 - [ ] Icons überall gleich, ohne Kachel (Befunde 2, 2b)
 - [ ] Screenshot → `docs/04-prototype/screenshots/JJJJ-MM-TT_sidebar.png`
+
+## Nach der Umsetzung
+1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen
+2. Selbst im Browser testen, die drei Verständnisfragen des Reviewers beantworten
+3. `/doku-check`, dann `/session-end`
+4. Committen, Pull Request, Merge, Netlify prüfen
 
 ## Ergebnis & eigene Anpassungen
 _nach der Ausführung ausfüllen_

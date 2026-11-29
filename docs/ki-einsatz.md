@@ -14,6 +14,62 @@ Leitfragen (aus Übung 11): Wie ist die Zusammenarbeit organisiert und warum? Wo
 | Ein Issue pro Schritt | Ich schreibe die Issues, der Agent arbeitet pro Issue auf einem Branch, ich prüfe den PR | Kleine, prüfbare Schritte statt eines grossen Wurfs | Board, Issues, PRs |
 | Wiederverwendbare Aufträge | Prompt-Rezepte und Commands | Gleiche Aufgaben laufen gleich ab und sind nachvollziehbar | [prompts/](prompts/), `.claude/commands/` |
 
+## 1a Welches Modell wofür – und warum
+
+Für die Bewertung zählt, dass die Wahl begründet ist. Jede Session steht mit Modell im [ai-log.md](ai-log.md); hier die Regeln dahinter (Entscheid D21, D28).
+
+| Aufgabe | Werkzeug / Modell | Warum dieses Modell |
+|---|---|---|
+| Planung, Analyse, Entscheide, Doku-Texte (Chat) | Claude Opus 5.5 | Viele Vorgaben gleichzeitig im Blick (Bewertungsraster, Übungen, Requirements); Fehler im Plan sind später teuer |
+| Mockup in Figma (24.11.) | Claude Fable 5.2 | _Grund ergänzt Matteo_ |
+| Vorbereitung der Implementierung (29.11., ab 14:32, Chat) | Claude Fable 5.2 | Bewusster Test: Ich wollte das stärkste Modell einmal in der normalen Chat-Umgebung ausprobieren (Planung und Doku, kein Code, kein Security-Thema). Für Claude Code gilt weiterhin die Modellregel D29 |
+| Plan pro Arbeitspaket (Claude Code, Plan-Modus) | Opus über `opusplan` | Architektur und Reihenfolge festlegen, bevor Code entsteht |
+| Umsetzung des freigegebenen Plans (Claude Code) | Sonnet über `opusplan` | Klar umrissene Aufgabe; schneller, schont das Kontingent |
+| Bug, den Sonnet nach zwei Versuchen nicht löst | Opus (`/model opus`), danach zurück | Diagnose braucht mehr Tiefe als Umsetzung |
+| Review vor dem Pull Request | Subagent `pr-reviewer` mit Opus | Unabhängige Prüfung durch ein anderes, stärkeres Modell als das umsetzende; nur Leserechte |
+| Sicherheitsprüfung vor dem Merge von Login | `/security-check` im Plan-Modus (Opus) | Sicherheitsfehler sind die teuersten Fehler |
+
+### Modellregel für Claude Code (von Matteo festgelegt am 29.11.2026, D29)
+
+| Modell | Wofür | Warum |
+|---|---|---|
+| **Haiku 5.5** | Einfache Syntax-Fragen, Regex, Boilerplate; in eigenen Apps und Agents für schnelle Aufgaben, die oft laufen (z. B. Tickets vorsortieren) | Schnell und günstig, reicht für Aufgaben ohne Zusammenhänge |
+| **Sonnet 5.5** | Normales Coding und neue Features; klar abgegrenzte Bugs in einer oder wenigen Dateien; Unit-Tests schreiben, laufen lassen und fixen; Terminal-Arbeit (Builds, Skripte, Fehler aus der Konsole); Code erklären, kleinere Refactorings | Standard für die Umsetzung: gutes Verhältnis von Qualität, Tempo und Kontingent |
+| **Opus 5.5** | Bugs über mehrere Dateien oder Module; Architektur, Projektstruktur, unklare Anforderungen; Security-Review des eigenen Codes; wichtige Code-Reviews, bei denen ein übersehener Bug teuer wäre; Teststrategie, Concurrency, komplexe Integrationstests; grössere Refactorings | Mehr Tiefe, wo Zusammenhänge zählen und Fehler teuer sind |
+| **Fable 5.2** | Die härtesten Bugs, bei denen Opus auch mit hohem Effort scheitert; lange, autonome Agent-Läufe (z. B. grosses Refactoring oder Migration über das ganze Repo). **Nicht für Security**, weil seine Schutzmechanismen solche Anfragen oft blockieren oder an ein schwächeres Modell weiterleiten | Stärkstes Modell, aber teuer; nur wenn Opus nicht reicht |
+
+**Faustregeln**
+- Mit Sonnet starten und zu Opus wechseln, wenn Sonnet hängt.
+- Wenn Sonnet auf maximalen Effort gestellt werden müsste, lieber gleich Opus – das ist oft günstiger.
+- `opusplan` in Claude Code: Opus plant, Sonnet schreibt den Code (Standard im Projekt, `.claude/settings.json`).
+
+**So wird die Regel im Projekt angewendet**
+
+| Situation im Projekt | Modell | Wie |
+|---|---|---|
+| Plan pro Arbeitspaket | Opus | Plan-Modus mit `opusplan` |
+| Umsetzung des freigegebenen Plans, Tests, Builds | Sonnet | `opusplan` schaltet automatisch um |
+| Bug bleibt in einer Datei | Sonnet | weiterarbeiten |
+| Sonnet hängt oder Bug zieht sich über mehrere Dateien | Opus | `/model opus`, danach zurück auf `opusplan` |
+| Review vor dem Pull Request | Opus | Subagent `pr-reviewer` |
+| Security-Check vor dem Merge von Login | Opus | `/security-check` im Plan-Modus, nie Fable |
+| Opus scheitert auch mit hohem Effort | Fable | `/model fable`, Ausnahme, mit Grund notieren |
+| Kurze Syntax- oder Regex-Frage | Haiku | `/model haiku` |
+
+Jeder Wechsel weg von `opusplan` wird mit Grund im Prompt-Rezept des Arbeitspakets und in Abschnitt 5 notiert.
+
+**Skills, Commands, Hooks – wann und warum**
+
+| Werkzeug | Wann | Warum |
+|---|---|---|
+| `/doku-check` | nach jedem Arbeitspaket | Stand gegen das Bewertungsraster prüfen, nichts vergessen |
+| `/erweiterung` | sobald eine Erweiterung fertig ist | Kap. 4 verlangt ein festes Schema, sonst keine Punkte |
+| `/session-end` | am Ende jeder Session | KI-Log, Screenshots, Entscheide, Commit-Nachricht |
+| `/security-check` | vor dem Merge von Login/Auth | Checkliste für SvelteKit + MongoDB |
+| Hook `schutz-env.sh` | automatisch vor jedem Zugriff | `.env` technisch sperren statt nur darum bitten |
+| Hook `format-und-test.sh` | automatisch nach jeder Änderung | einheitliches Format, Fehler sofort sichtbar |
+| Prompt-Rezepte | Start jedes Arbeitspakets | gleicher Aufbau, Auftrag bleibt nachvollziehbar |
+
 ## 2 Wo KI, wo bewusst nicht
 
 | Phase | KI | Selbst |
@@ -65,7 +121,7 @@ Leitfragen (aus Übung 11): Wie ist die Zusammenarbeit organisiert und warum? Wo
 
 ## 5 Implementierung (wird laufend ergänzt)
 
-| Datum | Arbeitspaket / Issue | Modell | Was der Agent gemacht hat | Wie geprüft | Was ich geändert oder abgelehnt habe | Beleg (PR, Commit) |
+| Datum | Arbeitspaket / Issue | Modell (Plan / Umsetzung / Review) und warum | Was der Agent gemacht hat | Wie geprüft | Was ich geändert oder abgelehnt habe | Beleg (PR, Commit) |
 |---|---|---|---|---|---|---|
 | | | | | | | |
 

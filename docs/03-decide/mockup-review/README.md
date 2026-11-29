@@ -70,11 +70,11 @@ Am 29.11. habe ich entschieden, die verbleibenden Mockup-Punkte nicht mehr in Fi
 | Aktiver Menüpunkt pro Seite (2a) | Sidebar-Komponente, aktiver Eintrag aus der aktuellen Route (#37) |
 | Icons überall einheitlich, auch hinter Modals (2b) | eine Sidebar-Komponente für alle Seiten (#37) |
 | Hintergrund-Kachel hinter den Icons | Icons ohne Hintergrund im Code (#37) |
-| Verlinkung M02 → M19 und «+ Modul hinzufügen» → M09 | nach dem Registrieren Weiterleitung aufs Dashboard mit Leer-Zustand, Karte führt zum Modul-Formular (Login, #36) |
-| Anzahl «7 von 12 Einträgen» (4) | Abgaben-Liste, Anzahl aus gefilterten Daten |
-| Badge «Überfällig» (5) | Abgaben-Liste, Vergleich Deadline mit heute |
-| Erfolgsmeldung nach dem Speichern (6) | wiederverwendbare Toast-Komponente für alle Formulare |
-| Ausgefüllte Werte nicht grau (7) | Formular-Styles |
+| Verlinkung M02 → M19 und «+ Modul hinzufügen» → M09 | nach dem Registrieren Weiterleitung aufs Dashboard mit Leer-Zustand, Karte führt zum Modul-Formular (#16) |
+| Anzahl «7 von 12 Einträgen» (4) | Abgaben-Liste, Anzahl aus gefilterten Daten (#29) |
+| Badge «Überfällig» (5) | Abgaben-Liste, Vergleich Deadline mit heute (#31) |
+| Erfolgsmeldung nach dem Speichern (6) | wiederverwendbare Toast-Komponente für alle Formulare (#48, #22) |
+| Ausgefüllte Werte nicht grau (7) | Formular-Styles (#22) |
 
 ## Gesamtexport nach der Prüfung
 

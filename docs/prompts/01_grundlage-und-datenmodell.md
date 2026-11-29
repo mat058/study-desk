@@ -29,11 +29,22 @@ Am Schluss: npm run lint, npm test, npm run build ausführen und mir sagen, was 
 Kein git push.
 ```
 
+## Modell und Werkzeuge
+- **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: _keine_
+- **Commands/Skills:** _nach der Ausführung eintragen (z. B. `/doku-check`, `/session-end`)_
+
 ## Akzeptanzkriterien
 - [ ] `npm test`, `npm run lint`, `npm run build` laufen ohne Fehler
 - [ ] Alle DB-Funktionen filtern nach `userId`
 - [ ] Ich kann jede Funktion in `db.js` in einem Satz erklären
 - [ ] README 3.4.2 (Daten & Schnittstellen) und `docs/ki-einsatz.md` Abschnitt 5 nachgeführt
+
+## Nach der Umsetzung
+1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen
+2. Selbst im Browser testen, die drei Verständnisfragen des Reviewers beantworten
+3. `/doku-check`, dann `/session-end`
+4. Committen, Pull Request, Merge, Netlify prüfen
 
 ## Ergebnis & eigene Anpassungen
 _nach der Ausführung ausfüllen_

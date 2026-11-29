@@ -23,7 +23,8 @@ Projektinformationen und Regeln für KI-Agenten (Coding-Agents).
 8. Nach jedem Schritt Doku nachführen: README, `docs/ai-log.md`, `docs/ki-einsatz.md`, Screenshots nach `docs/SCREENSHOTS.md`.
 
 ## Arbeitsweise mit dem Agent
-- Modell: `opusplan` (planen mit Opus im Plan-Modus, umsetzen mit Sonnet), siehe `.claude/settings.json`.
+- Modell: `opusplan` (planen mit Opus im Plan-Modus, umsetzen mit Sonnet), siehe `.claude/settings.json`. Modellregel nach Aufgabentyp (Haiku, Sonnet, Opus, Fable): [docs/ki-einsatz.md](docs/ki-einsatz.md) Abschnitt 1a, Entscheid D29.
 - Grössere Schritte zuerst im Plan-Modus besprechen; Matteo gibt den Plan frei.
+- Hooks: `.env` gesperrt, Prettier und Tests nach jeder Änderung (`.claude/hooks/`). Vor jedem Pull Request: Subagent `pr-reviewer` (`.claude/agents/`).
 - Commands: `/doku-check`, `/erweiterung`, `/session-end`, `/security-check` (in `.claude/commands/`).
 - Prompt-Rezepte: [docs/prompts/](docs/prompts/).
