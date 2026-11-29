@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { scryptSync } from 'node:crypto';
 import {
 	ATTRAPPEN_HASH,
 	hashePasswort,
@@ -35,25 +36,53 @@ describe('Passwort', () => {
 		expect(await pruefePasswort('geheim-123', b)).toBe(true);
 	});
 
-	it('hat das Format «salt:hash» in hex', async () => {
+	it('speichert die Parameter mit: «scrypt$17$8$1$salt$hash» (OWASP-Minimum)', async () => {
 		const gespeichert = await hashePasswort('geheim-123');
-		expect(gespeichert).toMatch(/^[0-9a-f]{32}:[0-9a-f]{128}$/);
+		expect(gespeichert).toMatch(/^scrypt\$17\$8\$1\$[0-9a-f]{32}\$[0-9a-f]{128}$/);
+	});
+
+	it('prüft auch einen Hash mit anderen (älteren) Parametern, weil sie im Hash stehen', async () => {
+		// Von Hand gebauter Hash mit N = 2^14, wie er vor einer Erhöhung der Kosten entstanden wäre
+		const salt = Buffer.alloc(16, 7);
+		const hash = scryptSync('geheim-123', salt, 64, { N: 2 ** 14, r: 8, p: 1 });
+		const alt = ['scrypt', 14, 8, 1, salt.toString('hex'), hash.toString('hex')].join('$');
+		expect(await pruefePasswort('geheim-123', alt)).toBe(true);
+		expect(await pruefePasswort('geheim-124', alt)).toBe(false);
+	});
+
+	it('lehnt Parameter ausserhalb der Grenzen ab, ohne zu rechnen', async () => {
+		const salt = '00'.repeat(16);
+		const hash = '00'.repeat(64);
+		for (const [logN, r, p] of [
+			[30, 8, 1], // riesiges N würde den Server lahmlegen
+			[10, 8, 1], // zu schwach
+			[17, 64, 1],
+			[17, 8, 99],
+			['x', 8, 1]
+		]) {
+			const gespeichert = ['scrypt', logN, r, p, salt, hash].join('$');
+			expect(await pruefePasswort('x', gespeichert), gespeichert).toBe(false);
+		}
 	});
 
 	it('stürzt bei kaputtem gespeichertem Wert nicht ab, sondern gibt false', async () => {
 		expect(await pruefePasswort('x', '')).toBe(false);
-		expect(await pruefePasswort('x', 'kein-doppelpunkt')).toBe(false);
-		expect(await pruefePasswort('x', 'zz:zz')).toBe(false);
-		expect(await pruefePasswort('x', 'aa:bb:cc')).toBe(false);
+		expect(await pruefePasswort('x', 'kein-format')).toBe(false);
+		// altes Format ohne Parameter (vor D34) gilt nicht mehr
+		expect(await pruefePasswort('x', `${'00'.repeat(16)}:${'00'.repeat(64)}`)).toBe(false);
+		expect(await pruefePasswort('x', 'scrypt$17$8$1$zz$zz')).toBe(false);
+		expect(await pruefePasswort('x', 'bcrypt$17$8$1$aa$bb')).toBe(false);
 		expect(await pruefePasswort('x', null)).toBe(false);
-		expect(await pruefePasswort(undefined, 'aa:bb')).toBe(false);
+		expect(await pruefePasswort(undefined, 'scrypt$17$8$1$aa$bb')).toBe(false);
 	});
 });
 
 describe('Attrappen-Hash', () => {
 	it('hat das Format eines echten Hashes (sonst fiele der Zeitschutz beim Login weg)', async () => {
 		const echt = await hashePasswort('x');
-		expect(ATTRAPPEN_HASH).toMatch(/^[0-9a-f]{32}:[0-9a-f]{128}$/);
+		// Gleiches Format UND gleiche Parameter wie ein echter Hash: gleich viel Rechenzeit
+		expect(ATTRAPPEN_HASH).toMatch(/^scrypt\$17\$8\$1\$[0-9a-f]{32}\$[0-9a-f]{128}$/);
+		expect(ATTRAPPEN_HASH.split('$').slice(0, 4)).toEqual(echt.split('$').slice(0, 4));
 		expect(ATTRAPPEN_HASH.length).toBe(echt.length);
 	});
 

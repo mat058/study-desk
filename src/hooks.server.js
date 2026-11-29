@@ -24,5 +24,19 @@ export async function handle({ event, resolve }) {
 		event.setHeaders({ 'cache-control': 'private, no-store' });
 	}
 
-	return resolve(event);
+	const response = await resolve(event);
+	setzeSicherheitsHeader(response.headers);
+	return response;
+}
+
+// Header für jede Antwort (Ergebnis /security-check, D34):
+//  - X-Frame-Options DENY: Keine fremde Seite darf StudyDesk in einen Frame laden.
+//    Schützt vor Clickjacking (unsichtbarer Login über einer fremden Seite, der Klicks abfängt).
+//  - X-Content-Type-Options nosniff: Der Browser rät den Dateityp nicht selbst
+//    (sonst könnte er z. B. Text als Skript ausführen).
+//  - Referrer-Policy: Fremde Seiten sehen bei einem Link-Klick nur die Domain, nicht den ganzen Pfad.
+function setzeSicherheitsHeader(headers) {
+	headers.set('X-Frame-Options', 'DENY');
+	headers.set('X-Content-Type-Options', 'nosniff');
+	headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 }
