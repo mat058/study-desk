@@ -62,8 +62,8 @@ Bei **jeder** Antwort **ganz oben** einen kurzen Block «⚡ JETZT WICHTIG» aus
 - Keine fremden Bilder/Code ohne Quellen- und Lizenzangabe.
 
 ## Current status / next steps
-- Stand 2026-11-29: **AP 0 + 1 fertig** auf Branch `feat/datenmodell-crud` (2 Commits, nicht gepusht, PR offen; schliesst #36, #46, #50). `app.css` mit Tokens + Inter, `db.js` mit CRUD für Module/Abgaben (D31), `validierung.js`, `datum.js` (Europe/Zurich), Vitest mit 64 Tests, Review durch `pr-reviewer` eingearbeitet.
-- Offen zu AP 1: `db.js` gegen Atlas von Hand prüfen (Agent darf `.env` nicht lesen), Screenshot `npm test`, Fehler-/Erfolgsfarben mit Figma abgleichen; danach `/doku-check`, Push und PR (Matteo).
+- Stand 2026-11-29: **AP 0 + 1 fertig** auf Branch `feat/datenmodell-crud` (gepusht, Pull Request offen; schliesst #36 und #46, #50 bleibt offen). `app.css` mit Tokens + Inter, `db.js` mit CRUD für Module/Abgaben (D31), `validierung.js`, `datum.js` (Europe/Zurich), Vitest mit 69 Tests, Review durch `pr-reviewer` eingearbeitet, Semester-Sortierung korrigiert (`semester.js`).
+- Offen zu AP 1: `db.js` gegen Atlas von Hand prüfen (Agent darf `.env` nicht lesen), Screenshot `npm test`, Fehler-/Erfolgsfarben mit Figma abgleichen; danach `/doku-check`, PR im Browser prüfen und mergen (Matteo).
 - Nächstes: AP 2 Sidebar (#37) → AP 3 Login → AP 4 Toast (Flash-Cookie) → AP 5 Module + Seed → AP 6 Abgaben → AP 7 Dashboard. Plan: `docs/04-prototype/implementierungsplan.md`, Rezepte `docs/prompts/`, Regeln D30/D31.
 - Mockup-Befunde für den Code: aktiver Menüpunkt aus der Route, Icons ohne Kachel, Leer-Zustand (M19), «X von Y Einträgen», Badge «Überfällig», Erfolgs-Toast, ausgefüllte Werte nicht grau; Idee #52 (Kürzel pro Semester eindeutig).
 - Hooks (`.claude/hooks/`): `.env` ist gesperrt; nach jeder Änderung laufen Prettier und (bei `src/lib`) die Tests. Vor jedem Pull Request: Subagent `pr-reviewer` (D28).

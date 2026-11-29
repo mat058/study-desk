@@ -38,14 +38,14 @@ Kein git push.
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: Die Session lief auf Sonnet 5.5 statt `opusplan`; Plan und Umsetzung machte damit dasselbe Modell (kein Opus-Plan). Review lief wie vorgesehen mit Opus (`pr-reviewer`).
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: Plan und Umsetzung liefen mit Sonnet 5.5, weil die Einstellung `opusplan` in der Desktop-App nicht gegriffen hat (kein Opus-Plan). Review wie vorgesehen mit Opus (`pr-reviewer`). Semester-Fix, Doku-Abschluss und Pull Request danach mit Opus 5.5 (`/model opus` durch Matteo).
 - **Commands/Skills:** Subagent `pr-reviewer`; `/doku-check` und `/session-end` noch offen
 
 ## Akzeptanzkriterien
-- [ ] `npm test`, `npm run lint`, `npm run build` laufen ohne Fehler
-- [ ] Alle DB-Funktionen filtern nach `userId`
+- [x] `npm test`, `npm run lint`, `npm run build` laufen ohne Fehler (Lint: nur die bestehenden Markdown-Warnungen, siehe #47; `src/` sauber)
+- [x] Alle DB-Funktionen filtern nach `userId`
 - [ ] Ich kann jede Funktion in `db.js` in einem Satz erklären
-- [ ] README 3.4.2 (Daten & Schnittstellen) und `docs/ki-einsatz.md` Abschnitt 5 nachgeführt
+- [x] README 3.4.2 (Daten & Schnittstellen) und `docs/ki-einsatz.md` Abschnitt 5 nachgeführt
 
 ## Nach der Umsetzung
 1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen
@@ -55,7 +55,8 @@ Kein git push.
 
 ## Ergebnis & eigene Anpassungen
 Ausgeführt am 29.11.2026 auf Branch `feat/datenmodell-crud`. Der eingesetzte Prompt war gegenüber dem Rezept erweitert (Inter als woff2, Lizenz in `sources.md`, Anzahl gelöschter Abgaben, `countDeadlinesOfModule`, Fall «23:59 / 22:00 in Zürich»).
-- `npm test`: 64 Tests grün (`datum`, `validierung`, `db` mit Fake-Datenbank); Build und Dev-Server laufen; `npm run lint` meldet nur die 38 bereits bestehenden Markdown-Warnungen (auch auf `main`), `src/` ist sauber.
+- `npm test`: 69 Tests grün (`datum`, `validierung`, `semester`, `db` mit Fake-Datenbank); Build und Dev-Server laufen; `npm run lint` meldet nur die 38 bereits bestehenden Markdown-Warnungen (auch auf `main`), `src/` ist sauber.
 - Zusätzlich zum Auftrag: `validierung.js` gibt `werte` zurück, Abgaben prüfen das Modul des Users, `db.js` bricht ohne `userId` ab (D31).
 - **Review (`pr-reviewer`, Opus):** «bereit für PR nach einer kleinen Korrektur». Gefunden: Grossgeschriebene IDs wurden von `alsObjectId` akzeptiert (Flag `i`), `moduleId` aber als Kleinbuchstaben-Text verglichen → beim Modul-Löschen wären Abgaben ohne Modul zurückgeblieben (auslösbar über eine angepasste URL). Behoben: nur Kleinbuchstaben gelten, Test dafür ergänzt (rot, dann grün). Zusätzlich übernommen: Lesbarkeit in `db.js` (`const sammlung = await …`), Kommentare zu Promise, fehlendem `connect()`, `en-CA`/`formatToParts` und dem Fake-Test, leeres `$set` bei `updateModule`, `STANDARD_ZEIT` und `#lib`-Imports. Bewusst nicht geändert: Kürzel bleibt Pflichtfeld (Mockup M09 markiert es mit *; US-04 nennt es nicht), `ObjectId.isValid()` bleibt (Vorgabe D30).
+- **Nachbesserung nach Hinweis von Matteo:** `getModules` sortierte das Semester als Text (HS26 vor FS27). Neu rechnet `src/lib/semester.js` jedes Semester in eine Zahl um (FS26 = 2026, HS26 = 2026.5); `getModules` sortiert damit neuestes Semester zuerst, dann nach Name. Tests zuerst rot, dann grün (Commit de838da).
 - Offen: `db.js` einmal gegen Atlas von Hand prüfen (`DB_NAME` in `.env` setzen oder weglassen), Screenshot `npm test`, Figma-Werte der Tokens (Rot/Grün) mit Seite «0 Komponenten» abgleichen.

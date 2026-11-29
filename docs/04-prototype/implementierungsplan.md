@@ -140,7 +140,7 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** AP 0+1 umgesetzt auf Branch `feat/datenmodell-crud` (29.11.), Review erledigt, Commit offen · als Nächstes: AP 2
+**Stand:** AP 0+1 umgesetzt, reviewt und als Pull Request offen (Branch `feat/datenmodell-crud`, 29.11.) · als Nächstes: AP 2
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
