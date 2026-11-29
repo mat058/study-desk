@@ -12,24 +12,28 @@
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
 
 <div class="app">
-	<Sidebar />
+	<!-- Die Spalte gehört dem Layout (Position, Höhe), das Aussehen der Sidebar ihrer Komponente -->
+	<div class="sidebar-spalte">
+		<Sidebar />
+	</div>
 	<main id="inhalt" tabindex="-1">
 		{@render children()}
 	</main>
 </div>
 
 <style>
+	/* dvh statt vh: rechnet auf dem Handy mit der ein- und ausfahrenden Adressleiste */
 	.app {
 		display: grid;
 		grid-template-columns: var(--sidebar-breite) 1fr;
-		min-height: 100vh;
+		min-height: 100dvh;
 	}
 
 	/* Sidebar bleibt beim Scrollen stehen */
-	.app > :global(.sidebar) {
+	.sidebar-spalte {
 		position: sticky;
 		top: 0;
-		height: 100vh;
+		height: 100dvh;
 	}
 
 	main {
@@ -44,7 +48,7 @@
 			grid-template-rows: auto 1fr;
 		}
 
-		.app > :global(.sidebar) {
+		.sidebar-spalte {
 			z-index: 5;
 			height: auto;
 		}

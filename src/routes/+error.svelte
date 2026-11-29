@@ -20,7 +20,8 @@
 			<p>Diese Seite gibt es nicht oder sie gehört nicht zu deinem Konto.</p>
 		{:else}
 			<h1>Etwas ist schiefgelaufen</h1>
-			<p>Versuche es bitte noch einmal. Meldung: {page.error?.message}</p>
+			<!-- Feste Meldung: page.error.message ist in Produktion nur «Internal Error» (englisch, ohne Nutzen) -->
+			<p>Bitte lade die Seite neu oder versuche es später noch einmal.</p>
 		{/if}
 		<a class="button" href="/">Zum Dashboard</a>
 	</div>
@@ -60,7 +61,7 @@
 		padding: var(--abstand-2) var(--abstand-4);
 		border-radius: var(--radius-klein);
 		background: var(--farbe-akzent);
-		color: var(--farbe-karte);
+		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
 		text-decoration: none;
 	}

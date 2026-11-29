@@ -85,6 +85,7 @@
 		flex-direction: column;
 		gap: var(--abstand-6);
 		height: 100%;
+		overflow-y: auto; /* in niedrigen Fenstern scrollen statt den User-Block abzuschneiden */
 		padding: var(--abstand-6) var(--abstand-4);
 		background: var(--farbe-sidebar);
 		color: var(--farbe-sidebar-text);
