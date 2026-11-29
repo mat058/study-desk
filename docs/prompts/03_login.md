@@ -32,12 +32,12 @@ Führe vor dem Merge /security-check aus.
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: _keine_
-- **Commands/Skills:** _nach der Ausführung eintragen (z. B. `/doku-check`, `/session-end`)_
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: `/security-check` lief mit Opus 5.5, aber ohne Plan-Modus (nur berichtet, nichts geändert); die Korrekturen danach (scrypt, Header) und die Doku ebenfalls mit Opus 5.5, weil Matteo nach dem Check auf Opus blieb (Security-Arbeit, D29).
+- **Commands/Skills:** `/security-check`, Subagent `pr-reviewer`, Browser-Pane der Desktop-App, `gh` (Issue #55, Kommentar #16, PR)
 
 ## Akzeptanzkriterien
-- [ ] Alle AK von US-01, US-02, US-03 erfüllt (inkl. fremde ID → 404)
-- [ ] `/security-check` ohne offene kritische Punkte; Ausgabe als Screenshot → `docs/extensions/`
+- [x] Alle AK von US-01, US-02, US-03 erfüllt – fremde ID → 404 erst mit AP 5/6 im Browser prüfbar (in `db.test.js` abgedeckt); Leer-Zustand M19 aus #16 vollständig in AP 7
+- [x] `/security-check` ohne offene kritische Punkte; Ausgabe als Screenshot → `docs/extensions/2026-11-29_security-check.png`
 - [ ] Ich kann den Ablauf der Anmeldung selbst erklären
 - [ ] Screenshots Login, Fehlermeldung, Registrieren → `docs/04-prototype/screenshots/`
 
@@ -48,4 +48,8 @@ Führe vor dem Merge /security-check aus.
 4. Committen, Pull Request, Merge, Netlify prüfen
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung ausfüllen_
+- **Umgesetzt (29.11., Branch `feat/login`):** `auth.js`, `session.js`, `hooks.server.js`, Users und Sessions in `db.js`, Validierung, `/login`, `/registrieren`, `/abmelden`, 404 mit Sidebar, Begrüssung auf dem Dashboard; 133 Tests.
+- **Eigene Entscheide:** Session-ID nur als Hash in der DB; scrypt nach OWASP-Minimum (N = 2^17, r = 8, p = 1) statt des schwächeren Vorschlags, Parameter im Hash; Rate-Limit als eigenes Issue (#55); Leer-Zustand M19 erst in AP 7, darum `refs #16` statt `closes`. Alles in D34.
+- **Review `pr-reviewer`:** «bereit nach Klärung». Übernommen: Tests für `session.js`, Attrappen-Hash in `auth.js` mit Test, Projektion statt Destructuring, Formulare ohne `use:enhance`, Kommentare im Hook. Verständnisfragen: (1) Warum genügt SHA-256 für die Session-ID, während das Passwort scrypt braucht? (2) Warum rechnet der Login bei unbekannter E-Mail gegen einen Attrappen-Hash? (3) Warum steht die Login-Pflicht im Hook und nicht nur im Layout?
+- **`/security-check`:** kein 🔴. Behoben: scrypt-Kosten, Security-Header, `.gitignore`-Ausnahme. Offen: Rate-Limit (#55).
+- **Offen vor dem Merge:** Quelle und Lizenz des Herbstwald-Fotos in `docs/sources.md`; Screenshots AP 3; Test-User in Atlas löschen.
