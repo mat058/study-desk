@@ -120,4 +120,25 @@
 - Statuswechsel («Weiter →», Dropdown in der Liste) verändert die Karten nicht.
 - Nur das Modul «Prototyping» hat einen Modul-Space, die anderen Modulkarten führen zur Modulübersicht.
 
+# 6 Eigener Anteil und Prüfung (ergänzt am 29.11.2026, nach der Abgabe)
+
+_Dieser Abschnitt wurde nach der Moodle-Abgabe im Repository ergänzt. Das abgegebene PDF bleibt unverändert._
+
+**Was von mir stammt**
+
+| Bereich | Mein Beitrag |
+|---|---|
+| Skizzen | 11 iPad-Skizzen selbst gezeichnet (Login, Dashboard, Abgaben Liste und Kanban, Module, Modul-Space, Formulare, Kalender, Archiv) |
+| Varianten | Navigation A (Sidebar) und Abgaben als Liste + Kanban gewählt; Vereinfachungen (.ics, Button statt Drag & Drop, Import im Modul) und Desktop-first bestätigt (D16–D19) |
+| Vorgehen | Entschieden, das Mockup mit Claude über die Figma-Schnittstelle umsetzen zu lassen und das offen zu deklarieren (D20) |
+| Noten-Overlay (M15) | Eigene Idee: Leistungsnachweise in einem Popup hinzufügen/löschen und eine Wunschnote wählen, aus der die nötige Note berechnet wird – statt eines festen Hinweises zur 4.0 |
+| Login / Registrieren | Vorgabe: Karte in der Mitte, ohne Randberührung, Naturbild im Hintergrund; Herbstwald-Foto selbst ausgewählt und in Figma eingesetzt |
+| Farben | Vorgabe: Sidebar in einem zum Foto passenden Grün, alle Buttons im selben Grün |
+| Korrekturen | Schiefe Tabellenspalten bemängelt, bis sie ausgerichtet waren; Satz zu Beispieldaten aus der KI-Deklaration entfernt |
+| Test | Prototyp im Browser durchgespielt, Figma-Link freigegeben, alle Frames exportiert |
+
+**Was Claude gemacht hat:** Aufbau der Screens und Komponenten in Figma nach diesen Vorgaben, Verlinkung im Prototype-Modus, Flowcharts, Formulierung dieses Dokuments.
+
+**Prüfung nach Absprache mit Max Meisterhans:** Das Vorgehen ist **mit Max Meisterhans abgesprochen (E-Mail vom 25.11.2026)**: Das KI-Mockup ist in Ordnung, wenn ich es echt prüfe und Prüfung und Anpassungen sauber dokumentiere. Am 29.11. habe ich jeden Screen mit meinen Skizzen und den Entscheiden verglichen und selbst in Figma angepasst (Login-Fehlermeldung, kompaktere Login- und Registrierungskarte, Sidebar-Icons, neuer Screen M19 «Leerer Start»). Weitere Befunde fliessen in die Implementierung ein. Prüfprotokoll mit Vorher/Nachher: [mockup-review/README.md](mockup-review/README.md)
+
 <p class="foot">KI-Deklaration: Ideen, iPad-Skizzen, Variantenwahl und Designentscheide stammen von mir. Die Umsetzung in Figma (Wireframes, Mockup, Verlinkung) sowie die Formulierung dieses Dokuments und die Flowcharts entstanden mit Unterstützung von Claude (Anthropic) über die Figma-Schnittstelle und wurden von mir geprüft. Figma Make wurde nicht verwendet.</p>

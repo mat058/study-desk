@@ -10,6 +10,8 @@
 ## Checkliste (wird laufend abgehakt)
 - [x] Skizzen-Varianten (Original + verbessert) → 3.2 (19.11.: iPad-PDF + 14 Wireframes)
 - [x] Figma-Mockup, alle Screens → 3.3 (24.11.: 14 Screens + 4 Overlays in `docs/03-decide/mockup/`; Verbindungen zwischen den Screens als Screen-Flow in `docs/03-decide/workflows/wf-0-screenflow.png`)
+- [x] Mockup-Prüfung Vorher/Nachher → 3.3 (29.11.: `docs/03-decide/mockup-review/`, nach Absprache mit Max Meisterhans)
+- [x] Neuer Gesamtexport des Mockups nach der Prüfung (29.11., 19 Screens) → `docs/03-decide/mockup-2026-11-29/` (alter Export in `mockup/` bleibt)
 - [x] User Journey Map → 3.3 (aus Übung 9 verlinkt; Workflows als Flowcharts in `docs/03-decide/workflows/`)
 - [ ] Alle Hauptscreens der fertigen App → 3.4.1
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
