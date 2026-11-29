@@ -1,0 +1,93 @@
+/* Design-Tokens und Grundstile für StudyDesk (Entscheid D24: eigenes CSS, kein Framework).
+   Die Werte stammen aus dem Mockup (docs/03-decide/mockup-2026-11-29/).
+   Komponenten verwenden diese Variablen und tragen keine eigenen Farben ein. */
+
+/* Schrift Inter (SIL OFL 1.1), eine Variable-Font-Datei für alle Schriftschnitte */
+@font-face {
+	font-family: 'Inter';
+	src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+:root {
+	/* Farben */
+	--farbe-sidebar: #1c3a32;
+	--farbe-akzent: #2f7d6d;
+	--farbe-akzent-dunkel: #256558; /* Hover-Zustand von Primär-Buttons */
+	--farbe-icon: #9fd3c7;
+	--farbe-flaeche: #f4f4f5;
+	--farbe-karte: #ffffff;
+	--farbe-text: #18181b;
+	--farbe-text-gedaempft: #52525b;
+	--farbe-rand: #d4d4d8;
+	--farbe-fehler: #b91c1c;
+	--farbe-fehler-bg: #fee2e2;
+	--farbe-erfolg: #166534;
+	--farbe-erfolg-bg: #dcfce7;
+
+	/* Schrift */
+	--schrift: 'Inter', system-ui, sans-serif;
+
+	/* Radius und Abstände (Raster 4 px) */
+	--radius-klein: 6px;
+	--radius-gross: 8px;
+	--abstand-1: 4px;
+	--abstand-2: 8px;
+	--abstand-3: 12px;
+	--abstand-4: 16px;
+	--abstand-6: 24px;
+	--abstand-8: 32px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: var(--schrift);
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--farbe-text);
+	background: var(--farbe-flaeche);
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	line-height: 1.25;
+}
+
+h1 {
+	font-size: 24px;
+}
+
+h2 {
+	font-size: 18px;
+}
+
+p {
+	margin: 0;
+}
+
+a {
+	color: var(--farbe-akzent);
+}
+
+/* Sichtbarer Fokus für die Tastaturbedienung */
+:focus-visible {
+	outline: 2px solid var(--farbe-akzent);
+	outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
