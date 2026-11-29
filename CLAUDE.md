@@ -29,7 +29,7 @@ Board: https://github.com/users/mat058/projects/2
 
 ## Git
 - Conventional Commits auf Deutsch: `feat: …`, `fix: …`, `docs: …`, `refactor: …`, `chore: …`; Issue referenzieren (`#12`).
-- Kleine Commits, ein Thema pro Commit. Matteo committet selbst: Claude sagt nach jedem abgeschlossenen Schritt, ob jetzt committet werden soll, und schlägt die Nachricht vor. Features auf Branch `feat/<name>`, Merge via Pull Request.
+- Kleine Commits, ein Thema pro Commit. Claude Code committet und pusht den Feature-Branch selbst und erstellt den PR (D31); Matteo prüft und merged. Features auf Branch `feat/<name>`, Merge via Pull Request.
 
 ## Doku-Regeln (WICHTIG – immer einhalten)
 **Die gesamte Dokumentation ist Aufgabe von Claude:** README (alle Kapitel), `docs/` (ai-log, decisions, sources, SCREENSHOTS-Checkliste, Phasen-Artefakte) nach jedem Schritt selbst nachführen – nicht nur vorschlagen. Matteo liefert Inhalte/Entscheide und prüft; Claude meldet oben kurz, was angepasst wurde.
@@ -58,15 +58,14 @@ Bei **jeder** Antwort **ganz oben** einen kurzen Block «⚡ JETZT WICHTIG» aus
 
 ## Grenzen für den Agenten
 - Keine Secrets lesen/ausgeben, `.env` nie committen.
-- Keine `git push` / Deploys ohne Bestätigung von Matteo.
+- Git (D31): Claude Code committet nach jedem fertigen, geprüften Schritt selbst (Conventional Commits auf Deutsch, Issue-Referenz), pusht den `feat/`-Branch selbst und erstellt den Pull Request mit `gh pr create` (Beschreibung: was, warum, Akzeptanzkriterien, Modell). **Nie direkt auf `main` pushen, nie selbst mergen:** Der Merge auf `main` löst den Netlify-Deploy aus und bleibt bei Matteo. Kein `--force`.
 - Keine fremden Bilder/Code ohne Quellen- und Lizenzangabe.
 
 ## Current status / next steps
-- Stand 2026-11-29: Understand/Define, Sketch und Decide abgeschlossen. Mockup geprüft und selbst angepasst (Absprache mit Max Meisterhans, `docs/03-decide/mockup-review/README.md`, D22/D23); aktueller Export in `docs/03-decide/mockup-2026-11-29/` (19 Screens, inkl. M19 Leerer Start).
-- **Implementierung startet (Übung 11).** Plan mit Routen, Komponenten, Datenmodell und Arbeitspaketen: `docs/04-prototype/implementierungsplan.md` (D24–D26). Prompt-Rezepte: `docs/prompts/00`–`03`.
-- Code: erst Grundgerüst (`db.js` ohne CRUD, Platzhalter-Startseite, Layout mit Bootstrap-Resten); keine Tests.
-- Reihenfolge: AP 0 Grundlage → AP 1 Datenmodell/CRUD + Vitest (#36, #46) → AP 2 Sidebar (#37) → AP 3 Login → AP 4 Toast (Flash-Cookie) → AP 5 Module + Seed → AP 6 Abgaben → AP 7 Dashboard. Technische Regeln aus der Plan-Prüfung: D30 und Plan Abschnitt 6.
-- Befunde aus der Mockup-Prüfung, die im Code umzusetzen sind: aktiver Menüpunkt aus der Route, Icons ohne Kachel, Leer-Zustand (M19), «X von Y Einträgen», Badge «Überfällig», Erfolgs-Toast, ausgefüllte Werte nicht grau.
+- Stand 2026-11-29: **AP 0 + 1 fertig** auf Branch `feat/datenmodell-crud` (2 Commits, nicht gepusht, PR offen; schliesst #36, #46, #50). `app.css` mit Tokens + Inter, `db.js` mit CRUD für Module/Abgaben (D31), `validierung.js`, `datum.js` (Europe/Zurich), Vitest mit 64 Tests, Review durch `pr-reviewer` eingearbeitet.
+- Offen zu AP 1: `db.js` gegen Atlas von Hand prüfen (Agent darf `.env` nicht lesen), Screenshot `npm test`, Fehler-/Erfolgsfarben mit Figma abgleichen; danach `/doku-check`, Push und PR (Matteo).
+- Nächstes: AP 2 Sidebar (#37) → AP 3 Login → AP 4 Toast (Flash-Cookie) → AP 5 Module + Seed → AP 6 Abgaben → AP 7 Dashboard. Plan: `docs/04-prototype/implementierungsplan.md`, Rezepte `docs/prompts/`, Regeln D30/D31.
+- Mockup-Befunde für den Code: aktiver Menüpunkt aus der Route, Icons ohne Kachel, Leer-Zustand (M19), «X von Y Einträgen», Badge «Überfällig», Erfolgs-Toast, ausgefüllte Werte nicht grau; Idee #52 (Kürzel pro Semester eindeutig).
 - Hooks (`.claude/hooks/`): `.env` ist gesperrt; nach jeder Änderung laufen Prettier und (bei `src/lib`) die Tests. Vor jedem Pull Request: Subagent `pr-reviewer` (D28).
 - **Modellregel (D29):** Standard `opusplan` (Opus plant, Sonnet setzt um). Sonnet: normales Coding, abgegrenzte Bugs, Tests, Terminal. Opus (`/model opus`): wenn Sonnet hängt, Bugs über mehrere Dateien, Architektur, Security-Review, wichtige Reviews. Fable: nur wenn Opus scheitert oder für lange autonome Läufe, nie für Security. Haiku: einfache Syntax-/Regex-Fragen. Wenn ein Modellwechsel sinnvoll wäre, Matteo darauf hinweisen. Details: `docs/ki-einsatz.md` Abschnitt 1a.
 - **Modell dokumentieren:** pro Arbeitspaket im Prompt-Rezept und in `docs/ki-einsatz.md` festhalten, welches Modell für Plan, Umsetzung und Review lief und warum; jede Abweichung von `opusplan` mit Grund.
