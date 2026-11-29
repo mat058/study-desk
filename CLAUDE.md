@@ -63,9 +63,9 @@ Bei **jeder** Antwort **ganz oben** einen kurzen Block «⚡ JETZT WICHTIG» aus
 
 ## Current status / next steps
 - Stand 2026-11-29: **AP 0 + 1 gemergt** (PR #53). **AP 2 Layout und Sidebar umgesetzt, PR #54 offen** (Branch `feat/layout-sidebar`, closes #37 und #47): `navigation.js` (`istAktiv`, 77 Tests), `Icon.svelte`, `Sidebar.svelte`, Gruppen `(app)`/`(auth)`, Menü-Button < 768 px, `+error.svelte`; `npm run lint` prüft nur noch Code (`.prettierignore`). Netlify-Deploy-Preview grün (geschützt, Matteo prüft mit Netlify-Login).
-- Vor dem Merge von #54: Matteo macht die 4 Screenshots (`docs/SCREENSHOTS.md`, README verlinkt sie schon) und sagt «merge #54». D33: Sidebar zeigt nur Dashboard, Abgaben, Module.
+- Screenshots AP 2 (5 + pr-reviewer) im Repo und in README 3.4.1 eingebunden. D33: Sidebar zeigt nur Dashboard, Abgaben, Module.
 - Nächstes: AP 3 Login (#16, #17, #18, Board «Als Nächstes»; `/security-check` vor dem Merge; Name in der Sidebar aus `data.user`, `initialen()` evtl. umziehen; `/abmelden` als `+server.js`) → AP 4 Toast → AP 5 Module + Seed → AP 6 Abgaben → AP 7 Dashboard.
-- Offen: Fehler-/Erfolgsfarben mit Figma abgleichen; Mockup-Befunde (Leer-Zustand M19, «X von Y», Badge «Überfällig», Erfolgs-Toast, ausgefüllte Werte nicht grau); Idee #52; `svelte-check` für die CI (#49); D32 steht in `docs/decisions.md` doppelt.
+- Offen: Fehler-/Erfolgsfarben mit Figma abgleichen; Mockup-Befunde (Leer-Zustand M19, «X von Y», Badge «Überfällig», Erfolgs-Toast, ausgefüllte Werte nicht grau); Idee #52; `svelte-check` für die CI (#49).
 - Modell: Nach der Plan-Freigabe **Modell und Modus** umstellen (AP 2 lief deshalb ganz mit Opus 5.5, Abweichung von D29 dokumentiert).
 - Hooks (`.claude/hooks/`): `.env` ist gesperrt; nach jeder Änderung laufen Prettier und (bei `src/lib`) die Tests. Vor jedem Pull Request: Subagent `pr-reviewer` (D28).
 - **Modellregel (D29):** Standard `opusplan` (Opus plant, Sonnet setzt um). Sonnet: normales Coding, abgegrenzte Bugs, Tests, Terminal. Opus (`/model opus`): wenn Sonnet hängt, Bugs über mehrere Dateien, Architektur, Security-Review, wichtige Reviews. Fable: nur wenn Opus scheitert oder für lange autonome Läufe, nie für Security. Haiku: einfache Syntax-/Regex-Fragen. Wenn ein Modellwechsel sinnvoll wäre, Matteo darauf hinweisen. Details: `docs/ki-einsatz.md` Abschnitt 1a.

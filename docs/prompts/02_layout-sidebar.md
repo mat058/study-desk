@@ -35,7 +35,7 @@ Vergleiche das Ergebnis mit dem Mockup-Screenshot und nenne mir die Unterschiede
 ## Akzeptanzkriterien
 - [x] Aktiver Menüpunkt stimmt auf jeder Seite (Mockup-Befund 2a) – `istAktiv()` mit Tests, im Browser auf `/`, `/abgaben`, `/module` geprüft
 - [x] Icons überall gleich, ohne Kachel (Befunde 2, 2b) – eine Komponente `Icon.svelte`, eine Sidebar für alle Seiten
-- [ ] Screenshots → `docs/04-prototype/screenshots/2026-11-29_ap2_*.png` (macht Matteo, Liste in `docs/SCREENSHOTS.md`)
+- [x] Screenshots → `docs/04-prototype/screenshots/2026-11-29_ap2_*.png` (von Matteo, 5 Bilder inkl. Handy mit Menü zu/offen; Review-Ausgabe in `docs/extensions/`)
 
 ## Nach der Umsetzung
 1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen
