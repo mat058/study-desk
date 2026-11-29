@@ -1,0 +1,164 @@
+// Prüft src/lib/server/db.js gegen die echte MongoDB (Atlas).
+//
+// Ausführen (im Projektordner):
+//   node --env-file=.env scripts/pruefe-db.js
+//
+// Was das Skript tut:
+//  - arbeitet nur mit einer eigenen Test-userId ('pruefskript-<Zeitstempel>'),
+//    echte Daten werden weder gelesen noch geändert
+//  - ruft nur Funktionen aus db.js auf (kein eigener Datenbankzugriff)
+//  - gibt pro Schritt «OK» oder den Fehler aus, nie den Inhalt von DB_URI
+//  - räumt am Ende alles auf, auch wenn ein Schritt fehlschlägt
+
+import { registerHooks } from 'node:module';
+
+// db.js importiert `$app/env/private`. Das gibt es nur innerhalb von SvelteKit.
+// Dieser Hook leitet genau diesen Import auf scripts/pruefe-db-env.js um.
+registerHooks({
+	resolve(specifier, context, nextResolve) {
+		if (specifier === '$app/env/private') {
+			return { url: new URL('./pruefe-db-env.js', import.meta.url).href, shortCircuit: true };
+		}
+		return nextResolve(specifier, context);
+	}
+});
+
+// db.js erst NACH dem Hook laden (ein normales `import` oben würde vorher ausgeführt)
+const { default: db } = await import('../src/lib/server/db.js');
+
+const USER = `pruefskript-${Date.now()}`;
+const FREMDER_USER = `${USER}-fremd`;
+let fehlerAnzahl = 0;
+
+// Entfernt Zugangsdaten aus Fehlermeldungen, damit DB_URI nie im Terminal erscheint
+function ohneGeheimnisse(text) {
+	let sauber = String(text);
+	if (process.env.DB_URI) sauber = sauber.split(process.env.DB_URI).join('***');
+	return sauber.replace(/(mongodb(\+srv)?:\/\/)[^@\s]+@/g, '$1***@');
+}
+
+// Führt einen Schritt aus und meldet OK oder den Fehler.
+// Nach dem ersten Fehler werden die weiteren Schritte übersprungen (sie bauen
+// aufeinander auf); Schritte mit { immer: true } wie das Aufräumen laufen trotzdem.
+let abgebrochen = false;
+
+async function schritt(name, pruefung, { immer = false } = {}) {
+	if (abgebrochen && !immer) {
+		console.log(`--      ${name} (übersprungen)`);
+		return;
+	}
+	try {
+		await pruefung();
+		console.log(`OK      ${name}`);
+	} catch (fehler) {
+		fehlerAnzahl += 1;
+		abgebrochen = true;
+		console.log(`FEHLER  ${name}: ${ohneGeheimnisse(fehler.message)}`);
+	}
+}
+
+// Wirft einen Fehler, wenn die Bedingung nicht stimmt
+function erwarte(bedingung, meldung) {
+	if (!bedingung) throw new Error(meldung);
+}
+
+// Löscht alles, was dem Test-User gehört (über db.js, Modul löschen nimmt die Abgaben mit)
+async function aufraeumen() {
+	for (const modul of await db.getModules(USER)) await db.deleteModule(USER, modul._id);
+	for (const abgabe of await db.getDeadlines(USER)) await db.deleteDeadline(USER, abgabe._id);
+}
+
+async function main() {
+	if (!process.env.DB_URI) {
+		console.log('FEHLER  DB_URI fehlt. Start mit: node --env-file=.env scripts/pruefe-db.js');
+		fehlerAnzahl += 1;
+		return;
+	}
+	console.log(`Datenbank: ${process.env.DB_NAME || 'studydesk'} · Test-User: ${USER}\n`);
+
+	let modul = null;
+	let abgabe = null;
+
+	try {
+		await schritt('Modul anlegen', async () => {
+			modul = await db.createModule(USER, {
+				name: 'Prüfskript-Modul',
+				kuerzel: 'PS',
+				semester: 'HS26',
+				ects: 3,
+				farbe: '#3b82f6'
+			});
+			erwarte(typeof modul?._id === 'string', 'kein Modul mit _id zurückbekommen');
+		});
+
+		await schritt('Modul lesen', async () => {
+			const gelesen = await db.getModule(USER, modul._id);
+			erwarte(gelesen?.name === 'Prüfskript-Modul', 'Modul nicht gefunden oder falscher Name');
+		});
+
+		await schritt('Modul ändern', async () => {
+			const geaendert = await db.updateModule(USER, modul._id, { name: 'Geändert' });
+			erwarte(geaendert?.name === 'Geändert', 'Name wurde nicht geändert');
+		});
+
+		await schritt('Abgabe zum Modul anlegen', async () => {
+			abgabe = await db.createDeadline(USER, {
+				moduleId: modul._id,
+				titel: 'Prüfskript-Abgabe',
+				typ: 'abgabe',
+				datum: '2026-12-13'
+			});
+			erwarte(abgabe?.zeit === '23:59', 'Abgabe fehlt oder Standardzeit nicht gesetzt');
+			erwarte(
+				(await db.countDeadlinesOfModule(USER, modul._id)) === 1,
+				'Anzahl Abgaben ist nicht 1'
+			);
+		});
+
+		await schritt('Fremde userId bekommt null', async () => {
+			erwarte(
+				(await db.getModule(FREMDER_USER, modul._id)) === null,
+				'fremder User sieht das Modul'
+			);
+			erwarte(
+				(await db.getDeadline(FREMDER_USER, abgabe._id)) === null,
+				'fremder User sieht die Abgabe'
+			);
+			erwarte(
+				(await db.updateModule(FREMDER_USER, modul._id, { name: 'Gehackt' })) === null,
+				'fremder User kann das Modul ändern'
+			);
+			erwarte(
+				(await db.deleteModule(FREMDER_USER, modul._id)) === null,
+				'fremder User kann löschen'
+			);
+			erwarte((await db.getModule(USER, modul._id))?.name === 'Geändert', 'Modul wurde verändert');
+		});
+
+		await schritt('Ungültige ID ergibt null', async () => {
+			erwarte((await db.getModule(USER, 'keine-id')) === null, 'ungültige ID ergibt nicht null');
+		});
+
+		await schritt('Modul löschen löscht die Abgabe mit', async () => {
+			const geloeschteAbgaben = await db.deleteModule(USER, modul._id);
+			erwarte(geloeschteAbgaben === 1, `${geloeschteAbgaben} statt 1 Abgabe gelöscht`);
+			erwarte((await db.getModule(USER, modul._id)) === null, 'Modul ist noch da');
+			erwarte((await db.getDeadline(USER, abgabe._id)) === null, 'Abgabe ist noch da');
+		});
+	} finally {
+		await schritt(
+			'Aufräumen (keine Testdaten übrig)',
+			async () => {
+				await aufraeumen();
+				erwarte((await db.getModules(USER)).length === 0, 'Module übrig');
+				erwarte((await db.getDeadlines(USER)).length === 0, 'Abgaben übrig');
+			},
+			{ immer: true }
+		);
+	}
+}
+
+await main();
+console.log(fehlerAnzahl === 0 ? '\nAlles OK.' : `\n${fehlerAnzahl} Schritt(e) fehlgeschlagen.`);
+// db.js hält die Verbindung offen (für die App gewollt); das Skript beendet sich darum selbst
+process.exit(fehlerAnzahl === 0 ? 0 : 1);
