@@ -11,7 +11,8 @@ export const actions = {
 		const { ok, fehler, werte } = pruefeRegistrierung(daten);
 		if (!ok) return fail(400, { fehler, werte });
 
-		// Nur der Hash wird gespeichert, nie das Passwort (US-01)
+		// Das Passwort steht bewusst nicht in `werte` (siehe validierung.js), darum direkt aus `daten`.
+		// Gespeichert wird nur der Hash, nie das Passwort (US-01)
 		const passwordHash = await hashePasswort(daten.passwort);
 		const user = await db.createUser({ ...werte, passwordHash });
 		if (!user) {

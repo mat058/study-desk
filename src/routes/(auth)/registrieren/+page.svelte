@@ -1,6 +1,5 @@
 <!-- Konto erstellen (Mockup M02, US-01) -->
 <script>
-	import { enhance } from '$app/forms';
 	import AuthKarte from '#lib/components/AuthKarte.svelte';
 	import Feld from '#lib/components/Feld.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -14,18 +13,7 @@
 </svelte:head>
 
 <AuthKarte titel="Konto erstellen">
-	<form
-		method="POST"
-		novalidate
-		use:enhance={({ formElement }) =>
-			async ({ update }) => {
-				await update({ reset: false });
-				// Beide Passwortfelder nach einem Fehler leeren
-				for (const feld of formElement.querySelectorAll('input[type="password"]')) {
-					feld.value = '';
-				}
-			}}
-	>
+	<form method="POST" novalidate>
 		<Feld
 			name="name"
 			label="Name"

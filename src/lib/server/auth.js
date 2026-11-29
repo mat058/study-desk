@@ -14,6 +14,11 @@ const TAG_MS = 24 * 60 * 60 * 1000;
 export const SESSION_TAGE_ANGEMELDET_BLEIBEN = 30;
 export const SESSION_TAGE_STANDARD = 1;
 
+// Gültig aufgebauter Hash, den keiner kennt. Der Login rechnet gegen ihn, wenn die E-Mail unbekannt ist,
+// damit die Antwort gleich lange dauert wie bei einem echten Konto (siehe login/+page.server.js).
+// Er muss das echte Format haben, sonst bräche pruefePasswort sofort ab und der Schutz wäre weg.
+export const ATTRAPPEN_HASH = `${'00'.repeat(SALT_BYTES)}:${'00'.repeat(HASH_BYTES)}`;
+
 // Macht aus einem Passwort den Text «salt:hash» (beides hex).
 // Der Salt ist pro Passwort zufällig: Zwei User mit demselben Passwort haben
 // trotzdem verschiedene Hashes, und vorgerechnete Tabellen helfen einem Angreifer nicht.

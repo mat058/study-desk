@@ -36,9 +36,15 @@ vi.mock('mongodb', async (importOriginal) => {
 			return fake.speicher[this.name];
 		}
 		async createIndex() {}
-		async findOne(filter) {
+		async findOne(filter, optionen = {}) {
 			const treffer = this.liste.find((d) => passt(d, filter));
-			return treffer ? { ...treffer } : null;
+			if (!treffer) return null;
+			const kopie = { ...treffer };
+			// Nur der Ausschluss { feld: 0 } wird nachgebaut (db.js braucht ihn für passwordHash)
+			for (const [feld, wert] of Object.entries(optionen.projection ?? {})) {
+				if (wert === 0) delete kopie[feld];
+			}
+			return kopie;
 		}
 		find(filter) {
 			let treffer = this.liste.filter((d) => passt(d, filter)).map((d) => ({ ...d }));

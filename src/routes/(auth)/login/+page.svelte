@@ -1,6 +1,5 @@
 <!-- Anmelden (Mockup M01, US-02) -->
 <script>
-	import { enhance } from '$app/forms';
 	import AuthKarte from '#lib/components/AuthKarte.svelte';
 	import Feld from '#lib/components/Feld.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -16,16 +15,7 @@
 
 <AuthKarte titel="StudyDesk">
 	<!-- novalidate: Die Prüfung macht der Server, damit der Fehler immer gleich aussieht -->
-	<form
-		method="POST"
-		novalidate
-		use:enhance={({ formElement }) =>
-			async ({ update }) => {
-				await update({ reset: false });
-				// Das Passwort nach einem Fehler nie stehen lassen
-				formElement.querySelector('input[type="password"]').value = '';
-			}}
-	>
+	<form method="POST" novalidate>
 		<Feld
 			name="email"
 			label="E-Mail"

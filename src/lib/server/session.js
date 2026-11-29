@@ -18,7 +18,8 @@ const EIN_TAG_SEKUNDEN = 24 * 60 * 60;
 
 // Eigenschaften des Cookies (D25):
 //  - httpOnly: JavaScript im Browser kommt nicht an das Cookie (schützt vor Diebstahl durch XSS)
-//  - secure: wird nur über HTTPS gesendet (lokal in dev über HTTP nicht möglich)
+//  - secure: wird nur über HTTPS gesendet. In dev aus, damit der Test auch über http://127.0.0.1 oder
+//    im Netzwerk klappt (SvelteKit macht es standardmässig gleich)
 //  - sameSite lax: wird bei Anfragen von fremden Seiten nicht mitgeschickt (ausser beim blossen Link-Klick)
 //  - path '/': gilt für die ganze App; ohne path liesse sich das Cookie von anderen Pfaden aus nicht löschen
 function cookieOptionen() {

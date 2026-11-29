@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+	ATTRAPPEN_HASH,
 	hashePasswort,
 	pruefePasswort,
 	neueSessionId,
@@ -46,6 +47,19 @@ describe('Passwort', () => {
 		expect(await pruefePasswort('x', 'aa:bb:cc')).toBe(false);
 		expect(await pruefePasswort('x', null)).toBe(false);
 		expect(await pruefePasswort(undefined, 'aa:bb')).toBe(false);
+	});
+});
+
+describe('Attrappen-Hash', () => {
+	it('hat das Format eines echten Hashes (sonst fiele der Zeitschutz beim Login weg)', async () => {
+		const echt = await hashePasswort('x');
+		expect(ATTRAPPEN_HASH).toMatch(/^[0-9a-f]{32}:[0-9a-f]{128}$/);
+		expect(ATTRAPPEN_HASH.length).toBe(echt.length);
+	});
+
+	it('passt zu keinem Passwort', async () => {
+		expect(await pruefePasswort('', ATTRAPPEN_HASH)).toBe(false);
+		expect(await pruefePasswort('passwort', ATTRAPPEN_HASH)).toBe(false);
 	});
 });
 

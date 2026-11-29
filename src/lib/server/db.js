@@ -180,10 +180,8 @@ async function getUserById(id) {
 	const oid = alsObjectId(id);
 	if (!oid) return null;
 	const sammlung = await users();
-	const user = alsText(await sammlung.findOne({ _id: oid }));
-	if (!user) return null;
-	const { passwordHash: _versteckt, ...ohneHash } = user;
-	return ohneHash;
+	// projection { passwordHash: 0 }: Der Hash kommt gar nicht erst aus der Datenbank
+	return alsText(await sammlung.findOne({ _id: oid }, { projection: { passwordHash: 0 } }));
 }
 
 // Legt eine Session an. `sessionHash` ist der SHA-256-Hash der Session-ID aus dem Cookie (D34);
