@@ -174,11 +174,16 @@ export function pruefeLogin(daten) {
 	};
 	const passwort = passwortText(daten.passwort);
 
-	if (werte.email === '') fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
-	if (passwort === '') fehler.passwort = 'Bitte ein Passwort eingeben.';
-	// Lange Passwörter gar nicht erst an scrypt geben (siehe PASSWORT_MAX)
-	else if (passwort.length > PASSWORT_MAX)
+	if (werte.email === '') {
+		fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
+	}
+
+	if (passwort === '') {
+		fehler.passwort = 'Bitte ein Passwort eingeben.';
+	} else if (passwort.length > PASSWORT_MAX) {
+		// Riesige Passwörter gar nicht erst an scrypt geben (siehe PASSWORT_MAX)
 		fehler.passwort = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
+	}
 
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
