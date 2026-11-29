@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { NAV_EINTRAEGE, istAktiv, initialen } from './navigation.js';
+import { NAV_EINTRAEGE, istAktiv } from './navigation.js';
 
 describe('istAktiv', () => {
 	it('Dashboard ist nur auf der Startseite aktiv', () => {
@@ -30,22 +30,5 @@ describe('istAktiv', () => {
 			const aktive = NAV_EINTRAEGE.filter((eintrag) => istAktiv(eintrag.pfad, pfad));
 			expect(aktive).toHaveLength(1);
 		}
-	});
-});
-
-describe('initialen', () => {
-	it('nimmt den ersten Buchstaben von Vor- und Nachname', () => {
-		expect(initialen('Max Muster')).toBe('MM');
-		expect(initialen('anna maria keller')).toBe('AK');
-	});
-
-	it('kommt mit einem einzelnen Namen und Leerzeichen zurecht', () => {
-		expect(initialen('Max')).toBe('M');
-		expect(initialen('  Max   Muster  ')).toBe('MM');
-	});
-
-	it('gibt «?» zurück, wenn kein Name da ist', () => {
-		expect(initialen('')).toBe('?');
-		expect(initialen(undefined)).toBe('?');
 	});
 });

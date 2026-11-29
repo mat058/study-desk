@@ -6,10 +6,11 @@
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import Icon from '#lib/components/Icon.svelte';
-	import { NAV_EINTRAEGE, istAktiv, initialen } from '#lib/navigation.js';
+	import { NAV_EINTRAEGE, istAktiv } from '#lib/navigation.js';
+	import { initialen } from '#lib/name.js';
 
-	// name: angemeldeter User. Bis AP 3 (Login) ein Platzhalter, danach aus data.user
-	let { name = 'Max Muster' } = $props();
+	// name: Name des angemeldeten Users (aus data.user, das (app)/+layout.server.js liefert)
+	let { name } = $props();
 
 	// Nur auf schmalen Bildschirmen (< 768 px) wichtig: ist das Menü aufgeklappt?
 	let offen = $state(false);
@@ -70,7 +71,7 @@
 			<span class="avatar" aria-hidden="true">{initialen(name)}</span>
 			<div>
 				<p class="user-name">{name}</p>
-				<!-- Abmelden per POST, nicht per Link: ein Link könnte schon beim Vorladen abmelden. Endpunkt folgt in AP 3 -->
+				<!-- Abmelden per POST, nicht per Link: ein Link könnte schon beim Vorladen abmelden (Endpunkt: abmelden/+server.js) -->
 				<form method="POST" action="/abmelden">
 					<button type="submit">Abmelden</button>
 				</form>

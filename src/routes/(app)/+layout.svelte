@@ -5,7 +5,7 @@
 <script>
 	import Sidebar from '#lib/components/Sidebar.svelte';
 
-	let { children } = $props();
+	let { data, children } = $props();
 </script>
 
 <!-- Tastatur: mit Tab zuerst direkt zum Inhalt springen können, ohne durch die Sidebar zu gehen -->
@@ -14,7 +14,7 @@
 <div class="app">
 	<!-- Die Spalte gehört dem Layout (Position, Höhe), das Aussehen der Sidebar ihrer Komponente -->
 	<div class="sidebar-spalte">
-		<Sidebar />
+		<Sidebar name={data.user.name} />
 	</div>
 	<main id="inhalt" tabindex="-1">
 		{@render children()}
