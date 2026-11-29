@@ -182,10 +182,11 @@
 		background: var(--farbe-sidebar-hover);
 	}
 
-	/* Aktiver Eintrag: Akzent-Hintergrund wie im Mockup */
+	/* Aktiver Eintrag: Akzent-Hintergrund wie im Mockup, dazu fett,
+	   damit er nicht nur über die Farbe erkennbar ist (Barrierefreiheit) */
 	nav a[aria-current='page'] {
 		background: var(--farbe-akzent);
-		font-weight: 500;
+		font-weight: 700;
 	}
 
 	nav a[aria-current='page'] :global(svg) {
