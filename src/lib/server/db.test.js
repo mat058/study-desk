@@ -59,7 +59,12 @@ vi.mock('mongodb', async (importOriginal) => {
 			};
 		}
 		async insertOne(dokument) {
-			const _id = new echt.ObjectId();
+			// Wie der Unique-Index auf users.email: doppelte E-Mail → Fehler 11000
+			if (this.name === 'users' && this.liste.some((d) => d.email === dokument.email)) {
+				throw Object.assign(new Error('E11000 duplicate key'), { code: 11000 });
+			}
+			// Sessions bringen ihre _id (den Hash) selbst mit, alle anderen bekommen eine neue
+			const _id = dokument._id ?? new echt.ObjectId();
 			this.liste.push({ ...dokument, _id });
 			return { insertedId: _id };
 		}
@@ -387,6 +392,81 @@ describe('db.js', () => {
 			});
 			expect(await db.countDeadlinesOfModule('ben', modul._id)).toBe(0);
 			expect(await db.countDeadlinesOfModule('anna', 'abc')).toBe(0);
+		});
+	});
+
+	describe('Users', () => {
+		const userDaten = { name: 'Anna Muster', email: 'anna@zhaw.ch', passwordHash: 'salt:hash' };
+
+		it('createUser gibt den User ohne Hash zurück und speichert die E-Mail klein geschrieben', async () => {
+			const user = await db.createUser({ ...userDaten, email: '  Anna@ZHAW.ch ' });
+			expect(typeof user._id).toBe('string');
+			expect(user).toEqual({ _id: user._id, name: 'Anna Muster', email: 'anna@zhaw.ch' });
+		});
+
+		it('createUser gibt bei doppelter E-Mail null zurück, auch wenn die Schreibweise anders ist', async () => {
+			await db.createUser(userDaten);
+			expect(await db.createUser(userDaten)).toBeNull();
+			expect(await db.createUser({ ...userDaten, email: 'ANNA@zhaw.ch' })).toBeNull();
+			expect(fake.speicher.users).toHaveLength(1);
+		});
+
+		it('getUserByEmail findet den User unabhängig von der Schreibweise und liefert den Hash', async () => {
+			await db.createUser(userDaten);
+			const user = await db.getUserByEmail('ANNA@zhaw.ch');
+			expect(user).toMatchObject({ name: 'Anna Muster', passwordHash: 'salt:hash' });
+			expect(await db.getUserByEmail('ben@zhaw.ch')).toBeNull();
+		});
+
+		it('getUserByEmail findet nichts bei leerem Text oder Nicht-Text (z. B. Objekt)', async () => {
+			await db.createUser(userDaten);
+			expect(await db.getUserByEmail('')).toBeNull();
+			expect(await db.getUserByEmail(undefined)).toBeNull();
+			expect(await db.getUserByEmail({ $ne: '' })).toBeNull();
+		});
+
+		it('getUserById liefert den User ohne passwordHash; ungültige ID ergibt null', async () => {
+			const angelegt = await db.createUser(userDaten);
+			const user = await db.getUserById(angelegt._id);
+			expect(user).toMatchObject({ _id: angelegt._id, name: 'Anna Muster', email: 'anna@zhaw.ch' });
+			expect(user).not.toHaveProperty('passwordHash');
+			expect(await db.getUserById('abc')).toBeNull();
+			expect(await db.getUserById('674a1b2c3d4e5f6a7b8c9d0e')).toBeNull();
+		});
+	});
+
+	describe('Sessions', () => {
+		const ablauf = new Date('2026-12-29T12:00:00Z');
+
+		it('legt eine Session an und findet sie über den Hash wieder', async () => {
+			await db.createSession('hash-1', 'anna', ablauf);
+			expect(await db.getSession('hash-1')).toEqual({
+				_id: 'hash-1',
+				userId: 'anna',
+				expiresAt: ablauf
+			});
+		});
+
+		it('findet nichts für einen unbekannten Hash oder Nicht-Text', async () => {
+			await db.createSession('hash-1', 'anna', ablauf);
+			expect(await db.getSession('hash-2')).toBeNull();
+			expect(await db.getSession('')).toBeNull();
+			expect(await db.getSession({ $ne: '' })).toBeNull();
+		});
+
+		it('deleteSession löscht nur die genannte Session', async () => {
+			await db.createSession('hash-1', 'anna', ablauf);
+			await db.createSession('hash-2', 'ben', ablauf);
+			await db.deleteSession('hash-1');
+			expect(await db.getSession('hash-1')).toBeNull();
+			expect(await db.getSession('hash-2')).not.toBeNull();
+			// Unbekannte oder leere Hashes sind kein Fehler
+			await expect(db.deleteSession('gibts-nicht')).resolves.toBeUndefined();
+			await expect(db.deleteSession(undefined)).resolves.toBeUndefined();
+		});
+
+		it('createSession verlangt eine gültige userId', async () => {
+			await expect(db.createSession('hash-1', '', ablauf)).rejects.toThrow('userId');
 		});
 	});
 

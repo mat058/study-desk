@@ -61,6 +61,16 @@ async function deadlines() {
 	return db.collection('deadlines');
 }
 
+async function users() {
+	const db = await holeDb();
+	return db.collection('users');
+}
+
+async function sessions() {
+	const db = await holeDb();
+	return db.collection('sessions');
+}
+
 // ---------------------------------------------------------------------------
 // Hilfsfunktionen
 // ---------------------------------------------------------------------------
@@ -118,6 +128,86 @@ async function modulGehoertUser(userId, moduleId) {
 	const sammlung = await modules();
 	const treffer = await sammlung.findOne({ _id: oid, userId }, { projection: { _id: 1 } });
 	return treffer !== null;
+}
+
+// ---------------------------------------------------------------------------
+// Users und Sessions (Anmeldung, D25)
+// ---------------------------------------------------------------------------
+
+// Diese Funktionen sind die Ausnahme von der Regel «erster Parameter ist die userId»:
+// Sie gehören zur Anmeldung selbst, da gibt es noch keinen angemeldeten User.
+// Der passwordHash verlässt db.js nur in getUserByEmail (für die Prüfung beim Login).
+
+// E-Mail-Adressen werden immer klein geschrieben gespeichert und gesucht,
+// sonst wären «Anna@x.ch» und «anna@x.ch» zwei verschiedene Konten.
+function normalisiereEmail(email) {
+	return typeof email === 'string' ? email.trim().toLowerCase() : '';
+}
+
+// Legt einen User an und gibt { _id, name, email } zurück (ohne Hash).
+// Ist die E-Mail schon vergeben, gibt es null: Dafür sorgt der Unique-Index auf
+// users.email. Das ist sicherer als vorher nachzuschauen, denn zwei gleichzeitige
+// Registrierungen würden beide «frei» sehen.
+async function createUser({ name, email, passwordHash }) {
+	const dokument = {
+		name,
+		email: normalisiereEmail(email),
+		passwordHash,
+		createdAt: new Date()
+	};
+	const sammlung = await users();
+	try {
+		const ergebnis = await sammlung.insertOne(dokument);
+		return { _id: ergebnis.insertedId.toString(), name: dokument.name, email: dokument.email };
+	} catch (fehler) {
+		// 11000 = «duplicate key» von MongoDB
+		if (fehler?.code === 11000) return null;
+		throw fehler;
+	}
+}
+
+// User mit dem Hash für die Passwortprüfung beim Login; null, wenn es die E-Mail nicht gibt.
+// Ein Nicht-Text (z. B. ein Objekt aus einer manipulierten Anfrage) findet nichts.
+async function getUserByEmail(email) {
+	const normalisiert = normalisiereEmail(email);
+	if (normalisiert === '') return null;
+	const sammlung = await users();
+	return alsText(await sammlung.findOne({ email: normalisiert }));
+}
+
+// User ohne Hash, z. B. für den Hook, der aus der Session den User lädt; null bei ungültiger ID
+async function getUserById(id) {
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const sammlung = await users();
+	const user = alsText(await sammlung.findOne({ _id: oid }));
+	if (!user) return null;
+	const { passwordHash: _versteckt, ...ohneHash } = user;
+	return ohneHash;
+}
+
+// Legt eine Session an. `sessionHash` ist der SHA-256-Hash der Session-ID aus dem Cookie (D34);
+// die echte ID steht nie in der Datenbank. Der Hash dient als _id.
+async function createSession(sessionHash, userId, expiresAt) {
+	pruefeUserId(userId);
+	const dokument = { _id: sessionHash, userId, expiresAt };
+	const sammlung = await sessions();
+	await sammlung.insertOne(dokument);
+	return dokument;
+}
+
+// Session oder null. Ob sie abgelaufen ist, prüft der Aufrufer (auth.js istAbgelaufen),
+// weil der TTL-Index abgelaufene Sessions erst verzögert löscht.
+async function getSession(sessionHash) {
+	if (typeof sessionHash !== 'string' || sessionHash === '') return null;
+	const sammlung = await sessions();
+	return sammlung.findOne({ _id: sessionHash });
+}
+
+async function deleteSession(sessionHash) {
+	if (typeof sessionHash !== 'string' || sessionHash === '') return;
+	const sammlung = await sessions();
+	await sammlung.deleteOne({ _id: sessionHash });
 }
 
 // ---------------------------------------------------------------------------
@@ -278,6 +368,12 @@ async function deleteDeadline(userId, id) {
 }
 
 export default {
+	createUser,
+	getUserByEmail,
+	getUserById,
+	createSession,
+	getSession,
+	deleteSession,
 	getModules,
 	getModule,
 	createModule,
