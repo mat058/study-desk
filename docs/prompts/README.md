@@ -5,3 +5,11 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 - Ein Rezept pro Datei: `NN_kurzname.md` (z. B. `01_crud-grundgeruest.md`)
 - Aufbau: **Ziel · Kontext (Dateien) · Auftrag · Akzeptanzkriterien · Ergebnis/Notizen**
 - Nach der Ausführung: Ergebnis + eigene Anpassungen notieren und im `docs/ai-log.md` verlinken.
+
+## Rezepte
+| Nr. | Rezept | Arbeitspaket | Issue |
+|---|---|---|---|
+| 00 | [Implementierung planen](00_plan-implementierung.md) | Start | #36, #37 |
+| 01 | [Grundlage und Datenmodell](01_grundlage-und-datenmodell.md) | AP 0 + 1 | #36, #46 |
+| 02 | [Layout und Sidebar](02_layout-sidebar.md) | AP 2 | #37 |
+| 03 | [Registrieren, Anmelden, Abmelden](03_login.md) | AP 3 | US-01–03 |

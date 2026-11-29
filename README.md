@@ -151,6 +151,7 @@ Beschreibt die Gestaltung und Interaktion.
 Fasst die technische Realisierung zusammen.
 - **Technologie-Stack:** SvelteKit 3 (verbindliche Vorgabe). _[Verwendete Bibliotheken ergänzen, falls genutzt.]_
 - **Tooling:** Visual Studio Code, Git & GitHub (Repository, Issues, Project Board), MongoDB Atlas (Datenbank, Gratis-Cluster M0), Netlify (Deployment, automatisch bei Push auf `main`), Figma (Mockup). Den Einsatz von KI beschreibt Kapitel **KI-Deklaration**.  
+- **Implementierungsplan:** Routen, Komponenten, Datenmodell, Design-Tokens und Arbeitspakete in [docs/04-prototype/implementierungsplan.md](docs/04-prototype/implementierungsplan.md) (Entscheide D24–D26).
 - **Vorgehen bei der Implementierung:** _[Wie wurde die Umsetzung schrittweise erarbeitet? Wie wurden Funktionen entwickelt, geprüft und überarbeitet? Bei KI-Unterstützung: Zusammenspiel zwischen eigener Arbeit und KI kurz beschreiben und für Details auf Kap. 6 verweisen.]_
 - **Struktur & Komponenten:** _[Seiten, Routen, State/Stores, wichtige Komponenten]_
 - **Daten & Schnittstellen:** _[Wie werden Daten gespeichert, verwaltet, abgerufen?]_

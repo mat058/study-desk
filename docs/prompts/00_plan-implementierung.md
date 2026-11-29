@@ -1,0 +1,33 @@
+# 00 – Implementierung planen (Start Übung 11)
+
+**Datum:** 2026-11-29 · **Phase:** Prototype · **Issue:** #36, #37 (Überblick über alle Arbeitspakete)
+
+## Ziel
+Der Agent kennt Projekt, Plan und Regeln und bestätigt den Implementierungsplan, bevor Code entsteht.
+
+## Kontext (relevante Dateien)
+`CLAUDE.md`, `AGENTS.md`, `docs/04-prototype/implementierungsplan.md`, `docs/01-understand/2026-11-12_requirements.md`, `docs/03-decide/mockup-2026-11-29/`, `docs/03-decide/mockup-review/README.md`, `docs/decisions.md`
+
+## Auftrag
+Im **Plan-Modus** (Shift+Tab) einfügen:
+
+```
+Lies CLAUDE.md, AGENTS.md und docs/04-prototype/implementierungsplan.md.
+Schau dir die Mockup-Screens in docs/03-decide/mockup-2026-11-29/ und das Datenmodell in
+docs/01-understand/2026-11-12_requirements.md (Abschnitt 4) an.
+
+Prüfe den Implementierungsplan gegen den aktuellen Code (src/) und die SvelteKit-3-Dokumentation:
+1. Passt die Routen- und Komponentenstruktur? Was würdest du ändern und warum?
+2. Gibt es Risiken (Netlify, MongoDB-Verbindung, Sessions, env)?
+3. Welche Pakete brauchen wir zusätzlich (so wenige wie möglich)?
+
+Ändere noch keinen Code. Antworte kurz und auf Deutsch. Stelle mir Fragen, wenn etwas unklar ist.
+```
+
+## Akzeptanzkriterien
+- [ ] Agent fasst den Plan korrekt zusammen
+- [ ] Abweichungen und Risiken sind benannt und von mir entschieden
+- [ ] Änderungen am Plan in `implementierungsplan.md` und `decisions.md` nachgeführt
+
+## Ergebnis & eigene Anpassungen
+_nach der Ausführung ausfüllen_

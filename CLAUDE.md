@@ -22,6 +22,9 @@ Board: https://github.com/users/mat058/projects/2
 - Struktur wie im Unterricht: DB-Zugriff nur in `src/lib/server/db.js`; Laden in `+page.server.js` (`load`), Schreiben via **Form Actions**.
 - Imports über `#lib/...`. Svelte 5 Runes (`$props`, `$state`, `$derived`).
 - Jede Form: Validierung + sichtbares Feedback (Erfolg/Fehler). Code kommentieren (Deutsch).
+- Styling: eigenes CSS mit Design-Tokens in `src/app.css`, Styles pro Komponente, kein CSS-Framework (D24).
+- Login selbst gebaut: `scrypt`, Session-Cookie, Sessions in MongoDB, `hooks.server.js` (D25). Jede DB-Funktion filtert nach `userId`.
+- Reine Logik (Validierung, Datum) in `src/lib/*.js` mit Vitest-Tests.
 - Code so halten, dass Matteo ihn erklären kann (Java/Python-Hintergrund) – lieber einfach als clever.
 
 ## Git
@@ -56,8 +59,10 @@ Bei **jeder** Antwort **ganz oben** einen kurzen Block «⚡ JETZT WICHTIG» aus
 - Keine fremden Bilder/Code ohne Quellen- und Lizenzangabe.
 
 ## Current status / next steps
-- Stand 2026-11-24: Understand/Define, Sketch und Decide abgeschlossen. Variante: Sidebar, Abgaben als Liste + Kanban (D16–D20). Klickbares Figma-Mockup (Seite «2 Mockup», 14 Screens + 4 Overlays) und Abgabe Übung 10 in `docs/03-decide/`.
-- Mockup-PNGs liegen in `docs/03-decide/mockup/`. Offen: Quelle des Login-Hintergrundbilds (Herbstwald) in `docs/sources.md` nachtragen.
-- Code: erst Grundgerüst (`db.js` ohne CRUD, Platzhalter-Startseite); keine Tests.
-- Als Nächstes (Übung 11): Datenmodell/CRUD in `db.js` (#36), Navigation/Sidebar nach Mockup (#37), dann Login.
-- Mit echter Logik: Vitest einrichten (#46).
+- Stand 2026-11-29: Understand/Define, Sketch und Decide abgeschlossen. Mockup geprüft und selbst angepasst (Absprache mit Max Meisterhans, `docs/03-decide/mockup-review/README.md`, D22/D23); aktueller Export in `docs/03-decide/mockup-2026-11-29/` (19 Screens, inkl. M19 Leerer Start).
+- **Implementierung startet (Übung 11).** Plan mit Routen, Komponenten, Datenmodell und Arbeitspaketen: `docs/04-prototype/implementierungsplan.md` (D24–D26). Prompt-Rezepte: `docs/prompts/00`–`03`.
+- Code: erst Grundgerüst (`db.js` ohne CRUD, Platzhalter-Startseite, Layout mit Bootstrap-Resten); keine Tests.
+- Reihenfolge: AP 0 Grundlage → AP 1 Datenmodell/CRUD + Vitest (#36, #46) → AP 2 Sidebar (#37) → AP 3 Login → AP 4 Module → AP 5 Toast → AP 6 Abgaben → AP 7 Dashboard.
+- Befunde aus der Mockup-Prüfung, die im Code umzusetzen sind: aktiver Menüpunkt aus der Route, Icons ohne Kachel, Leer-Zustand (M19), «X von Y Einträgen», Badge «Überfällig», Erfolgs-Toast, ausgefüllte Werte nicht grau.
+- Nach jedem Arbeitspaket: `docs/ki-einsatz.md` Abschnitt 5, `docs/ai-log.md`, README 3.4, Screenshots.
+- Offen: Quelle des Login-Hintergrundbilds (Herbstwald) in `docs/sources.md`.

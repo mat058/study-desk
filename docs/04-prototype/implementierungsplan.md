@@ -1,0 +1,190 @@
+# Implementierungsplan StudyDesk (Übung 11)
+
+**Stand:** 29.11.2026 · **Phase:** Prototype · **Grundlage:** Mockup ([Export 29.11.](../03-decide/mockup-2026-11-29/)), Workflows ([Flowcharts](../03-decide/workflows/)), Requirements ([User Stories, MoSCoW, Datenmodell](../01-understand/2026-11-12_requirements.md)), [Mockup-Prüfung](../03-decide/mockup-review/README.md), Entscheide D10–D26
+
+Dieser Plan ist die Vorlage für die Arbeit in Claude Code. Er wird dort im Plan-Modus pro Arbeitspaket verfeinert; Abweichungen werden hier und in `docs/decisions.md` nachgeführt.
+
+## 1 Ziel und Massstab
+
+Ziel ist die Note 6. Die Punkte kommen aus dem Bewertungsraster, darum richtet sich die Reihenfolge danach:
+
+| Kriterium (Punkte) | Was das für den Code heisst |
+|---|---|
+| Kernfunktionalität & technische Qualität (15) | Hauptworkflow läuft end-to-end, Daten aus MongoDB laden, erfassen, bearbeiten, löschen; klare Struktur (DB nur in `db.js`, `load` + Form Actions, Komponenten) |
+| Nutzerzentrierung & Bedienbarkeit (15) | Oberfläche nach Mockup, einheitliche Muster, sichtbares Feedback nach jeder Aktion, Leer-Zustände, verständliche Fehlermeldungen |
+| Vorgehen (15) | Jeder Schritt hat ein Issue, einen Branch, einen PR und einen Doku-Eintrag |
+| Evaluation (10) | Bis W14 eine getestete Version separat deployt, mit Git-Tag |
+| Doku & Video (5) | README 3.4 mit Screenshots der fertigen App, KI-Einsatz in Kap. 6 |
+| Erweiterungen (40) | Erst wenn der Mindestumfang stabil läuft (D13) |
+
+**Regel:** Mindestumfang zuerst vollständig und sauber, dann Should, dann Erweiterungen.
+
+## 2 Mindestumfang (Übung 11) und wie StudyDesk ihn erfüllt
+
+| Anforderung | Umsetzung |
+|---|---|
+| Klar definierter Hauptworkflow, von «Start» bis «erledigt» | Abgabe erfassen → in der Liste sehen → Status «Offen → In Arbeit → Erledigt» → Fortschritt im Dashboard |
+| Weitere Workflows (optional) | Registrieren/Anmelden, Modul anlegen/bearbeiten/löschen |
+| Übersichtsseite mit Daten aus der DB | Abgaben-Liste, Dashboard, Module |
+| Seite zum Erfassen/Bearbeiten | Abgabe-Formular, Modul-Formular |
+| SvelteKit 3 mit Komponenten | siehe Abschnitt 5 |
+| Persistenz mit MongoDB | Collections `users`, `sessions`, `modules`, `deadlines` |
+| Git/GitHub | Branch pro Issue, PR, Conventional Commits |
+| Deployment | Netlify, automatisch bei Push auf `main` |
+| Gute Bedienbarkeit, sichtbares Feedback | Toast nach jeder Form Action, Fehler direkt beim Feld, Leer-Zustände |
+
+## 3 Technische Entscheide für die Umsetzung
+
+| Thema | Entscheid | Entscheid-Nr. |
+|---|---|---|
+| Styling | Eigenes CSS: Design-Tokens als CSS-Variablen in `src/app.css`, Styles pro Komponente; kein Bootstrap | D24 |
+| Login | Selbst gebaut: Passwort-Hash mit `scrypt` (Node `crypto`), Session-ID im httpOnly-Cookie, Sessions in MongoDB, Schutz über `hooks.server.js` | D25 |
+| Routen | Zwei Layout-Gruppen: `(auth)` ohne Sidebar, `(app)` mit Sidebar und Login-Pflicht | D26 |
+| Formulare | Eigene Seiten statt Modal (`/abgaben/neu`, `/abgaben/[id]`) mit derselben Formular-Komponente; Modal über der Liste als späterer Feinschliff | D26 |
+| Sidebar | Zeigt nur Bereiche, die es schon gibt (keine toten Links) | D26 |
+| Sprache | JavaScript, Kommentare auf Deutsch, einfach vor clever | CLAUDE.md |
+
+### Design-Tokens (aus dem Mockup)
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `--farbe-sidebar` | `#1c3a32` | Sidebar-Hintergrund |
+| `--farbe-akzent` | `#2f7d6d` | Primär-Buttons, Links, aktiver Menüpunkt |
+| `--farbe-icon` | `#9fd3c7` | Icons in der Sidebar |
+| `--farbe-flaeche` | `#f4f4f5` | Seitenhintergrund |
+| `--farbe-karte` | `#ffffff` | Karten, Tabellen |
+| `--farbe-fehler` / `--farbe-fehler-bg` | dunkles Rot / `#fee2e2` | Fehler, Überfällig, Löschen |
+| `--farbe-erfolg-bg` | helles Grün | Erfolgsmeldungen |
+| Schrift | Inter (SIL OFL, bereits in `sources.md`), Fallback `system-ui` | alles |
+| Radius / Abstand | 6–8 px / Raster 4 px | Karten, Buttons, Felder |
+
+Genaue Werte beim Bau aus der Figma-Datei übernehmen (Seite «0 Komponenten»).
+
+## 4 Routen
+
+| Route | Gruppe | Mockup | Inhalt | `load` / Actions |
+|---|---|---|---|---|
+| `/login` | (auth) | M01 | Anmelden | Action `default`: prüfen, Session setzen |
+| `/registrieren` | (auth) | M02 | Konto erstellen | Action `default`: validieren, User anlegen, anmelden |
+| `/abmelden` | – | Sidebar | nur Action (POST) | Session löschen, zu `/login` |
+| `/` | (app) | M03, M19 | Dashboard: Kennzahlen, nächste 5 Abgaben, Module; Leer-Zustand | `load`: Kennzahlen, Abgaben, Module |
+| `/abgaben` | (app) | M04 (später M05) | Liste, Statuswechsel, «X von Y», Badge «Überfällig» | `load`; Actions `status`, `loeschen` |
+| `/abgaben/neu` | (app) | M06 | Formular | Action `default`: validieren, erstellen |
+| `/abgaben/[id]` | (app) | M06, M14 | Formular bearbeiten, Löschen mit Rückfrage | `load` (404 bei fremder ID); Actions `speichern`, `loeschen` |
+| `/module` | (app) | M07 | Modulkarten | `load` |
+| `/module/neu` | (app) | M09 | Formular | Action `default` |
+| `/module/[id]` | (app) | M08 | Modul-Space: Infos + Abgaben des Moduls | `load` |
+| `/module/[id]/bearbeiten` | (app) | M09 | Formular, Löschen | Actions `speichern`, `loeschen` |
+
+Später (Should/Could): `/abgaben?ansicht=kanban`, `/kalender`, `/lernzeit`, `/noten`, `/archiv`, `/einstellungen`.
+
+## 5 Struktur und Komponenten
+
+```
+src/
+  app.css                      Design-Tokens, Grundstile
+  hooks.server.js              Session-Cookie lesen → event.locals.user
+  lib/
+    server/
+      db.js                    einziger Ort mit DB-Zugriff (alle CRUD-Funktionen)
+      auth.js                  Passwort hashen/prüfen, Session-ID erzeugen (kein DB-Zugriff)
+    validierung.js             reine Funktionen: Abgabe, Modul, Registrierung prüfen (mit Tests)
+    datum.js                   istUeberfaellig, formatiereDatum, tageBis (mit Tests)
+    components/
+      Sidebar.svelte           eine Sidebar für alle Seiten, aktiver Punkt aus der Route
+      Icon.svelte              Lucide-Icons als SVG (Quelle: docs/03-decide/mockup-review/icons)
+      Toast.svelte             Erfolg/Fehler nach Form Actions
+      Badge.svelte             Modul-, Prio- und Status-Badges
+      KpiKarte.svelte          Kennzahl im Dashboard
+      LeerZustand.svelte       Hinweis + Aktion, wenn keine Daten da sind
+      AbgabenTabelle.svelte    Liste der Abgaben
+      AbgabeFormular.svelte    Erfassen und Bearbeiten
+      ModulKarte.svelte        Karte in der Modulübersicht
+      ModulFormular.svelte     Erfassen und Bearbeiten
+      BestaetigenDialog.svelte Rückfrage vor dem Löschen
+  routes/
+    (auth)/login, registrieren
+    (app)/+layout.server.js    Login-Pflicht (redirect zu /login)
+    (app)/+layout.svelte       Sidebar + Inhalt
+    (app)/…                    siehe Abschnitt 4
+```
+
+## 6 Datenmodell (MongoDB, DB `studydesk`)
+
+| Collection | Felder | Hinweise |
+|---|---|---|
+| `users` | `_id`, `email` (eindeutig, klein geschrieben), `name`, `passwordHash`, `createdAt` | Index unique auf `email` |
+| `sessions` | `_id` (zufällige ID), `userId`, `expiresAt` | TTL-Index auf `expiresAt` |
+| `modules` | `_id`, `userId`, `name`, `kuerzel`, `semester`, `ects`, `dozierende`, `farbe`, `archived`, `createdAt` | `assessments[]` (Noten) erst mit der Noten-Erweiterung |
+| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum`, `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
+
+**Regeln (US-03):** Jede Funktion in `db.js` bekommt die `userId` und filtert danach. Fremde oder ungültige IDs ergeben `null` → Seite antwortet mit 404. `ObjectId` wird in `db.js` in Strings umgewandelt, damit die Daten an die Seite gegeben werden können.
+
+## 7 Arbeitspakete (Reihenfolge)
+
+Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
+
+| AP | Inhalt | Issue | Akzeptanz (Kurzform) | Doku / Screenshot |
+|---|---|---|---|---|
+| 0 | Grundlage: `app.css` mit Tokens, Bootstrap-Reste aus dem Layout entfernen, `AGENTS.md` | neu «docs: AGENTS.md …» | App startet, Schrift und Farben stimmen | – |
+| 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 |
+| 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar |
+| 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | Issues zu US-01–03 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` |
+| 4 | Module: Liste, erfassen, bearbeiten, löschen | Issues zu US-04, US-05 | CRUD mit Feedback | Screenshots Module |
+| 5 | Toast-Komponente für Erfolg/Fehler | neu «feat: Feedback-Komponente …» | nach jeder Action sichtbar | Screenshot Toast |
+| 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | Issues zu US-09–12 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status |
+| 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | Issue zu Dashboard | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer |
+| 8 | Modul-Space | Issue zu US-06 | Infos und Abgaben des Moduls | Screenshot |
+| 9 | Testdaten (Seed) und Demo-Konto, Deployment prüfen, CI-Workflow | Seed-Issue, neu «chore: CI …» | Demo-Login funktioniert online; CI grün | Screenshot Actions |
+| 10 | Should: Filter/Sortierung (US-13), Notizen (US-14), Kanban, Archiv (US-07/08) | bestehende Issues | je nach Story | je Screenshot |
+| 11 | Getestete Version: Git-Tag, separat deployt, Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version |
+
+Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört.
+
+## 8 Qualität (für die 15 Punkte «technische Qualität»)
+
+- **Validierung** auf dem Server in jeder Action (Pflichtfelder, Längen, gültiges Datum, ECTS > 0); Fehler stehen beim Feld, Eingaben bleiben erhalten.
+- **Feedback:** Erfolg und Fehler nach jeder Aktion; Löschen nur mit Rückfrage.
+- **Sicherheit:** Passwörter nur gehasht; Cookie `httpOnly`, `secure`, `sameSite=lax`; jede Abfrage mit `userId`; gleiche Fehlermeldung bei falscher E-Mail oder falschem Passwort; keine Secrets im Repo.
+- **Tests (Vitest):** `validierung.js` und `datum.js`; laufen in der CI.
+- **Lesbarkeit:** kurze Funktionen, sprechende Namen, Kommentare auf Deutsch – Matteo muss jede Datei erklären können.
+- **Zugänglichkeit:** Labels an allen Feldern, Tastaturbedienung, Status nie nur über Farbe.
+
+## 9 Zeitplan
+
+| Woche | Ziel |
+|---|---|
+| W12 (30.11.–06.12.) | AP 0–5: Grundlage, Datenmodell, Sidebar, Login, Module, Toast |
+| W13 (07.–13.12., Coaching) | AP 6–9: Abgaben, Dashboard, Modul-Space, Seed, CI → Mindestumfang fertig; Should beginnen |
+| bis 13.12. | AP 11: getestete Version mit Tag deployt, Testskript vorbereitet (#12) |
+| W14 (14.–20.12.) | Usability-Test (Präsenzpflicht) |
+| danach bis 10.01. | Verbesserungen aus dem Test, 1–2 Erweiterungen (PDF-Import, Noten), Doku, Video |
+
+## 10 Offene Punkte
+
+- Datum der Zwischenabgabe auf Moodle prüfen.
+- Coaching-Termin auf Moodle buchen.
+- Modal statt eigener Seite für die Formulare: nach dem Mindestumfang entscheiden.
+
+## 11 Erweiterungen (Fahrplan, Entscheid D27)
+
+Gewählt am 29.11.2026. Reihenfolge nach Punkten pro Aufwand; jede Erweiterung wird nach dem Schema von README Kap. 4 dokumentiert (Beschreibung & Nutzen, Abgrenzung, Umsetzung, Nachweise, Bezug zur Evaluation). **Start erst, wenn der Mindestumfang (AP 0–9) stabil läuft.**
+
+| Prio | Erweiterung | Bereich (max. Punkte) | Wann | Aufwand |
+|---|---|---|---|---|
+| 1 | Hooks in Claude Code (Prettier + Tests nach Änderungen, `.env` gesperrt) | KI-Workflow / Organisation | vor AP 1 | klein |
+| 2 | Review-Subagent (prüft PR gegen Akzeptanzkriterien und CLAUDE.md) | KI-Workflow | ab AP 3 | klein |
+| 3 | CI mit Lint, Tests, Build | Qualität (10) | AP 9 | klein |
+| 4 | Heuristische Evaluation (Nielsen), Befunde als Issues | Methoden (10) | vor dem Test, W13 | klein |
+| 5 | SUS-Fragebogen + Messung (Zeit, Erfolgsquote) im Test | Methoden (10) | W14 | klein |
+| 6 | Kanban + Filter/Sortierung | Produkt (15) | W13 | mittel |
+| 7 | End-to-End-Test (Playwright) für den Hauptworkflow | Qualität (10) | nach AP 7 | mittel |
+| 8 | Barrierefreiheit prüfen (Lighthouse/axe, Tastatur, Kontraste) | Qualität (10) | nach AP 7 | klein |
+| 9 | Noten mit Wunschnote | Produkt (15) | nach dem Test | mittel |
+| 10 | PDF-Import mit Vorschau | Produkt (15) | nach dem Test | gross |
+| 11 | Vorher/Nachher-Messung nach den Verbesserungen (1–2 Personen) | Methoden (10) | Januar | klein |
+| 12 | Mobile-Ansicht | Qualität (10) | bei Zeit | mittel |
+| 13 | Kalender + .ics-Abo | Produkt (15) | bei Zeit | mittel |
+| 14 | MCP-Anbindung (z. B. Playwright-MCP) | KI-Workflow | nach Kurswoche 12 | klein–mittel |
+
+Produkt-Erweiterungen geben zusammen höchstens 15 Punkte. Zwei bis drei sauber umgesetzte und dokumentierte zählen mehr als vier halbfertige; Prio 12–14 sind darum ausdrücklich «bei Zeit».
