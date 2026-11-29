@@ -27,6 +27,12 @@
 	--farbe-erfolg: #166534;
 	--farbe-erfolg-bg: #dcfce7;
 
+	/* Sidebar (dunkler Hintergrund, darum eigene Text- und Hover-Farben) */
+	--farbe-sidebar-text: #ffffff;
+	--farbe-sidebar-text-gedaempft: #a7c4bc; /* «Abmelden» unter dem Namen */
+	--farbe-sidebar-hover: rgba(255, 255, 255, 0.08);
+	--sidebar-breite: 232px;
+
 	/* Schrift */
 	--schrift: 'Inter', system-ui, sans-serif;
 
