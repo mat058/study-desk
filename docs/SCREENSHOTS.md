@@ -14,6 +14,7 @@
 - [x] Neuer Gesamtexport des Mockups nach der Prüfung (29.11., 19 Screens) → `docs/03-decide/mockup-2026-11-29/` (alter Export in `mockup/` bleibt)
 - [x] User Journey Map → 3.3 (aus Übung 9 verlinkt; Workflows als Flowcharts in `docs/03-decide/workflows/`)
 - [x] `npm test` grün im Terminal (69 Tests, AP 1) → `docs/04-prototype/screenshots/2026-11-29_ap1_npm-test.png` (3.4.2)
+- [x] Prüfskript `db.js` gegen Atlas, «Alles OK» (AP 1) → `docs/04-prototype/screenshots/2026-11-29_ap1_pruefskript-atlas-ok.png` (3.4.2)
 - [ ] Alle Hauptscreens der fertigen App → 3.4.1
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4

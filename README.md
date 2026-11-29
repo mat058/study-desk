@@ -158,6 +158,9 @@ Fasst die technische Realisierung zusammen.
   - *Tests:* `npm test` führt 69 Unit-Tests aus (Vitest): Validierung, Datumsfunktionen in Zürcher Zeit, Semester-Sortierung und `db.js` mit nachgebauter Datenbank. Stand nach AP 1, alle grün:
 
     ![npm test mit 69 grünen Tests](docs/04-prototype/screenshots/2026-11-29_ap1_npm-test.png)
+  - *Test gegen die echte Datenbank:* `scripts/pruefe-db.js` prüft `db.js` gegen MongoDB Atlas mit einem Test-User (anlegen, lesen, ändern, fremde `userId` → `null`, ungültige ID → `null`, Modul löschen löscht die Abgabe mit, Aufräumen). Lauf vom 29.11., alle acht Schritte OK:
+
+    ![Prüfskript gegen Atlas: alle Schritte OK](docs/04-prototype/screenshots/2026-11-29_ap1_pruefskript-atlas-ok.png)
 - **Deployment:** Link siehe «Aktuelle App» in der [Projektübersicht](#projektübersicht--zugänge).
 - **Besondere Entscheidungen:** _[z. B. Trade-offs, Vereinfachungen]_  
 
