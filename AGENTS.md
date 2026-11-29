@@ -19,7 +19,7 @@ Projektinformationen und Regeln für KI-Agenten (Coding-Agents).
 4. Eigenes CSS mit Design-Tokens aus `src/app.css`, kein CSS-Framework.
 5. Einfacher, kommentierter Code (Deutsch) – Matteo muss ihn erklären können.
 6. Ein Issue pro Arbeitspaket, Branch `feat/<name>`, Pull Request, Conventional Commits auf Deutsch.
-7. Keine Secrets lesen oder ausgeben, Feature-Branch selbst committen, pushen und PR erstellen, aber nie auf `main` pushen und nie selbst mergen (D32), nie `npm audit fix --force`.
+7. Keine Secrets lesen oder ausgeben, Feature-Branch selbst committen, pushen und PR erstellen, nie auf `main` pushen; mergen nur, wenn Matteo es für genau diesen PR im Chat ausdrücklich sagt (D32), nie `npm audit fix --force`.
 8. Nach jedem Schritt Doku nachführen: README, `docs/ai-log.md`, `docs/ki-einsatz.md`, Screenshots nach `docs/SCREENSHOTS.md`.
 
 ## Arbeitsweise mit dem Agent
