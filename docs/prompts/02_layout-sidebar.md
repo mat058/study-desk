@@ -29,13 +29,13 @@ Vergleiche das Ergebnis mit dem Mockup-Screenshot und nenne mir die Unterschiede
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: _keine_
-- **Commands/Skills:** _nach der Ausführung eintragen (z. B. `/doku-check`, `/session-end`)_
+- **Abweichungen** (z. B. `/model opus` für einen Bug) mit Grund hier notieren: **Umsetzung mit Opus 5.5 statt Sonnet** (Abweichung von D29). Grund: Matteo hat nach der Freigabe des Plans nur den Modus (Plan-Modus → Umsetzung), nicht das Modell umgestellt. Plan und Review liefen wie vorgesehen (Plan: Opus 5.5 im Plan-Modus; Review: Subagent `pr-reviewer`).
+- **Commands/Skills:** Plan-Modus mit Rückfrage (Einstellungen), Subagent `pr-reviewer`, Browser-Pane der Desktop-App für die Prüfung (Desktop 1280 px, Handy 375 px), `gh` für Issue, PR und Checks; `/wrap-up` am Schluss
 
 ## Akzeptanzkriterien
-- [ ] Aktiver Menüpunkt stimmt auf jeder Seite (Mockup-Befund 2a)
-- [ ] Icons überall gleich, ohne Kachel (Befunde 2, 2b)
-- [ ] Screenshot → `docs/04-prototype/screenshots/JJJJ-MM-TT_sidebar.png`
+- [x] Aktiver Menüpunkt stimmt auf jeder Seite (Mockup-Befund 2a) – `istAktiv()` mit Tests, im Browser auf `/`, `/abgaben`, `/module` geprüft
+- [x] Icons überall gleich, ohne Kachel (Befunde 2, 2b) – eine Komponente `Icon.svelte`, eine Sidebar für alle Seiten
+- [ ] Screenshots → `docs/04-prototype/screenshots/2026-11-29_ap2_*.png` (macht Matteo, Liste in `docs/SCREENSHOTS.md`)
 
 ## Nach der Umsetzung
 1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen
@@ -44,4 +44,22 @@ Vergleiche das Ergebnis mit dem Mockup-Screenshot und nenne mir die Unterschiede
 4. Committen, Pull Request, Merge, Netlify prüfen
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung ausfüllen_
+**Umgesetzt (Branch `feat/layout-sidebar`, 29.11.):** `src/lib/navigation.js` (Einträge, `istAktiv`, `initialen`) mit 8 Tests, `Icon.svelte`, `Sidebar.svelte`, Layout-Gruppen `(app)` und `(auth)`, Platzhalter `/abgaben` und `/module`, Menü-Button unter 768 px, `+error.svelte`.
+
+**Eigene Anpassungen von Matteo:**
+- Im Plan-Modus: «Einstellungen» nicht in die Sidebar, solange es keine Seite gibt (D33) – auf Hinweis des Agents, dass sonst ein toter Link bis zum Usability-Test bleibt.
+- Nach der Umsetzung: aktiver Menüpunkt zusätzlich fett, damit er nicht nur über die Farbe erkennbar ist (Barrierefreiheit).
+- Issue #47 im selben Branch erledigt: `.prettierignore` nimmt `*.md` und `.claude/` aus, `npm run lint` ist grün (Voraussetzung für die CI, #49).
+
+**Review (`pr-reviewer`):** Urteil «erst nachbessern», vor allem wegen fehlender Doku und Screenshots. Übernommen: Sidebar-Spalte im Layout statt `:global`-Selektor, `100dvh` und Scrollen in niedrigen Fenstern, feste deutsche Fehlermeldung statt «Internal Error», Token `--farbe-text-auf-akzent`. Bewusst offen gelassen: Icon `einstellungen` bleibt vorbereitet (D33); `initialen()` zieht mit AP 3 eventuell um; `svelte-check` als Vorschlag in #49 notiert.
+
+**Unterschiede zum Mockup (M03/M04):**
+| Mockup | App | Grund |
+|---|---|---|
+| 8 Bereiche inkl. Kalender, Lernzeit, Noten, Archiv, Einstellungen | Dashboard, Abgaben, Module | nur vorhandene Bereiche (D26, D33) |
+| Icons auf hellgrüner Kachel | Icons ohne Kachel, Farbe über `currentColor` | Mockup-Befund 2 |
+| aktiver Punkt nur farbig hinterlegt | farbig hinterlegt **und fett** | nicht nur über Farbe (Plan Abschnitt 8) |
+| «Matteo Rotzer», Initialen MR | Platzhalter «Max Muster» (MM) | echter Name kommt mit dem Login (AP 3); keine echten Personendaten auf Screenshots |
+| Abstand der Menüpunkte 37 px | 41 px (4 px Lücke zwischen den Punkten) | Raster 4 px; Hover-Flächen berühren sich nicht |
+| keine Handy-Ansicht | Kopfzeile mit Menü-Button unter 768 px | Akzeptanzkriterium #37 |
+| – | Link «Zum Inhalt springen», heller Fokusrahmen | Tastaturbedienung |

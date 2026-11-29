@@ -16,6 +16,10 @@
 - [x] `npm test` grün im Terminal (69 Tests, AP 1) → `docs/04-prototype/screenshots/2026-11-29_ap1_npm-test.png` (3.4.2)
 - [x] Prüfskript `db.js` gegen Atlas, «Alles OK» (AP 1) → `docs/04-prototype/screenshots/2026-11-29_ap1_pruefskript-atlas-ok.png` (3.4.2)
 - [ ] Alle Hauptscreens der fertigen App → 3.4.1
+- [ ] Sidebar auf dem Dashboard, Desktop ca. 1440 px (AP 2) → `docs/04-prototype/screenshots/2026-11-29_ap2_sidebar-dashboard.png` (3.4.1)
+- [ ] Sidebar auf `/module`, «Module» markiert (AP 2, Befund 2a) → `docs/04-prototype/screenshots/2026-11-29_ap2_sidebar-module-aktiv.png` (3.4.1)
+- [ ] Menü aufgeklappt auf Handy-Breite, DevTools iPhone (AP 2) → `docs/04-prototype/screenshots/2026-11-29_ap2_sidebar-mobile.png` (3.4.1)
+- [ ] Fehlerseite 404 unter `/gibtsnicht` (AP 2) → `docs/04-prototype/screenshots/2026-11-29_ap2_fehlerseite-404.png` (3.4.1)
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x
