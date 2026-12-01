@@ -72,10 +72,13 @@
 		<ul class="liste">
 			{#each data.naechste as abgabe (abgabe._id)}
 				<li>
-					<span title={abgabe.modul.name} aria-hidden="true">
-						<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
-					</span>
-					<span class="nur-screenreader">{abgabe.modul.name}:</span>
+					<!-- Badge als Link in den Modul-Space (US-06); Kürzel auch im Namen (WCAG «Label in Name») -->
+					<a class="modul-link" href="/module/{abgabe.modul._id}" title={abgabe.modul.name}>
+						<span aria-hidden="true">
+							<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
+						</span>
+						<span class="nur-screenreader">Modul {abgabe.modul.kuerzel} – {abgabe.modul.name}</span>
+					</a>
 					<a class="titel" href="/abgaben/{abgabe._id}">{abgabe.titel}</a>
 					<span class="typ">{abgabe.typLabel}</span>
 					<span class="relativ" class:rot={abgabe.zustand === 'ueberfaellig'}>{abgabe.relativ}</span
@@ -217,6 +220,10 @@
 
 	.liste li:last-child {
 		border-bottom: none;
+	}
+
+	.modul-link:hover {
+		opacity: 0.8;
 	}
 
 	.titel {

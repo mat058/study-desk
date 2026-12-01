@@ -9,9 +9,9 @@ import {
 	waehleModulFilter,
 	filtereAbgaben,
 	zaehleEintraege,
-	filterAdresse,
 	naechsterStatus,
 	statusMeldung,
+	ruecksprungZiel,
 	bereiteZeileAuf,
 	ABGABE_NICHT_GEFUNDEN
 } from '#lib/abgaben.js';
@@ -85,7 +85,7 @@ export const actions = {
 			if (meldung) setzeFlash(cookies, 'erfolg', meldung);
 		}
 
-		// Zurück in dieselbe gefilterte Liste
-		redirect(303, filterAdresse(filter));
+		// Zurück in dieselbe gefilterte Liste oder in den Modul-Space, aus dem geklickt wurde (AP 8)
+		redirect(303, ruecksprungZiel(daten.get('zurueck'), filter, module));
 	}
 };

@@ -19,7 +19,7 @@
 			werte={form?.werte ?? data.werte}
 			fehler={form?.fehler ?? {}}
 			modulOptionen={data.modulOptionen}
-			abbrechenHref="/abgaben"
+			abbrechenHref={data.zurueck || '/abgaben'}
 		/>
 	</div>
 {:else}

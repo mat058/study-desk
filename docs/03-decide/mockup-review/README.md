@@ -48,7 +48,7 @@ Beleg: [Screenshot der E-Mail](../2026-11-25_mail-max-ki-mockup-absprache.png)
 | M05 Abgaben – Kanban | _Ergebnis von Matteo zu ergänzen_ |
 | M06 Abgabe erfassen & bearbeiten | Befunde 6, 7 → umgesetzt in AP 6 (Toast nach dem Speichern, Werte in Textfarbe); eigene Seite statt Modal (D26), Löschen in einem eigenen roten Bereich unter dem Formular statt links in der Knopfzeile (wie bei den Modulen), ohne Änderungsprotokoll (US-15, Could) |
 | M07 Module | Implementierung AP 5: Karten, Kopfzeile «HS26 · 5 Module · 21 ECTS», Semester-Auswahl, «+ Modul», gestrichelte Karte; «offen · nächste» und Fortschrittsbalken seit AP 7 (D37, D40) |
-| M08 Modul-Space | Implementierung AP 5 nur minimal (Moduldaten, «Bearbeiten»); Abgaben, Notizen und Noten folgen mit AP 8 (D37) |
+| M08 Modul-Space | Implementierung AP 8: Kopf, Mini-Kennzahlen, Abgaben des Moduls mit Status-Button und Notiz, «+ Abgabe» mit Vorauswahl; Spalten «Notizen & To-dos» und «Noten», Buttons «Semesterplan importieren» und «Archivieren» bewusst weggelassen (Erweiterungen, D41) |
 | M09 Modul erfassen & bearbeiten | Implementierung AP 5 als eigene Seite statt Modal (D26), ohne Import-Kasten (kommt mit der PDF-Erweiterung), Fehler «Kürzel PT existiert in HS26 bereits.» umgesetzt (D37) |
 | M10 Kalender | _Ergebnis von Matteo zu ergänzen_ |
 | M11 Lernzeit | _Ergebnis von Matteo zu ergänzen_ |

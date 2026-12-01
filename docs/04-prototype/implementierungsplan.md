@@ -143,7 +143,7 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · AP 4 erledigt und gemergt (PR #58, 01.12.) · AP 5 erledigt und gemergt (PR #59, 01.12.) · AP 6 umgesetzt, PR #62 offen (01.12., autonomer Lauf, D38) · AP 7 umgesetzt, PR offen · als Nächstes: AP 8
+**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · AP 4 erledigt und gemergt (PR #58, 01.12.) · AP 5 erledigt und gemergt (PR #59, 01.12.) · AP 6 umgesetzt, PR #62 offen (01.12., autonomer Lauf, D38) · AP 7 umgesetzt, PR #63 offen · AP 8 umgesetzt, PR offen · als Nächstes: AP 9
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
@@ -157,7 +157,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 5 | Module: Liste, erfassen, bearbeiten, löschen (Abgaben werden mit gelöscht, Anzahl in der Rückfrage); Seed-Skript mit Testdaten für die Entwicklung | #19, #20, #38 | CRUD mit Feedback | Screenshots Module | erledigt (01.12., PR #59); #38 bleibt offen bis AP 9 (Testkonto, Beispiel-Abgaben); eigene Seiten, Rückfrage als `<dialog>`, Kürzel pro Semester, Seed `scripts/seed.js`, roter Toast im echten Fall; Toast auf dem Desktop unten rechts (D37) |
 | 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | umgesetzt (01.12., PR folgt); Liste mit Status-Button, Filter Status/Modul per GET, Formular als eigene Seite, Überfällig + Badge, Seed mit Abgaben (D39) |
 | 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | #26, #32 | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer | umgesetzt (01.12., PR folgt); Kennzahlen im Code (`dashboard.js`), Leer-Zustand M19, Modulkarten mit Zählern auch auf `/module` (D40) |
-| 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot | offen |
+| 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot | umgesetzt (01.12., PR folgt); Mini-Kennzahlen, Abgaben mit Status-Button und Notiz, «+ Abgabe» mit Vorauswahl und Rücksprung, Badge-Link aus der Liste (D41) |
 | 9 | Demo-Konto mit Beispieldaten (Seed erweitern), Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | offen |
 | 10 | Should: Filter/Sortierung (US-13), Notizen (US-14), Kanban, Archiv (US-07/08) | #29, #30, #31, #27, #28 | je nach Story | je Screenshot | offen |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |

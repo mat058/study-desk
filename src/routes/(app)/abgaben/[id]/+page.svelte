@@ -19,8 +19,8 @@
 		werte={form?.werte ?? data.abgabe}
 		fehler={form?.fehler ?? {}}
 		modulOptionen={data.modulOptionen}
-		abbrechenHref="/abgaben"
-		action="?/speichern"
+		abbrechenHref={data.abbrechenHref}
+		action={data.vonModul ? '?/speichern&von=modul' : '?/speichern'}
 	/>
 </div>
 
@@ -32,7 +32,7 @@
 		triggerText="Abgabe löschen"
 		titel="Abgabe «{data.abgabe.titel}» endgültig löschen?"
 		text="Das kann nicht rückgängig gemacht werden."
-		aktion="?/loeschen"
+		aktion={data.vonModul ? '?/loeschen&von=modul' : '?/loeschen'}
 	/>
 </section>
 

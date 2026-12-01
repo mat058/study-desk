@@ -20,6 +20,8 @@ export async function load({ locals, url }) {
 
 	return {
 		hatModule: module.length > 0,
+		// Kommt man aus dem Modul-Space (?modul=<id>), führt «Speichern» und «Abbrechen» dorthin zurück (AP 8)
+		zurueck: vorauswahl ? `/module/${vorauswahl}` : '',
 		modulOptionen: modulOptionen(module),
 		werte: {
 			moduleId: vorauswahl,
@@ -35,7 +37,7 @@ export async function load({ locals, url }) {
 }
 
 export const actions = {
-	default: async ({ request, cookies, locals }) => {
+	default: async ({ request, cookies, locals, url }) => {
 		const daten = Object.fromEntries(await request.formData());
 
 		const { ok, fehler, werte } = pruefeAbgabe(daten);
@@ -48,6 +50,9 @@ export const actions = {
 		}
 
 		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
-		redirect(303, '/abgaben');
+		// Kam man aus dem Modul-Space (?modul=… in der Adresse), geht es dorthin zurück – in den Space des
+		// Moduls, in dem die Abgabe jetzt wirklich steht. Die ID kommt aus der Datenbank (db.js hat geprüft,
+		// dass das Modul dem User gehört), nicht aus dem Formular: keine Umleitung auf fremde Adressen.
+		redirect(303, url.searchParams.has('modul') ? `/module/${abgabe.moduleId}` : '/abgaben');
 	}
 };

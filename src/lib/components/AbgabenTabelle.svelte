@@ -4,20 +4,24 @@
 	aufruft – geht ohne JavaScript (US-12). Gesendet wird nur die ID; den nächsten Status rechnet der Server.
 	abgaben: Zeilen, wie sie +page.server.js aufbereitet (mit Labels, Modul und Zustand).
 	filter: { status, modulId } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
+	zurueck: optional, z. B. «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
+	mitModul: Modul-Spalte zeigen (im Modul-Space nicht nötig). Das Badge führt zum Modul-Space (US-06).
 -->
 <script>
 	import Badge from '#lib/components/Badge.svelte';
 
-	let { abgaben, filter } = $props();
+	let { abgaben, filter, zurueck = '', mitModul = true } = $props();
 </script>
 
 <!-- Rahmen mit waagrechtem Scrollen als Sicherheitsnetz, falls eine Zeile doch zu breit wird -->
 <div class="rahmen">
-	<table>
+	<table class:ohne-modul={!mitModul}>
 		<thead>
 			<tr>
 				<th scope="col">Titel</th>
-				<th scope="col">Modul</th>
+				{#if mitModul}
+					<th scope="col">Modul</th>
+				{/if}
 				<th scope="col">Typ</th>
 				<th scope="col">Deadline</th>
 				<th scope="col">Prio</th>
@@ -34,13 +38,20 @@
 							<span class="notiz">{abgabe.notiz}</span>
 						{/if}
 					</td>
-					<td class="modul">
-						<!-- Sichtbar das Kürzel (Tooltip mit Namen), für Screenreader nur der volle Modulname -->
-						<span title={abgabe.modul.name} aria-hidden="true">
-							<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
-						</span>
-						<span class="nur-screenreader">{abgabe.modul.name}</span>
-					</td>
+					{#if mitModul}
+						<td class="modul">
+							<!-- Badge als Link in den Modul-Space; für Screenreader der volle Modulname -->
+							<a class="modul-link" href="/module/{abgabe.modul._id}" title={abgabe.modul.name}>
+								<span aria-hidden="true">
+									<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
+								</span>
+								<!-- Der sichtbare Text (Kürzel) steht auch im Namen (WCAG «Label in Name») -->
+								<span class="nur-screenreader"
+									>Modul {abgabe.modul.kuerzel} – {abgabe.modul.name}</span
+								>
+							</a>
+						</td>
+					{/if}
 					<td class="typ">{abgabe.typLabel}</td>
 					<td class="deadline">
 						<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
@@ -56,12 +67,16 @@
 						<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
 					</td>
 					<td class="status">
-						<form method="POST" action="?/status">
+						<!-- Feste Adresse, damit derselbe Button auch im Modul-Space funktioniert -->
+						<form method="POST" action="/abgaben?/status">
 							<input type="hidden" name="id" value={abgabe._id} />
 							<!-- angezeigter Status: Der Server schaltet nur weiter, wenn er noch stimmt -->
 							<input type="hidden" name="von" value={abgabe.status} />
 							<input type="hidden" name="filterStatus" value={filter.status} />
 							<input type="hidden" name="filterModul" value={filter.modulId} />
+							{#if zurueck}
+								<input type="hidden" name="zurueck" value={zurueck} />
+							{/if}
 							<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
 							<button
 								class="status-knopf {abgabe.status}"
@@ -73,7 +88,11 @@
 						</form>
 					</td>
 					<td class="aktion">
-						<a href="/abgaben/{abgabe._id}" aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a>
+						<!-- Aus dem Modul-Space (zurueck gesetzt) führt «Bearbeiten» danach wieder dorthin -->
+						<a
+							href="/abgaben/{abgabe._id}{zurueck ? '?von=modul' : ''}"
+							aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a
+						>
 					</td>
 				</tr>
 			{/each}
@@ -139,6 +158,15 @@
 	.rot {
 		color: var(--farbe-fehler);
 		font-weight: 600;
+	}
+
+	.modul-link {
+		display: inline-block;
+		border-radius: var(--radius-klein);
+	}
+
+	.modul-link:hover {
+		opacity: 0.8;
 	}
 
 	.status form {
@@ -260,6 +288,11 @@
 
 		.typ {
 			grid-column: 2 / -1;
+		}
+
+		/* Im Modul-Space ohne Modul-Spalte: Typ beginnt links */
+		.ohne-modul .typ {
+			grid-column: 1 / -1;
 		}
 
 		.status {

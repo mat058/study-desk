@@ -69,6 +69,15 @@ export function filterAdresse({ status = 'aktiv', modulId = 'alle' } = {}) {
 	return text ? `/abgaben?${text}` : '/abgaben';
 }
 
+// Wohin nach dem Statuswechsel oder Speichern? `zurueck` kommt aus einem versteckten Formularfeld und ist
+// Benutzereingabe: Angenommen wird nur der Modul-Space eines EIGENEN Moduls (/module/<id>), sonst die
+// (geprüfte) Liste. So kann niemand über das Formular auf eine fremde Adresse umleiten (AP 8).
+export function ruecksprungZiel(zurueck, filter, module) {
+	const treffer = /^\/module\/([0-9a-f]{24})$/.exec(typeof zurueck === 'string' ? zurueck : '');
+	if (treffer && module.some((modul) => modul._id === treffer[1])) return zurueck;
+	return filterAdresse(filter);
+}
+
 // Anzeigetext zu einem gespeicherten Wert, z. B. labelFuer(TYPEN, 'pruefung') → 'Prüfung'
 export function labelFuer(liste, wert) {
 	return liste.find((eintrag) => eintrag.wert === wert)?.label ?? wert;
