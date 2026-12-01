@@ -34,7 +34,8 @@
 - [x] Neues Modul mit Feldfehlern (Name fehlt, ECTS 0) und mit doppeltem Kürzel (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-neu-fehler.jpg`, `…_modul-neu-doppeltes-kuerzel.jpg` (3.4.1)
 - [x] Modul bearbeiten, vorausgefüllt inkl. Farbe (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-bearbeiten.jpg` (3.4.1)
 - [x] Rückfrage vor dem Löschen (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-loeschen-rueckfrage.jpg` (3.4.1)
-- [x] Fremde oder gelöschte Modul-ID: 404 mit Sidebar (AP 5, US-03 im Browser) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-404.jpg` (3.4.1)
+- [x] Modul eines anderen Kontos (zwei Test-Konten) und gelöschtes Modul: 404 mit Sidebar (AP 5, US-03 im Browser) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-404-fremde-id.jpg`, `…_modul-404-geloescht.jpg` (3.4.1)
+- [x] Review-Subagent `pr-reviewer` zu AP 5 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap5.md` (4.2.2)
 - [x] Modulübersicht auf Handy-Breite, einspaltig (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_module-handy.jpg` (3.4.1)
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
