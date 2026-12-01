@@ -66,6 +66,20 @@ export function formatiereDatum(datum) {
 	return `${tag}.${monat}.${jahr}`;
 }
 
+// '2026-11-18' → '18.11.26' (kurz für Tabellen, wie im Mockup M04); bei ungültigem Format ''
+export function formatiereDatumKurz(datum) {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return '';
+	const [jahr, monat, tag] = datum.split('-');
+	return `${tag}.${monat}.${jahr.slice(2)}`;
+}
+
+// Datum plus n Tage (n darf negativ sein): ('2026-12-31', 1) → '2027-01-01'.
+// Gerechnet wird mit Kalendertagen in UTC, Sommerzeit spielt so keine Rolle.
+export function datumPlusTage(datum, tage) {
+	const MS_PRO_TAG = 24 * 60 * 60 * 1000;
+	return new Date(tageszahl(datum) + tage * MS_PRO_TAG).toISOString().slice(0, 10);
+}
+
 // Ist der Text ein echtes Kalenderdatum? ('2026-02-30' gibt es nicht)
 export function istEchtesDatum(datum) {
 	if (typeof datum !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) return false;

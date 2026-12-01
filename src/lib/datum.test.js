@@ -3,6 +3,8 @@ import {
 	heuteZuerich,
 	jetztZuerich,
 	istUeberfaellig,
+	formatiereDatumKurz,
+	datumPlusTage,
 	tageBis,
 	formatiereDatum,
 	istEchtesDatum
@@ -123,5 +125,29 @@ describe('istEchtesDatum', () => {
 		expect(istEchtesDatum('13.12.2026')).toBe(false);
 		expect(istEchtesDatum('')).toBe(false);
 		expect(istEchtesDatum(undefined)).toBe(false);
+	});
+});
+
+describe('formatiereDatumKurz', () => {
+	it('kürzt das Jahr auf zwei Ziffern', () => {
+		expect(formatiereDatumKurz('2026-11-18')).toBe('18.11.26');
+	});
+
+	it('gibt bei ungültigem Format einen leeren Text zurück', () => {
+		expect(formatiereDatumKurz('18.11.2026')).toBe('');
+		expect(formatiereDatumKurz(undefined)).toBe('');
+	});
+});
+
+describe('datumPlusTage', () => {
+	it('rechnet vor und zurück, auch über Monats- und Jahresgrenzen', () => {
+		expect(datumPlusTage('2026-12-01', 3)).toBe('2026-12-04');
+		expect(datumPlusTage('2026-12-31', 1)).toBe('2027-01-01');
+		expect(datumPlusTage('2026-03-01', -1)).toBe('2026-02-28');
+	});
+
+	it('bleibt über die Sommerzeit-Umstellung beim richtigen Tag', () => {
+		expect(datumPlusTage('2026-03-28', 2)).toBe('2026-03-30');
+		expect(datumPlusTage('2026-10-24', 2)).toBe('2026-10-26');
 	});
 });
