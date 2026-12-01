@@ -16,6 +16,18 @@ node --env-file=.env scripts/seed.js <email> --reset
 - Benutzt nur `db.js` und dieselbe Validierung wie die App; gibt nie `DB_URI` aus. Abgaben kommen mit AP 6 dazu, das Demo-Konto mit Beispieldaten mit AP 9.
 - Hook und Hilfsfunktion für den Datenbankzugriff stehen in `scripts/hilfen.js` (gemeinsam mit `pruefe-db.js`).
 
+### Demo-Konto (`--demo`, AP 9)
+
+```bash
+node --env-file=.env scripts/seed.js --demo
+```
+
+Vorher in der Umgebungsdatei eine Zeile `DEMO_PASSWORT=…` eintragen (in die Vorlage `.env.example` gehört sie ohne Wert). Nicht `DEMO_PASSWORT='…' node …` tippen: So landet das Passwort im Klartext in der Shell-History (`~/.zsh_history`).
+
+- Legt das Konto `demo@studydesk.example` («Demo Studentin») an, falls es noch nicht existiert, und füllt es danach mit denselben Modulen und Abgaben wie oben (ohne Duplikate). Mit `--reset` werden vorher die Module des Demo-Kontos samt Abgaben gelöscht.
+- Das Passwort kommt nur aus `DEMO_PASSWORT` in der Umgebungsdatei (mindestens 8 Zeichen, dieselben Regeln wie bei der Registrierung), wird als scrypt-Hash gespeichert und nie ausgegeben. Ein bestehendes Demo-Konto wird nicht verändert – das Passwort ändert sich also nicht bei einem zweiten Lauf.
+- Das Passwort gehört nicht ins öffentliche Repository; im README steht nur der Bereitstellungsweg (Projektübersicht «Testzugänge»).
+
 ## pruefe-db.js
 
 Prüft `src/lib/server/db.js` gegen die echte MongoDB (Atlas), weil die Vitest-Tests nur eine Fake-Datenbank nutzen.

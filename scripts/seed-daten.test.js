@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { SEMESTER, MODULE, ABGABEN } from './seed-daten.js';
-import { pruefeModul, pruefeAbgabe } from '../src/lib/validierung.js';
+import {
+	SEMESTER,
+	MODULE,
+	ABGABEN,
+	DEMO_EMAIL,
+	DEMO_NAME,
+	pruefeDemoPasswort
+} from './seed-daten.js';
+import { pruefeModul, pruefeAbgabe, pruefeRegistrierung } from '../src/lib/validierung.js';
 import { istKuerzelFrei } from '../src/lib/module.js';
 import { datumPlusTage } from '../src/lib/datum.js';
 
@@ -42,5 +49,25 @@ describe('Seed-Daten', () => {
 		expect(ABGABEN.some((a) => a.tage < 0 && a.status !== 'erledigt')).toBe(true);
 		expect(ABGABEN.some((a) => a.tage === 0)).toBe(true);
 		expect(ABGABEN.some((a) => a.status === 'erledigt')).toBe(true);
+	});
+});
+
+describe('Demo-Konto', () => {
+	it('Name und E-Mail sind gültig, die Domain ist reserviert (.example)', () => {
+		const { ok } = pruefeRegistrierung({
+			name: DEMO_NAME,
+			email: DEMO_EMAIL,
+			passwort: 'Ein-gutes-Demo-Passwort',
+			passwortWiederholung: 'Ein-gutes-Demo-Passwort'
+		});
+		expect(ok).toBe(true);
+		expect(pruefeDemoPasswort('Ein-gutes-Demo-Passwort')).toBeNull();
+		expect(DEMO_EMAIL.endsWith('.example')).toBe(true);
+		expect(DEMO_NAME).not.toBe('');
+	});
+
+	it('lehnt ein fehlendes oder zu kurzes Passwort ab', () => {
+		expect(pruefeDemoPasswort(undefined)).toBe('Bitte ein Passwort eingeben.');
+		expect(pruefeDemoPasswort('kurz')).toMatch(/mindestens 8 Zeichen/);
 	});
 });

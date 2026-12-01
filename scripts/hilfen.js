@@ -17,9 +17,11 @@ export function leiteDbUmgebungUm() {
 	});
 }
 
-// Entfernt Zugangsdaten aus Fehlermeldungen, damit DB_URI nie im Terminal erscheint
+// Entfernt Zugangsdaten aus Fehlermeldungen, damit DB_URI und das Demo-Passwort nie im Terminal erscheinen
 export function ohneGeheimnisse(text) {
 	let sauber = String(text);
-	if (process.env.DB_URI) sauber = sauber.split(process.env.DB_URI).join('***');
+	for (const geheim of [process.env.DB_URI, process.env.DEMO_PASSWORT]) {
+		if (geheim) sauber = sauber.split(geheim).join('***');
+	}
 	return sauber.replace(/(mongodb(\+srv)?:\/\/)[^@\s]+@/g, '$1***@');
 }

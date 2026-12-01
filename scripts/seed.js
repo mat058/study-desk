@@ -4,6 +4,10 @@
 // Ausführen (im Projektordner), das Konto vorher in der App registrieren:
 //   node --env-file=.env scripts/seed.js <email>            legt fehlende Module und Abgaben an
 //   node --env-file=.env scripts/seed.js <email> --reset    löscht vorher alle Module (mit ihren Abgaben) dieses Kontos
+//   node --env-file=.env scripts/seed.js --demo
+//        legt das Demo-Konto demo@studydesk.example an (falls es fehlt) und füllt es mit denselben Daten (AP 9);
+//        das Passwort steht als DEMO_PASSWORT in der Umgebungsdatei (nicht auf der Kommandozeile,
+//        sonst landet es in der Shell-History)
 //
 // Regeln:
 //  - arbeitet nur mit dem Konto, dessen E-Mail angegeben ist (db.js filtert jede Abfrage nach userId)
@@ -13,7 +17,8 @@
 //    die es schon gibt, werden übersprungen
 //  - gibt nie den Inhalt von DB_URI aus
 //  - die Dozierenden sind erfundene Platzhalter (keine echten Personen, auch nicht auf Screenshots)
-//  - ein Demo-Konto mit Beispieldaten folgt mit AP 9
+//  - Demo-Konto: Das Passwort kommt nur aus der Umgebungsvariable DEMO_PASSWORT (nie aus dem Code,
+//    nie in der Ausgabe); ein bestehendes Demo-Konto wird nicht verändert, nur mit Daten ergänzt
 
 import { leiteDbUmgebungUm, ohneGeheimnisse } from './hilfen.js';
 
@@ -23,10 +28,44 @@ leiteDbUmgebungUm();
 const { default: db } = await import('../src/lib/server/db.js');
 const { pruefeModul, pruefeAbgabe } = await import('../src/lib/validierung.js');
 const { istKuerzelFrei } = await import('../src/lib/module.js');
-const { SEMESTER, MODULE, ABGABEN } = await import('./seed-daten.js');
+const { SEMESTER, MODULE, ABGABEN, DEMO_EMAIL, DEMO_NAME, pruefeDemoPasswort } =
+	await import('./seed-daten.js');
 const { heuteZuerich, datumPlusTage } = await import('../src/lib/datum.js');
+const { hashePasswort } = await import('../src/lib/server/auth.js');
 
-const AUFRUF = 'node --env-file=.env scripts/seed.js <email> [--reset]';
+const AUFRUF =
+	'node --env-file=.env scripts/seed.js <email> [--reset]  oder  node --env-file=.env scripts/seed.js --demo [--reset]  (mit DEMO_PASSWORT in der Umgebungsdatei)';
+
+// Sucht das Demo-Konto oder legt es an. Gibt den User zurück oder null (mit Fehlermeldung).
+async function demoKonto() {
+	const vorhanden = await db.getUserByEmail(DEMO_EMAIL);
+	if (vorhanden) {
+		console.log(`Demo-Konto ${DEMO_EMAIL} gibt es schon (Passwort bleibt unverändert).`);
+		return vorhanden;
+	}
+
+	const passwort = process.env.DEMO_PASSWORT;
+	const fehler = pruefeDemoPasswort(passwort);
+	if (fehler) {
+		console.error(
+			`DEMO_PASSWORT fehlt oder ist ungültig: ${fehler} (in der Umgebungsdatei eintragen, nicht auf der Kommandozeile)`
+		);
+		return null;
+	}
+
+	// Gespeichert wird nur der Hash (scrypt, wie bei der Registrierung in der App)
+	const angelegt = await db.createUser({
+		name: DEMO_NAME,
+		email: DEMO_EMAIL,
+		passwordHash: await hashePasswort(passwort)
+	});
+	if (!angelegt) {
+		console.error('Demo-Konto konnte nicht angelegt werden (E-Mail schon vergeben?).');
+		return null;
+	}
+	console.log(`angelegt      Demo-Konto ${DEMO_EMAIL}`);
+	return angelegt;
+}
 
 // Legt die fehlenden Module an und gibt alle Module des Users zurück
 async function legeModuleAn(userId) {
@@ -83,24 +122,32 @@ async function legeAbgabenAn(userId, module) {
 async function main() {
 	const email = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
 	const reset = process.argv.includes('--reset');
+	const demo = process.argv.includes('--demo');
 
 	if (!process.env.DB_URI) {
 		console.error(`DB_URI fehlt. Start mit: ${AUFRUF}`);
 		return 1;
 	}
-	if (!email) {
+	if (demo && email) {
+		console.error(`Entweder eine E-Mail oder --demo, nicht beides. Aufruf: ${AUFRUF}`);
+		return 1;
+	}
+	if (!demo && !email) {
 		console.error(`Keine E-Mail angegeben. Aufruf: ${AUFRUF}`);
 		return 1;
 	}
 
-	const user = await db.getUserByEmail(email);
+	console.log(`Datenbank: ${process.env.DB_NAME || 'studydesk'}`);
+	const user = demo ? await demoKonto() : await db.getUserByEmail(email);
 	if (!user) {
-		console.error(
-			`Kein Konto mit dieser E-Mail gefunden: ${email}. Zuerst in der App registrieren.`
-		);
+		if (!demo) {
+			console.error(
+				`Kein Konto mit dieser E-Mail gefunden: ${email}. Zuerst in der App registrieren.`
+			);
+		}
 		return 1;
 	}
-	console.log(`Datenbank: ${process.env.DB_NAME || 'studydesk'} · Konto: ${email}\n`);
+	console.log(`Konto: ${demo ? DEMO_EMAIL : email}\n`);
 
 	if (reset) {
 		for (const modul of await db.getModules(user._id)) {
