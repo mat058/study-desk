@@ -46,7 +46,7 @@ Erkläre mir danach in einfachen Worten: wie derselbe Status-Button in der Liste
 - [x] Modul-Badge in der Abgaben-Liste führt zum Space; aus der Modulliste wie bisher über die Karte
 - [x] Keine toten Links (kein Noten-Overlay, kein Import, kein Archivieren)
 - [x] 375 px bedienbar
-- [ ] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
+- [x] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
 - [x] Screenshots → `docs/04-prototype/screenshots/2026-12-01_ap8_*`: `modul-space` (mit überfälliger und erledigter Abgabe), `modul-space-leer`, `modul-space-handy`
 - [x] Doku: README 3.4.1/3.4.2, Entscheid in `docs/decisions.md`, KI-Log, Plan §7, `docs/SCREENSHOTS.md`, Mockup-Review M08, `CLAUDE.md`-Status
 - [ ] Ich kann den Rücksprung des Status-Buttons erklären
@@ -58,4 +58,5 @@ Erkläre mir danach in einfachen Worten: wie derselbe Status-Button in der Liste
 ## Ergebnis & eigene Anpassungen
 - **Umgesetzt (01.12., Branch `feat/modul-space`, autonomer Lauf):** Space nach M08 (Kopf, Mini-Kennzahlen, Abgaben mit Status-Button und Notiz, Leer-Zustand), `ruecksprungZiel` mit Tests (222 insgesamt), `AbgabenTabelle` für Liste und Space, Modul-Badge als Link, Rücksprung nach «+ Abgabe»; Doku (D41).
 - **Im Browser geprüft:** Badge-Link aus der Liste, Kennzahlen = Liste (Offen 1, Überfällig 2, Erledigt 1/4), Statuswechsel bleibt im Space, «+ Abgabe» wählt das Modul vor und führt mit Toast zurück, Notiz sichtbar, Leer-Zustand, 404, 375 px.
+- **Review `pr-reviewer` (Opus, Bericht `docs/extensions/2026-12-01_pr-reviewer-ap8.md`):** «erst nachbessern». Muss: Badge-Link mit Kürzel im Namen (WCAG «Label in Name») und Bericht – erledigt. Sollte, umgesetzt: Rücksprung nach «+ Abgabe» über das Modul aus der DB (bekannte Grenze aus D41 damit behoben), «Bearbeiten» aus dem Space führt zurück (`?von=modul`), `modulKennzahlen` als reine Funktion mit Tests, Dashboard-Badge als Link; Kann, umgesetzt: Kommentar, Untertitel «inkl. in Arbeit», zwei weitere Testfälle. Offen (Kann): roter Toast aus dem Space führt in die Liste. 224 Tests.
 - **Verständnisfrage:** Wie führt derselbe Status-Button in Liste und Space an den richtigen Ort zurück, ohne dass eine fremde Adresse eingeschleust werden kann? – Antwort in README 3.4.2 «Modul-Space».
