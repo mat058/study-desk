@@ -34,21 +34,21 @@ Erkläre mir danach in einfachen Worten: wie derselbe Status-Button in der Liste
 
 ## Modell und Werkzeuge
 - **Plan:** Opus · **Umsetzung:** laut D29 Sonnet; im autonomen Lauf vom 01.12. Opus für beides (D38) · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** mit Grund hier notieren: _nach der Umsetzung_
-- **Commands/Skills:** _nach der Ausführung eintragen_
+- **Abweichungen** mit Grund hier notieren: Opus für Plan und Umsetzung (D38). Kennzahl «Offen» zählt ohne die überfälligen (sonst doppelt). Dozierende als eigene Zeile unter dem Kopf. Nach «+ Abgabe» aus dem Space führt «Speichern» und «Abbrechen» zurück in den Space (geprüftes Feld `zurueck`, D41).
+- **Commands/Skills:** Browser-Pane der Desktop-App, Subagent `pr-reviewer`; `/doku-check` und `/session-end` nicht ausgeführt (autonomer Lauf)
 
 ## Akzeptanzkriterien (US-06, US-14)
-- [ ] Space zeigt Moduldaten (Farbe, Name, Kürzel · ECTS · Semester, Dozierende) und alle Abgaben des Moduls nach Datum, mit Notizen
-- [ ] Mini-Kennzahlen offen / überfällig / erledigt stimmen mit der Liste überein
-- [ ] Statuswechsel im Space bleibt im Space (ohne JavaScript), Toast-Regel wie in AP 6
-- [ ] «+ Abgabe» öffnet das Formular mit vorgewähltem Modul; nach dem Speichern erscheint die Abgabe im Space
-- [ ] Leer-Zustand ohne Abgaben; fremde/ungültige ID → 404 mit Sidebar
-- [ ] Modul-Badge in der Abgaben-Liste führt zum Space; aus der Modulliste wie bisher über die Karte
-- [ ] Keine toten Links (kein Noten-Overlay, kein Import, kein Archivieren)
-- [ ] 375 px bedienbar
+- [x] Space zeigt Moduldaten (Farbe, Name, Kürzel · ECTS · Semester, Dozierende) und alle Abgaben des Moduls nach Datum, mit Notizen
+- [x] Mini-Kennzahlen offen / überfällig / erledigt stimmen mit der Liste überein
+- [x] Statuswechsel im Space bleibt im Space (ohne JavaScript), Toast-Regel wie in AP 6
+- [x] «+ Abgabe» öffnet das Formular mit vorgewähltem Modul; nach dem Speichern erscheint die Abgabe im Space
+- [x] Leer-Zustand ohne Abgaben; fremde/ungültige ID → 404 mit Sidebar
+- [x] Modul-Badge in der Abgaben-Liste führt zum Space; aus der Modulliste wie bisher über die Karte
+- [x] Keine toten Links (kein Noten-Overlay, kein Import, kein Archivieren)
+- [x] 375 px bedienbar
 - [ ] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
-- [ ] Screenshots → `docs/04-prototype/screenshots/2026-12-01_ap8_*`: `modul-space` (mit überfälliger und erledigter Abgabe), `modul-space-leer`, `modul-space-handy`
-- [ ] Doku: README 3.4.1/3.4.2, Entscheid in `docs/decisions.md`, KI-Log, Plan §7, `docs/SCREENSHOTS.md`, Mockup-Review M08, `CLAUDE.md`-Status
+- [x] Screenshots → `docs/04-prototype/screenshots/2026-12-01_ap8_*`: `modul-space` (mit überfälliger und erledigter Abgabe), `modul-space-leer`, `modul-space-handy`
+- [x] Doku: README 3.4.1/3.4.2, Entscheid in `docs/decisions.md`, KI-Log, Plan §7, `docs/SCREENSHOTS.md`, Mockup-Review M08, `CLAUDE.md`-Status
 - [ ] Ich kann den Rücksprung des Status-Buttons erklären
 
 ## Nach der Umsetzung
@@ -56,4 +56,6 @@ Erkläre mir danach in einfachen Worten: wie derselbe Status-Button in der Liste
 2. Commits auf `feat/modul-space`, Pull Request mit Base `feat/dashboard` – **kein Merge**
 
 ## Ergebnis & eigene Anpassungen
-_wird nach der Umsetzung ausgefüllt_
+- **Umgesetzt (01.12., Branch `feat/modul-space`, autonomer Lauf):** Space nach M08 (Kopf, Mini-Kennzahlen, Abgaben mit Status-Button und Notiz, Leer-Zustand), `ruecksprungZiel` mit Tests (222 insgesamt), `AbgabenTabelle` für Liste und Space, Modul-Badge als Link, Rücksprung nach «+ Abgabe»; Doku (D41).
+- **Im Browser geprüft:** Badge-Link aus der Liste, Kennzahlen = Liste (Offen 1, Überfällig 2, Erledigt 1/4), Statuswechsel bleibt im Space, «+ Abgabe» wählt das Modul vor und führt mit Toast zurück, Notiz sichtbar, Leer-Zustand, 404, 375 px.
+- **Verständnisfrage:** Wie führt derselbe Status-Button in Liste und Space an den richtigen Ort zurück, ohne dass eine fremde Adresse eingeschleust werden kann? – Antwort in README 3.4.2 «Modul-Space».
