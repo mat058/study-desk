@@ -1,14 +1,139 @@
-<!-- Platzhalter, damit die Navigation testbar ist. Die Abgaben-Liste folgt in AP 6 (Mockup M04). -->
+<!-- Liste der Abgaben (Mockup M04, US-09–US-13): Filter, Tabelle, Status per Klick -->
+<script>
+	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
+	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
+	import LeerZustand from '#lib/components/LeerZustand.svelte';
+
+	let { data } = $props();
+</script>
+
 <svelte:head>
 	<title>Abgaben · StudyDesk</title>
 </svelte:head>
 
-<h1>Abgaben</h1>
-<p class="hinweis">Wird in Arbeitspaket 6 gebaut.</p>
+<header>
+	<div>
+		<h1>Abgaben</h1>
+		{#if data.hatAbgaben}
+			<p class="unterzeile">{data.kopfzeile}</p>
+		{/if}
+	</div>
+	<a class="button" href="/abgaben/neu">+ Abgabe</a>
+</header>
+
+{#if !data.hatAbgaben}
+	{#if data.hatModule}
+		<LeerZustand
+			titel="Noch keine Abgaben"
+			text="Erfasse deine erste Abgabe, Prüfung oder Übung – sie erscheint dann hier und auf dem Dashboard."
+		>
+			{#snippet aktion()}
+				<a class="button" href="/abgaben/neu">+ Abgabe</a>
+			{/snippet}
+		</LeerZustand>
+	{:else}
+		<LeerZustand
+			titel="Noch keine Abgaben"
+			text="Abgaben gehören immer zu einem Modul. Lege zuerst ein Modul an."
+		>
+			{#snippet aktion()}
+				<a class="button" href="/module/neu">Zuerst ein Modul anlegen</a>
+			{/snippet}
+		</LeerZustand>
+	{/if}
+{:else}
+	<!-- GET-Formular: die Filter stehen in der Adresse, funktioniert ohne JavaScript -->
+	<form method="GET" class="filter">
+		<AuswahlFeld
+			name="modul"
+			label="Modul"
+			optionen={data.modulFilterOptionen}
+			wert={data.filter.modulId}
+		/>
+		<AuswahlFeld
+			name="status"
+			label="Status"
+			optionen={data.statusOptionen}
+			wert={data.filter.status}
+		/>
+		<button type="submit" class="zweitrangig">Anzeigen</button>
+	</form>
+
+	{#if data.abgaben.length > 0}
+		<AbgabenTabelle abgaben={data.abgaben} filter={data.filter} />
+	{:else}
+		<div class="filter-leer">
+			<p>Keine Einträge für diesen Filter.</p>
+			<a href="/abgaben?status=alle">Filter zurücksetzen (alle anzeigen)</a>
+		</div>
+	{/if}
+{/if}
 
 <style>
-	.hinweis {
-		margin-top: var(--abstand-2);
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-6);
+	}
+
+	.unterzeile {
+		margin: var(--abstand-1) 0 0;
 		color: var(--farbe-text-gedaempft);
+	}
+
+	.button {
+		padding: var(--abstand-2) var(--abstand-4);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-akzent);
+		color: var(--farbe-text-auf-akzent);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.button:hover {
+		background: var(--farbe-akzent-dunkel);
+	}
+
+	.filter {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-4);
+	}
+
+	.zweitrangig {
+		padding: var(--abstand-2) var(--abstand-4);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.zweitrangig:hover {
+		background: var(--farbe-flaeche);
+	}
+
+	.filter-leer {
+		padding: var(--abstand-6);
+		border: 2px dashed var(--farbe-rand);
+		border-radius: var(--radius-gross);
+		text-align: center;
+	}
+
+	.filter-leer p {
+		margin: 0 0 var(--abstand-2);
+		color: var(--farbe-text-gedaempft);
+	}
+
+	.filter-leer a {
+		color: var(--farbe-akzent);
+		font-weight: 500;
 	}
 </style>

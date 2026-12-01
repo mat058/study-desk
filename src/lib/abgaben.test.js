@@ -9,7 +9,9 @@ import {
 	filterAdresse,
 	labelFuer,
 	abgabeGespeichert,
-	abgabeGeloescht
+	abgabeGeloescht,
+	bereiteZeileAuf,
+	modulOptionen
 } from './abgaben.js';
 import { TYPEN } from './konstanten.js';
 
@@ -141,5 +143,60 @@ describe('Texte', () => {
 	it('Toast-Texte nennen den Titel', () => {
 		expect(abgabeGespeichert('Serie 7')).toBe('Abgabe «Serie 7» gespeichert.');
 		expect(abgabeGeloescht('Serie 7')).toBe('Abgabe «Serie 7» gelöscht.');
+	});
+});
+
+describe('bereiteZeileAuf', () => {
+	const modulNachId = new Map([
+		['m1', { _id: 'm1', kuerzel: 'MA', farbe: '#10b981', name: 'Mathematik', userId: 'u1' }]
+	]);
+	const abgabe = {
+		_id: 'a1',
+		userId: 'u1',
+		moduleId: 'm1',
+		titel: 'Übung 4',
+		typ: 'uebung',
+		datum: '2026-11-30',
+		zeit: '23:59',
+		prioritaet: 'hoch',
+		status: 'offen',
+		notiz: 'Aufgaben 1–3'
+	};
+
+	it('liefert Labels, kurzes Datum, Zustand und Modul, aber keine userId', () => {
+		const zeile = bereiteZeileAuf(abgabe, modulNachId, JETZT);
+		expect(zeile).toMatchObject({
+			_id: 'a1',
+			titel: 'Übung 4',
+			notiz: 'Aufgaben 1–3',
+			datumKurz: '30.11.26',
+			typLabel: 'Übung',
+			prioLabel: 'Hoch',
+			statusLabel: 'Offen',
+			naechsterLabel: 'In Arbeit',
+			zustand: 'ueberfaellig',
+			modul: { _id: 'm1', kuerzel: 'MA', farbe: '#10b981', name: 'Mathematik' }
+		});
+		expect(zeile.userId).toBeUndefined();
+		expect(zeile.modul.userId).toBeUndefined();
+	});
+
+	it('zeigt «?», wenn das Modul fehlt', () => {
+		const zeile = bereiteZeileAuf({ ...abgabe, moduleId: 'weg' }, modulNachId, JETZT);
+		expect(zeile.modul.kuerzel).toBe('?');
+	});
+});
+
+describe('modulOptionen', () => {
+	it('baut «Kürzel – Name (Semester)» in der gegebenen Reihenfolge', () => {
+		expect(
+			modulOptionen([
+				{ _id: 'b', kuerzel: 'EN', name: 'Englisch', semester: 'FS27' },
+				{ _id: 'a', kuerzel: 'PT', name: 'Prototyping', semester: 'HS26' }
+			])
+		).toEqual([
+			{ wert: 'b', label: 'EN – Englisch (FS27)' },
+			{ wert: 'a', label: 'PT – Prototyping (HS26)' }
+		]);
 	});
 });

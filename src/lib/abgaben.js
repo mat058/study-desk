@@ -2,8 +2,8 @@
 // `abgaben` ist die Liste, wie sie db.getDeadlines liefert; alle Datumsfragen laufen über datum.js
 // (Zeitzone Europe/Zurich, D30).
 
-import { STATI } from '#lib/konstanten.js';
-import { istUeberfaellig, heuteZuerich } from '#lib/datum.js';
+import { STATI, TYPEN, PRIORITAETEN } from '#lib/konstanten.js';
+import { istUeberfaellig, heuteZuerich, formatiereDatumKurz } from '#lib/datum.js';
 
 // Reihenfolge beim Klick auf den Status-Button (US-12): Offen → In Arbeit → Erledigt → Offen.
 // Ein unbekannter Status (sollte nie vorkommen) beginnt wieder bei «offen».
@@ -82,4 +82,37 @@ export function abgabeGespeichert(titel) {
 
 export function abgabeGeloescht(titel) {
 	return `Abgabe «${titel}» gelöscht.`;
+}
+
+// Eine Zeile für die Liste: nur die Felder, die die Seite braucht (keine userId an den Browser),
+// dazu Labels, kurzes Datum, Zustand und das Modul (Kürzel, Farbe).
+// modulNachId: Map von Modul-ID zu Modul. Fehlt das Modul (sollte nach D30 nie passieren), steht «?».
+export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
+	const modul = modulNachId.get(abgabe.moduleId);
+	return {
+		_id: abgabe._id,
+		titel: abgabe.titel,
+		notiz: abgabe.notiz ?? '',
+		datum: abgabe.datum,
+		zeit: abgabe.zeit,
+		datumKurz: formatiereDatumKurz(abgabe.datum),
+		typLabel: labelFuer(TYPEN, abgabe.typ),
+		prioritaet: abgabe.prioritaet,
+		prioLabel: labelFuer(PRIORITAETEN, abgabe.prioritaet),
+		status: abgabe.status,
+		statusLabel: labelFuer(STATI, abgabe.status),
+		naechsterLabel: labelFuer(STATI, naechsterStatus(abgabe.status)),
+		zustand: deadlineZustand(abgabe, jetzt),
+		modul: modul
+			? { _id: modul._id, kuerzel: modul.kuerzel, farbe: modul.farbe, name: modul.name }
+			: { _id: abgabe.moduleId, kuerzel: '?', farbe: '', name: 'Unbekanntes Modul' }
+	};
+}
+
+// Auswahl «Modul» im Formular: «PT – Prototyping (HS26)», Reihenfolge wie db.getModules (neuestes Semester zuerst)
+export function modulOptionen(module) {
+	return module.map((modul) => ({
+		wert: modul._id,
+		label: `${modul.kuerzel} – ${modul.name} (${modul.semester})`
+	}));
 }

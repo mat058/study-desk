@@ -1,0 +1,65 @@
+import { error, fail, redirect } from '@sveltejs/kit';
+import db from '#lib/server/db.js';
+import { setzeFlash } from '#lib/server/flash.js';
+import { pruefeAbgabe } from '#lib/validierung.js';
+import {
+	modulOptionen,
+	abgabeGespeichert,
+	abgabeGeloescht,
+	ABGABE_NICHT_GEFUNDEN
+} from '#lib/abgaben.js';
+
+// Abgabe bearbeiten und löschen (Mockup M06 und M14, US-10, US-11)
+
+// Die Abgabe gibt es nicht mehr (z. B. in einem zweiten Tab gelöscht): roter Toast, zurück zur Liste.
+// redirect() wirft eine Ausnahme: Nach dem Aufruf läuft die Action nicht weiter.
+function nichtGefunden(cookies) {
+	setzeFlash(cookies, 'fehler', ABGABE_NICHT_GEFUNDEN);
+	redirect(303, '/abgaben');
+}
+
+export async function load({ locals, params }) {
+	const userId = locals.user.id;
+	// Fremde oder ungültige ID ergibt null → 404 (US-03)
+	const abgabe = await db.getDeadline(userId, params.id);
+	if (!abgabe) error(404, 'Abgabe nicht gefunden');
+
+	const module = await db.getModules(userId);
+	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz } = abgabe;
+	return {
+		abgabe: { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz },
+		modulOptionen: modulOptionen(module)
+	};
+}
+
+export const actions = {
+	speichern: async ({ request, cookies, locals, params }) => {
+		const userId = locals.user.id;
+		if (!(await db.getDeadline(userId, params.id))) nichtGefunden(cookies);
+
+		const daten = Object.fromEntries(await request.formData());
+		const { ok, fehler, werte } = pruefeAbgabe(daten);
+		if (!ok) return fail(400, { fehler, werte });
+
+		// null heisst hier: das gewählte Modul gehört nicht dem User (die Abgabe gibt es ja)
+		const abgabe = await db.updateDeadline(userId, params.id, werte);
+		if (!abgabe) {
+			return fail(400, { fehler: { moduleId: 'Bitte ein Modul wählen.' }, werte });
+		}
+
+		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
+		redirect(303, '/abgaben');
+	},
+
+	loeschen: async ({ cookies, locals, params }) => {
+		const userId = locals.user.id;
+		// Erst lesen, um den Titel für die Meldung zu kennen
+		const abgabe = await db.getDeadline(userId, params.id);
+		if (!abgabe) nichtGefunden(cookies);
+
+		if (!(await db.deleteDeadline(userId, params.id))) nichtGefunden(cookies);
+
+		setzeFlash(cookies, 'erfolg', abgabeGeloescht(abgabe.titel));
+		redirect(303, '/abgaben');
+	}
+};
