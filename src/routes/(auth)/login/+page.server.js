@@ -2,7 +2,9 @@ import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { pruefePasswort, ATTRAPPEN_HASH } from '#lib/server/auth.js';
 import { starteSession } from '#lib/server/session.js';
+import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeLogin } from '#lib/validierung.js';
+import { vorname } from '#lib/name.js';
 
 // Dieselbe Meldung für «E-Mail unbekannt» und «Passwort falsch»: So verrät der Login
 // nicht, welche E-Mail-Adressen registriert sind (US-02).
@@ -26,6 +28,7 @@ export const actions = {
 		}
 
 		await starteSession(cookies, user._id, werte.angemeldetBleiben);
+		setzeFlash(cookies, 'erfolg', `Willkommen zurück, ${vorname(user.name)}.`);
 		redirect(303, '/');
 	}
 };
