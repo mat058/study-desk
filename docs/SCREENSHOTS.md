@@ -39,5 +39,6 @@
 - [x] Review-Subagent `pr-reviewer` zu AP 3 (zweiter Lauf 01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap3.md` (4.2.2)
 - [x] Hook blockiert `.env`-Zugriff (Claude Code) → `docs/extensions/2026-11-29_hook-env-blockiert.png` (4.2.2)
 - [x] Review-Subagent `pr-reviewer` (AP 2), Zusammenfassung in Claude Code → `docs/extensions/2026-11-29_pr-reviewer.png` (4.2.2); bei AP 3 besser den Originalbericht des Subagents aufnehmen
+- [x] Review-Subagent `pr-reviewer` zu AP 4 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap4.md` (4.2.2)
 - [ ] Commit-Historie (Conventional Commits) → `docs/organisation/JJJJ-MM-TT_commit-historie.png` (4.2.3)
 - [ ] Erster Pull Request → `docs/organisation/JJJJ-MM-TT_pull-request.png` (4.2.3)
