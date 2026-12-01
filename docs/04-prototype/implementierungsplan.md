@@ -143,7 +143,7 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · AP 4 erledigt und gemergt (PR #58, 01.12.) · AP 5 erledigt und gemergt (PR #59, 01.12.) · als Nächstes: AP 6
+**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · AP 4 erledigt und gemergt (PR #58, 01.12.) · AP 5 erledigt und gemergt (PR #59, 01.12.) · AP 6 umgesetzt, PR offen (01.12., autonomer Lauf, D38) · als Nächstes: AP 7
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
@@ -155,7 +155,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` | erledigt (01.12., PR #56); zweiter `pr-reviewer`-Lauf 01.12. mit umgesetzten Befunden, Security-Korrekturen vom Reviewer bestätigt, Foto bleibt Platzhalter (D35, #57); Leer-Zustand M19 erst in AP 7 (#16 bleibt offen) |
 | 4 | Toast-Komponente für Erfolg/Fehler mit Flash-Cookie (D30) | #48 | nach jeder Action sichtbar | Screenshot Toast | erledigt (01.12., PR #58); Registrieren, Login, Abmelden zeigen den Toast (Root-Layout, D36); Fehler-Variante nur mit gesetztem Cookie geprüft, echter Beleg mit AP 5 |
 | 5 | Module: Liste, erfassen, bearbeiten, löschen (Abgaben werden mit gelöscht, Anzahl in der Rückfrage); Seed-Skript mit Testdaten für die Entwicklung | #19, #20, #38 | CRUD mit Feedback | Screenshots Module | erledigt (01.12., PR #59); #38 bleibt offen bis AP 9 (Testkonto, Beispiel-Abgaben); eigene Seiten, Rückfrage als `<dialog>`, Kürzel pro Semester, Seed `scripts/seed.js`, roter Toast im echten Fall; Toast auf dem Desktop unten rechts (D37) |
-| 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | offen |
+| 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | umgesetzt (01.12., PR folgt); Liste mit Status-Button, Filter Status/Modul per GET, Formular als eigene Seite, Überfällig + Badge, Seed mit Abgaben (D39) |
 | 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | #26, #32 | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer | offen |
 | 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot | offen |
 | 9 | Demo-Konto mit Beispieldaten (Seed erweitern), Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | offen |
@@ -201,7 +201,7 @@ Gewählt am 29.11.2026. Reihenfolge nach Punkten pro Aufwand; jede Erweiterung w
 | 3 | CI mit Lint, Tests, Build | Qualität (10) | AP 9 | klein |
 | 4 | Heuristische Evaluation (Nielsen), Befunde als Issues | Methoden (10) | vor dem Test, W13 | klein |
 | 5 | SUS-Fragebogen + Messung (Zeit, Erfolgsquote) im Test | Methoden (10) | W14 | klein |
-| 6 | Kanban + Filter/Sortierung | Produkt (15) | W13 | mittel |
+| 6 | Kanban + Suche, Typ-Filter, Sortierung (Filter Status und Modul sind seit AP 6 im Mindestumfang, D39) | Produkt (15) | W13 | mittel |
 | 7 | End-to-End-Test (Playwright) für den Hauptworkflow | Qualität (10) | nach AP 7 | mittel |
 | 8 | Barrierefreiheit prüfen (Lighthouse/axe, Tastatur, Kontraste) | Qualität (10) | nach AP 7 | klein |
 | 9 | Noten mit Wunschnote | Produkt (15) | nach dem Test | mittel |
