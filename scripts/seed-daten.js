@@ -138,5 +138,7 @@ export function pruefeDemoPasswort(passwort) {
 		passwort,
 		passwortWiederholung: passwort
 	});
-	return fehler.name ?? fehler.email ?? fehler.passwort ?? null;
+	// Name und E-Mail sind feste Werte (Test in seed-daten.test.js), es zählt nur das Passwort
+	if (fehler.passwort) return fehler.passwort;
+	return null;
 }

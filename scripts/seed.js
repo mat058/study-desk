@@ -4,8 +4,10 @@
 // Ausführen (im Projektordner), das Konto vorher in der App registrieren:
 //   node --env-file=.env scripts/seed.js <email>            legt fehlende Module und Abgaben an
 //   node --env-file=.env scripts/seed.js <email> --reset    löscht vorher alle Module (mit ihren Abgaben) dieses Kontos
-//   DEMO_PASSWORT=… node --env-file=.env scripts/seed.js --demo
-//        legt das Demo-Konto demo@studydesk.example an (falls es fehlt) und füllt es mit denselben Daten (AP 9)
+//   node --env-file=.env scripts/seed.js --demo
+//        legt das Demo-Konto demo@studydesk.example an (falls es fehlt) und füllt es mit denselben Daten (AP 9);
+//        das Passwort steht als DEMO_PASSWORT in der Umgebungsdatei (nicht auf der Kommandozeile,
+//        sonst landet es in der Shell-History)
 //
 // Regeln:
 //  - arbeitet nur mit dem Konto, dessen E-Mail angegeben ist (db.js filtert jede Abfrage nach userId)
@@ -32,7 +34,7 @@ const { heuteZuerich, datumPlusTage } = await import('../src/lib/datum.js');
 const { hashePasswort } = await import('../src/lib/server/auth.js');
 
 const AUFRUF =
-	'node --env-file=.env scripts/seed.js <email> [--reset]  oder  DEMO_PASSWORT=… node --env-file=.env scripts/seed.js --demo [--reset]';
+	'node --env-file=.env scripts/seed.js <email> [--reset]  oder  node --env-file=.env scripts/seed.js --demo [--reset]  (mit DEMO_PASSWORT in der Umgebungsdatei)';
 
 // Sucht das Demo-Konto oder legt es an. Gibt den User zurück oder null (mit Fehlermeldung).
 async function demoKonto() {
@@ -45,7 +47,9 @@ async function demoKonto() {
 	const passwort = process.env.DEMO_PASSWORT;
 	const fehler = pruefeDemoPasswort(passwort);
 	if (fehler) {
-		console.error(`DEMO_PASSWORT fehlt oder ist ungültig: ${fehler}`);
+		console.error(
+			`DEMO_PASSWORT fehlt oder ist ungültig: ${fehler} (in der Umgebungsdatei eintragen, nicht auf der Kommandozeile)`
+		);
 		return null;
 	}
 

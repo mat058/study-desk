@@ -7,7 +7,7 @@ import {
 	DEMO_NAME,
 	pruefeDemoPasswort
 } from './seed-daten.js';
-import { pruefeModul, pruefeAbgabe } from '../src/lib/validierung.js';
+import { pruefeModul, pruefeAbgabe, pruefeRegistrierung } from '../src/lib/validierung.js';
 import { istKuerzelFrei } from '../src/lib/module.js';
 import { datumPlusTage } from '../src/lib/datum.js';
 
@@ -54,6 +54,13 @@ describe('Seed-Daten', () => {
 
 describe('Demo-Konto', () => {
 	it('Name und E-Mail sind gültig, die Domain ist reserviert (.example)', () => {
+		const { ok } = pruefeRegistrierung({
+			name: DEMO_NAME,
+			email: DEMO_EMAIL,
+			passwort: 'Ein-gutes-Demo-Passwort',
+			passwortWiederholung: 'Ein-gutes-Demo-Passwort'
+		});
+		expect(ok).toBe(true);
 		expect(pruefeDemoPasswort('Ein-gutes-Demo-Passwort')).toBeNull();
 		expect(DEMO_EMAIL.endsWith('.example')).toBe(true);
 		expect(DEMO_NAME).not.toBe('');
