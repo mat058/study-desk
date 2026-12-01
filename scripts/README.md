@@ -1,6 +1,20 @@
 # scripts/
 
-Hilfsskripte, die nicht Teil der App sind, z. B. `seed.js` (Testdaten in die MongoDB laden), sobald das Datenmodell steht.
+Hilfsskripte, die nicht Teil der App sind.
+
+## seed.js (Testdaten)
+
+Legt für ein **bestehendes Konto** (zuerst in der App registrieren) die fünf Module aus dem Mockup M07 an: Prototyping, Mathematik, Requirements Engineering, Datenanalyse, Englisch, alle HS26, je mit eigener Farbe. Die Dozierenden sind erfundene Platzhalter.
+
+```bash
+node --env-file=.env scripts/seed.js <email>
+node --env-file=.env scripts/seed.js <email> --reset
+```
+
+- Ohne `--reset` werden nur fehlende Module angelegt: Das Skript läuft beliebig oft ohne Duplikate (Kürzel und Semester entscheiden).
+- `--reset` löscht vorher alle Module dieses Kontos samt ihren Abgaben, die Daten anderer Konten bleiben unberührt.
+- Benutzt nur `db.js` und dieselbe Validierung wie die App; gibt nie `DB_URI` aus. Abgaben kommen mit AP 6 dazu, das Demo-Konto mit Beispieldaten mit AP 9.
+- Hook und Hilfsfunktion für den Datenbankzugriff stehen in `scripts/hilfen.js` (gemeinsam mit `pruefe-db.js`).
 
 ## pruefe-db.js
 
