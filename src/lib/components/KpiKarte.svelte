@@ -44,6 +44,17 @@
 		line-height: 1.2;
 	}
 
+	/* Handy: zwei Karten nebeneinander, die Zahl etwas kleiner, damit «4 Abgaben» auf eine Zeile passt */
+	@media (max-width: 767px) {
+		.kpi {
+			padding: var(--abstand-3);
+		}
+
+		.wert {
+			font-size: 20px;
+		}
+	}
+
 	.untertitel {
 		margin: 0;
 		color: var(--farbe-text-gedaempft);
