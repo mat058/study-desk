@@ -15,27 +15,25 @@
 
 	let { flash } = $props();
 
-	// Merkt sich, für welche Meldung der User (oder der Timer) den Toast geschlossen hat.
-	// $state.raw: gespeichert wird das Objekt selbst, nicht ein Proxy davon, damit der Vergleich mit
-	// === unten stimmt. Kommt später ein neues flash-Objekt, ist es ein anderes und der Toast erscheint wieder.
-	let geschlossenFuer = $state.raw(null);
+	// Ist der Toast noch offen? Wird beim Schliessen (Klick oder Timer) auf false gesetzt.
+	// Kommt eine neue Meldung, baut das Root-Layout den Toast mit {#key data.flash} neu auf
+	// (wie ein neues Objekt mit `new`): dann ist offen wieder true.
+	let offen = $state(true);
 
-	const sichtbar = $derived(Boolean(flash) && geschlossenFuer !== flash);
+	const sichtbar = $derived(Boolean(flash) && offen);
 	const istFehler = $derived(flash?.art === 'fehler');
 
-	// Timer nur für Erfolg. Bei einem neuen flash räumt die Rückgabefunktion den alten Timer weg
-	// und der neue startet bei 0.
+	// Timer nur für Erfolg; die Rückgabefunktion räumt ihn weg, wenn der Toast verschwindet.
 	$effect(() => {
 		if (flash?.art !== 'erfolg') return;
-		const meldung = flash;
 		const timer = setTimeout(() => {
-			geschlossenFuer = meldung;
+			offen = false;
 		}, ERFOLG_SEKUNDEN * 1000);
 		return () => clearTimeout(timer);
 	});
 
 	function schliessen() {
-		geschlossenFuer = flash;
+		offen = false;
 	}
 </script>
 

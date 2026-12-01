@@ -46,6 +46,15 @@ describe('flash.js', () => {
 			expect(parseFlash(serialisiereFlash('erfolg', lang)).text).toHaveLength(MAX_TEXT);
 		});
 
+		it('liest einen Text mit genau der Obergrenze noch, einen Zeichen länger nicht mehr', () => {
+			const genau = 'x'.repeat(MAX_TEXT);
+			expect(parseFlash(JSON.stringify({ art: 'erfolg', text: genau }))).toEqual({
+				art: 'erfolg',
+				text: genau
+			});
+			expect(parseFlash(JSON.stringify({ art: 'erfolg', text: genau + 'x' }))).toBeNull();
+		});
+
 		it('wirft bei unbekannter Art (Fehler im Code)', () => {
 			expect(() => serialisiereFlash('warnung', 'Hallo')).toThrow();
 		});

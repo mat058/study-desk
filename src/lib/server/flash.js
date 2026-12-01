@@ -19,6 +19,7 @@ const MAX_ALTER_SEKUNDEN = 60;
 // Gleiche Optionen beim Setzen und Löschen, sonst löscht der Browser das Cookie nicht.
 //  - httpOnly: Das Cookie wird nur vom Server gelesen, JavaScript im Browser braucht es nicht
 //  - sameSite lax: Es muss nach der Weiterleitung mitkommen, wird aber nicht von fremden Seiten geschickt
+//  - secure: nur über HTTPS; lokal gibt es kein https, darum nur ausserhalb von dev
 function cookieOptionen() {
 	return { path: '/', httpOnly: true, secure: !dev, sameSite: 'lax' };
 }
