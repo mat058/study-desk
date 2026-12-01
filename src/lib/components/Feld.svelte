@@ -3,6 +3,9 @@
 	Das Label hängt über for/id am Feld, die Fehlermeldung über aria-describedby:
 	So liest ein Screenreader beides vor, und der Fehler steht nicht nur über die Farbe da.
 	wert: vorbefüllter Text (bei Passwörtern leer lassen, sie kommen nie vom Server zurück).
+	required: Pflichtfeld. Zeigt ein Sternchen im Label und sagt es dem Screenreader (aria-required).
+	Geprüft wird trotzdem auf dem Server (Formulare haben novalidate), so sehen alle Fehler gleich aus.
+	...rest: weitere Attribute für das <input>, z. B. min, max, inputmode.
 -->
 <script>
 	let {
@@ -11,15 +14,19 @@
 		type = 'text',
 		wert = '',
 		fehler = '',
+		required = false,
 		autocomplete = undefined,
-		placeholder = undefined
+		placeholder = undefined,
+		...rest
 	} = $props();
 
 	let fehlerId = $derived(`${name}-fehler`);
 </script>
 
 <div class="feld">
-	<label for={name}>{label}</label>
+	<label for={name}
+		>{label}{#if required}&nbsp;*{/if}</label
+	>
 	<input
 		id={name}
 		{name}
@@ -27,8 +34,10 @@
 		value={wert}
 		{autocomplete}
 		{placeholder}
+		aria-required={required ? 'true' : undefined}
 		aria-invalid={fehler ? 'true' : undefined}
 		aria-describedby={fehler ? fehlerId : undefined}
+		{...rest}
 	/>
 	{#if fehler}
 		<p class="fehler" id={fehlerId}>{fehler}</p>

@@ -48,6 +48,10 @@ export function rueckfrageText(anzahl) {
 	return `${abgabenText(anzahl)} ${anzahl === 1 ? 'wird' : 'werden'} mit gelöscht.`;
 }
 
+// Fehlertext (roter Toast), wenn ein Modul beim Speichern oder Löschen nicht mehr existiert,
+// z. B. weil es in einem zweiten Tab schon gelöscht wurde
+export const MODUL_NICHT_GEFUNDEN = 'Modul nicht gefunden – vielleicht wurde es schon gelöscht.';
+
 export function speichernMeldung(kuerzel) {
 	return `Modul «${kuerzel}» gespeichert.`;
 }
