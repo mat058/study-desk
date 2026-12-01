@@ -5,6 +5,8 @@
 - **Umgang mit den Befunden:** `docs/prompts/04_toast.md` (Ergebnis & eigene Anpassungen), `docs/ai-log.md` und `docs/ki-einsatz.md` (Eintrag 01.12.), Commits `40bf58b` (Toast vereinfacht, Test, Kommentare) und `cea758f` (Quellennachweis Icons, Doku).
 - Text unverändert aus der Rückmeldung des Subagents übernommen (nur die Einrückung der Rückmeldung entfernt).
 
+- Absolute lokale Pfade des Entwicklungsrechners wurden durch Repo-relative Pfade ersetzt (Repo ist öffentlich); sonst unverändert.
+
 ---
 
 ## Review AP 4 Toast mit Flash-Cookie (#48, D30/D36), Branch `feat/toast` gegen `main`
@@ -75,12 +77,12 @@
 3. Im Toast steht `geschlossenFuer !== flash` (`Toast.svelte:23`). Warum erscheint der Toast nach dem Schliessen wieder, sobald eine neue Meldung kommt, aber nicht bei einer Navigation innerhalb der App ohne neue Meldung? Wie würdest du das mit `{#key}` und einem einfachen `offen`-Boolean lösen?
 
 Relevante Dateien:
-- /Users/matteo/Developer/ZHAW/study-desk/src/lib/server/flash.js
-- /Users/matteo/Developer/ZHAW/study-desk/src/lib/server/flash.test.js
-- /Users/matteo/Developer/ZHAW/study-desk/src/lib/components/Toast.svelte
-- /Users/matteo/Developer/ZHAW/study-desk/src/lib/components/Icon.svelte
-- /Users/matteo/Developer/ZHAW/study-desk/src/routes/+layout.svelte
-- /Users/matteo/Developer/ZHAW/study-desk/src/routes/+layout.server.js
-- /Users/matteo/Developer/ZHAW/study-desk/docs/sources.md
-- /Users/matteo/Developer/ZHAW/study-desk/docs/ai-log.md
-- /Users/matteo/Developer/ZHAW/study-desk/docs/ki-einsatz.md
+- src/lib/server/flash.js
+- src/lib/server/flash.test.js
+- src/lib/components/Toast.svelte
+- src/lib/components/Icon.svelte
+- src/routes/+layout.svelte
+- src/routes/+layout.server.js
+- docs/sources.md
+- docs/ai-log.md
+- docs/ki-einsatz.md
