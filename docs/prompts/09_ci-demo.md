@@ -39,7 +39,7 @@ Erkläre mir danach in einfachen Worten: was die CI bei jedem Push prüft, warum
 - [x] `seed.js --demo` legt Demo-Konto (Passwort aus `DEMO_PASSWORT`) mit Modulen und Abgaben an, mehrfach ohne Duplikate; gibt nie das Passwort oder `DB_URI` aus
 - [x] README «Testzugänge» mit Platzhalter für das Passwort; Kapitel 4.2.x ergänzt
 - [x] Deploy-Preview geprüft oder begründet, warum keine
-- [ ] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
+- [x] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
 - [x] Doku: Entscheid in `docs/decisions.md`, KI-Log, Plan §7, `docs/SCREENSHOTS.md`, `CLAUDE.md`-Status
 - [ ] Ich kann erklären, was die CI prüft und warum keine echten Zugangsdaten hineingehören
 
@@ -54,4 +54,5 @@ Erkläre mir danach in einfachen Worten: was die CI bei jedem Push prüft, warum
 - **Demo-Konto:** `seed.js --demo` mit `pruefeDemoPasswort` (2 Tests); legt `demo@studydesk.example` («Demo Studentin») nur an, wenn es fehlt, Passwort nur aus `DEMO_PASSWORT`, danach dieselben Module und Abgaben ohne Duplikate. README «Testzugänge» mit Platzhalter für den Bereitstellungsweg.
 - **Deployment:** Preview von PR #61 durch Netlify «Team protection» gesperrt (401) – nicht angemeldet; stattdessen die Live-Seite geprüft (Login/Registrieren 200, geschützte Seiten 303 → `/login`, Security-Header gesetzt), Screenshot `2026-12-01_ap9_produktion-login.jpg`.
 - **Offen für Matteo:** `DEMO_PASSWORT` setzen und `seed.js --demo` ausführen (zweimal, keine Duplikate), Passwort-Weg im README eintragen, Screenshot des grünen CI-Laufs.
+- **Nach dem Review:** Demo-Passwort aus der Umgebungsdatei statt von der Kommandozeile (sonst in der Shell-History), `pruefeDemoPasswort` ohne `??`-Kette, `ohneGeheimnisse` maskiert auch `DEMO_PASSWORT`, Link auf den Tab «Actions» in 4.2.4. `DEMO_PASSWORT=` in `.env.example` ergänzt Matteo (die Datei ist für den Agenten gesperrt). Issues #38 und #49 bleiben offen, bis Demo-Konto und CI-Screenshot da sind.
 - **Nachweise:** 226 Tests, Prettier, Build; Review-Bericht `docs/extensions/2026-12-01_pr-reviewer-ap9.md`; D42.
