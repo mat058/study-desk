@@ -35,7 +35,7 @@ Erkläre mir danach in einfachen Worten: warum die Kennzahlen im Code und nicht 
 
 ## Modell und Werkzeuge
 - **Plan:** Opus · **Umsetzung:** laut D29 Sonnet; im autonomen Lauf vom 01.12. Opus (Abweichung mit Grund ins KI-Log) · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** mit Grund hier notieren: Opus für Plan und Umsetzung (D38). «Diese Woche» zählt überfällige nicht mit (sonst doppelt, D40). `kennzahlen` bekommt zusätzlich die Abgaben des aktuellen Semesters für den Fortschritt. Neu `modulZeile()` für Text, Farbe und Balken der Modulkarte. Willkommensbox mit einem Satz zum nächsten Schritt.
+- **Abweichungen** mit Grund hier notieren: Opus für Plan und Umsetzung (D38). «Diese Woche» zählt überfällige nicht mit (sonst doppelt, D40). `kennzahlen` bekommt zusätzlich die Abgaben des aktuellen Semesters für den Fortschritt. Neu `modulZeile()` für Text, Farbe und Balken der Modulkarte. Willkommensbox mit einem Satz zum nächsten Schritt. Auf dem Handy sind die nächsten Abgaben kompakte Zeilen (Typ ausgeblendet) statt Karten – mit fünf kurzen Zeilen gut lesbar (Review AP 7).
 - **Commands/Skills:** Browser-Pane der Desktop-App, Subagent `pr-reviewer`; `/doku-check` und `/session-end` nicht ausgeführt (autonomer Lauf)
 
 ## Akzeptanzkriterien (#26, #32, #16)
@@ -44,8 +44,8 @@ Erkläre mir danach in einfachen Worten: warum die Kennzahlen im Code und nicht 
 - [x] Module des aktuellen Semesters mit echten Zählern; dieselbe Logik auf `/module` (M07-Zeile + Balken)
 - [x] Leer-Zustand M19 nach dem Registrieren (Kennzahlen 0, Willkommensbox, Hinweis, «+ Modul hinzufügen»); verschwindet, sobald Daten da sind → #16 kann geschlossen werden
 - [x] Datumzeile in Zürcher Zeit, deutsch; keine toten Links («Widgets anpassen» weggelassen, dokumentiert)
-- [x] 375 px: Kennzahlen 2×2, Liste als Karten
-- [ ] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
+- [x] 375 px: Kennzahlen 2×2, Liste als kompakte Zeilen (Abweichung, siehe oben)
+- [x] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
 - [x] Screenshots → `docs/04-prototype/screenshots/2026-12-0X_ap7_*`: `dashboard-gefuellt` (mit Überfällig + Warnung), `dashboard-leer` (M19), `dashboard-handy`, `module-liste-mit-zaehlern`
 - [x] Doku: README 3.4.1 (Dashboard, Leer-Zustand M19, Mockup-Abweichungen), 3.4.2 (`dashboard.js`, Ablauf load → Logik, Zeitzone), Entscheide (Berechnung im Code, Notenschnitt-Platzhalter, kein «Widgets anpassen») in `docs/decisions.md`, KI-Log, Plan §7, `docs/SCREENSHOTS.md`, Mockup-Review M03/M19 «Ergebnis», `CLAUDE.md`-Status; PR mit `closes #16, #26, #32`
 - [ ] Ich kann erklären, warum die Kennzahlen im Code berechnet werden und wo die Zeitzone zählt
@@ -59,5 +59,6 @@ Erkläre mir danach in einfachen Worten: warum die Kennzahlen im Code und nicht 
 ## Ergebnis & eigene Anpassungen
 - **Umgesetzt (01.12., Branch `feat/dashboard`, autonomer Lauf):** `dashboard.js` und `formatiereTagLang` mit Tests (215 insgesamt), `KpiKarte`, Dashboard nach M03/M19, Modulkarten mit Zählern auf Dashboard und `/module`, Doku (D40).
 - **Im Browser geprüft:** frisches Konto → M19; nach Daten (gestern, heute, in 2/3/4/10 Tagen, erledigt, ein Modul im FS27) Kennzahlen von Hand nachgerechnet: 1 überfällig («MA · Übung 4 seit 1 Tag»), 4 diese Woche mit Warnung, Fortschritt 1/6 (nur HS26), nächste 5 in richtiger Reihenfolge mit relativen Tagen, Links zu den Abgaben; FS27-Modul nur auf `/module`; 375 px mit Kennzahlen 2 × 2.
+- **Review `pr-reviewer` (Opus, Bericht `docs/extensions/2026-12-01_pr-reviewer-ap7.md`):** «erst nachbessern». Muss: «heute überfällig» statt nur rotem «heute» (mit Test) und Bericht ablegen – erledigt. Sollte, umgesetzt: Modulkarten-Überschrift als h3 auf dem Dashboard, `??=` durch ein einfaches `if` ersetzt, Belastungs-Schwelle nur in `dashboard.js`, `ModulKarte` ohne Dashboard-Import, `.nur-screenreader` einmal global in `app.css`, Tests für Sommerzeit, «heute überfällig» und unveränderte Eingabe; Kann, umgesetzt: `formatiereTagMonat`, Hinweis bei Modulen nur in anderem Semester. Offen: «1 / 6» für Screenreader, `.button`/`.balken` mehrfach (Issue).
 - **Verständnisfragen:** (1) Warum werden die Kennzahlen im Code und nicht in der Datenbank berechnet? (2) Wo wäre «diese Woche» ohne Zeitzone falsch (Netlify rechnet in UTC)? – Antworten in README 3.4.2 «Dashboard».
 - **Offen für Matteo:** Test-Konto `ap7-test@example.com` löschen; #16 schliesst sich mit dem Merge.
