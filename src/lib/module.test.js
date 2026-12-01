@@ -1,0 +1,96 @@
+import { describe, it, expect } from 'vitest';
+import {
+	modulStatistik,
+	semesterAuswahl,
+	waehleSemester,
+	istKuerzelFrei,
+	rueckfrageText,
+	speichernMeldung,
+	loeschMeldung
+} from './module.js';
+
+const module = [
+	{ _id: 'a', kuerzel: 'PT', semester: 'HS26', ects: 6 },
+	{ _id: 'b', kuerzel: 'MA', semester: 'HS26', ects: 6 },
+	{ _id: 'c', kuerzel: 'RE', semester: 'FS26', ects: 3 }
+];
+
+describe('modulStatistik', () => {
+	it('zählt Module und summiert die ECTS', () => {
+		expect(modulStatistik(module)).toEqual({ anzahl: 3, ects: 15 });
+	});
+
+	it('gibt ohne Module 0 und 0 zurück', () => {
+		expect(modulStatistik([])).toEqual({ anzahl: 0, ects: 0 });
+	});
+});
+
+describe('semesterAuswahl', () => {
+	it('liefert jedes Semester einmal, neuestes zuerst', () => {
+		expect(semesterAuswahl(module)).toEqual(['HS26', 'FS26']);
+	});
+
+	it('gibt ohne Module eine leere Liste zurück', () => {
+		expect(semesterAuswahl([])).toEqual([]);
+	});
+});
+
+describe('waehleSemester', () => {
+	const liste = ['HS26', 'FS26'];
+
+	it('nimmt ein Semester aus der Liste', () => {
+		expect(waehleSemester('FS26', liste)).toBe('FS26');
+	});
+
+	it('«alle» zeigt alle Semester', () => {
+		expect(waehleSemester('alle', liste)).toBe('alle');
+	});
+
+	it('ohne Angabe oder bei Unsinn gilt das neueste Semester', () => {
+		expect(waehleSemester(null, liste)).toBe('HS26');
+		expect(waehleSemester('quatsch', liste)).toBe('HS26');
+		expect(waehleSemester('HS99', liste)).toBe('HS26');
+	});
+
+	it('ohne Module gibt es kein Semester, dann «alle»', () => {
+		expect(waehleSemester(null, [])).toBe('alle');
+	});
+});
+
+describe('istKuerzelFrei', () => {
+	it('ist besetzt, wenn das Kürzel im selben Semester schon vorkommt', () => {
+		expect(istKuerzelFrei(module, 'PT', 'HS26')).toBe(false);
+	});
+
+	it('Gross- und Kleinschreibung und Leerzeichen zählen nicht', () => {
+		expect(istKuerzelFrei(module, ' pt ', 'HS26')).toBe(false);
+	});
+
+	it('ist frei in einem anderen Semester', () => {
+		expect(istKuerzelFrei(module, 'PT', 'FS26')).toBe(true);
+	});
+
+	it('ist frei, wenn es das Kürzel gar nicht gibt', () => {
+		expect(istKuerzelFrei(module, 'DA', 'HS26')).toBe(true);
+	});
+
+	it('das eigene Modul zählt beim Bearbeiten nicht als Doppel', () => {
+		expect(istKuerzelFrei(module, 'PT', 'HS26', 'a')).toBe(true);
+		expect(istKuerzelFrei(module, 'PT', 'HS26', 'b')).toBe(false);
+	});
+});
+
+describe('Texte', () => {
+	it('rueckfrageText nennt die Anzahl in Einzahl und Mehrzahl', () => {
+		expect(rueckfrageText(0)).toBe('Dieses Modul hat noch keine Abgaben.');
+		expect(rueckfrageText(1)).toBe('1 Abgabe wird mit gelöscht.');
+		expect(rueckfrageText(3)).toBe('3 Abgaben werden mit gelöscht.');
+	});
+
+	it('speichernMeldung und loeschMeldung', () => {
+		expect(speichernMeldung('PT')).toBe('Modul «PT» gespeichert.');
+		expect(loeschMeldung('PT', 0)).toBe('Modul «PT» gelöscht.');
+		expect(loeschMeldung('PT', 1)).toBe('Modul «PT» gelöscht, 1 Abgabe mitgelöscht.');
+		expect(loeschMeldung('PT', 3)).toBe('Modul «PT» gelöscht, 3 Abgaben mitgelöscht.');
+	});
+});

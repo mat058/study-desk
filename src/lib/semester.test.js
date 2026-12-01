@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { semesterWert, vergleicheSemesterNeuesteZuerst } from './semester.js';
+import {
+	semesterWert,
+	vergleicheSemesterNeuesteZuerst,
+	aktuellesSemester,
+	naechstesSemester,
+	vorigesSemester,
+	semesterOptionen
+} from './semester.js';
 
 describe('semesterWert', () => {
 	it('FS liegt im Frühling, HS im Herbst desselben Jahres', () => {
@@ -24,5 +31,52 @@ describe('vergleicheSemesterNeuesteZuerst', () => {
 	it('als reiner Text sortiert wäre die Reihenfolge falsch (darum diese Funktion)', () => {
 		// 'HS26' > 'FS27' als Text, weil 'H' nach 'F' kommt
 		expect(['FS27', 'HS26'].sort().reverse()).toEqual(['HS26', 'FS27']);
+	});
+});
+
+describe('aktuellesSemester', () => {
+	it('Februar bis Juli ist FS, August bis Dezember HS', () => {
+		expect(aktuellesSemester('2026-02-01')).toBe('FS26');
+		expect(aktuellesSemester('2026-07-31')).toBe('FS26');
+		expect(aktuellesSemester('2026-08-01')).toBe('HS26');
+		expect(aktuellesSemester('2026-12-01')).toBe('HS26');
+	});
+
+	it('der Januar gehört noch zum HS des Vorjahres', () => {
+		expect(aktuellesSemester('2027-01-01')).toBe('HS26');
+		expect(aktuellesSemester('2027-01-31')).toBe('HS26');
+		expect(aktuellesSemester('2027-02-01')).toBe('FS27');
+	});
+
+	it('rechnet über den Jahrhundertwechsel der zwei Ziffern', () => {
+		expect(aktuellesSemester('2100-03-01')).toBe('FS00');
+	});
+});
+
+describe('naechstesSemester / vorigesSemester', () => {
+	it('gehen in Halbjahres-Schritten vor und zurück', () => {
+		expect(naechstesSemester('FS26')).toBe('HS26');
+		expect(naechstesSemester('HS26')).toBe('FS27');
+		expect(vorigesSemester('FS27')).toBe('HS26');
+		expect(vorigesSemester('HS26')).toBe('FS26');
+		expect(vorigesSemester('FS26')).toBe('HS25');
+	});
+});
+
+describe('semesterOptionen', () => {
+	it('liefert voriges, aktuelles und zwei nächste Semester, neuestes zuerst', () => {
+		expect(semesterOptionen('HS26')).toEqual(['HS27', 'FS27', 'HS26', 'FS26']);
+	});
+
+	it('nimmt ein gespeichertes Semester ausserhalb der Spanne dazu', () => {
+		expect(semesterOptionen('HS26', 'HS24')).toEqual(['HS27', 'FS27', 'HS26', 'FS26', 'HS24']);
+	});
+
+	it('doppelt ein Semester nicht, das schon in der Liste steht', () => {
+		expect(semesterOptionen('HS26', 'FS27')).toEqual(['HS27', 'FS27', 'HS26', 'FS26']);
+	});
+
+	it('ignoriert ein ungültiges zusätzliches Semester', () => {
+		expect(semesterOptionen('HS26', 'quatsch')).toEqual(['HS27', 'FS27', 'HS26', 'FS26']);
 	});
 });

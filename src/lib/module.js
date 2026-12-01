@@ -1,0 +1,58 @@
+// Reine Hilfsfunktionen für die Modulseiten (ohne Datenbank, mit Vitest getestet).
+// `module` ist die Liste der Module des Users, wie sie db.getModules liefert.
+
+import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
+
+// Anzahl und ECTS-Summe für die Kopfzeile («HS26 · 5 Module · 21 ECTS»)
+export function modulStatistik(module) {
+	return {
+		anzahl: module.length,
+		ects: module.reduce((summe, modul) => summe + modul.ects, 0)
+	};
+}
+
+// Alle Semester, in denen der User Module hat: ohne Doppelte, neuestes zuerst
+export function semesterAuswahl(module) {
+	const semester = [...new Set(module.map((modul) => modul.semester))];
+	return semester.sort(vergleicheSemesterNeuesteZuerst);
+}
+
+// Welches Semester zeigt die Übersicht? `param` kommt aus ?semester=… und ist Benutzereingabe:
+// 'alle' zeigt alles, ein Semester aus der Liste filtert, alles andere ergibt das neueste Semester.
+// Ohne Module gibt es kein Semester, dann 'alle'.
+export function waehleSemester(param, semesterListe) {
+	if (param === 'alle') return 'alle';
+	if (semesterListe.includes(param)) return param;
+	return semesterListe[0] ?? 'alle';
+}
+
+// Ist das Kürzel im Semester noch frei? Gross-/Kleinschreibung zählt nicht («pt» = «PT»).
+// `eigeneId` nimmt beim Bearbeiten das Modul selbst aus der Prüfung aus.
+export function istKuerzelFrei(module, kuerzel, semester, eigeneId = null) {
+	const gesucht = kuerzel.trim().toLowerCase();
+	return !module.some(
+		(modul) =>
+			modul._id !== eigeneId &&
+			modul.semester === semester &&
+			modul.kuerzel.trim().toLowerCase() === gesucht
+	);
+}
+
+function abgabenText(anzahl) {
+	return anzahl === 1 ? '1 Abgabe' : `${anzahl} Abgaben`;
+}
+
+// Text in der Rückfrage vor dem Löschen (D30: die Anzahl wird genannt)
+export function rueckfrageText(anzahl) {
+	if (anzahl === 0) return 'Dieses Modul hat noch keine Abgaben.';
+	return `${abgabenText(anzahl)} ${anzahl === 1 ? 'wird' : 'werden'} mit gelöscht.`;
+}
+
+export function speichernMeldung(kuerzel) {
+	return `Modul «${kuerzel}» gespeichert.`;
+}
+
+export function loeschMeldung(kuerzel, anzahlAbgaben) {
+	const mitgeloescht = anzahlAbgaben > 0 ? `, ${abgabenText(anzahlAbgaben)} mitgelöscht` : '';
+	return `Modul «${kuerzel}» gelöscht${mitgeloescht}.`;
+}
