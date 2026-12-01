@@ -4,14 +4,14 @@ Hilfsskripte, die nicht Teil der App sind.
 
 ## seed.js (Testdaten)
 
-Legt für ein **bestehendes Konto** (zuerst in der App registrieren) die fünf Module aus dem Mockup M07 an: Prototyping, Mathematik, Requirements Engineering, Datenanalyse, Englisch, alle HS26, je mit eigener Farbe. Die Dozierenden sind erfundene Platzhalter.
+Legt für ein **bestehendes Konto** (zuerst in der App registrieren) die fünf Module aus dem Mockup M07 an: Prototyping, Mathematik, Requirements Engineering, Datenanalyse, Englisch, alle HS26, je mit eigener Farbe. Die Dozierenden sind erfundene Platzhalter. Seit AP 6 kommen zwölf Abgaben wie im Mockup M04 dazu (Übung 4, Serie 7, Zwischenprüfung, Mockups Figma …), mit Daten **relativ zu heute** (−10 bis +25 Tage): Es gibt also immer überfällige, heutige, spätere und erledigte Abgaben.
 
 ```bash
 node --env-file=.env scripts/seed.js <email>
 node --env-file=.env scripts/seed.js <email> --reset
 ```
 
-- Ohne `--reset` werden nur fehlende Module angelegt: Das Skript läuft beliebig oft ohne Duplikate (Kürzel und Semester entscheiden).
+- Ohne `--reset` werden nur fehlende Module und Abgaben angelegt: Das Skript läuft beliebig oft ohne Duplikate (Module: Kürzel und Semester; Abgaben: Titel und Modul).
 - `--reset` löscht vorher alle Module dieses Kontos samt ihren Abgaben, die Daten anderer Konten bleiben unberührt.
 - Benutzt nur `db.js` und dieselbe Validierung wie die App; gibt nie `DB_URI` aus. Abgaben kommen mit AP 6 dazu, das Demo-Konto mit Beispieldaten mit AP 9.
 - Hook und Hilfsfunktion für den Datenbankzugriff stehen in `scripts/hilfen.js` (gemeinsam mit `pruefe-db.js`).

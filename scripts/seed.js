@@ -1,17 +1,19 @@
-// Legt Testdaten (die fünf Module aus dem Mockup M07) für ein bestehendes Konto an.
+// Legt Testdaten für ein bestehendes Konto an: die fünf Module aus dem Mockup M07 (HS26)
+// und rund zwölf Abgaben wie im Mockup M04, mit Daten relativ zu heute (AP 6).
 //
 // Ausführen (im Projektordner), das Konto vorher in der App registrieren:
-//   node --env-file=.env scripts/seed.js <email>            legt fehlende Module an
+//   node --env-file=.env scripts/seed.js <email>            legt fehlende Module und Abgaben an
 //   node --env-file=.env scripts/seed.js <email> --reset    löscht vorher alle Module (mit ihren Abgaben) dieses Kontos
 //
 // Regeln:
 //  - arbeitet nur mit dem Konto, dessen E-Mail angegeben ist (db.js filtert jede Abfrage nach userId)
 //  - ruft nur Funktionen aus db.js auf (kein eigener Datenbankzugriff) und prüft die Daten
-//    mit denselben Funktionen wie die App (pruefeModul, istKuerzelFrei)
-//  - läuft mehrfach ohne Duplikate: Module, die es mit Kürzel und Semester schon gibt, werden übersprungen
+//    mit denselben Funktionen wie die App (pruefeModul, pruefeAbgabe, istKuerzelFrei)
+//  - läuft mehrfach ohne Duplikate: Module (Kürzel + Semester) und Abgaben (Titel + Modul),
+//    die es schon gibt, werden übersprungen
 //  - gibt nie den Inhalt von DB_URI aus
 //  - die Dozierenden sind erfundene Platzhalter (keine echten Personen, auch nicht auf Screenshots)
-//  - Abgaben folgen mit AP 6, ein Demo-Konto mit Beispieldaten mit AP 9
+//  - ein Demo-Konto mit Beispieldaten folgt mit AP 9
 
 import { leiteDbUmgebungUm, ohneGeheimnisse } from './hilfen.js';
 
@@ -19,40 +21,64 @@ leiteDbUmgebungUm();
 
 // Erst NACH dem Hook laden (db.js braucht ihn)
 const { default: db } = await import('../src/lib/server/db.js');
-const { pruefeModul } = await import('../src/lib/validierung.js');
+const { pruefeModul, pruefeAbgabe } = await import('../src/lib/validierung.js');
 const { istKuerzelFrei } = await import('../src/lib/module.js');
-const { MODUL_FARBEN } = await import('../src/lib/konstanten.js');
-
-const SEMESTER = 'HS26';
-const farbe = (name) => MODUL_FARBEN.find((eintrag) => eintrag.label === name).wert;
-
-const MODULE = [
-	{
-		name: 'Prototyping',
-		kuerzel: 'PT',
-		ects: 6,
-		dozierende: 'B. Beispiel, M. Muster',
-		farbe: farbe('Blau')
-	},
-	{ name: 'Mathematik', kuerzel: 'MA', ects: 6, dozierende: 'A. Muster', farbe: farbe('Grün') },
-	{
-		name: 'Requirements Engineering',
-		kuerzel: 'RE',
-		ects: 3,
-		dozierende: 'C. Beispiel',
-		farbe: farbe('Orange')
-	},
-	{
-		name: 'Datenanalyse',
-		kuerzel: 'DA',
-		ects: 3,
-		dozierende: 'D. Beispiel',
-		farbe: farbe('Violett')
-	},
-	{ name: 'Englisch', kuerzel: 'EN', ects: 3, dozierende: 'E. Beispiel', farbe: farbe('Pink') }
-];
+const { SEMESTER, MODULE, ABGABEN } = await import('./seed-daten.js');
+const { heuteZuerich, datumPlusTage } = await import('../src/lib/datum.js');
 
 const AUFRUF = 'node --env-file=.env scripts/seed.js <email> [--reset]';
+
+// Legt die fehlenden Module an und gibt alle Module des Users zurück
+async function legeModuleAn(userId) {
+	const bestehende = await db.getModules(userId);
+	for (const eintrag of MODULE) {
+		const { ok, fehler, werte } = pruefeModul({ ...eintrag, semester: SEMESTER });
+		if (!ok) {
+			throw new Error(`Seed-Modul ${eintrag.kuerzel} ist ungültig: ${JSON.stringify(fehler)}`);
+		}
+
+		if (!istKuerzelFrei(bestehende, werte.kuerzel, werte.semester)) {
+			console.log(`übersprungen  Modul ${werte.kuerzel} (${werte.semester}): gibt es schon`);
+			continue;
+		}
+		bestehende.push(await db.createModule(userId, werte));
+		console.log(`angelegt      Modul ${werte.kuerzel} (${werte.semester}) ${werte.name}`);
+	}
+	return bestehende;
+}
+
+// Legt die fehlenden Abgaben an (Duplikat-Schutz über Titel + Modul)
+async function legeAbgabenAn(userId, module) {
+	const heute = heuteZuerich();
+	const vorhandene = await db.getDeadlines(userId);
+	for (const eintrag of ABGABEN) {
+		const modul = module.find((m) => m.kuerzel === eintrag.kuerzel && m.semester === SEMESTER);
+		if (!modul) {
+			console.log(`übersprungen  Abgabe «${eintrag.titel}»: Modul ${eintrag.kuerzel} fehlt`);
+			continue;
+		}
+		if (vorhandene.some((a) => a.titel === eintrag.titel && a.moduleId === modul._id)) {
+			console.log(`übersprungen  Abgabe «${eintrag.titel}» (${modul.kuerzel}): gibt es schon`);
+			continue;
+		}
+
+		const { ok, fehler, werte } = pruefeAbgabe({
+			moduleId: modul._id,
+			titel: eintrag.titel,
+			typ: eintrag.typ,
+			datum: datumPlusTage(heute, eintrag.tage),
+			zeit: eintrag.zeit,
+			prioritaet: eintrag.prioritaet,
+			status: eintrag.status,
+			notiz: eintrag.notiz
+		});
+		if (!ok) {
+			throw new Error(`Seed-Abgabe «${eintrag.titel}» ist ungültig: ${JSON.stringify(fehler)}`);
+		}
+		await db.createDeadline(userId, werte);
+		console.log(`angelegt      Abgabe «${werte.titel}» (${modul.kuerzel}, ${werte.datum})`);
+	}
+}
 
 async function main() {
 	const email = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
@@ -80,25 +106,13 @@ async function main() {
 		for (const modul of await db.getModules(user._id)) {
 			const abgaben = await db.deleteModule(user._id, modul._id);
 			console.log(
-				`gelöscht      ${modul.kuerzel} (${modul.semester}), ${abgaben} Abgabe(n) mitgelöscht`
+				`gelöscht      Modul ${modul.kuerzel} (${modul.semester}), ${abgaben} Abgabe(n) mitgelöscht`
 			);
 		}
 	}
 
-	const bestehende = await db.getModules(user._id);
-	for (const eintrag of MODULE) {
-		const { ok, fehler, werte } = pruefeModul({ ...eintrag, semester: SEMESTER });
-		if (!ok) {
-			throw new Error(`Seed-Modul ${eintrag.kuerzel} ist ungültig: ${JSON.stringify(fehler)}`);
-		}
-
-		if (!istKuerzelFrei(bestehende, werte.kuerzel, werte.semester)) {
-			console.log(`übersprungen  ${werte.kuerzel} (${werte.semester}): gibt es schon`);
-			continue;
-		}
-		bestehende.push(await db.createModule(user._id, werte));
-		console.log(`angelegt      ${werte.kuerzel} (${werte.semester}) ${werte.name}`);
-	}
+	const module = await legeModuleAn(user._id);
+	await legeAbgabenAn(user._id, module);
 	return 0;
 }
 
