@@ -11,79 +11,85 @@
 	let { abgaben, filter } = $props();
 </script>
 
-<table>
-	<thead>
-		<tr>
-			<th scope="col">Titel</th>
-			<th scope="col">Modul</th>
-			<th scope="col">Typ</th>
-			<th scope="col">Deadline</th>
-			<th scope="col">Prio</th>
-			<th scope="col">Status</th>
-			<th scope="col"><span class="nur-screenreader">Aktion</span></th>
-		</tr>
-	</thead>
-	<tbody>
-		{#each abgaben as abgabe (abgabe._id)}
-			<tr class:erledigt={abgabe.zustand === 'erledigt'}>
-				<td class="titel">
-					{abgabe.titel}
-					{#if abgabe.notiz}
-						<span class="notiz">{abgabe.notiz}</span>
-					{/if}
-				</td>
-				<td class="modul">
-					<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
-				</td>
-				<td class="typ">{abgabe.typLabel}</td>
-				<td class="deadline">
-					<span class:rot={abgabe.zustand === 'ueberfaellig'}>
-						{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
-					</span>
-					{#if abgabe.zustand === 'ueberfaellig'}
-						<Badge variante="ueberfaellig">Überfällig</Badge>
-					{:else if abgabe.zustand === 'heute'}
-						<Badge variante="mittel">Heute</Badge>
-					{/if}
-				</td>
-				<td class="prio">
-					<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
-				</td>
-				<td class="status">
-					<form method="POST" action="?/status">
-						<input type="hidden" name="id" value={abgabe._id} />
-						<input type="hidden" name="filterStatus" value={filter.status} />
-						<input type="hidden" name="filterModul" value={filter.modulId} />
-						<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
-						<button
-							class="status-knopf {abgabe.status}"
-							aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Wechseln zu {abgabe.naechsterLabel}"
-							title="Wechseln zu «{abgabe.naechsterLabel}»"
-						>
-							{abgabe.statusLabel}
-						</button>
-					</form>
-				</td>
-				<td class="aktion">
-					<a href="/abgaben/{abgabe._id}" aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a>
-				</td>
+<!-- Rahmen mit waagrechtem Scrollen als Sicherheitsnetz, falls eine Zeile doch zu breit wird -->
+<div class="rahmen">
+	<table>
+		<thead>
+			<tr>
+				<th scope="col">Titel</th>
+				<th scope="col">Modul</th>
+				<th scope="col">Typ</th>
+				<th scope="col">Deadline</th>
+				<th scope="col">Prio</th>
+				<th scope="col">Status</th>
+				<th scope="col"><span class="nur-screenreader">Aktion</span></th>
 			</tr>
-		{/each}
-	</tbody>
-</table>
+		</thead>
+		<tbody>
+			{#each abgaben as abgabe (abgabe._id)}
+				<tr class:erledigt={abgabe.zustand === 'erledigt'}>
+					<td class="titel">
+						{abgabe.titel}
+						{#if abgabe.notiz}
+							<span class="notiz">{abgabe.notiz}</span>
+						{/if}
+					</td>
+					<td class="modul">
+						<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
+					</td>
+					<td class="typ">{abgabe.typLabel}</td>
+					<td class="deadline">
+						<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
+							{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
+						</span>
+						{#if abgabe.zustand === 'ueberfaellig'}
+							<Badge variante="ueberfaellig">Überfällig</Badge>
+						{:else if abgabe.zustand === 'heute'}
+							<Badge variante="mittel">Heute</Badge>
+						{/if}
+					</td>
+					<td class="prio">
+						<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
+					</td>
+					<td class="status">
+						<form method="POST" action="?/status">
+							<input type="hidden" name="id" value={abgabe._id} />
+							<input type="hidden" name="filterStatus" value={filter.status} />
+							<input type="hidden" name="filterModul" value={filter.modulId} />
+							<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
+							<button
+								class="status-knopf {abgabe.status}"
+								aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Wechseln zu {abgabe.naechsterLabel}"
+								title="Wechseln zu «{abgabe.naechsterLabel}»"
+							>
+								{abgabe.statusLabel}
+							</button>
+						</form>
+					</td>
+					<td class="aktion">
+						<a href="/abgaben/{abgabe._id}" aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a>
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>
 
 <style>
-	table {
-		width: 100%;
-		border-collapse: collapse;
+	.rahmen {
+		overflow-x: auto;
 		border: 1px solid var(--farbe-rand);
 		border-radius: var(--radius-gross);
 		background: var(--farbe-karte);
-		overflow: hidden;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
 	}
 
 	th {
-		padding: var(--abstand-3) var(--abstand-4);
+		padding: var(--abstand-3);
 		border-bottom: 1px solid var(--farbe-rand);
 		color: var(--farbe-text-gedaempft);
 		font-size: 12px;
@@ -92,7 +98,7 @@
 	}
 
 	td {
-		padding: var(--abstand-3) var(--abstand-4);
+		padding: var(--abstand-3);
 		border-bottom: 1px solid var(--farbe-rand);
 		vertical-align: middle;
 	}
@@ -117,7 +123,9 @@
 		color: var(--farbe-text-gedaempft);
 	}
 
-	.deadline {
+	/* Datum bleibt auf einer Zeile, das Badge darf darunter rutschen */
+	.datum {
+		margin-right: var(--abstand-1);
 		white-space: nowrap;
 	}
 
@@ -138,6 +146,7 @@
 		font: inherit;
 		font-size: 12px;
 		font-weight: 600;
+		white-space: nowrap;
 		cursor: pointer;
 	}
 
@@ -159,6 +168,10 @@
 
 	.status-knopf:hover {
 		border-color: var(--farbe-text-gedaempft);
+	}
+
+	.aktion {
+		white-space: nowrap;
 	}
 
 	.aktion a {
@@ -200,7 +213,8 @@
 			display: block;
 		}
 
-		table {
+		.rahmen {
+			overflow: visible;
 			border: none;
 			background: transparent;
 		}
@@ -213,9 +227,11 @@
 			clip-path: inset(50%);
 		}
 
+		/* Karte: Titel / Modul + Typ / Deadline / Prio + Status + Bearbeiten */
 		tr {
 			display: grid;
-			grid-template-columns: 1fr auto;
+			grid-template-columns: auto auto 1fr;
+			align-items: center;
 			gap: var(--abstand-2) var(--abstand-3);
 			margin-bottom: var(--abstand-3);
 			padding: var(--abstand-4);
@@ -229,23 +245,27 @@
 			border: none;
 		}
 
-		.titel {
-			grid-column: 1 / -1;
-		}
-
-		.modul,
-		.typ,
-		.prio {
-			display: inline-block;
-		}
-
+		.titel,
 		.deadline {
 			grid-column: 1 / -1;
 		}
 
+		.modul,
+		.prio {
+			grid-column: 1;
+		}
+
+		.typ {
+			grid-column: 2 / -1;
+		}
+
+		.status {
+			grid-column: 2;
+		}
+
 		.aktion {
-			align-self: center;
-			text-align: right;
+			grid-column: 3;
+			justify-self: end;
 		}
 	}
 </style>
