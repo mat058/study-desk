@@ -53,6 +53,7 @@ Erkläre mir danach in einfachen Worten: was die CI bei jedem Push prüft, warum
 - **`svelte-check`:** 408 Fehler in 53 Dateien (strenger JS-Typcheck: implizites `any`, fehlende `$types`) → nicht in der CI, #49 bleibt offen (D42).
 - **Demo-Konto:** `seed.js --demo` mit `pruefeDemoPasswort` (2 Tests); legt `demo@studydesk.example` («Demo Studentin») nur an, wenn es fehlt, Passwort nur aus `DEMO_PASSWORT`, danach dieselben Module und Abgaben ohne Duplikate. README «Testzugänge» mit Platzhalter für den Bereitstellungsweg.
 - **Deployment:** Preview von PR #61 durch Netlify «Team protection» gesperrt (401) – nicht angemeldet; stattdessen die Live-Seite geprüft (Login/Registrieren 200, geschützte Seiten 303 → `/login`, Security-Header gesetzt), Screenshot `2026-12-01_ap9_produktion-login.jpg`.
-- **Offen für Matteo:** `DEMO_PASSWORT` setzen und `seed.js --demo` ausführen (zweimal, keine Duplikate), Passwort-Weg im README eintragen, Screenshot des grünen CI-Laufs.
+- **Offen für Matteo:** `DEMO_PASSWORT` setzen und `seed.js --demo` ausführen (zweimal, keine Duplikate), Passwort-Weg im README eintragen.
 - **Nach dem Review:** Demo-Passwort aus der Umgebungsdatei statt von der Kommandozeile (sonst in der Shell-History), `pruefeDemoPasswort` ohne `??`-Kette, `ohneGeheimnisse` maskiert auch `DEMO_PASSWORT`, Link auf den Tab «Actions» in 4.2.4. `DEMO_PASSWORT=` in `.env.example` ergänzt Matteo (die Datei ist für den Agenten gesperrt). Issues #38 und #49 bleiben offen, bis Demo-Konto und CI-Screenshot da sind.
+- **CI-Lauf:** erster Lauf auf PR #65 grün (Node 22 und 24, 34 s), Screenshot `docs/extensions/2026-12-01_ci-actions-gruen.jpg`.
 - **Nachweise:** 226 Tests, Prettier, Build; Review-Bericht `docs/extensions/2026-12-01_pr-reviewer-ap9.md`; D42.

@@ -143,7 +143,7 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · AP 4 erledigt und gemergt (PR #58, 01.12.) · AP 5 erledigt und gemergt (PR #59, 01.12.) · AP 6 umgesetzt, PR #62 offen (01.12., autonomer Lauf, D38) · AP 7 umgesetzt, PR #63 offen · AP 8 umgesetzt, PR #64 offen · AP 9 umgesetzt, PR offen · als Nächstes: Matteo prüft die gestapelten PRs (#61 → #65), dann AP 10
+**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · AP 4 erledigt und gemergt (PR #58, 01.12.) · AP 5 erledigt und gemergt (PR #59, 01.12.) · AP 6 umgesetzt, PR #62 offen (01.12., autonomer Lauf, D38) · AP 7 umgesetzt, PR #63 offen · AP 8 umgesetzt, PR #64 offen · AP 9 umgesetzt, PR #65 offen · als Nächstes: Matteo prüft die gestapelten PRs (#61 → #65), dann AP 10
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
@@ -158,7 +158,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | umgesetzt (01.12., PR folgt); Liste mit Status-Button, Filter Status/Modul per GET, Formular als eigene Seite, Überfällig + Badge, Seed mit Abgaben (D39) |
 | 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | #26, #32 | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer | umgesetzt (01.12., PR folgt); Kennzahlen im Code (`dashboard.js`), Leer-Zustand M19, Modulkarten mit Zählern auch auf `/module` (D40) |
 | 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot | umgesetzt (01.12., PR folgt); Mini-Kennzahlen, Abgaben mit Status-Button und Notiz, «+ Abgabe» mit Vorauswahl und Rücksprung, Badge-Link aus der Liste (D41) |
-| 9 | Demo-Konto mit Beispieldaten (Seed erweitern), Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | umgesetzt (01.12., PR folgt); CI mit Node 22 + 24, `seed.js --demo` (Passwort aus `DEMO_PASSWORT`), Live-Seite geprüft; `svelte-check` offen in #49 (D42); Demo-Konto anlegen und CI-Screenshot: Matteo |
+| 9 | Demo-Konto mit Beispieldaten (Seed erweitern), Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | umgesetzt (01.12., PR #65, CI grün); CI mit Node 22 + 24, `seed.js --demo` (Passwort aus `DEMO_PASSWORT`), Live-Seite geprüft; `svelte-check` offen in #49 (D42); Demo-Konto anlegen: Matteo |
 | 10 | Should: Filter/Sortierung (US-13), Notizen (US-14), Kanban, Archiv (US-07/08) | #29, #30, #31, #27, #28 | je nach Story | je Screenshot | offen |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
