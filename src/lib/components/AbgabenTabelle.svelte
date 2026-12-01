@@ -207,15 +207,6 @@
 		font-weight: 400;
 	}
 
-	.nur-screenreader {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	/* Handy: jede Zeile wird zu einer Karte */
 	@media (max-width: 767px) {
 		table,

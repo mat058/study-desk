@@ -106,3 +106,14 @@ select,
 textarea {
 	font: inherit;
 }
+
+/* Nur für Screenreader sichtbar (z. B. Farbnamen, Modulnamen hinter einem Kürzel).
+   Einmal hier statt in jeder Komponente (Review AP 7) */
+.nur-screenreader {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

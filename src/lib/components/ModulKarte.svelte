@@ -6,11 +6,16 @@
 -->
 <script>
 	import { sichereFarbe } from '#lib/module.js';
-	import { modulZeile } from '#lib/dashboard.js';
 
 	// mitSemester: bei «Alle Semester» steht das Semester auf der Karte, sonst ist es aus dem Kopf klar
-	// zeile: Ergebnis von modulZeile(); ohne Angabe «noch keine Abgaben»
-	let { modul, mitSemester = false, zeile = modulZeile(undefined) } = $props();
+	// zeile: Ergebnis von modulZeile() aus dashboard.js (die Seite rechnet sie); ohne Angabe «noch keine Abgaben»
+	// ebene: Überschriften-Ebene des Namens (2 auf /module, 3 auf dem Dashboard unter «Module»)
+	let {
+		modul,
+		mitSemester = false,
+		zeile = { text: 'noch keine Abgaben', art: 'leer', anteil: 0 },
+		ebene = 2
+	} = $props();
 
 	// «PT · 6 ECTS» bzw. «PT · 6 ECTS · HS26»; als Liste mit join, damit die Trennzeichen immer Abstand haben
 	let meta = $derived(
@@ -23,7 +28,9 @@
 </script>
 
 <article class="karte" style:--modul-farbe={farbe}>
-	<h2><a href="/module/{modul._id}">{modul.name}</a></h2>
+	<svelte:element this={`h${ebene}`} class="name"
+		><a href="/module/{modul._id}">{modul.name}</a></svelte:element
+	>
 	<p class="meta">{meta}</p>
 	{#if modul.dozierende}
 		<p class="dozierende">{modul.dozierende}</p>
@@ -54,17 +61,18 @@
 		border-color: var(--modul-farbe);
 	}
 
-	h2 {
+	.name {
+		margin: 0;
 		font-size: 16px;
 	}
 
-	h2 a {
+	.name a {
 		color: inherit;
 		text-decoration: none;
 	}
 
 	/* Macht die ganze Karte zur Klickfläche */
-	h2 a::after {
+	.name a::after {
 		content: '';
 		position: absolute;
 		inset: 0;

@@ -1,14 +1,15 @@
 import db from '#lib/server/db.js';
 import { heuteZuerich, formatiereTagLang } from '#lib/datum.js';
 import { aktuellesSemester } from '#lib/semester.js';
-import { bereiteZeileAuf } from '#lib/abgaben.js';
+import { bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
 import {
 	kennzahlen,
 	naechsteAbgaben,
 	relativerTag,
 	abgabenProModul,
 	modulZeile,
-	BELASTUNG_HOCH
+	BELASTUNG_HOCH,
+	BELASTUNG_TEXT
 } from '#lib/dashboard.js';
 
 // Dashboard (Mockup M03, Leer-Zustand M19; #26, #32, #16).
@@ -38,16 +39,17 @@ export async function load({ locals }) {
 			ueberfaellig: zahlen.ueberfaellig,
 			// «MA · Übung 4 seit 1 Tag»
 			ueberfaelligZeile: erste
-				? `${ersteModul?.kuerzel ?? '?'} · ${erste.titel} ${relativerTag(erste.datum, jetzt)}`
+				? `${ersteModul?.kuerzel ?? '?'} · ${erste.titel} ${relativerTag(erste.datum, jetzt, true)}`
 				: '',
 			dieseWoche: zahlen.dieseWoche,
-			belastungHoch: zahlen.dieseWoche >= BELASTUNG_HOCH,
+			// Text kommt vom Server, damit die Schwelle nur an einer Stelle steht (dashboard.js)
+			belastung: zahlen.dieseWoche >= BELASTUNG_HOCH ? BELASTUNG_TEXT : '',
 			erledigt: zahlen.erledigt,
 			gesamt: zahlen.gesamt
 		},
 		naechste: naechsteAbgaben(abgaben, 5).map((abgabe) => ({
 			...bereiteZeileAuf(abgabe, modulNachId, jetzt),
-			relativ: relativerTag(abgabe.datum, jetzt)
+			relativ: relativerTag(abgabe.datum, jetzt, deadlineZustand(abgabe, jetzt) === 'ueberfaellig')
 		})),
 		module: semesterModule.map(({ _id, name, kuerzel, semester, ects, dozierende, farbe }) => ({
 			_id,
@@ -59,6 +61,7 @@ export async function load({ locals }) {
 			farbe,
 			zeile: modulZeile(zaehler[_id])
 		})),
+		semester,
 		hatModule: module.length > 0,
 		hatAbgaben: abgaben.length > 0
 	};

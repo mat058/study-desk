@@ -41,8 +41,8 @@
 	<KpiKarte
 		titel="Diese Woche"
 		wert="{k.dieseWoche} {k.dieseWoche === 1 ? 'Abgabe' : 'Abgaben'}"
-		untertitel={k.belastungHoch ? 'Belastung hoch (≥ 3)' : ''}
-		warnung={k.belastungHoch}
+		untertitel={k.belastung}
+		warnung={k.belastung !== ''}
 	/>
 	<KpiKarte
 		titel="Fortschritt"
@@ -101,12 +101,18 @@
 	</div>
 	<div class="raster">
 		{#each data.module as modul (modul._id)}
-			<ModulKarte {modul} zeile={modul.zeile} />
+			<ModulKarte {modul} zeile={modul.zeile} ebene={3} />
 		{/each}
 		{#if data.module.length === 0}
 			<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
 		{/if}
 	</div>
+	{#if data.module.length === 0 && data.hatModule}
+		<!-- Module gibt es, aber keines im aktuellen Semester: Hinweis statt nur leerer Karte -->
+		<p class="hinweis">
+			Keine Module im {data.semester} – <a href="/module?semester=alle">alle Module ansehen</a>
+		</p>
+	{/if}
 </section>
 
 <style>
@@ -260,18 +266,14 @@
 		text-decoration: none;
 	}
 
+	.hinweis {
+		margin: var(--abstand-3) 0 0;
+		color: var(--farbe-text-gedaempft);
+	}
+
 	.neue-karte:hover {
 		border-color: var(--farbe-akzent);
 		color: var(--farbe-akzent);
-	}
-
-	.nur-screenreader {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	/* Mittlere Breite: Kennzahlen 2 × 2 */

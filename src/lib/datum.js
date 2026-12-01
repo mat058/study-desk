@@ -85,6 +85,11 @@ export function formatiereDatumKurz(datum) {
 	return `${tag}.${monat}.${jahr.slice(2)}`;
 }
 
+// '2026-11-22' → '22.11.' (Tag und Monat, z. B. «nächste 22.11.» auf der Modulkarte)
+export function formatiereTagMonat(datum) {
+	return formatiereDatumKurz(datum).slice(0, 6);
+}
+
 // Datum plus n Tage (n darf negativ sein): ('2026-12-31', 1) → '2027-01-01'.
 // Gerechnet wird mit Kalendertagen in UTC, Sommerzeit spielt so keine Rolle.
 export function datumPlusTage(datum, tage) {

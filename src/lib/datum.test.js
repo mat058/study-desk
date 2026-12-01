@@ -5,6 +5,7 @@ import {
 	istUeberfaellig,
 	formatiereDatumKurz,
 	formatiereTagLang,
+	formatiereTagMonat,
 	datumPlusTage,
 	tageBis,
 	formatiereDatum,
@@ -160,5 +161,11 @@ describe('formatiereTagLang', () => {
 
 	it('rechnet in Zürcher Zeit: 23:30 UTC am 1.12. ist in Zürich schon Mittwoch', () => {
 		expect(formatiereTagLang(new Date('2026-12-01T23:30:00Z'))).toBe('Mittwoch, 2. Dezember');
+	});
+});
+
+describe('formatiereTagMonat', () => {
+	it('nur Tag und Monat', () => {
+		expect(formatiereTagMonat('2026-11-22')).toBe('22.11.');
 	});
 });

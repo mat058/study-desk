@@ -79,6 +79,27 @@ describe('kennzahlen', () => {
 	});
 });
 
+describe('Sommerzeit und Eingabe', () => {
+	it('Woche im Sommer (UTC+2): Sonntag 22:30 UTC ist in Zürich schon Montag', () => {
+		expect(wochenbereich(new Date('2026-06-14T22:30:00Z'))).toEqual({
+			montag: '2026-06-15',
+			sonntag: '2026-06-21'
+		});
+	});
+
+	it('kennzahlen zählt eine heute schon abgelaufene Abgabe als überfällig, nicht als diese Woche', () => {
+		const k = kennzahlen([abgabe('x', '2026-12-01', 'offen', 'm1', '08:00')], JETZT);
+		expect(k.ueberfaellig).toBe(1);
+		expect(k.dieseWoche).toBe(0);
+	});
+
+	it('naechsteAbgaben verändert die Eingabeliste nicht', () => {
+		const liste = [abgabe('b', '2026-12-05'), abgabe('a', '2026-12-02')];
+		naechsteAbgaben(liste);
+		expect(liste.map((a) => a._id)).toEqual(['b', 'a']);
+	});
+});
+
 describe('naechsteAbgaben', () => {
 	it('nur offene/in Arbeit, nach Datum und Zeit, höchstens n', () => {
 		const liste = [
@@ -99,6 +120,10 @@ describe('relativerTag', () => {
 		expect(relativerTag('2026-12-03', JETZT)).toBe('in 2 Tagen');
 		expect(relativerTag('2026-11-30', JETZT)).toBe('seit 1 Tag');
 		expect(relativerTag('2026-11-27', JETZT)).toBe('seit 4 Tagen');
+	});
+
+	it('heute fällig und schon vorbei heisst «heute überfällig», nicht nur rot (Review AP 7)', () => {
+		expect(relativerTag('2026-12-01', JETZT, true)).toBe('heute überfällig');
 	});
 });
 

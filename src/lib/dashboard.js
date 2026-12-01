@@ -2,7 +2,7 @@
 // Die Seite holt nur Module und Abgaben (zwei Datenbank-Aufrufe), alles Weitere rechnet dieser Code.
 // Datumsfragen laufen über datum.js in Zürcher Zeit (D30): Netlify rechnet in UTC.
 
-import { heuteZuerich, tageBis, datumPlusTage, formatiereDatumKurz } from '#lib/datum.js';
+import { heuteZuerich, tageBis, datumPlusTage, formatiereTagMonat } from '#lib/datum.js';
 import { deadlineZustand } from '#lib/abgaben.js';
 
 // Ist die Abgabe noch zu tun? (offen oder in Arbeit)
@@ -47,6 +47,7 @@ export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgabe
 
 // Ab so vielen offenen Abgaben in einer Woche warnt das Dashboard (Mockup M03, US-24 als Hinweis)
 export const BELASTUNG_HOCH = 3;
+export const BELASTUNG_TEXT = `Belastung hoch (≥ ${BELASTUNG_HOCH})`;
 
 // Nach Datum und Uhrzeit, früheste zuerst (eine Kopie, die Eingabe bleibt unverändert)
 function sortiereNachFrist(abgaben) {
@@ -58,10 +59,13 @@ export function naechsteAbgaben(abgaben, n = 5) {
 	return sortiereNachFrist(abgaben.filter(istAktiv)).slice(0, n);
 }
 
-// «heute», «morgen», «in 3 Tagen», «seit 1 Tag», «seit 4 Tagen» (Kalendertage in Zürich)
-export function relativerTag(datum, jetzt = new Date()) {
+// «heute», «morgen», «in 3 Tagen», «seit 1 Tag», «seit 4 Tagen» (Kalendertage in Zürich).
+// ueberfaellig: Ist die Frist schon vorbei? Eine Abgabe von heute 08:00 ist um 14:00 überfällig,
+// liegt aber noch auf demselben Kalendertag – dann heisst es «heute überfällig» statt nur «heute»
+// (sonst zeigte nur die rote Farbe den Zustand, Review AP 7).
+export function relativerTag(datum, jetzt = new Date(), ueberfaellig = false) {
 	const tage = tageBis(datum, jetzt);
-	if (tage === 0) return 'heute';
+	if (tage === 0) return ueberfaellig ? 'heute überfällig' : 'heute';
 	if (tage === 1) return 'morgen';
 	if (tage > 1) return `in ${tage} Tagen`;
 	if (tage === -1) return 'seit 1 Tag';
@@ -74,22 +78,30 @@ export function relativerTag(datum, jetzt = new Date()) {
 export function abgabenProModul(abgaben, jetzt = new Date()) {
 	const ergebnis = {};
 	for (const abgabe of sortiereNachFrist(abgaben)) {
-		const z = (ergebnis[abgabe.moduleId] ??= {
-			offen: 0,
-			ueberfaellig: 0,
-			erledigt: 0,
-			gesamt: 0,
-			naechste: null
-		});
-		z.gesamt += 1;
+		// Beim ersten Treffer eines Moduls die Zähler anlegen
+		if (!ergebnis[abgabe.moduleId]) {
+			ergebnis[abgabe.moduleId] = {
+				offen: 0,
+				ueberfaellig: 0,
+				erledigt: 0,
+				gesamt: 0,
+				naechste: null
+			};
+		}
+		const stand = ergebnis[abgabe.moduleId];
+
+		stand.gesamt += 1;
 		const zustand = deadlineZustand(abgabe, jetzt);
 		if (zustand === 'erledigt') {
-			z.erledigt += 1;
+			stand.erledigt += 1;
 			continue;
 		}
-		z.offen += 1;
-		if (zustand === 'ueberfaellig') z.ueberfaellig += 1;
-		else if (z.naechste === null) z.naechste = abgabe.datum;
+		stand.offen += 1;
+		if (zustand === 'ueberfaellig') {
+			stand.ueberfaellig += 1;
+		} else if (stand.naechste === null) {
+			stand.naechste = abgabe.datum;
+		}
 	}
 	return ergebnis;
 }
@@ -105,10 +117,7 @@ export function modulZeile(zaehler) {
 		return { text: `${zaehler.ueberfaellig} überfällig`, art: 'warnung', anteil };
 	}
 	if (zaehler.offen > 0) {
-		// '2026-11-22' → '22.11.' (Jahr weg, kurz wie im Mockup)
-		const naechste = zaehler.naechste
-			? ` · nächste ${formatiereDatumKurz(zaehler.naechste).slice(0, 6)}`
-			: '';
+		const naechste = zaehler.naechste ? ` · nächste ${formatiereTagMonat(zaehler.naechste)}` : '';
 		return { text: `${zaehler.offen} offen${naechste}`, art: 'offen', anteil };
 	}
 	return { text: 'alles erledigt', art: 'erledigt', anteil };

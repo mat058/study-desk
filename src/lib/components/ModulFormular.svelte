@@ -184,15 +184,6 @@
 		outline-offset: 3px;
 	}
 
-	.nur-screenreader {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	.fehler {
 		margin: var(--abstand-1) 0 0;
 		color: var(--farbe-fehler);
