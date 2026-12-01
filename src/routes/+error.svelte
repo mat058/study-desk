@@ -1,6 +1,7 @@
 <!--
-	Fehlerseite ganz aussen, ohne Sidebar: für Fehler in (auth) und Adressen, die zu keiner Route passen
-	(Letztere fängt für angemeldete User (app)/[...rest] ab, damit die Sidebar bleibt).
+	Fehlerseite ganz aussen, ohne Sidebar. Sie greift nur noch für Fehler in (auth) und im Root-Layout:
+	Jede unbekannte Adresse passt zu (app)/[...rest] und bekommt dort die 404-Seite mit Sidebar.
+	Nicht angemeldete Aufrufe unbekannter Adressen landen per Hook auf /login (303), nicht auf einer 404.
 -->
 <script>
 	import FehlerKarte from '#lib/components/FehlerKarte.svelte';

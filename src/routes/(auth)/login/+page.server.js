@@ -16,10 +16,11 @@ export const actions = {
 		if (!ok) return fail(400, { fehler, werte });
 
 		// Das Passwort steht bewusst nicht in `werte` (siehe validierung.js), darum direkt aus `daten`.
-		// Bei unbekannter E-Mail gegen den Attrappen-Hash rechnen: Die Antwort dauert gleich lange,
-		// man kann an der Zeit nicht ablesen, ob es das Konto gibt.
+		// Auch bei unbekannter E-Mail wird gehasht (gegen den Attrappen-Hash): Die Antwort dauert
+		// gleich lange, man kann an der Zeit nicht ablesen, ob es das Konto gibt.
 		const user = await db.getUserByEmail(werte.email);
-		const stimmt = await pruefePasswort(daten.passwort, user?.passwordHash ?? ATTRAPPEN_HASH);
+		const gespeicherterHash = user ? user.passwordHash : ATTRAPPEN_HASH;
+		const stimmt = await pruefePasswort(daten.passwort, gespeicherterHash);
 		if (!user || !stimmt) {
 			return fail(400, { fehler: { formular: FALSCHER_LOGIN }, werte });
 		}

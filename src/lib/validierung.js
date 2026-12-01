@@ -31,6 +31,8 @@ const EMAIL_FORM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORT_MIN = 8;
 // Obergrenze, damit niemand mit riesigen Eingaben den Server mit scrypt beschäftigt
 const PASSWORT_MAX = 128;
+// Längste mögliche E-Mail-Adresse (RFC 5321); Registrierung und Login prüfen beide dagegen
+const EMAIL_MAX = 254;
 
 // Prüft die Länge eines Pflichtfelds und trägt bei Bedarf einen Fehler ein
 function pflichttext(fehler, feld, wert, bezeichnung, maxLaenge) {
@@ -142,7 +144,7 @@ export function pruefeRegistrierung(daten) {
 
 	if (werte.email === '') {
 		fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
-	} else if (werte.email.length > 254 || !EMAIL_FORM.test(werte.email)) {
+	} else if (werte.email.length > EMAIL_MAX || !EMAIL_FORM.test(werte.email)) {
 		fehler.email = 'Bitte eine gültige E-Mail-Adresse eingeben.';
 	}
 
@@ -176,6 +178,9 @@ export function pruefeLogin(daten) {
 
 	if (werte.email === '') {
 		fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
+	} else if (werte.email.length > EMAIL_MAX) {
+		// Gar nicht erst in die Datenbank fragen; die Meldung verrät nichts über vorhandene Konten
+		fehler.email = 'Bitte eine gültige E-Mail-Adresse eingeben.';
 	}
 
 	if (passwort === '') {

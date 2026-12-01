@@ -77,7 +77,7 @@ export const ATTRAPPEN_HASH = hashAlsText(
 	Buffer.alloc(HASH_BYTES)
 );
 
-// Macht aus einem Passwort den gespeicherten Text (Format siehe alsText).
+// Macht aus einem Passwort den gespeicherten Text (Format siehe hashAlsText).
 // Der Salt ist pro Passwort zufällig: Zwei User mit demselben Passwort haben
 // trotzdem verschiedene Hashes, und vorgerechnete Tabellen helfen einem Angreifer nicht.
 export async function hashePasswort(passwort) {

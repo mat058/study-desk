@@ -308,4 +308,13 @@ describe('pruefeLogin', () => {
 	it('lehnt riesige Passwörter ab, bevor sie an scrypt gehen', () => {
 		expect(pruefeLogin({ email: 'a@b.ch', passwort: 'x'.repeat(129) }).ok).toBe(false);
 	});
+
+	it('lehnt E-Mail-Adressen über 254 Zeichen ab, wie die Registrierung', () => {
+		const lang = `${'a'.repeat(250)}@b.ch`; // 255 Zeichen
+		const ergebnis = pruefeLogin({ email: lang, passwort: 'x' });
+		expect(ergebnis.ok).toBe(false);
+		expect(ergebnis.fehler.email).toBe('Bitte eine gültige E-Mail-Adresse eingeben.');
+		// Genau 254 Zeichen sind noch erlaubt
+		expect(pruefeLogin({ email: `${'a'.repeat(249)}@b.ch`, passwort: 'x' }).ok).toBe(true);
+	});
 });
