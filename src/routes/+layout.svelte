@@ -12,7 +12,7 @@
 
 {@render children()}
 
-<!-- Nach dem Inhalt: Der Toast ist fest positioniert (sieht man oben rechts), im Tab-Ablauf soll aber
+<!-- Nach dem Inhalt: Der Toast ist fest positioniert (sieht man unten rechts, auf dem Handy oben), im Tab-Ablauf soll aber
      der Skip-Link der erste Stopp bleiben.
      {#key}: Bei jeder neuen Meldung (neues Objekt aus dem load) entsteht ein frischer Toast, auch wenn
      der vorige schon geschlossen war. Ohne neue Meldung (normale Navigation) bleibt er, wie er ist.

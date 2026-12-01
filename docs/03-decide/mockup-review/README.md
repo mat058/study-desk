@@ -47,14 +47,14 @@ Beleg: [Screenshot der E-Mail](../2026-11-25_mail-max-ki-mockup-absprache.png)
 | M04 Abgaben – Liste | Befunde 4, 5 → Implementierung |
 | M05 Abgaben – Kanban | _Ergebnis von Matteo zu ergänzen_ |
 | M06 Abgabe erfassen & bearbeiten | Befunde 6, 7 → Implementierung |
-| M07 Module | _Ergebnis von Matteo zu ergänzen_ |
-| M08 Modul-Space | _Ergebnis von Matteo zu ergänzen_ |
-| M09 Modul erfassen & bearbeiten | _Ergebnis von Matteo zu ergänzen_ |
+| M07 Module | Implementierung AP 5: Karten, Kopfzeile «HS26 · 5 Module · 21 ECTS», Semester-Auswahl, «+ Modul», gestrichelte Karte; «offen · nächste» und Fortschrittsbalken erst mit AP 6 (D37) |
+| M08 Modul-Space | Implementierung AP 5 nur minimal (Moduldaten, «Bearbeiten»); Abgaben, Notizen und Noten folgen mit AP 8 (D37) |
+| M09 Modul erfassen & bearbeiten | Implementierung AP 5 als eigene Seite statt Modal (D26), ohne Import-Kasten (kommt mit der PDF-Erweiterung), Fehler «Kürzel PT existiert in HS26 bereits.» umgesetzt (D37) |
 | M10 Kalender | _Ergebnis von Matteo zu ergänzen_ |
 | M11 Lernzeit | _Ergebnis von Matteo zu ergänzen_ |
 | M12 Noten | _Ergebnis von Matteo zu ergänzen_ |
 | M13 Archiv | _Ergebnis von Matteo zu ergänzen_ |
-| M14 Löschen bestätigen | _Ergebnis von Matteo zu ergänzen_ |
+| M14 Löschen bestätigen | Implementierung AP 5 als native `<dialog>` mit der Anzahl der mitgelöschten Abgaben (D30); für Abgaben in AP 6 wiederverwendet (D37) |
 | M15 Noten einstellen | _Ergebnis von Matteo zu ergänzen_ |
 | M16 Einstellungen | _Ergebnis von Matteo zu ergänzen_ |
 | M17 Widgets anpassen | _Ergebnis von Matteo zu ergänzen_ |

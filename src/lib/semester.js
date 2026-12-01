@@ -16,3 +16,43 @@ export function semesterWert(semester) {
 export function vergleicheSemesterNeuesteZuerst(a, b) {
 	return semesterWert(b) - semesterWert(a);
 }
+
+// Baut aus Art und Jahr wieder ein Semester: ('HS', 2026) → 'HS26'
+function baueSemester(art, jahr) {
+	return `${art}${String(jahr % 100).padStart(2, '0')}`;
+}
+
+// Welches Semester läuft an diesem Tag? Datum als 'YYYY-MM-DD' (z. B. aus heuteZuerich()).
+// Annahme wie an der ZHAW: HS = August bis Januar, FS = Februar bis Juli.
+// Der Januar gehört noch zum HS des Vorjahres: 2027-01-15 → 'HS26'.
+export function aktuellesSemester(datum) {
+	const [jahr, monat] = datum.split('-').map(Number);
+	if (monat >= 2 && monat <= 7) return baueSemester('FS', jahr);
+	return baueSemester('HS', monat === 1 ? jahr - 1 : jahr);
+}
+
+// Das Semester direkt danach: FS26 → HS26 → FS27
+export function naechstesSemester(semester) {
+	const art = semester.slice(0, 2);
+	const jahr = 2000 + Number(semester.slice(2));
+	return art === 'FS' ? baueSemester('HS', jahr) : baueSemester('FS', jahr + 1);
+}
+
+// Das Semester direkt davor: FS27 → HS26 → FS26
+export function vorigesSemester(semester) {
+	const art = semester.slice(0, 2);
+	const jahr = 2000 + Number(semester.slice(2));
+	return art === 'HS' ? baueSemester('FS', jahr) : baueSemester('HS', jahr - 1);
+}
+
+// Auswahlliste für das Modul-Formular: voriges, aktuelles und die zwei nächsten Semester.
+// `zusaetzlich` ist ein bereits gespeichertes Semester (beim Bearbeiten), das ausserhalb
+// dieser Spanne liegen kann und trotzdem wählbar bleiben muss. Neuestes zuerst.
+export function semesterOptionen(aktuell, zusaetzlich = null) {
+	const naechstes = naechstesSemester(aktuell);
+	const liste = [vorigesSemester(aktuell), aktuell, naechstes, naechstesSemester(naechstes)];
+	if (zusaetzlich && semesterWert(zusaetzlich) > 0 && !liste.includes(zusaetzlich)) {
+		liste.push(zusaetzlich);
+	}
+	return liste.sort(vergleicheSemesterNeuesteZuerst);
+}

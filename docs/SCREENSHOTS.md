@@ -28,7 +28,15 @@
 - [x] Grüner Toast «Konto erstellt – du bist angemeldet.» auf dem Dashboard, Desktop (AP 4) → `docs/04-prototype/screenshots/2026-12-01_ap4_konto-erstellt.jpg` (3.4.1)
 - [x] Grüner Toast «Du bist abgemeldet.» auf `/login` (AP 4) → `docs/04-prototype/screenshots/2026-12-01_ap4_abgemeldet.jpg` (3.4.1)
 - [x] Toast auf Handy-Breite (375 px), unter der Kopfzeile, Menü-Button frei (AP 4; roter Fehler-Toast, mit von Hand gesetztem Cookie ausgelöst, bis AP 5 ein echter Speichern-Fehler existiert) → `docs/04-prototype/screenshots/2026-12-01_ap4_handy-toast.jpg` (3.4.1)
-- [ ] Roter Fehler-Toast bei einem echten Speichern-Fehler (AP 5) → `docs/04-prototype/screenshots/JJJJ-MM-TT_ap5_toast-fehler.png`
+- [x] Roter Fehler-Toast im echten Fall «Modul nicht gefunden» (AP 5), unten rechts → `docs/04-prototype/screenshots/2026-12-01_ap5_toast-fehler.jpg`; Vorher (oben rechts, verdeckt «+ Modul») → `docs/04-prototype/screenshots/2026-12-01_ap5_toast-fehler_vorher-oben-rechts.jpg` (3.4.1)
+- [x] Modulübersicht mit den fünf Seed-Modulen, «HS26 · 5 Module · 21 ECTS» (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_module-liste.jpg` (3.4.1)
+- [x] Leer-Zustand ohne Module (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_module-leer.jpg` (3.4.1)
+- [x] Neues Modul mit Feldfehlern (Name fehlt, ECTS 0) und mit doppeltem Kürzel (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-neu-fehler.jpg`, `…_modul-neu-doppeltes-kuerzel.jpg` (3.4.1)
+- [x] Modul bearbeiten, vorausgefüllt inkl. Farbe (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-bearbeiten.jpg` (3.4.1)
+- [x] Rückfrage vor dem Löschen (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-loeschen-rueckfrage.jpg` (3.4.1)
+- [x] Modul eines anderen Kontos (zwei Test-Konten) und gelöschtes Modul: 404 mit Sidebar (AP 5, US-03 im Browser) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-404-fremde-id.jpg`, `…_modul-404-geloescht.jpg` (3.4.1)
+- [x] Review-Subagent `pr-reviewer` zu AP 5 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap5.md` (4.2.2)
+- [x] Modulübersicht auf Handy-Breite, einspaltig (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_module-handy.jpg` (3.4.1)
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x
