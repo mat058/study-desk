@@ -38,22 +38,22 @@ Erkläre mir danach in einfachen Worten: wie der Status-Button ohne JavaScript f
 
 ## Modell und Werkzeuge
 - **Plan:** Opus · **Umsetzung:** laut D29 Sonnet; im autonomen Lauf vom 01.12. Opus für beides (kein Modellwechsel ohne Matteo – Abweichung mit Grund ins KI-Log) · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** mit Grund hier notieren: _siehe oben_
-- **Commands/Skills:** _nach der Ausführung eintragen_
+- **Abweichungen** mit Grund hier notieren: Opus für Plan und Umsetzung (D38). Branch von `docs/ap5-abschluss` statt `main`, weil #61 noch nicht gemergt ist (gestapelte PRs, D38). Filter mit sichtbarem Button «Anzeigen» statt Auto-Absenden (Lehre aus Review AP 5). Status-Button statt Dropdown wie im Mockup (ein Klick). Toast beim Statuswechsel nur, wenn die Zeile aus dem Filter fällt (Review). Seed-Daten in eigener Datei `scripts/seed-daten.js` mit Tests, weil Claude Code den Seed nicht selbst ausführen kann.
+- **Commands/Skills:** Browser-Pane der Desktop-App, Subagent `pr-reviewer` (Bericht `docs/extensions/2026-12-01_pr-reviewer-ap6.md`); `/doku-check` und `/session-end` nicht ausgeführt (autonomer Lauf, Matteo abwesend)
 
 ## Akzeptanzkriterien (US-09–US-12, präzisiert)
-- [ ] Pflichtfelder Titel, Modul, Datum; Typ/Priorität/Status mit Standardwerten; Fehler am Feld, Eingaben bleiben stehen; `moduleId` fremder Module wird abgelehnt
-- [ ] Nach dem Speichern Toast, Eintrag in der Liste, nach Neuladen noch da; Bearbeiten vorausgefüllt; Löschen nur nach Rückfrage, mit Toast
-- [ ] Statuswechsel mit einem Klick in der Liste (ohne Formular, ohne JavaScript); erledigte Zeilen ausgegraut
-- [ ] Überfällige Abgaben rot **und** mit Badge «Überfällig»; Kopfzeile «x von y Einträgen · Semester»; Filter Status + Modul per GET; «Keine Einträge» bei leerem Filter
-- [ ] Ohne Module Hinweis statt Formular; Leer-Zustand ohne Abgaben
-- [ ] Fremde oder ungültige `/abgaben/[id]` → 404 mit Sidebar; roter Toast bei nicht mehr vorhandener Abgabe
-- [ ] Modul löschen zeigt die Anzahl der mitgelöschten Abgaben (D30) – jetzt mit echten Daten geprüft
-- [ ] 375 px: Karten statt Tabelle, alles bedienbar
+- [x] Pflichtfelder Titel, Modul, Datum; Typ/Priorität/Status mit Standardwerten; Fehler am Feld, Eingaben bleiben stehen; `moduleId` fremder Module wird abgelehnt
+- [x] Nach dem Speichern Toast, Eintrag in der Liste, nach Neuladen noch da; Bearbeiten vorausgefüllt; Löschen nur nach Rückfrage, mit Toast
+- [x] Statuswechsel mit einem Klick in der Liste (ohne Formular, ohne JavaScript); erledigte Zeilen ausgegraut
+- [x] Überfällige Abgaben rot **und** mit Badge «Überfällig»; Kopfzeile «x von y Einträgen · Semester»; Filter Status + Modul per GET; «Keine Einträge» bei leerem Filter
+- [x] Ohne Module Hinweis statt Formular; Leer-Zustand ohne Abgaben
+- [x] Fremde oder ungültige `/abgaben/[id]` → 404 mit Sidebar; roter Toast bei nicht mehr vorhandener Abgabe
+- [x] Modul löschen zeigt die Anzahl der mitgelöschten Abgaben (D30) – jetzt mit echten Daten geprüft
+- [x] 375 px: Karten statt Tabelle, alles bedienbar
 - [ ] Seed legt die Abgaben an (Matteo führt aus), zweiter Lauf ohne Duplikate
-- [ ] Tests grün (neue reine Funktionen), Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
-- [ ] Screenshots → `docs/04-prototype/screenshots/2026-12-0X_ap6_*`: `abgaben-liste` (mit überfälliger + erledigter Zeile), `abgabe-neu-fehler`, `abgabe-bearbeiten`, `abgabe-loeschen-rueckfrage`, `abgaben-leer`, `abgaben-filter-leer`, `abgaben-handy`, `modul-loeschen-mit-abgaben` (Rückfrage mit Anzahl)
-- [ ] Doku: README 3.4.1 (Liste, Formular, Statuswechsel, Überfällig, Leer-Zustände; Befunde 4–7 als erledigt), 3.4.2 (Routen, Komponenten, `abgaben.js`, Ablauf Status-Action), Entscheide (Umfang AP 6 vs. Erweiterung, Status-Button, Filter per GET, kein Toast beim Statuswechsel) in `docs/decisions.md`, KI-Log, Plan §7 (AP 6) und §9 (Filter/Suche/Sortierung als Erweiterung präzisiert), `docs/SCREENSHOTS.md`, Mockup-Review-Tabelle M04/M06/M14 «Ergebnis», `CLAUDE.md`-Status
+- [x] Tests grün (neue reine Funktionen), Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
+- [x] Screenshots → `docs/04-prototype/screenshots/2026-12-0X_ap6_*`: `abgaben-liste` (mit überfälliger + erledigter Zeile), `abgabe-neu-fehler`, `abgabe-bearbeiten`, `abgabe-loeschen-rueckfrage`, `abgaben-leer`, `abgaben-filter-leer`, `abgaben-handy`, `modul-loeschen-mit-abgaben` (Rückfrage mit Anzahl)
+- [x] Doku: README 3.4.1 (Liste, Formular, Statuswechsel, Überfällig, Leer-Zustände; Befunde 4–7 als erledigt), 3.4.2 (Routen, Komponenten, `abgaben.js`, Ablauf Status-Action), Entscheide (Umfang AP 6 vs. Erweiterung, Status-Button, Filter per GET, kein Toast beim Statuswechsel) in `docs/decisions.md`, KI-Log, Plan §7 (AP 6) und §9 (Filter/Suche/Sortierung als Erweiterung präzisiert), `docs/SCREENSHOTS.md`, Mockup-Review-Tabelle M04/M06/M14 «Ergebnis», `CLAUDE.md`-Status
 - [ ] Ich kann den Status-Wechsel ohne JavaScript erklären
 
 ## Nach der Umsetzung
@@ -63,4 +63,8 @@ Erkläre mir danach in einfachen Worten: wie der Status-Button ohne JavaScript f
 4. Commits auf `feat/abgaben`, Pull Request, Checks grün – **kein Merge** («merge #Nr» kommt von Matteo)
 
 ## Ergebnis & eigene Anpassungen
-_wird nach der Umsetzung ausgefüllt_
+- **Umgesetzt (01.12., Branch `feat/abgaben`, autonomer Lauf):** `abgaben.js` und `datum.js` mit Tests (202 insgesamt), vier Komponenten, drei Seiten, Seed mit zwölf Abgaben, Doku (D38, D39). Prettier und Build grün.
+- **Im Browser geprüft:** alles aus Auftrag Punkt 7, dazu das fremde Modul beim Speichern (abgelehnt) und der Zugriff aus einem zweiten Konto (404, Status/Speichern/Löschen nur roter Toast, Daten unverändert). Seed nicht ausgeführt (Matteo).
+- **Review `pr-reviewer`:** «erst nachbessern». Muss: Toast, wenn die Zeile aus dem Filter fällt; KI-Doku; Rezept und Bericht – erledigt. Sollte, umgesetzt: Modul-Auswahl, Feld `von` gegen Doppelklick/veralteten Tab, Status-Button mit «›», eigene Farbe für «Heute». Kann, umgesetzt: Modulname für Screenreader und als Tooltip, eine Konstante `MS_PRO_TAG`, Kommentare (Modulo, Svelte-Spezialitäten), zwei `await` statt `Promise.all`, Mockup-Abweichung M06 notiert. Offen (Kann): Spaltennamen in den Handy-Karten für Screenreader, doppeltes `nichtGefunden()`, `.button`-Styles mehrfach.
+- **Verständnisfragen:** (1) Wie funktioniert der Status-Button ohne JavaScript (Formular pro Zeile, Action, redirect)? (2) Warum schickt das Formular nur ID und `von`, nicht den neuen Status, und was passiert bei einem Doppelklick? (3) Was verhindert eine fremde `moduleId` oder ein manipuliertes `filterModul`?
+- **Offen für Matteo:** Test-Konten `ap6-test@example.com` und `ap6-test2@example.com` löschen; Seed zweimal ausführen (Abgaben, keine Duplikate).
