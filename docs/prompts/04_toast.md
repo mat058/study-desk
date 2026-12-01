@@ -46,8 +46,8 @@ und was beim Lesen im load mit dem Cookie passiert.
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus) · **Umsetzung:** Sonnet (Modell **und** Modus in der Desktop-App umstellen) · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** mit Grund hier notieren: _keine_
-- **Commands/Skills:** _nach der Ausführung eintragen_
+- **Abweichungen** mit Grund hier notieren: Beim Cookie-Wert kein eigenes `encodeURIComponent` (Auftrag Punkt 1): SvelteKit 3.2 kodiert den Wert in `cookies.set` selbst und dekodiert in `cookies.get`, ein zweites Kodieren wäre doppelt. Der Toast steht im Root-Layout **nach** `{@render children()}` statt davor, damit der Skip-Link der erste Tab-Stopp bleibt (im Browser-Test gefunden). Auf dem Handy sitzt der Toast unter der Kopfzeile (neues Token `--kopfzeile-hoehe`), nicht ganz oben, sonst verdeckt er den Menü-Button. `app.d.ts`: Layout-Daten landen in SvelteKit immer in `PageData` (kein `LayoutData`), darum bleibt `flash` dort, nur nicht mehr optional. Screenshots als JPG statt PNG (wie AP 3).
+- **Commands/Skills:** Plan-Modus (Opus 5.5), Browser-Pane der Desktop-App, `curl` für die Prüfung ohne JavaScript; `pr-reviewer`, `/doku-check` und `/session-end` folgen (siehe unten «Nach der Umsetzung»)
 
 ## Akzeptanzkriterien (aus #48, präzisiert)
 - [ ] Wiederverwendbare Komponente `src/lib/components/Toast.svelte`, Flash-Logik in `src/lib/server/flash.js` mit Tests
@@ -66,4 +66,7 @@ und was beim Lesen im load mit dem Cookie passiert.
 4. Commits auf `feat/toast`, Pull Request (Claude Code), Checks grün, «merge #Nr» (Matteo)
 
 ## Ergebnis & eigene Anpassungen
-_wird nach der Umsetzung ausgefüllt_
+- **Umgesetzt (01.12., Branch `feat/toast`):** `flash.js` + 11 Tests, `+layout.server.js`, `Toast.svelte`, Icons, Einbau bei Registrieren/Login/Abmelden, Doku (D36). 145 Tests grün, Prettier sauber.
+- **Im Browser geprüft:** grüner Toast nach Registrieren, Login und Abmelden; Auto-Ausblenden nach 5 s; «×» schliesst; nach «Neu laden» keine zweite Anzeige; roter Toast bleibt stehen (Cookie von Hand gesetzt, `role="alert"`); 375 px ohne Überlappen mit dem Menü-Button; Tab-Reihenfolge Skip-Link zuerst; per curl: Toast im HTML ohne JavaScript, Antwort mit `Set-Cookie: flash=; Max-Age=0`.
+- **Offen für Matteo:** Test-User `ap4-test@example.com` in Atlas löschen (der Hook zum Schutz der Umgebungsdatei lässt dem Agent den Aufruf des Skripts nicht zu): `node --env-file=.env scripts/loesche-test-user.js ap4-test@example.com`. Der echte rote Toast wird mit AP 5 belegt.
+- **Verständnisfrage (Matteo beantwortet):** Warum läuft die Meldung über ein Cookie und nicht als Rückgabe der Action? Was passiert beim Lesen im `load` mit dem Cookie? (Antwort in README 3.4.2, «Warum ein Cookie?»)

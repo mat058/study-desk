@@ -42,7 +42,7 @@ Ziel ist die Note 6. Die Punkte kommen aus dem Bewertungsraster, darum richtet s
 | Routen | Zwei Layout-Gruppen: `(auth)` ohne Sidebar, `(app)` mit Sidebar und Login-Pflicht | D26 |
 | Formulare | Eigene Seiten statt Modal (`/abgaben/neu`, `/abgaben/[id]`) mit derselben Formular-Komponente; Modal über der Liste als späterer Feinschliff | D26 |
 | Sidebar | Zeigt nur Bereiche, die es schon gibt (keine toten Links) | D26 |
-| Feedback nach Weiterleitung | Flash-Cookie: Action setzt eine kurze Meldung, `(app)/+layout.server.js` liest und löscht sie, `Toast` zeigt sie an (Post/Redirect/Get, funktioniert auch ohne JavaScript) | D30 |
+| Feedback nach Weiterleitung | Flash-Cookie: Action setzt eine kurze Meldung, `src/routes/+layout.server.js` (Root, nicht `(app)`) liest und löscht sie, `Toast` im Root-Layout zeigt sie an (Post/Redirect/Get, funktioniert auch ohne JavaScript) | D30, D36 |
 | Datum und Zeit | `datum` als `'YYYY-MM-DD'`, `zeit` als `'HH:MM'` (Standard `23:59`, wie im Mockup M06); «überfällig», «diese Woche», «in X Tagen» werden in `Europe/Zurich` berechnet, nicht in der Server-Zeit (Netlify = UTC) | D30 |
 | Modul löschen | Abgaben des Moduls werden mit gelöscht; die Rückfrage nennt die Anzahl («3 Abgaben werden mit gelöscht») | D30 |
 | Datenbank pro Umgebung | Name der DB über die Variable `DB_NAME` (Standard `studydesk`); die getestete Version (AP 11) bekommt eine eigene DB `studydesk-test` | D30 |
@@ -141,7 +141,7 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · als Nächstes: AP 4
+**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · AP 4 umgesetzt, PR offen (01.12.) · als Nächstes: AP 5
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
@@ -151,7 +151,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 | erledigt (29.11., PR #53) |
 | 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar | erledigt (29.11., PR #54); Sidebar mit Dashboard, Abgaben, Module (Einstellungen erst mit eigener Seite, D33) |
 | 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` | erledigt (01.12., PR #56); zweiter `pr-reviewer`-Lauf 01.12. mit umgesetzten Befunden, Security-Korrekturen vom Reviewer bestätigt, Foto bleibt Platzhalter (D35, #57); Leer-Zustand M19 erst in AP 7 (#16 bleibt offen) |
-| 4 | Toast-Komponente für Erfolg/Fehler mit Flash-Cookie (D30) | #48 | nach jeder Action sichtbar | Screenshot Toast | offen |
+| 4 | Toast-Komponente für Erfolg/Fehler mit Flash-Cookie (D30) | #48 | nach jeder Action sichtbar | Screenshot Toast | erledigt (01.12., PR folgt); Registrieren, Login, Abmelden zeigen den Toast (Root-Layout, D36); Fehler-Variante nur mit gesetztem Cookie geprüft, echter Beleg mit AP 5 |
 | 5 | Module: Liste, erfassen, bearbeiten, löschen (Abgaben werden mit gelöscht, Anzahl in der Rückfrage); Seed-Skript mit Testdaten für die Entwicklung | #19, #20, #38 | CRUD mit Feedback | Screenshots Module | offen |
 | 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | offen |
 | 7 | Dashboard mit Kennzahlen, nächsten 5 Abgaben, Modulen und Leer-Zustand (M19) | #26, #32 | Zahlen stimmen mit den Daten; Leer-Zustand nach Registrieren | Screenshots Dashboard gefüllt und leer | offen |
