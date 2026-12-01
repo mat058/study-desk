@@ -1,0 +1,67 @@
+# 05 – Module: Liste, erfassen, bearbeiten, löschen + Seed-Skript (AP 5)
+
+**Datum:** 2026-12-01 · **Phase:** Prototype · **Issue:** #19, #20, #38 (US-04, US-05; D26, D30)
+
+## Ziel
+Zweite CRUD-Entität nach dem Login: Module anlegen, in einer Übersicht sehen, bearbeiten und löschen – mit sichtbarem Feedback (Toast aus AP 4) und Daten pro User. Dazu ein Seed-Skript, damit ab jetzt Testdaten zum Entwickeln da sind (Abgaben in AP 6 dazu).
+
+## Kontext (relevante Dateien)
+Requirements US-04/US-05 (AK), US-03 (fremde ID → 404); Plan Abschnitte 3 (Routen `/module`, `/module/neu`, `/module/[id]`, `/module/[id]/bearbeiten`), 4 (`ModulKarte.svelte`, `ModulFormular.svelte`, `Badge.svelte`, `LeerZustand.svelte`), 6 (Collection `modules`), 7 (AP 5); Mockup **M07** (Modulkarten, Kopf «HS26 · 5 Module · 21 ECTS», Semester-Auswahl, Button «+ Modul», gestrichelte Karte «+ Modul hinzufügen»), **M09** (Formular: Name*, Kürzel*, Semester*, ECTS*, Dozierende, Farbe als Kreise, Fehlerkasten «Kürzel PT existiert in HS26 bereits»), M14 (Rückfrage vor dem Löschen); D26 (Formulare als eigene Seiten statt Modal), D30 (Modul löschen löscht Abgaben mit, Rückfrage nennt die Anzahl). Vorhanden und wiederzuverwenden: `db.js` (`getModules`, `getModule`, `createModule`, `updateModule`, `deleteModule`, `countDeadlinesOfModule`, alle mit `userId`), `validierung.js` (`pruefeModul`, getestet), `konstanten.js` (`MODUL_FARBEN`), `semester.js` (Sortierung), `Feld.svelte`, `Button.svelte`, `Meldung.svelte`, `Toast`/`setzeFlash` (AP 4), Platzhalterseite `src/routes/(app)/module/+page.svelte`.
+
+## Vorentscheide (Chat, 01.12.)
+- **Eigene Seiten statt Modal** (D26): `/module/neu` und `/module/[id]/bearbeiten` zeigen das Formular aus M09 als Karte im Inhaltsbereich; der PDF-Import-Kasten aus M09 kommt erst mit der Erweiterung (nicht bauen, kein Platzhalter).
+- **Minimaler Modul-Space jetzt**: `/module/[id]` zeigt Name, Kürzel, Semester, ECTS, Dozierende, Farbe und einen Button «Bearbeiten» plus Hinweis «Abgaben folgen» – damit die Karte wie im Mockup klickbar ist und US-03 («fremde/ungültige ID → 404») ab jetzt im Browser prüfbar ist. Vollausbau (Abgaben des Moduls, Notizen) in AP 8.
+- **Kürzel pro Semester eindeutig** (Beispiel-Fehler in M09): Prüfung in der Action gegen die eigenen Module (nicht als DB-Index), Fehler am Feld «Kürzel».
+- **Semester-Auswahl in der Übersicht** über `?semester=HS26`; Auswahl «Alle» + alle Semester, in denen der User Module hat; Standard = neuestes Semester (Sortierung aus `semester.js`). Kopfzeile «HS26 · 5 Module · 21 ECTS» aus den gefilterten Modulen. Vorgabe im Formular: aktuelles Semester (HS = August–Januar, FS = Februar–Juli) als reine Funktion mit Tests.
+- **Karte in AP 5**: Farbbalken links, Name, «PT · 6 ECTS», Dozierende; die Zeile «2 offen · nächste 22.11.» und der Fortschrittsbalken kommen mit AP 6 (bis dahin «noch keine Abgaben»). Letzte Karte: gestrichelt «+ Modul hinzufügen» (Link zu `/module/neu`). Ohne Module: Leer-Zustand mit kurzem Text und Button (Komponente `LeerZustand.svelte`, später auch M19).
+- **Löschen** nur auf der Bearbeiten-Seite, rot abgesetzt (Mockup-Regel 9), **Rückfrage als native `<dialog>`** (Komponente `Rueckfrage.svelte`, in AP 6 für Abgaben wiederverwendet): Text nennt die Anzahl («3 Abgaben werden mit gelöscht», bei 0: «Dieses Modul hat noch keine Abgaben.»), Buttons «Abbrechen» / «Endgültig löschen» (Form Action `loeschen`). Anzahl kommt aus `countDeadlinesOfModule` im `load`.
+- **Toasts**: Erfolg «Modul «PT» gespeichert.» / «Modul «PT» gelöscht.» (+ «, 3 Abgaben mitgelöscht» wenn > 0). **Roter Toast mit echtem Fall**: Speichern oder Löschen eines Moduls, das es nicht mehr gibt (z. B. in einem zweiten Tab gelöscht) → Weiterleitung zu `/module` mit Fehler-Toast «Modul nicht gefunden – vielleicht wurde es schon gelöscht.» Das ist der Beleg für die rote Variante aus AP 4.
+- **Farbe wählen**: `<input type="radio">` pro Farbe, sichtbar als Kreis, mit Label (Farbname) für Screenreader und sichtbarem Fokusring; Standard Blau.
+- **Seed-Skript** `scripts/seed.js`: `node --env-file=.env scripts/seed.js <email> [--reset]` legt für ein bestehendes Konto die fünf Module aus M07 an (Prototyping PT 6 ECTS «B. Kühnis, M. Meisterhans»; Mathematik MA 6; Requirements Engineering RE 3; Datenanalyse DA 3; Englisch EN 3 – alle HS26, je eigene Farbe); überspringt Module, die es (Kürzel + Semester) schon gibt; `--reset` löscht vorher nur Module und Abgaben dieses Users; nutzt `db.js` über denselben Import-Hook wie `scripts/pruefe-db.js`; gibt nie `DB_URI` aus. Abgaben kommen in AP 6 dazu, Demo-Konto in AP 9.
+
+## Auftrag
+Branch: `feat/module`. Plan-Modus (Opus), nach Freigabe Umsetzung mit Sonnet:
+
+```
+Arbeitspaket 5 aus dem Implementierungsplan (#19, #20, #38; US-04, US-05). Vorentscheide stehen in docs/prompts/05_module.md – halte dich daran.
+
+1. Reine Logik mit Vitest: aktuellesSemester(datum) in semester.js; modulStatistik(module) → { anzahl, ects }; semesterAuswahl(module) → sortierte Liste der Semester; istKuerzelFrei(module, kuerzel, semester, eigeneId) für die Eindeutigkeitsprüfung.
+2. /module (+page.server.js load: eigene Module, Filter ?semester, Statistik; +page.svelte nach M07 mit ModulKarte.svelte, Semester-<select> das per GET absendet, Button «+ Modul», gestrichelte Karte, LeerZustand.svelte).
+3. /module/neu und /module/[id]/bearbeiten mit gemeinsamer ModulFormular.svelte (Feld.svelte, Radio-Farben, Button). Actions: speichern (pruefeModul + Kürzel-Eindeutigkeit, bei Fehlern fail(400) mit fehler/werte, sonst create/update + setzeFlash + redirect zu /module), loeschen (nur auf der Bearbeiten-Seite, Rueckfrage.svelte als <dialog>, Anzahl aus countDeadlinesOfModule, Toast mit Anzahl).
+4. /module/[id] minimal (Daten + Button «Bearbeiten» + «Abgaben folgen»); ungültige oder fremde ID → error(404) → bestehende Fehlerseite mit Sidebar.
+5. Nicht gefundenes Modul in speichern/loeschen → setzeFlash('fehler', …) + redirect /module (roter Toast, echter Fall).
+6. Sidebar-Eintrag «Module» bleibt; Platzhaltertext entfernen. Titel <title> pro Seite.
+7. scripts/seed.js wie in den Vorentscheiden; README-Abschnitt «Testdaten» kurz ergänzen.
+8. Jede DB-Funktion wird weiter nur über db.js mit userId aufgerufen; keine neue DB-Logik ausserhalb.
+9. Im Browser prüfen (Desktop und 375 px): anlegen, Fehlerfall (leerer Name, ECTS 0, doppeltes Kürzel), bearbeiten (vorausgefüllt), löschen mit Rückfrage, Semester-Filter, Leer-Zustand (frisches Konto), fremde ID → 404, roter Toast über zweiten Tab, Tastatur (Radio-Farben, Dialog, Escape).
+
+Erkläre mir danach in einfachen Worten: den Weg eines Absendens auf /module/neu (Browser → Action → pruefeModul → db.js → Flash → redirect → load), und warum die Validierung im Browser (required, type=number) die Prüfung auf dem Server nicht ersetzt.
+```
+
+## Modell und Werkzeuge
+- **Plan:** Opus (Plan-Modus) · **Umsetzung:** Sonnet (Modell **und** Modus in der Desktop-App umstellen) · **Review:** Subagent `pr-reviewer` (Opus)
+- **Abweichungen** mit Grund hier notieren: _keine_
+- **Commands/Skills:** _nach der Ausführung eintragen_
+
+## Akzeptanzkriterien (US-04/US-05, präzisiert)
+- [ ] Pflichtfelder Name, Kürzel, Semester (HS26/FS27), ECTS 1–30; Fehler am Feld, Eingaben bleiben stehen; Kürzel pro Semester eindeutig
+- [ ] Neues Modul erscheint sofort in der Liste; Kopfzeile zeigt Semester, Anzahl und ECTS-Summe; Semester-Filter funktioniert ohne JavaScript (GET)
+- [ ] Jedes Modul hat eine Farbe (7 aus `MODUL_FARBEN`), sichtbar auf der Karte und im Space
+- [ ] Bearbeiten ist vorausgefüllt (inkl. gewählter Farbe); Löschen nur nach Rückfrage mit Anzahl der Abgaben; Abgaben werden mitgelöscht (`deleteModule`)
+- [ ] Toast nach jeder Action (Erfolg) und roter Toast im Fall «Modul nicht mehr vorhanden»
+- [ ] Fremde oder ungültige `/module/[id]` → 404 mit Sidebar (US-03 jetzt im Browser belegt)
+- [ ] Leer-Zustand ohne Module; Karten auf 375 px einspaltig
+- [ ] `scripts/seed.js` legt die fünf M07-Module an, läuft zweimal ohne Duplikate, `--reset` räumt nur den eigenen User auf
+- [ ] Tests grün (neue reine Funktionen getestet), Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte
+- [ ] Screenshots → `docs/04-prototype/screenshots/2026-12-0X_ap5_*`: `module-liste` (Seed-Daten, Desktop), `modul-neu-fehler` (Feldfehler + doppeltes Kürzel), `modul-bearbeiten`, `modul-loeschen-rueckfrage`, `module-leer`, `modul-404-fremde-id`, `toast-fehler` (roter Toast), `module-handy`
+- [ ] Doku: README 3.4.1 (Modulübersicht, Formular, Rückfrage, Leer-Zustand), 3.4.2 (Routen, Komponenten, Seed, Ablauf eines Absendens), Entscheide (eigene Seiten, Dialog, Kürzel-Regel, minimaler Space) in `docs/decisions.md`, KI-Log, Plan §4/§7, `CLAUDE.md`-Status; Mockup-Review-Tabelle: Zeilen M07/M09 «Ergebnis von Matteo» nachtragen (Abweichungen vom Mockup: Seite statt Modal, kein Import-Kasten)
+- [ ] Ich kann den Weg eines Absendens erklären und begründen, warum Server-Validierung nötig bleibt
+
+## Nach der Umsetzung
+1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen, Originalbericht nach `docs/extensions/`
+2. Selbst im Browser testen (Desktop + Handy-Breite), die Verständnisfrage beantworten
+3. `/doku-check`, dann `/session-end`
+4. Commits auf `feat/module`, Pull Request (Claude Code), Checks grün, «merge #Nr» (Matteo); Test-Konten danach mit `scripts/loesche-test-user.js` löschen
+
+## Ergebnis & eigene Anpassungen
+_wird nach der Umsetzung ausgefüllt_
