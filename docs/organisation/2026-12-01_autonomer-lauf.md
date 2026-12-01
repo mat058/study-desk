@@ -60,3 +60,13 @@ Die PRs bauen aufeinander auf. Reihenfolge einhalten; nach jedem Merge die Base 
 4. Im README «Testzugänge» den Bereitstellungsweg des Demo-Passworts eintragen (nicht das Passwort selbst).
 5. Test-Konten aus Abschnitt 4 löschen.
 6. Durchklicken: Abgabe anlegen (auch aus dem Space), Status mehrfach wechseln (Toast nur, wenn die Zeile aus dem Filter fällt), Filter, Bearbeiten und Löschen aus Liste und Space, Dashboard-Kennzahlen gegen die Liste nachzählen.
+
+## 6 Nachtrag: Merge-Lauf (01.12.2026, abends)
+
+Matteo hat die fünf PRs im Chat freigegeben («merge #61, merge #62, merge #63, merge #64, merge #65»). Alle sind gemergt (20:42–20:54 UTC), vor jedem Merge waren die Deploy-Preview und ab #65 die CI grün. Production ist nach dem letzten Merge geprüft (Build-Zeit in `/_app/version.json` 16 s nach dem Merge, `/login` 200, Sicherheits-Header gesetzt, geschützte Seiten 303 → `/login`).
+
+- **Geschlossene Issues:** #22, #23, #24, #25 (mit #62), #16, #26, #32 (mit #63), #21 (mit #64). Offen bleiben #38 (Demo-Konto anlegen, Passwortweg im README), #49 (`svelte-check`) und #66 (kleine Grenzen aus den Reviews).
+- **Was schiefging:** `gh pr merge 61 --delete-branch` hat den Branch `docs/ap5-abschluss` gelöscht, und GitHub hat #62 (Base = dieser Branch) **geschlossen** statt auf `main` umzustellen. Behoben: Branch auf demselben Commit wieder angelegt, #62 geöffnet, Base `main`, Branch wieder gelöscht. Ab #63 wurde die Base des nächsten PR **vor** dem Merge umgestellt.
+- **Leere Commits:** Netlify baut nach einem Base-Wechsel keine Preview (auch nicht nach Schliessen/Öffnen). Darum hat jeder der Branches #62–#65 einen leeren Commit `chore: Deploy-Preview … auslösen` bekommen; er ändert keine Datei.
+- **Lehre für spätere gestapelte PRs:** zuerst die Base des nächsten PR auf `main` stellen, dann den vorherigen mit `--delete-branch` mergen, dann mit einem neuen Commit die Preview auslösen.
+
