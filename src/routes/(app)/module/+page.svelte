@@ -48,7 +48,7 @@
 {#if data.hatModule}
 	<div class="raster">
 		{#each data.module as modul (modul._id)}
-			<ModulKarte {modul} mitSemester={data.gewaehlt === 'alle'} />
+			<ModulKarte {modul} zeile={modul.zeile} mitSemester={data.gewaehlt === 'alle'} />
 		{/each}
 		<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
 	</div>
