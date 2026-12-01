@@ -8,7 +8,7 @@ import {
 	STANDARD_PRIORITAET,
 	STANDARD_STATUS
 } from '#lib/konstanten.js';
-import { modulOptionen, abgabeGespeichert } from '#lib/abgaben.js';
+import { modulOptionen, abgabeGespeichert, ruecksprungZiel } from '#lib/abgaben.js';
 
 // Formular «Neue Abgabe» (Mockup M06, US-09)
 export async function load({ locals, url }) {
@@ -20,6 +20,8 @@ export async function load({ locals, url }) {
 
 	return {
 		hatModule: module.length > 0,
+		// Kommt man aus dem Modul-Space (?modul=<id>), führt «Speichern» und «Abbrechen» dorthin zurück (AP 8)
+		zurueck: vorauswahl ? `/module/${vorauswahl}` : '',
 		modulOptionen: modulOptionen(module),
 		werte: {
 			moduleId: vorauswahl,
@@ -48,6 +50,8 @@ export const actions = {
 		}
 
 		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
-		redirect(303, '/abgaben');
+		// Zurück in den Modul-Space, falls von dort gekommen; das Ziel wird geprüft (nur eigene Module)
+		const module = await db.getModules(locals.user.id);
+		redirect(303, ruecksprungZiel(daten.zurueck, { status: 'aktiv', modulId: 'alle' }, module));
 	}
 };

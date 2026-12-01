@@ -12,7 +12,8 @@ import {
 	abgabeGeloescht,
 	bereiteZeileAuf,
 	modulOptionen,
-	statusMeldung
+	statusMeldung,
+	ruecksprungZiel
 } from './abgaben.js';
 import { TYPEN } from './konstanten.js';
 
@@ -214,6 +215,26 @@ describe('statusMeldung', () => {
 		);
 		expect(statusMeldung('Übung 4', 'offen', { status: 'erledigt', modulId: 'alle' })).toBe(
 			'«Übung 4» ist jetzt «Offen» – zu sehen unter Status «Alle».'
+		);
+	});
+});
+
+describe('ruecksprungZiel', () => {
+	const id = '0123456789abcdef01234567';
+	const module = [{ _id: id }];
+	const filter = { status: 'aktiv', modulId: 'alle' };
+
+	it('führt in den Space eines eigenen Moduls zurück', () => {
+		expect(ruecksprungZiel(`/module/${id}`, filter, module)).toBe(`/module/${id}`);
+	});
+
+	it('lehnt fremde Module, fremde Adressen und Unsinn ab und nimmt die Liste', () => {
+		expect(ruecksprungZiel('/module/ffffffffffffffffffffffff', filter, module)).toBe('/abgaben');
+		expect(ruecksprungZiel('https://boese.example', filter, module)).toBe('/abgaben');
+		expect(ruecksprungZiel('//boese.example', filter, module)).toBe('/abgaben');
+		expect(ruecksprungZiel(`/module/${id}/../../x`, filter, module)).toBe('/abgaben');
+		expect(ruecksprungZiel(null, { status: 'alle', modulId: 'alle' }, module)).toBe(
+			'/abgaben?status=alle'
 		);
 	});
 });

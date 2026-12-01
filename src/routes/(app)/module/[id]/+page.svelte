@@ -1,17 +1,27 @@
-<!-- Modul-Space (Mockup M08), vorerst minimal: Moduldaten und «Bearbeiten». Abgaben folgen. -->
+<!--
+	Modul-Space (Mockup M08, US-06, US-14): Kopf mit Modulfarbe, Mini-Kennzahlen und alle Abgaben des Moduls
+	mit Status-Button und Notizen. Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
+	Bewusst nicht (Erweiterungen, keine toten Links, D33/D41): Semesterplan importieren, Archivieren,
+	Notizen & To-dos am Modul, Noten mit «Einstellen» (M15).
+-->
 <script>
 	import { sichereFarbe } from '#lib/module.js';
+	import KpiKarte from '#lib/components/KpiKarte.svelte';
+	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
+	import LeerZustand from '#lib/components/LeerZustand.svelte';
 
 	let { data } = $props();
 
-	// «PT · 6 ECTS · HS26 · Dozierende»; leere Teile fallen weg
+	// «PT · 6 ECTS · HS26»; leere Teile fallen weg
 	let unterzeile = $derived(
-		[data.modul.kuerzel, `${data.modul.ects} ECTS`, data.modul.semester, data.modul.dozierende]
-			.filter(Boolean)
-			.join(' · ')
+		[data.modul.kuerzel, `${data.modul.ects} ECTS`, data.modul.semester].join(' · ')
 	);
 
 	let farbe = $derived(sichereFarbe(data.modul.farbe));
+	let hierher = $derived(`/module/${data.modul._id}`);
+	let neueAbgabe = $derived(`/abgaben/neu?modul=${data.modul._id}`);
+	// Im Space sieht man immer alle Abgaben des Moduls, auch erledigte
+	let filter = $derived({ status: 'alle', modulId: data.modul._id });
 </script>
 
 <svelte:head>
@@ -24,11 +34,45 @@
 	<div>
 		<h1>{data.modul.name}</h1>
 		<p class="unterzeile">{unterzeile}</p>
+		{#if data.modul.dozierende}
+			<p class="dozierende">{data.modul.dozierende}</p>
+		{/if}
 	</div>
-	<a class="button" href="/module/{data.modul._id}/bearbeiten">Bearbeiten</a>
+	<div class="knoepfe">
+		<a class="button zweitrangig" href="/module/{data.modul._id}/bearbeiten">Bearbeiten</a>
+		<a class="button" href={neueAbgabe}>+ Abgabe</a>
+	</div>
 </header>
 
-<p class="hinweis">Abgaben folgen.</p>
+<div class="kennzahlen">
+	<KpiKarte titel="Offen" wert={data.zaehler.offen} />
+	<KpiKarte
+		titel="Überfällig"
+		wert={data.zaehler.ueberfaellig}
+		warnung={data.zaehler.ueberfaellig > 0}
+	/>
+	<KpiKarte
+		titel="Erledigt"
+		wert="{data.zaehler.erledigt} / {data.zaehler.gesamt}"
+		anteil={data.zaehler.gesamt > 0 ? data.zaehler.erledigt / data.zaehler.gesamt : 0}
+	/>
+</div>
+
+<section>
+	<h2>Abgaben</h2>
+	{#if data.abgaben.length > 0}
+		<AbgabenTabelle abgaben={data.abgaben} {filter} zurueck={hierher} mitModul={false} />
+	{:else}
+		<LeerZustand
+			titel="Noch keine Abgaben in diesem Modul"
+			text="Erfasse die erste Abgabe – das Modul ist im Formular schon gewählt."
+		>
+			{#snippet aktion()}
+				<a class="button" href={neueAbgabe}>+ Abgabe</a>
+			{/snippet}
+		</LeerZustand>
+	{/if}
+</section>
 
 <style>
 	.zurueck {
@@ -44,31 +88,71 @@
 		justify-content: space-between;
 		align-items: flex-start;
 		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-6);
 		padding-left: var(--abstand-4);
 		border-left: 6px solid var(--modul-farbe);
 	}
 
-	.unterzeile {
+	.unterzeile,
+	.dozierende {
 		margin: var(--abstand-1) 0 0;
 		color: var(--farbe-text-gedaempft);
 	}
 
+	.knoepfe {
+		display: flex;
+		gap: var(--abstand-3);
+	}
+
 	.button {
+		display: inline-block;
 		padding: var(--abstand-2) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
+		border: 1px solid var(--farbe-akzent);
 		border-radius: var(--radius-klein);
-		background: var(--farbe-karte);
-		color: var(--farbe-text);
+		background: var(--farbe-akzent);
+		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
 		text-decoration: none;
 	}
 
 	.button:hover {
+		background: var(--farbe-akzent-dunkel);
+	}
+
+	.button.zweitrangig {
+		border-color: var(--farbe-rand);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+	}
+
+	.button.zweitrangig:hover {
 		background: var(--farbe-flaeche);
 	}
 
-	.hinweis {
-		margin-top: var(--abstand-6);
-		color: var(--farbe-text-gedaempft);
+	.kennzahlen {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-6);
+	}
+
+	section h2 {
+		margin-bottom: var(--abstand-3);
+		font-size: 16px;
+	}
+
+	@media (max-width: 767px) {
+		.knoepfe {
+			flex-direction: column;
+			width: 100%;
+		}
+
+		.knoepfe .button {
+			text-align: center;
+		}
+
+		.kennzahlen {
+			gap: var(--abstand-2);
+		}
 	}
 </style>
