@@ -38,6 +38,12 @@ export function istKuerzelFrei(module, kuerzel, semester, eigeneId = null) {
 	);
 }
 
+// Farbe für den Style: nur ein echter Hex-Wert wird übernommen, sonst Grau.
+// Die Farbe kommt aus der Datenbank; so landet nie fremder Text in einem style-Attribut.
+export function sichereFarbe(farbe) {
+	return /^#[0-9a-f]{6}$/i.test(farbe) ? farbe : '#64748b';
+}
+
 function abgabenText(anzahl) {
 	return anzahl === 1 ? '1 Abgabe' : `${anzahl} Abgaben`;
 }

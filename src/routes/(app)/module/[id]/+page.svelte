@@ -1,8 +1,9 @@
 <!-- Modul-Space (Mockup M08), vorerst minimal: Moduldaten und «Bearbeiten». Abgaben folgen. -->
 <script>
+	import { sichereFarbe } from '#lib/module.js';
+
 	let { data } = $props();
 
-	// Die Farbe kommt aus der Datenbank; nur ein echter Hex-Wert wird in den Style übernommen
 	// «PT · 6 ECTS · HS26 · Dozierende»; leere Teile fallen weg
 	let unterzeile = $derived(
 		[data.modul.kuerzel, `${data.modul.ects} ECTS`, data.modul.semester, data.modul.dozierende]
@@ -10,7 +11,7 @@
 			.join(' · ')
 	);
 
-	let farbe = $derived(/^#[0-9a-f]{6}$/i.test(data.modul.farbe) ? data.modul.farbe : '#64748b');
+	let farbe = $derived(sichereFarbe(data.modul.farbe));
 </script>
 
 <svelte:head>

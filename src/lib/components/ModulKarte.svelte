@@ -4,6 +4,8 @@
 	Die ganze Karte ist klickbar: Der Link im Namen wird mit ::after über die Karte gelegt.
 -->
 <script>
+	import { sichereFarbe } from '#lib/module.js';
+
 	// mitSemester: bei «Alle Semester» steht das Semester auf der Karte, sonst ist es aus dem Kopf klar
 	let { modul, mitSemester = false } = $props();
 
@@ -14,8 +16,7 @@
 			.join(' · ')
 	);
 
-	// Die Farbe kommt aus der Datenbank; nur ein echter Hex-Wert wird in den Style übernommen
-	let farbe = $derived(/^#[0-9a-f]{6}$/i.test(modul.farbe) ? modul.farbe : '#64748b');
+	let farbe = $derived(sichereFarbe(modul.farbe));
 </script>
 
 <article class="karte" style:--modul-farbe={farbe}>

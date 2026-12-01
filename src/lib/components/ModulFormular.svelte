@@ -77,7 +77,7 @@
 	</div>
 
 	<!-- Farbe: Radio-Buttons, sichtbar als Kreise. Das Label mit dem Farbnamen ist nur für Screenreader sichtbar. -->
-	<fieldset>
+	<fieldset aria-describedby={fehler.farbe ? 'farbe-fehler' : undefined}>
 		<legend>Farbe</legend>
 		<div class="farben">
 			{#each MODUL_FARBEN as farbe (farbe.wert)}
@@ -94,7 +94,7 @@
 			{/each}
 		</div>
 		{#if fehler.farbe}
-			<p class="fehler">{fehler.farbe}</p>
+			<p class="fehler" id="farbe-fehler">{fehler.farbe}</p>
 		{/if}
 	</fieldset>
 

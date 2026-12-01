@@ -13,7 +13,9 @@ import {
 
 // Modul bearbeiten und löschen (Mockup M09 und M14, US-05)
 
-// Das Modul gibt es nicht mehr (z. B. in einem zweiten Tab gelöscht): roter Toast und zurück zur Liste
+// Das Modul gibt es nicht mehr (z. B. in einem zweiten Tab gelöscht): roter Toast und zurück zur Liste.
+// redirect() wirft eine Ausnahme: Nach dem Aufruf läuft die Action nicht weiter, darum darf der Code
+// danach ohne weitere Prüfung mit dem Modul arbeiten (wie bei error() in den load-Funktionen).
 function nichtGefunden(cookies) {
 	setzeFlash(cookies, 'fehler', MODUL_NICHT_GEFUNDEN);
 	redirect(303, '/module');
@@ -66,6 +68,7 @@ export const actions = {
 		if (anzahlAbgaben === null) nichtGefunden(cookies);
 
 		setzeFlash(cookies, 'erfolg', loeschMeldung(modul.kuerzel, anzahlAbgaben));
-		redirect(303, '/module');
+		// Wie nach dem Speichern: zurück in das Semester des gelöschten Moduls
+		redirect(303, `/module?semester=${modul.semester}`);
 	}
 };

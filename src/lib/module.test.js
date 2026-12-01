@@ -6,7 +6,8 @@ import {
 	istKuerzelFrei,
 	rueckfrageText,
 	speichernMeldung,
-	loeschMeldung
+	loeschMeldung,
+	sichereFarbe
 } from './module.js';
 
 const module = [
@@ -77,6 +78,20 @@ describe('istKuerzelFrei', () => {
 	it('das eigene Modul zählt beim Bearbeiten nicht als Doppel', () => {
 		expect(istKuerzelFrei(module, 'PT', 'HS26', 'a')).toBe(true);
 		expect(istKuerzelFrei(module, 'PT', 'HS26', 'b')).toBe(false);
+	});
+});
+
+describe('sichereFarbe', () => {
+	it('übernimmt einen Hex-Wert unverändert', () => {
+		expect(sichereFarbe('#3b82f6')).toBe('#3b82f6');
+		expect(sichereFarbe('#3B82F6')).toBe('#3B82F6');
+	});
+
+	it('ersetzt alles andere durch Grau, damit nie fremder Text im Style landet', () => {
+		expect(sichereFarbe('red;background:url(x)')).toBe('#64748b');
+		expect(sichereFarbe('#12345')).toBe('#64748b');
+		expect(sichereFarbe('')).toBe('#64748b');
+		expect(sichereFarbe(undefined)).toBe('#64748b');
 	});
 });
 
