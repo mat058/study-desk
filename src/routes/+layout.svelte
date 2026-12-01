@@ -10,6 +10,8 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<Toast flash={data.flash} />
-
 {@render children()}
+
+<!-- Nach dem Inhalt: Der Toast ist fest positioniert (sieht man oben rechts), im Tab-Ablauf soll aber
+     der Skip-Link der erste Stopp bleiben. Screenreader hören die Meldung über role="status"/"alert". -->
+<Toast flash={data.flash} />
