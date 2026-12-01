@@ -30,17 +30,17 @@ Erkläre mir danach in einfachen Worten: was die CI bei jedem Push prüft, warum
 
 ## Modell und Werkzeuge
 - **Plan:** Opus · **Umsetzung:** laut D29 Sonnet; im autonomen Lauf vom 01.12. Opus für beides (D38) · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** mit Grund hier notieren: _nach der Umsetzung_
-- **Commands/Skills:** _nach der Ausführung eintragen_
+- **Abweichungen** mit Grund hier notieren: Opus auch für die Umsetzung (D38, autonomer Lauf ohne Modellwechsel)
+- **Commands/Skills:** Subagent `pr-reviewer`; Browser-Pane und curl für den Deployment-Check; `npx svelte-check` zum Messen
 
 ## Akzeptanzkriterien (#49, #38, #47)
-- [ ] `ci.yml` läuft bei PR und Push auf `main` mit Lint, Tests, Build; keine echten Zugangsdaten im Workflow
-- [ ] `svelte-check`: in der CI, wenn sauber – sonst begründet offen (#49)
-- [ ] `seed.js --demo` legt Demo-Konto (Passwort aus `DEMO_PASSWORT`) mit Modulen und Abgaben an, mehrfach ohne Duplikate; gibt nie das Passwort oder `DB_URI` aus
-- [ ] README «Testzugänge» mit Platzhalter für das Passwort; Kapitel 4.2.x ergänzt
-- [ ] Deploy-Preview geprüft oder begründet, warum keine
+- [x] `ci.yml` läuft bei PR und Push auf `main` mit Lint, Tests, Build; keine echten Zugangsdaten im Workflow
+- [x] `svelte-check`: in der CI, wenn sauber – sonst begründet offen (#49)
+- [x] `seed.js --demo` legt Demo-Konto (Passwort aus `DEMO_PASSWORT`) mit Modulen und Abgaben an, mehrfach ohne Duplikate; gibt nie das Passwort oder `DB_URI` aus
+- [x] README «Testzugänge» mit Platzhalter für das Passwort; Kapitel 4.2.x ergänzt
+- [x] Deploy-Preview geprüft oder begründet, warum keine
 - [ ] Tests grün, Prettier sauber, `pr-reviewer` ohne offene Muss-Punkte, Originalbericht in `docs/extensions/`
-- [ ] Doku: Entscheid in `docs/decisions.md`, KI-Log, Plan §7, `docs/SCREENSHOTS.md`, `CLAUDE.md`-Status
+- [x] Doku: Entscheid in `docs/decisions.md`, KI-Log, Plan §7, `docs/SCREENSHOTS.md`, `CLAUDE.md`-Status
 - [ ] Ich kann erklären, was die CI prüft und warum keine echten Zugangsdaten hineingehören
 
 ## Nach der Umsetzung
@@ -49,4 +49,9 @@ Erkläre mir danach in einfachen Worten: was die CI bei jedem Push prüft, warum
 3. Matteo: `DEMO_PASSWORT` setzen und `seed.js --demo` ausführen; Passwort ins README; erster grüner CI-Lauf als Screenshot
 
 ## Ergebnis & eigene Anpassungen
-_wird nach der Umsetzung ausgefüllt_
+- **CI:** `.github/workflows/ci.yml` mit `npm ci`, Prettier, Vitest und Build, als Matrix Node 22 (Mindestversion) und Node 24 (Netlify); `permissions: contents: read`; Build nur mit dem Platzhalter `DB_URI=mongodb://ci-platzhalter.invalid:27017`. Lokal in einem frischen Checkout ohne Umgebungsdatei geprüft: Ohne `DB_URI` bricht der Build ab, mit dem Platzhalter läuft er durch.
+- **`svelte-check`:** 408 Fehler in 53 Dateien (strenger JS-Typcheck: implizites `any`, fehlende `$types`) → nicht in der CI, #49 bleibt offen (D42).
+- **Demo-Konto:** `seed.js --demo` mit `pruefeDemoPasswort` (2 Tests); legt `demo@studydesk.example` («Demo Studentin») nur an, wenn es fehlt, Passwort nur aus `DEMO_PASSWORT`, danach dieselben Module und Abgaben ohne Duplikate. README «Testzugänge» mit Platzhalter für den Bereitstellungsweg.
+- **Deployment:** Preview von PR #61 durch Netlify «Team protection» gesperrt (401) – nicht angemeldet; stattdessen die Live-Seite geprüft (Login/Registrieren 200, geschützte Seiten 303 → `/login`, Security-Header gesetzt), Screenshot `2026-12-01_ap9_produktion-login.jpg`.
+- **Offen für Matteo:** `DEMO_PASSWORT` setzen und `seed.js --demo` ausführen (zweimal, keine Duplikate), Passwort-Weg im README eintragen, Screenshot des grünen CI-Laufs.
+- **Nachweise:** 226 Tests, Prettier, Build; Review-Bericht `docs/extensions/2026-12-01_pr-reviewer-ap9.md`; D42.

@@ -55,6 +55,10 @@
 - [x] Modul-Space ohne Abgaben (AP 8) → `docs/04-prototype/screenshots/2026-12-01_ap8_modul-space-leer.jpg` (3.4.1)
 - [x] Modul-Space auf Handy-Breite (AP 8) → `docs/04-prototype/screenshots/2026-12-01_ap8_modul-space-handy.jpg` (3.4.1)
 - [x] Review-Subagent `pr-reviewer` zu AP 8 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap8.md` (4.2.2)
+- [x] Live-Seite nach AP 9: Anmelden-Seite öffentlich, geschützte Seiten leiten aufs Login (Deployment-Check) → `docs/04-prototype/screenshots/2026-12-01_ap9_produktion-login.jpg` (3.4.2, 4.2.4)
+- [ ] Grüner CI-Lauf im Tab «Actions» (beide Node-Versionen) → `docs/extensions/2026-12-01_ci-actions-gruen.png` (4.2.4) – Matteo
+- [ ] Dashboard des Demo-Kontos nach `seed.js --demo` → `docs/04-prototype/screenshots/JJJJ-MM-TT_ap9_demo-dashboard.jpg` (3.4.1) – Matteo, nach dem Anlegen
+- [ ] Review-Subagent `pr-reviewer` zu AP 9 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap9.md` (4.2.2)
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x
