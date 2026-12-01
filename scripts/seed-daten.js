@@ -2,6 +2,7 @@
 // Module wie im Mockup M07, Abgaben wie im Mockup M04. Die Dozierenden sind erfundene Platzhalter.
 
 import { MODUL_FARBEN } from '../src/lib/konstanten.js';
+import { pruefeRegistrierung } from '../src/lib/validierung.js';
 
 export const SEMESTER = 'HS26';
 const farbe = (name) => MODUL_FARBEN.find((eintrag) => eintrag.label === name).wert;
@@ -121,3 +122,21 @@ export const ABGABEN = [
 		status: 'erledigt'
 	}
 ];
+
+// Demo-Konto für Dozierende und Usability-Test (AP 9, #38). Die Adresse endet auf .example
+// (reserviert, keine echte Mailbox). Das Passwort steht nie im Code: Es kommt aus der
+// Umgebungsvariable DEMO_PASSWORT, die nur Matteo setzt.
+export const DEMO_EMAIL = 'demo@studydesk.example';
+export const DEMO_NAME = 'Demo Studentin';
+
+// Prüft das Demo-Passwort mit denselben Regeln wie die Registrierung (mind. 8 Zeichen …).
+// Gibt null zurück, wenn es passt, sonst den Fehlertext. Das Passwort selbst wird nie ausgegeben.
+export function pruefeDemoPasswort(passwort) {
+	const { fehler } = pruefeRegistrierung({
+		name: DEMO_NAME,
+		email: DEMO_EMAIL,
+		passwort,
+		passwortWiederholung: passwort
+	});
+	return fehler.name ?? fehler.email ?? fehler.passwort ?? null;
+}

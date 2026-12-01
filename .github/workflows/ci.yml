@@ -1,0 +1,48 @@
+# CI: prüft jeden Pull Request und jeden Push auf main automatisch (AP 9, #49, D42).
+# Schritte wie lokal: Formatierung (Prettier), Unit-Tests (Vitest), Build (SvelteKit mit Netlify-Adapter).
+# Keine echten Zugangsdaten: Der Build verlangt DB_URI (src/env.js prüft die Variable), verbindet sich
+# beim Bauen aber nicht mit der Datenbank. Darum reicht ein Platzhalter, der nirgends hinzeigt.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Die CI liest nur den Code, sie schreibt nichts ins Repository
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    name: Lint, Tests, Build (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      # Node 22 = Mindestversion aus package.json («engines»), Node 24 = Version aus .nvmrc (wie Netlify)
+      matrix:
+        node: [22, 24]
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Node einrichten
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Pakete installieren (genau nach package-lock.json)
+        run: npm ci
+
+      - name: Formatierung prüfen (Prettier)
+        run: npm run lint
+
+      - name: Tests (Vitest)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # Platzhalter ohne Zugangsdaten; .invalid ist als Domain reserviert und nie erreichbar
+          DB_URI: mongodb://ci-platzhalter.invalid:27017
