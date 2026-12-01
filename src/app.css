@@ -27,6 +27,11 @@
 	--farbe-fehler-bg: #fee2e2;
 	--farbe-erfolg: #166534;
 	--farbe-erfolg-bg: #dcfce7;
+	/* Warnung (Priorität «Mittel», Belastung): dunkles Bernstein auf hellem Gelb, Kontrast > 4.5:1 */
+	--farbe-warnung: #92400e;
+	--farbe-warnung-bg: #fef3c7;
+	/* Neutrale Badges (Priorität «Tief», Status «Offen») */
+	--farbe-neutral-bg: #e4e4e7;
 
 	/* Sidebar (dunkler Hintergrund, darum eigene Text- und Hover-Farben) */
 	--farbe-sidebar-text: #ffffff;

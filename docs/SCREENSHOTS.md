@@ -37,6 +37,15 @@
 - [x] Modul eines anderen Kontos (zwei Test-Konten) und gelöschtes Modul: 404 mit Sidebar (AP 5, US-03 im Browser) → `docs/04-prototype/screenshots/2026-12-01_ap5_modul-404-fremde-id.jpg`, `…_modul-404-geloescht.jpg` (3.4.1)
 - [x] Review-Subagent `pr-reviewer` zu AP 5 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap5.md` (4.2.2)
 - [x] Modulübersicht auf Handy-Breite, einspaltig (AP 5) → `docs/04-prototype/screenshots/2026-12-01_ap5_module-handy.jpg` (3.4.1)
+- [x] Abgaben-Liste mit überfälliger, heutiger und erledigter Abgabe (AP 6) → `docs/04-prototype/screenshots/2026-12-01_ap6_abgaben-liste.jpg` (3.4.1)
+- [x] Neue Abgabe mit Feldfehlern (AP 6) → `docs/04-prototype/screenshots/2026-12-01_ap6_abgabe-neu-fehler.jpg` (3.4.1)
+- [x] Abgabe bearbeiten, vorausgefüllt (AP 6) → `docs/04-prototype/screenshots/2026-12-01_ap6_abgabe-bearbeiten.jpg` (3.4.1)
+- [x] Rückfrage vor dem Löschen einer Abgabe (AP 6) → `docs/04-prototype/screenshots/2026-12-01_ap6_abgabe-loeschen-rueckfrage.jpg` (3.4.1)
+- [x] Leer-Zustand und Filter ohne Treffer (AP 6) → `docs/04-prototype/screenshots/2026-12-01_ap6_abgaben-leer.jpg`, `…_abgaben-filter-leer.jpg` (3.4.1)
+- [x] Modul löschen mit Anzahl der Abgaben (AP 6, D30) → `docs/04-prototype/screenshots/2026-12-01_ap6_modul-loeschen-mit-abgaben.jpg` (3.4.1)
+- [x] Abgaben auf Handy-Breite als Karten (AP 6) → `docs/04-prototype/screenshots/2026-12-01_ap6_abgaben-handy.jpg` (3.4.1)
+- [x] Statuswechsel mit Toast, wenn die Zeile aus dem Filter fällt (AP 6, Review) → `docs/04-prototype/screenshots/2026-12-01_ap6_statuswechsel-toast.jpg` (3.4.1)
+- [x] Review-Subagent `pr-reviewer` zu AP 6 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap6.md` (4.2.2)
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x

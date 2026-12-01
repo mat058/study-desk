@@ -15,3 +15,5 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 03 | [Registrieren, Anmelden, Abmelden](03_login.md) | AP 3 | US-01–03 |
 | 04 | [Toast für Erfolg und Fehler mit Flash-Cookie](04_toast.md) | AP 4 | #48, D30 |
 | 05 | [Module: Liste, erfassen, bearbeiten, löschen + Seed](05_module.md) | AP 5 | #19, #20, #38 |
+| 06 | [Abgaben: Liste, erfassen, bearbeiten, löschen, Statuswechsel](06_abgaben.md) | AP 6 | #22–#25 |
+| 07 | [Dashboard mit Kennzahlen, nächsten Abgaben, Leer-Zustand M19](07_dashboard.md) | AP 7 | #26, #32, #16 |

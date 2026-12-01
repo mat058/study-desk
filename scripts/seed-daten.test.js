@@ -1,0 +1,46 @@
+import { describe, it, expect } from 'vitest';
+import { SEMESTER, MODULE, ABGABEN } from './seed-daten.js';
+import { pruefeModul, pruefeAbgabe } from '../src/lib/validierung.js';
+import { istKuerzelFrei } from '../src/lib/module.js';
+import { datumPlusTage } from '../src/lib/datum.js';
+
+// Das Seed-Skript läuft nur mit Zugangsdaten (Matteo startet es). Dieser Test prüft die Daten
+// vorher mit derselben Validierung wie die App, damit der Lauf nicht an einem Tippfehler scheitert.
+
+describe('Seed-Daten', () => {
+	it('alle Module sind gültig und haben verschiedene Kürzel', () => {
+		const angelegt = [];
+		for (const modul of MODULE) {
+			const { ok, fehler } = pruefeModul({ ...modul, semester: SEMESTER });
+			expect(fehler).toEqual({});
+			expect(ok).toBe(true);
+			expect(istKuerzelFrei(angelegt, modul.kuerzel, SEMESTER)).toBe(true);
+			angelegt.push({ _id: modul.kuerzel, kuerzel: modul.kuerzel, semester: SEMESTER });
+		}
+	});
+
+	it('alle Abgaben sind gültig und gehören zu einem Seed-Modul', () => {
+		const kuerzel = MODULE.map((modul) => modul.kuerzel);
+		for (const abgabe of ABGABEN) {
+			expect(kuerzel).toContain(abgabe.kuerzel);
+			const { ok, fehler } = pruefeAbgabe({
+				...abgabe,
+				moduleId: 'beliebig',
+				datum: datumPlusTage('2026-12-01', abgabe.tage)
+			});
+			expect(fehler).toEqual({});
+			expect(ok).toBe(true);
+		}
+	});
+
+	it('Titel + Modul sind eindeutig (Duplikat-Schutz beim zweiten Lauf)', () => {
+		const schluessel = ABGABEN.map((abgabe) => `${abgabe.kuerzel}|${abgabe.titel}`);
+		expect(new Set(schluessel).size).toBe(schluessel.length);
+	});
+
+	it('enthält überfällige, heutige und erledigte Abgaben', () => {
+		expect(ABGABEN.some((a) => a.tage < 0 && a.status !== 'erledigt')).toBe(true);
+		expect(ABGABEN.some((a) => a.tage === 0)).toBe(true);
+		expect(ABGABEN.some((a) => a.status === 'erledigt')).toBe(true);
+	});
+});
