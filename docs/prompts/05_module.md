@@ -40,8 +40,8 @@ Erkläre mir danach in einfachen Worten: den Weg eines Absendens auf /module/neu
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus) · **Umsetzung:** Sonnet (Modell **und** Modus in der Desktop-App umstellen) · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen** mit Grund hier notieren: _keine_
-- **Commands/Skills:** _nach der Ausführung eintragen_
+- **Abweichungen** mit Grund hier notieren: (1) Seed mit **erfundenen Platzhalter-Dozierenden** statt «B. Kühnis, M. Meisterhans» (Screenshot-Regel: keine echten Personendaten Dritter; Entscheid von Matteo). (2) **Semester im Formular als Auswahl** (voriges, aktuelles und zwei nächste; beim Bearbeiten zusätzlich das gespeicherte) statt Textfeld. (3) **Löschen nur mit JavaScript**, ohne Link-Fallback (Entscheid von Matteo, als Grenze dokumentiert). (4) **Toast auf dem Desktop unten rechts** statt oben rechts (D36 → D37): Er verdeckte «Semester» und «+ Modul». (5) Die Rückfrage heisst `Rueckfrage.svelte` (im Plan `BestaetigenDialog`), neu `AuswahlFeld.svelte` und `src/lib/module.js`; `scripts/hilfen.js` teilt Hook und `ohneGeheimnisse` mit `pruefe-db.js`. (6) Nach dem Speichern leitet die Action in das Semester des Moduls weiter (`/module?semester=…`), damit das neue Modul sofort sichtbar ist.
+- **Commands/Skills:** Plan-Modus (Opus 5.5), Browser-Pane der Desktop-App, `AskUserQuestion` für die drei Rückfragen; `pr-reviewer`, `/doku-check` und `/session-end` folgen
 
 ## Akzeptanzkriterien (US-04/US-05, präzisiert)
 - [ ] Pflichtfelder Name, Kürzel, Semester (HS26/FS27), ECTS 1–30; Fehler am Feld, Eingaben bleiben stehen; Kürzel pro Semester eindeutig
@@ -64,4 +64,7 @@ Erkläre mir danach in einfachen Worten: den Weg eines Absendens auf /module/neu
 4. Commits auf `feat/module`, Pull Request (Claude Code), Checks grün, «merge #Nr» (Matteo); Test-Konten danach mit `scripts/loesche-test-user.js` löschen
 
 ## Ergebnis & eigene Anpassungen
-_wird nach der Umsetzung ausgefüllt_
+- **Umgesetzt (01.12., Branch `feat/module`):** reine Logik mit 23 neuen Tests (169 insgesamt), fünf neue Komponenten, vier Seiten, Seed-Skript, Doku (D37). Prettier und Build grün.
+- **Im Browser geprüft:** alles aus Auftrag Punkt 9 ausser «fremde ID» mit echtem zweitem Konto (stattdessen gelöschte und ungültige ID, derselbe Codepfad; der `userId`-Filter ist in `db.js` getestet). Seed von Matteo zweimal ausgeführt: vier Module neu, keine Duplikate.
+- **Beim Test gefunden:** Leerzeichen vor dem Trennpunkt fehlte (behoben); der Toast oben rechts verdeckte «+ Modul» (Entscheid von Matteo: unten rechts).
+- **Offen für Matteo:** Test-Konten `ap4-test@example.com` (falls noch nicht geschehen) und `ap5-test@example.com` in Atlas löschen (Skript `scripts/loesche-test-user.js`; der Hook sperrt den Aufruf für Claude Code). Verständnisfragen: Weg eines Absendens auf `/module/neu` (Browser → Action → `pruefeModul` → `db.js` → Flash → `redirect` → `load`) und warum `required` im Browser die Server-Prüfung nicht ersetzt (README 3.4.2, «Ablauf eines Absendens»).
