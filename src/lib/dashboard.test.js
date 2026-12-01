@@ -5,7 +5,8 @@ import {
 	naechsteAbgaben,
 	relativerTag,
 	abgabenProModul,
-	modulZeile
+	modulZeile,
+	modulKennzahlen
 } from './dashboard.js';
 
 // Dienstag, 1.12.2026, 14:00 in Zürich (13:00 UTC)
@@ -171,5 +172,32 @@ describe('abgabenProModul / modulZeile', () => {
 		});
 		expect(modulZeile(zaehler.re)).toEqual({ text: 'alles erledigt', art: 'erledigt', anteil: 1 });
 		expect(modulZeile(undefined)).toEqual({ text: 'noch keine Abgaben', art: 'leer', anteil: 0 });
+	});
+});
+
+describe('modulKennzahlen', () => {
+	it('teilt in offen (inkl. heute und in Arbeit), überfällig und erledigt', () => {
+		const liste = [
+			abgabe('1', '2026-11-30'), // überfällig
+			abgabe('2', '2026-12-01', 'offen', 'm1', '08:00'), // heute schon vorbei: überfällig
+			abgabe('3', '2026-12-01'), // heute, noch offen
+			abgabe('4', '2026-12-05', 'in-arbeit'),
+			abgabe('5', '2026-11-20', 'erledigt')
+		];
+		expect(modulKennzahlen(liste, JETZT)).toEqual({
+			offen: 2,
+			ueberfaellig: 2,
+			erledigt: 1,
+			gesamt: 5
+		});
+	});
+
+	it('ohne Abgaben überall 0', () => {
+		expect(modulKennzahlen([], JETZT)).toEqual({
+			offen: 0,
+			ueberfaellig: 0,
+			erledigt: 0,
+			gesamt: 0
+		});
 	});
 });

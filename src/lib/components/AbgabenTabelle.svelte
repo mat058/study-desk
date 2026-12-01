@@ -45,7 +45,10 @@
 								<span aria-hidden="true">
 									<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
 								</span>
-								<span class="nur-screenreader">Modul {abgabe.modul.name}</span>
+								<!-- Der sichtbare Text (Kürzel) steht auch im Namen (WCAG «Label in Name») -->
+								<span class="nur-screenreader"
+									>Modul {abgabe.modul.kuerzel} – {abgabe.modul.name}</span
+								>
 							</a>
 						</td>
 					{/if}
@@ -85,7 +88,11 @@
 						</form>
 					</td>
 					<td class="aktion">
-						<a href="/abgaben/{abgabe._id}" aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a>
+						<!-- Aus dem Modul-Space (zurueck gesetzt) führt «Bearbeiten» danach wieder dorthin -->
+						<a
+							href="/abgaben/{abgabe._id}{zurueck ? '?von=modul' : ''}"
+							aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a
+						>
 					</td>
 				</tr>
 			{/each}

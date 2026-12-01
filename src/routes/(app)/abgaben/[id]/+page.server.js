@@ -18,7 +18,13 @@ function nichtGefunden(cookies) {
 	redirect(303, '/abgaben');
 }
 
-export async function load({ locals, params }) {
+// Kam man aus dem Modul-Space (?von=modul), führen Speichern, Löschen und Abbrechen dorthin zurück.
+// Das Ziel ist immer der Space des Moduls der Abgabe aus der Datenbank, nie ein Wert aus dem Formular.
+function ziel(url, moduleId) {
+	return url.searchParams.get('von') === 'modul' ? `/module/${moduleId}` : '/abgaben';
+}
+
+export async function load({ locals, params, url }) {
 	const userId = locals.user.id;
 	// Fremde oder ungültige ID ergibt null → 404 (US-03)
 	const abgabe = await db.getDeadline(userId, params.id);
@@ -28,12 +34,14 @@ export async function load({ locals, params }) {
 	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz } = abgabe;
 	return {
 		abgabe: { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz },
-		modulOptionen: modulOptionen(module)
+		modulOptionen: modulOptionen(module),
+		vonModul: url.searchParams.get('von') === 'modul',
+		abbrechenHref: ziel(url, moduleId)
 	};
 }
 
 export const actions = {
-	speichern: async ({ request, cookies, locals, params }) => {
+	speichern: async ({ request, cookies, locals, params, url }) => {
 		const userId = locals.user.id;
 		if (!(await db.getDeadline(userId, params.id))) nichtGefunden(cookies);
 
@@ -48,10 +56,10 @@ export const actions = {
 		}
 
 		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
-		redirect(303, '/abgaben');
+		redirect(303, ziel(url, abgabe.moduleId));
 	},
 
-	loeschen: async ({ cookies, locals, params }) => {
+	loeschen: async ({ cookies, locals, params, url }) => {
 		const userId = locals.user.id;
 		// Erst lesen, um den Titel für die Meldung zu kennen
 		const abgabe = await db.getDeadline(userId, params.id);
@@ -60,6 +68,6 @@ export const actions = {
 		if (!(await db.deleteDeadline(userId, params.id))) nichtGefunden(cookies);
 
 		setzeFlash(cookies, 'erfolg', abgabeGeloescht(abgabe.titel));
-		redirect(303, '/abgaben');
+		redirect(303, ziel(url, abgabe.moduleId));
 	}
 };

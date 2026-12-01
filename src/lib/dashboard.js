@@ -106,6 +106,19 @@ export function abgabenProModul(abgaben, jetzt = new Date()) {
 	return ergebnis;
 }
 
+// Mini-Kennzahlen im Modul-Space (AP 8): offen = noch zu tun und nicht überfällig (inkl. «in Arbeit»),
+// überfällig, erledigt und gesamt. `abgaben` sind nur die Abgaben dieses einen Moduls.
+export function modulKennzahlen(abgaben, jetzt = new Date()) {
+	const zahlen = { offen: 0, ueberfaellig: 0, erledigt: 0, gesamt: abgaben.length };
+	for (const abgabe of abgaben) {
+		const zustand = deadlineZustand(abgabe, jetzt);
+		if (zustand === 'erledigt') zahlen.erledigt += 1;
+		else if (zustand === 'ueberfaellig') zahlen.ueberfaellig += 1;
+		else zahlen.offen += 1;
+	}
+	return zahlen;
+}
+
 // Zeile auf der Modulkarte (Mockup M07/M03) aus den Zählern eines Moduls.
 // art: 'leer' | 'warnung' | 'offen' | 'erledigt' (für die Farbe); anteil: erledigt / gesamt (0–1)
 export function modulZeile(zaehler) {

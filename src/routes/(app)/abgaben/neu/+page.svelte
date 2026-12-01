@@ -20,7 +20,6 @@
 			fehler={form?.fehler ?? {}}
 			modulOptionen={data.modulOptionen}
 			abbrechenHref={data.zurueck || '/abgaben'}
-			zurueck={data.zurueck}
 		/>
 	</div>
 {:else}

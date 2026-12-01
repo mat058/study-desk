@@ -233,6 +233,8 @@ describe('ruecksprungZiel', () => {
 		expect(ruecksprungZiel('https://boese.example', filter, module)).toBe('/abgaben');
 		expect(ruecksprungZiel('//boese.example', filter, module)).toBe('/abgaben');
 		expect(ruecksprungZiel(`/module/${id}/../../x`, filter, module)).toBe('/abgaben');
+		expect(ruecksprungZiel(`/module/${id.toUpperCase()}`, filter, module)).toBe('/abgaben');
+		expect(ruecksprungZiel(`/module/${id}\n`, filter, module)).toBe('/abgaben');
 		expect(ruecksprungZiel(null, { status: 'alle', modulId: 'alle' }, module)).toBe(
 			'/abgaben?status=alle'
 		);

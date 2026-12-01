@@ -12,7 +12,7 @@
 
 	let { data } = $props();
 
-	// «PT · 6 ECTS · HS26»; leere Teile fallen weg
+	// «PT · 6 ECTS · HS26» (alles Pflichtfelder)
 	let unterzeile = $derived(
 		[data.modul.kuerzel, `${data.modul.ects} ECTS`, data.modul.semester].join(' · ')
 	);
@@ -45,7 +45,7 @@
 </header>
 
 <div class="kennzahlen">
-	<KpiKarte titel="Offen" wert={data.zaehler.offen} />
+	<KpiKarte titel="Offen" wert={data.zaehler.offen} untertitel="inkl. in Arbeit" />
 	<KpiKarte
 		titel="Überfällig"
 		wert={data.zaehler.ueberfaellig}

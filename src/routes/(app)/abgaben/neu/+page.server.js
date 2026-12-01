@@ -8,7 +8,7 @@ import {
 	STANDARD_PRIORITAET,
 	STANDARD_STATUS
 } from '#lib/konstanten.js';
-import { modulOptionen, abgabeGespeichert, ruecksprungZiel } from '#lib/abgaben.js';
+import { modulOptionen, abgabeGespeichert } from '#lib/abgaben.js';
 
 // Formular «Neue Abgabe» (Mockup M06, US-09)
 export async function load({ locals, url }) {
@@ -37,7 +37,7 @@ export async function load({ locals, url }) {
 }
 
 export const actions = {
-	default: async ({ request, cookies, locals }) => {
+	default: async ({ request, cookies, locals, url }) => {
 		const daten = Object.fromEntries(await request.formData());
 
 		const { ok, fehler, werte } = pruefeAbgabe(daten);
@@ -50,8 +50,9 @@ export const actions = {
 		}
 
 		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
-		// Zurück in den Modul-Space, falls von dort gekommen; das Ziel wird geprüft (nur eigene Module)
-		const module = await db.getModules(locals.user.id);
-		redirect(303, ruecksprungZiel(daten.zurueck, { status: 'aktiv', modulId: 'alle' }, module));
+		// Kam man aus dem Modul-Space (?modul=… in der Adresse), geht es dorthin zurück – in den Space des
+		// Moduls, in dem die Abgabe jetzt wirklich steht. Die ID kommt aus der Datenbank (db.js hat geprüft,
+		// dass das Modul dem User gehört), nicht aus dem Formular: keine Umleitung auf fremde Adressen.
+		redirect(303, url.searchParams.has('modul') ? `/module/${abgabe.moduleId}` : '/abgaben');
 	}
 };

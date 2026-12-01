@@ -20,9 +20,7 @@
 		modulOptionen,
 		abbrechenHref,
 		knopfText = 'Speichern',
-		action = undefined,
-		// optional: zurück in den Modul-Space nach dem Speichern (der Server prüft es)
-		zurueck = ''
+		action = undefined
 	} = $props();
 
 	// Ohne gewähltes Modul steht «Bitte wählen …» oben, damit nicht versehentlich das erste Modul gespeichert wird
@@ -36,9 +34,6 @@
 </script>
 
 <form method="POST" {action} novalidate>
-	{#if zurueck}
-		<input type="hidden" name="zurueck" value={zurueck} />
-	{/if}
 	<Feld
 		name="titel"
 		label="Titel"
