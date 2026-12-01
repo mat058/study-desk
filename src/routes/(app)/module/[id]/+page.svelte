@@ -3,6 +3,13 @@
 	let { data } = $props();
 
 	// Die Farbe kommt aus der Datenbank; nur ein echter Hex-Wert wird in den Style übernommen
+	// «PT · 6 ECTS · HS26 · Dozierende»; leere Teile fallen weg
+	let unterzeile = $derived(
+		[data.modul.kuerzel, `${data.modul.ects} ECTS`, data.modul.semester, data.modul.dozierende]
+			.filter(Boolean)
+			.join(' · ')
+	);
+
 	let farbe = $derived(/^#[0-9a-f]{6}$/i.test(data.modul.farbe) ? data.modul.farbe : '#64748b');
 </script>
 
@@ -15,11 +22,7 @@
 <header style:--modul-farbe={farbe}>
 	<div>
 		<h1>{data.modul.name}</h1>
-		<p class="unterzeile">
-			{data.modul.kuerzel} · {data.modul.ects} ECTS · {data.modul
-				.semester}{#if data.modul.dozierende}
-				· {data.modul.dozierende}{/if}
-		</p>
+		<p class="unterzeile">{unterzeile}</p>
 	</div>
 	<a class="button" href="/module/{data.modul._id}/bearbeiten">Bearbeiten</a>
 </header>

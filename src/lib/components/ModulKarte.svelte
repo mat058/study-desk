@@ -7,16 +7,20 @@
 	// mitSemester: bei «Alle Semester» steht das Semester auf der Karte, sonst ist es aus dem Kopf klar
 	let { modul, mitSemester = false } = $props();
 
+	// «PT · 6 ECTS» bzw. «PT · 6 ECTS · HS26»; als Liste mit join, damit die Trennzeichen immer Abstand haben
+	let meta = $derived(
+		[modul.kuerzel, `${modul.ects} ECTS`, mitSemester ? modul.semester : null]
+			.filter(Boolean)
+			.join(' · ')
+	);
+
 	// Die Farbe kommt aus der Datenbank; nur ein echter Hex-Wert wird in den Style übernommen
 	let farbe = $derived(/^#[0-9a-f]{6}$/i.test(modul.farbe) ? modul.farbe : '#64748b');
 </script>
 
 <article class="karte" style:--modul-farbe={farbe}>
 	<h2><a href="/module/{modul._id}">{modul.name}</a></h2>
-	<p class="meta">
-		{modul.kuerzel} · {modul.ects} ECTS{#if mitSemester}
-			· {modul.semester}{/if}
-	</p>
+	<p class="meta">{meta}</p>
 	{#if modul.dozierende}
 		<p class="dozierende">{modul.dozierende}</p>
 	{/if}
