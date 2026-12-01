@@ -43,11 +43,11 @@ Beleg: [Screenshot der E-Mail](../2026-11-25_mail-max-ki-mockup-absprache.png)
 |---|---|
 | M01 Login | Befund 1 → angepasst |
 | M02 Registrieren | Befund 1b → angepasst |
-| M03 Dashboard | Befund 2 (Sidebar) → angepasst |
+| M03 Dashboard | Befund 2 (Sidebar) → angepasst; Implementierung AP 7: Kennzahlen, nächste 5 Abgaben, Module des Semesters wie im Mockup; Notenschnitt als Platzhalter «–», «Widgets anpassen» weggelassen (D40) |
 | M04 Abgaben – Liste | Befunde 4, 5 → umgesetzt in AP 6 («x von y Einträgen», Badge «Überfällig»); Status als Button statt Dropdown, Filter Status und Modul; Suche, Typ-Filter, Sortierung und Kanban bleiben Erweiterung (D39) |
 | M05 Abgaben – Kanban | _Ergebnis von Matteo zu ergänzen_ |
 | M06 Abgabe erfassen & bearbeiten | Befunde 6, 7 → umgesetzt in AP 6 (Toast nach dem Speichern, Werte in Textfarbe); eigene Seite statt Modal (D26), Löschen in einem eigenen roten Bereich unter dem Formular statt links in der Knopfzeile (wie bei den Modulen), ohne Änderungsprotokoll (US-15, Could) |
-| M07 Module | Implementierung AP 5: Karten, Kopfzeile «HS26 · 5 Module · 21 ECTS», Semester-Auswahl, «+ Modul», gestrichelte Karte; «offen · nächste» und Fortschrittsbalken erst mit AP 6 (D37) |
+| M07 Module | Implementierung AP 5: Karten, Kopfzeile «HS26 · 5 Module · 21 ECTS», Semester-Auswahl, «+ Modul», gestrichelte Karte; «offen · nächste» und Fortschrittsbalken seit AP 7 (D37, D40) |
 | M08 Modul-Space | Implementierung AP 5 nur minimal (Moduldaten, «Bearbeiten»); Abgaben, Notizen und Noten folgen mit AP 8 (D37) |
 | M09 Modul erfassen & bearbeiten | Implementierung AP 5 als eigene Seite statt Modal (D26), ohne Import-Kasten (kommt mit der PDF-Erweiterung), Fehler «Kürzel PT existiert in HS26 bereits.» umgesetzt (D37) |
 | M10 Kalender | _Ergebnis von Matteo zu ergänzen_ |
@@ -59,7 +59,7 @@ Beleg: [Screenshot der E-Mail](../2026-11-25_mail-max-ki-mockup-absprache.png)
 | M16 Einstellungen | _Ergebnis von Matteo zu ergänzen_ |
 | M17 Widgets anpassen | _Ergebnis von Matteo zu ergänzen_ |
 | M18 Kalender abonnieren | _Ergebnis von Matteo zu ergänzen_ |
-| M19 Leerer Start (neu) | neu erstellt (Befund 3) |
+| M19 Leerer Start (neu) | neu erstellt (Befund 3); Implementierung AP 7: Kennzahlen 0, Willkommensbox, Hinweis, gestrichelte Karte «+ Modul hinzufügen» (#16) |
 
 ## Entscheid: restliche Punkte im Code statt im Mockup
 
