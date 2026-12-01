@@ -66,6 +66,18 @@ export function formatiereDatum(datum) {
 	return `${tag}.${monat}.${jahr}`;
 }
 
+// Datumzeile fürs Dashboard: «Dienstag, 1. Dezember» in Zürcher Zeit, deutsch (Intl, ohne Bibliothek)
+const tagLangFormat = new Intl.DateTimeFormat('de-CH', {
+	timeZone: ZEITZONE,
+	weekday: 'long',
+	day: 'numeric',
+	month: 'long'
+});
+
+export function formatiereTagLang(jetzt = new Date()) {
+	return tagLangFormat.format(jetzt);
+}
+
 // '2026-11-18' → '18.11.26' (kurz für Tabellen, wie im Mockup M04); bei ungültigem Format ''
 export function formatiereDatumKurz(datum) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return '';
