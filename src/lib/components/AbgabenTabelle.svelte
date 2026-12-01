@@ -1,0 +1,251 @@
+<!--
+	Liste der Abgaben (Mockup M04): Tabelle ab 768 px, darunter Karten (gleiches Markup, nur CSS).
+	Jede Zeile hat einen Status-Button: ein eigenes kleines Formular, das per POST die Action «status»
+	aufruft – geht ohne JavaScript (US-12). Gesendet wird nur die ID; den nächsten Status rechnet der Server.
+	abgaben: Zeilen, wie sie +page.server.js aufbereitet (mit Labels, Modul und Zustand).
+	filter: { status, modulId } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
+-->
+<script>
+	import Badge from '#lib/components/Badge.svelte';
+
+	let { abgaben, filter } = $props();
+</script>
+
+<table>
+	<thead>
+		<tr>
+			<th scope="col">Titel</th>
+			<th scope="col">Modul</th>
+			<th scope="col">Typ</th>
+			<th scope="col">Deadline</th>
+			<th scope="col">Prio</th>
+			<th scope="col">Status</th>
+			<th scope="col"><span class="nur-screenreader">Aktion</span></th>
+		</tr>
+	</thead>
+	<tbody>
+		{#each abgaben as abgabe (abgabe._id)}
+			<tr class:erledigt={abgabe.zustand === 'erledigt'}>
+				<td class="titel">
+					{abgabe.titel}
+					{#if abgabe.notiz}
+						<span class="notiz">{abgabe.notiz}</span>
+					{/if}
+				</td>
+				<td class="modul">
+					<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
+				</td>
+				<td class="typ">{abgabe.typLabel}</td>
+				<td class="deadline">
+					<span class:rot={abgabe.zustand === 'ueberfaellig'}>
+						{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
+					</span>
+					{#if abgabe.zustand === 'ueberfaellig'}
+						<Badge variante="ueberfaellig">Überfällig</Badge>
+					{:else if abgabe.zustand === 'heute'}
+						<Badge variante="mittel">Heute</Badge>
+					{/if}
+				</td>
+				<td class="prio">
+					<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
+				</td>
+				<td class="status">
+					<form method="POST" action="?/status">
+						<input type="hidden" name="id" value={abgabe._id} />
+						<input type="hidden" name="filterStatus" value={filter.status} />
+						<input type="hidden" name="filterModul" value={filter.modulId} />
+						<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
+						<button
+							class="status-knopf {abgabe.status}"
+							aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Wechseln zu {abgabe.naechsterLabel}"
+							title="Wechseln zu «{abgabe.naechsterLabel}»"
+						>
+							{abgabe.statusLabel}
+						</button>
+					</form>
+				</td>
+				<td class="aktion">
+					<a href="/abgaben/{abgabe._id}" aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a>
+				</td>
+			</tr>
+		{/each}
+	</tbody>
+</table>
+
+<style>
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-gross);
+		background: var(--farbe-karte);
+		overflow: hidden;
+	}
+
+	th {
+		padding: var(--abstand-3) var(--abstand-4);
+		border-bottom: 1px solid var(--farbe-rand);
+		color: var(--farbe-text-gedaempft);
+		font-size: 12px;
+		font-weight: 600;
+		text-align: left;
+	}
+
+	td {
+		padding: var(--abstand-3) var(--abstand-4);
+		border-bottom: 1px solid var(--farbe-rand);
+		vertical-align: middle;
+	}
+
+	tbody tr:last-child td {
+		border-bottom: none;
+	}
+
+	.titel {
+		font-weight: 500;
+	}
+
+	/* Notiz der Abgabe als zweite Zeile unter dem Titel (US-14) */
+	.notiz {
+		display: block;
+		color: var(--farbe-text-gedaempft);
+		font-size: 12px;
+		font-weight: 400;
+	}
+
+	.typ {
+		color: var(--farbe-text-gedaempft);
+	}
+
+	.deadline {
+		white-space: nowrap;
+	}
+
+	/* Überfällig: rot und fett, dazu das Badge (nicht nur über die Farbe, Mockup-Befund 5) */
+	.rot {
+		color: var(--farbe-fehler);
+		font-weight: 600;
+	}
+
+	.status form {
+		margin: 0;
+	}
+
+	.status-knopf {
+		padding: 2px var(--abstand-3);
+		border: 1px solid transparent;
+		border-radius: 999px;
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.status-knopf.offen {
+		background: var(--farbe-neutral-bg);
+		color: var(--farbe-text);
+	}
+
+	.status-knopf.in-arbeit {
+		background: var(--farbe-erfolg-bg);
+		color: var(--farbe-erfolg);
+	}
+
+	.status-knopf.erledigt {
+		border-color: var(--farbe-rand);
+		background: var(--farbe-karte);
+		color: var(--farbe-text-gedaempft);
+	}
+
+	.status-knopf:hover {
+		border-color: var(--farbe-text-gedaempft);
+	}
+
+	.aktion a {
+		color: var(--farbe-akzent);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.aktion a:hover {
+		text-decoration: underline;
+	}
+
+	/* Erledigte Zeilen ausgegraut (US-12); Kontrast bleibt lesbar, darum Textfarbe statt Transparenz */
+	tr.erledigt .titel,
+	tr.erledigt .typ,
+	tr.erledigt .deadline {
+		color: var(--farbe-text-gedaempft);
+	}
+
+	tr.erledigt .titel {
+		font-weight: 400;
+	}
+
+	.nur-screenreader {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Handy: jede Zeile wird zu einer Karte */
+	@media (max-width: 767px) {
+		table,
+		tbody,
+		tr,
+		td {
+			display: block;
+		}
+
+		table {
+			border: none;
+			background: transparent;
+		}
+
+		thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		tr {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			gap: var(--abstand-2) var(--abstand-3);
+			margin-bottom: var(--abstand-3);
+			padding: var(--abstand-4);
+			border: 1px solid var(--farbe-rand);
+			border-radius: var(--radius-gross);
+			background: var(--farbe-karte);
+		}
+
+		td {
+			padding: 0;
+			border: none;
+		}
+
+		.titel {
+			grid-column: 1 / -1;
+		}
+
+		.modul,
+		.typ,
+		.prio {
+			display: inline-block;
+		}
+
+		.deadline {
+			grid-column: 1 / -1;
+		}
+
+		.aktion {
+			align-self: center;
+			text-align: right;
+		}
+	}
+</style>
