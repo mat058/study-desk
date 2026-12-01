@@ -11,7 +11,8 @@ import {
 	abgabeGespeichert,
 	abgabeGeloescht,
 	bereiteZeileAuf,
-	modulOptionen
+	modulOptionen,
+	statusMeldung
 } from './abgaben.js';
 import { TYPEN } from './konstanten.js';
 
@@ -198,5 +199,21 @@ describe('modulOptionen', () => {
 			{ wert: 'b', label: 'EN – Englisch (FS27)' },
 			{ wert: 'a', label: 'PT – Prototyping (HS26)' }
 		]);
+	});
+});
+
+describe('statusMeldung', () => {
+	it('kein Toast, wenn die Zeile im Filter sichtbar bleibt', () => {
+		expect(statusMeldung('Übung 4', 'in-arbeit', { status: 'aktiv', modulId: 'alle' })).toBeNull();
+		expect(statusMeldung('Übung 4', 'erledigt', { status: 'alle', modulId: 'm1' })).toBeNull();
+	});
+
+	it('Toast, wenn die Zeile wegen des Filters verschwindet', () => {
+		expect(statusMeldung('Übung 4', 'erledigt', { status: 'aktiv', modulId: 'alle' })).toBe(
+			'«Übung 4» ist jetzt «Erledigt» – zu sehen unter Status «Alle».'
+		);
+		expect(statusMeldung('Übung 4', 'offen', { status: 'erledigt', modulId: 'alle' })).toBe(
+			'«Übung 4» ist jetzt «Offen» – zu sehen unter Status «Alle».'
+		);
 	});
 });

@@ -24,8 +24,12 @@
 	} = $props();
 
 	// Ohne gewähltes Modul steht «Bitte wählen …» oben, damit nicht versehentlich das erste Modul gespeichert wird
+	// Auch wenn die gespeicherte moduleId nicht (mehr) in der Liste steht (Modul gelöscht, manipuliert),
+	// erscheint «Bitte wählen …», sonst würde der Browser still das erste Modul anzeigen.
 	let optionenMitLeer = $derived(
-		werte.moduleId ? modulOptionen : [{ wert: '', label: 'Bitte wählen …' }, ...modulOptionen]
+		modulOptionen.some((option) => option.wert === werte.moduleId)
+			? modulOptionen
+			: [{ wert: '', label: 'Bitte wählen …' }, ...modulOptionen]
 	);
 </script>
 

@@ -11,6 +11,7 @@ import {
 	zaehleEintraege,
 	filterAdresse,
 	naechsterStatus,
+	statusMeldung,
 	bereiteZeileAuf,
 	ABGABE_NICHT_GEFUNDEN
 } from '#lib/abgaben.js';
@@ -20,7 +21,8 @@ import {
 // so funktionieren sie ohne JavaScript (normales GET-Formular).
 export async function load({ locals, url }) {
 	const userId = locals.user.id;
-	const [module, abgaben] = await Promise.all([db.getModules(userId), db.getDeadlines(userId)]);
+	const module = await db.getModules(userId);
+	const abgaben = await db.getDeadlines(userId);
 
 	// Werte aus der Adresse sind Benutzereingabe: nur bekannte Filter und eigene Module gelten
 	const filter = {
@@ -54,9 +56,10 @@ function nichtGefunden(cookies) {
 }
 
 export const actions = {
-	// Status-Button einer Zeile (US-12). Das Formular schickt nur die ID: Den nächsten Status rechnet
-	// der Server selbst aus dem gespeicherten Status. So kann niemand über das Formular einen Wert
-	// einschleusen, und zwei schnelle Klicks gehen der Reihe nach weiter statt durcheinander.
+	// Status-Button einer Zeile (US-12). Das Formular schickt die ID und den angezeigten Status («von»),
+	// aber nicht den neuen Status: Den rechnet der Server selbst aus dem gespeicherten Status. So kann
+	// niemand über das Formular einen beliebigen Wert einschleusen. Stimmt «von» nicht mehr mit dem
+	// gespeicherten Status überein (Doppelklick, veralteter zweiter Tab), ändert sich nichts.
 	status: async ({ request, cookies, locals }) => {
 		const daten = await request.formData();
 		const userId = locals.user.id;
@@ -64,20 +67,25 @@ export const actions = {
 		const abgabe = await db.getDeadline(userId, String(daten.get('id') ?? ''));
 		if (!abgabe) nichtGefunden(cookies);
 
-		const geaendert = await db.updateDeadline(userId, abgabe._id, {
-			status: naechsterStatus(abgabe.status)
-		});
-		if (!geaendert) nichtGefunden(cookies);
-
-		// Zurück in dieselbe gefilterte Liste; die Filterwerte werden wieder geprüft (Benutzereingabe).
-		// Kein Toast: Die Zeile ändert sich sichtbar (Vorentscheid AP 6).
+		// Filterwerte sind Benutzereingabe (versteckte Felder): wieder prüfen
 		const module = await db.getModules(userId);
-		redirect(
-			303,
-			filterAdresse({
-				status: waehleStatusFilter(daten.get('filterStatus')),
-				modulId: waehleModulFilter(daten.get('filterModul'), module)
-			})
-		);
+		const filter = {
+			status: waehleStatusFilter(daten.get('filterStatus')),
+			modulId: waehleModulFilter(daten.get('filterModul'), module)
+		};
+
+		if (daten.get('von') === abgabe.status) {
+			const neuerStatus = naechsterStatus(abgabe.status);
+			const geaendert = await db.updateDeadline(userId, abgabe._id, { status: neuerStatus });
+			if (!geaendert) nichtGefunden(cookies);
+
+			// Toast nur, wenn die Zeile wegen des Filters aus der Liste verschwindet; sonst sieht man
+			// die Änderung direkt in der Zeile (kein Toast bei jedem Klick).
+			const meldung = statusMeldung(abgabe.titel, neuerStatus, filter);
+			if (meldung) setzeFlash(cookies, 'erfolg', meldung);
+		}
+
+		// Zurück in dieselbe gefilterte Liste
+		redirect(303, filterAdresse(filter));
 	}
 };

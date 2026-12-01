@@ -35,7 +35,11 @@
 						{/if}
 					</td>
 					<td class="modul">
-						<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
+						<!-- Sichtbar das Kürzel (Tooltip mit Namen), für Screenreader nur der volle Modulname -->
+						<span title={abgabe.modul.name} aria-hidden="true">
+							<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
+						</span>
+						<span class="nur-screenreader">{abgabe.modul.name}</span>
 					</td>
 					<td class="typ">{abgabe.typLabel}</td>
 					<td class="deadline">
@@ -45,7 +49,7 @@
 						{#if abgabe.zustand === 'ueberfaellig'}
 							<Badge variante="ueberfaellig">Überfällig</Badge>
 						{:else if abgabe.zustand === 'heute'}
-							<Badge variante="mittel">Heute</Badge>
+							<Badge variante="heute">Heute</Badge>
 						{/if}
 					</td>
 					<td class="prio">
@@ -54,6 +58,8 @@
 					<td class="status">
 						<form method="POST" action="?/status">
 							<input type="hidden" name="id" value={abgabe._id} />
+							<!-- angezeigter Status: Der Server schaltet nur weiter, wenn er noch stimmt -->
+							<input type="hidden" name="von" value={abgabe.status} />
 							<input type="hidden" name="filterStatus" value={filter.status} />
 							<input type="hidden" name="filterModul" value={filter.modulId} />
 							<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
@@ -62,7 +68,7 @@
 								aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Wechseln zu {abgabe.naechsterLabel}"
 								title="Wechseln zu «{abgabe.naechsterLabel}»"
 							>
-								{abgabe.statusLabel}
+								{abgabe.statusLabel}<span class="pfeil" aria-hidden="true">›</span>
 							</button>
 						</form>
 					</td>
@@ -164,6 +170,12 @@
 		border-color: var(--farbe-rand);
 		background: var(--farbe-karte);
 		color: var(--farbe-text-gedaempft);
+	}
+
+	/* Zeigt, dass der Status ein Knopf ist (Review AP 6: sah aus wie ein Badge) */
+	.pfeil {
+		margin-left: var(--abstand-1);
+		font-weight: 700;
 	}
 
 	.status-knopf:hover {

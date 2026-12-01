@@ -11,6 +11,7 @@ export function naechsterStatus(status) {
 	const werte = STATI.map((eintrag) => eintrag.wert);
 	const stelle = werte.indexOf(status);
 	if (stelle === -1) return werte[0];
+	// Nach dem letzten Status (erledigt) wieder zum ersten: Der Rest der Division (%) macht aus 3 wieder 0
 	return werte[(stelle + 1) % werte.length];
 }
 
@@ -75,6 +76,16 @@ export function labelFuer(liste, wert) {
 
 // Fehlertext (roter Toast), wenn eine Abgabe beim Speichern oder Löschen nicht mehr existiert
 export const ABGABE_NICHT_GEFUNDEN = 'Abgabe nicht gefunden – vielleicht wurde sie schon gelöscht.';
+
+// Feedback beim Statuswechsel: Ein Toast nur dann, wenn die Zeile wegen des Filters aus der Liste
+// verschwindet (sonst sieht man die Änderung direkt in der Zeile). Gibt den Text oder null zurück.
+export function statusMeldung(titel, neuerStatus, filter) {
+	if (filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filter).length > 0) {
+		return null;
+	}
+	const label = labelFuer(STATI, neuerStatus);
+	return `«${titel}» ist jetzt «${label}» – zu sehen unter Status «Alle».`;
+}
 
 export function abgabeGespeichert(titel) {
 	return `Abgabe «${titel}» gespeichert.`;

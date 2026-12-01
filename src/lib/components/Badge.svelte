@@ -1,6 +1,8 @@
 <!--
 	Kleines Etikett (Mockup M04): Modul-Kürzel, Priorität, «Überfällig».
-	variante: 'modul' | 'hoch' | 'mittel' | 'tief' | 'ueberfaellig'
+	variante: 'modul' | 'hoch' | 'mittel' | 'tief' | 'ueberfaellig' | 'heute'
+	style:--badge-farbe setzt eine CSS-Variable nur für dieses Element; {@render children()} zeigt den Text,
+	der zwischen <Badge> und </Badge> steht.
 	farbe: nur bei 'modul' – Rand und heller Hintergrund in der Modulfarbe. Der Text bleibt dunkel,
 	damit er auf jeder der sieben Farben gut lesbar ist (Kontrast), die Farbe ist nur Zusatz.
 -->
@@ -41,6 +43,13 @@
 	.mittel {
 		background: var(--farbe-warnung-bg);
 		color: var(--farbe-warnung);
+	}
+
+	/* «Heute»: eigene Farbe (Akzent), damit es nicht wie Priorität «Mittel» aussieht */
+	.heute {
+		border-color: var(--farbe-akzent);
+		background: color-mix(in srgb, var(--farbe-akzent) 12%, white);
+		color: var(--farbe-akzent-dunkel);
 	}
 
 	.tief {

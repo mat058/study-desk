@@ -8,6 +8,7 @@
 import { STANDARD_ZEIT } from '#lib/konstanten.js';
 
 const ZEITZONE = 'Europe/Zurich';
+const MS_PRO_TAG = 24 * 60 * 60 * 1000;
 
 // Die Locale 'en-CA' (Kanada) ist Absicht: Sie schreibt Datum und Zeit mit festen
 // Ziffern (2-stellig, 24-Stunden-Zeit). Verwendet werden aber nur die Einzelteile
@@ -55,7 +56,6 @@ export function istUeberfaellig(datum, zeit = STANDARD_ZEIT, jetzt = new Date())
 // Anzahl Kalendertage von heute (Zürich) bis zum Datum: 0 = heute, 1 = morgen, -1 = gestern.
 // Erwartet ein gültiges Datum 'YYYY-MM-DD' (z. B. aus validierung.js); sonst kommt NaN zurück.
 export function tageBis(datum, jetzt = new Date()) {
-	const MS_PRO_TAG = 24 * 60 * 60 * 1000;
 	return Math.round((tageszahl(datum) - tageszahl(heuteZuerich(jetzt))) / MS_PRO_TAG);
 }
 
@@ -76,7 +76,6 @@ export function formatiereDatumKurz(datum) {
 // Datum plus n Tage (n darf negativ sein): ('2026-12-31', 1) → '2027-01-01'.
 // Gerechnet wird mit Kalendertagen in UTC, Sommerzeit spielt so keine Rolle.
 export function datumPlusTage(datum, tage) {
-	const MS_PRO_TAG = 24 * 60 * 60 * 1000;
 	return new Date(tageszahl(datum) + tage * MS_PRO_TAG).toISOString().slice(0, 10);
 }
 
