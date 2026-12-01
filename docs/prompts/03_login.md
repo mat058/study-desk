@@ -39,7 +39,7 @@ Führe vor dem Merge /security-check aus.
 - [x] Alle AK von US-01, US-02, US-03 erfüllt – fremde ID → 404 erst mit AP 5/6 im Browser prüfbar (in `db.test.js` abgedeckt); Leer-Zustand M19 aus #16 vollständig in AP 7
 - [x] `/security-check` ohne offene kritische Punkte; Ausgabe als Screenshot → `docs/extensions/2026-11-29_security-check.png`
 - [ ] Ich kann den Ablauf der Anmeldung selbst erklären
-- [ ] Screenshots Login, Fehlermeldung, Registrieren → `docs/04-prototype/screenshots/`
+- [x] Screenshots Login, Fehlermeldung, Registrieren → `docs/04-prototype/screenshots/2026-12-01_ap3_*` (01.12., fünf Screens, eingebunden in README 3.4.1)
 
 ## Nach der Umsetzung
 1. `@agent-pr-reviewer prüfe dieses Arbeitspaket` → Befunde beheben lassen
@@ -52,4 +52,6 @@ Führe vor dem Merge /security-check aus.
 - **Eigene Entscheide:** Session-ID nur als Hash in der DB; scrypt nach OWASP-Minimum (N = 2^17, r = 8, p = 1) statt des schwächeren Vorschlags, Parameter im Hash; Rate-Limit als eigenes Issue (#55); Leer-Zustand M19 erst in AP 7, darum `refs #16` statt `closes`. Alles in D34.
 - **Review `pr-reviewer`:** «bereit nach Klärung». Übernommen: Tests für `session.js`, Attrappen-Hash in `auth.js` mit Test, Projektion statt Destructuring, Formulare ohne `use:enhance`, Kommentare im Hook. Verständnisfragen: (1) Warum genügt SHA-256 für die Session-ID, während das Passwort scrypt braucht? (2) Warum rechnet der Login bei unbekannter E-Mail gegen einen Attrappen-Hash? (3) Warum steht die Login-Pflicht im Hook und nicht nur im Layout?
 - **`/security-check`:** kein 🔴. Behoben: scrypt-Kosten, Security-Header, `.gitignore`-Ausnahme. Offen: Rate-Limit (#55).
-- **Offen vor dem Merge:** Quelle und Lizenz des Herbstwald-Fotos in `docs/sources.md`; Screenshots AP 3; Test-User in Atlas löschen.
+- **Zweiter Lauf `pr-reviewer` (01.12., Opus, Originalbericht `docs/extensions/2026-12-01_pr-reviewer-ap3.md`):** «Erst nachbessern» – am Code nichts Blockierendes, die Muss-Punkte betrafen Doku und Nachweis: Dashboard- und 404-Screenshot unten abgeschnitten (neu aufbereitet, User-Block sichtbar), Entscheid zum Foto nicht dokumentiert (jetzt D35 + Issue #57), Doku noch nicht im PR (Commit vom 01.12.). Sollte-Punkte: Kommentar `hashAlsText`, einfaches `if` statt `??` im Login, Kommentar `+error.svelte`, E-Mail-Obergrenze in `pruefeLogin` (an Claude Code, Sonnet), Duplikat #51 geschlossen, Doku-Kleinigkeiten (README 3.4.1, Rezept, KI-Log, SCREENSHOTS.md) erledigt. Der Reviewer hat die Security-Korrekturen vom 29.11. im Code bestätigt (`auth.js:16-18, 41-43`, `hooks.server.js:38-42`), darum keine separate Nachprüfung mehr. Die drei neuen Verständnisfragen beantwortet Matteo im Chat.
+- **Code-Befunde umgesetzt (01.12., Claude Code, Sonnet 5.5, Commit `a6d97ea`):** Kommentare `auth.js` und `+error.svelte`, `if`-Ausdruck statt `??` im Login, E-Mail-Obergrenze (`EMAIL_MAX` = 254) in `pruefeLogin` mit Test; 134 Tests grün, Prettier sauber. Platzhalter-Issue für das Foto ist #57.
+- **Stand vor dem Merge (01.12.):** Foto bleibt Platzhalter (D35); Test-User in Atlas löscht Matteo; Code-Befunde umsetzen, committen, PR auf Ready, Checks grün, «merge #56».

@@ -144,7 +144,7 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
 Beschreibt die Gestaltung und Interaktion.
 > **Hinweis:** Hier wird der **Prototyp** beschrieben, nicht das **Mockup**.
 - **Informationsarchitektur:** Zwei Bereiche: Login und Registrieren ohne Navigation, alle übrigen Seiten mit einer Sidebar links. Die Sidebar zeigt die Hauptbereiche Dashboard, Abgaben und Module; unten stehen der Name des angemeldeten Users und «Abmelden». Weitere Bereiche (Kalender, Lernzeit, Noten, Archiv, Einstellungen) erscheinen erst, wenn es ihre Seite gibt – keine toten Links (D26, D33). Unterseiten gehören zu ihrem Bereich: Auf `/module/123` ist «Module» markiert.
-- **User Interface Design:** _[weitere Screens folgen mit AP 3–7]_
+- **User Interface Design:** _[weitere Screens folgen mit AP 4–7]_
   - *Sidebar (AP 2):* Dunkelgrün wie im Mockup M03, Icons von Lucide ohne Hintergrund-Kachel (Mockup-Befund 2), aktiver Bereich mit Akzentgrün hinterlegt und fett, damit er nicht nur über die Farbe erkennbar ist. Der aktive Bereich stimmt auf jeder Seite (Befund 2a), weil er aus der Adresse abgeleitet wird:
 
     ![Sidebar auf dem Dashboard](docs/04-prototype/screenshots/2026-11-29_ap2_sidebar-dashboard.png)
@@ -155,10 +155,16 @@ Beschreibt die Gestaltung und Interaktion.
       <img src="docs/04-prototype/screenshots/2026-11-29_ap2_sidebar-mobile.png" alt="Handy-Breite: Kopfzeile mit Menü-Button, Menü zu" width="280">
       <img src="docs/04-prototype/screenshots/2026-11-29_ap2_sidebar-mobile-menue-offen.png" alt="Handy-Breite: Menü aufgeklappt" width="280">
     </p>
-  - *Login und Registrieren (AP 3):* Weisse Karte zentriert vor dem Herbstwald-Foto wie im Mockup M01/M02, ohne Sidebar. Fehler stehen direkt unter dem Feld (rot, mit Text, nicht nur über die Farbe); Name und E-Mail bleiben nach einem Fehler stehen, Passwortfelder sind immer leer. Bei falschem Login erscheint ein roter Kasten «E-Mail oder Passwort ist falsch.» – dieselbe Meldung, egal ob die E-Mail oder das Passwort nicht stimmt. Nach dem Registrieren ist man gleich angemeldet und landet auf dem Dashboard («Hallo <Vorname>» und ein Leer-Hinweis; die Kennzahlen aus M19 folgen in AP 7). Unter der Navigation stehen der eigene Name und «Abmelden». Bewusst weggelassen: «Passwort vergessen?» aus M01 (keine Funktion dahinter) und die grüne Meldung aus M02 (kommt als Toast mit AP 4). _[Screenshots Login, Fehlermeldung, Registrieren und Dashboard folgen]_
+  - *Login und Registrieren (AP 3):* Weisse Karte zentriert vor dem Herbstwald-Foto wie im Mockup M01/M02, ohne Sidebar. Fehler stehen direkt unter dem Feld (rot, mit Text, nicht nur über die Farbe); Name und E-Mail bleiben nach einem Fehler stehen, Passwortfelder sind immer leer. Bei falschem Login erscheint ein roter Kasten «E-Mail oder Passwort ist falsch.» – dieselbe Meldung, egal ob die E-Mail oder das Passwort nicht stimmt. Nach dem Registrieren ist man gleich angemeldet und landet auf dem Dashboard («Hallo <Vorname>» und ein Leer-Hinweis; die Kennzahlen aus M19 folgen in AP 7). Unter der Navigation stehen der eigene Name und «Abmelden». Bewusst weggelassen: «Passwort vergessen?» aus M01 (keine Funktion dahinter) und die grüne Meldung aus M02 (kommt als Toast mit AP 4).
+
+    ![Login: weisse Karte vor dem Herbstwald-Foto](docs/04-prototype/screenshots/2026-12-01_ap3_login.jpg)
+    ![Login nach falscher Eingabe: roter Kasten «E-Mail oder Passwort ist falsch.»](docs/04-prototype/screenshots/2026-12-01_ap3_login-fehler.jpg)
+    ![Registrieren mit Feldfehler: Name und E-Mail bleiben stehen, Fehlertext unter dem Passwortfeld](docs/04-prototype/screenshots/2026-12-01_ap3_registrieren-fehler.jpg)
+    ![Dashboard direkt nach dem Registrieren: «Hallo Matteo», Name und «Abmelden» unten in der Sidebar](docs/04-prototype/screenshots/2026-12-01_ap3_dashboard-hallo.png)
   - *Fehlerseite:* Unbekannte Adressen und später fremde IDs zeigen eine Karte im Stil der App mit dem Weg zurück zum Dashboard. Seit AP 3 erscheint sie für angemeldete User innerhalb der App, also mit Sidebar; ohne Anmeldung führt jede App-Adresse zum Login.
 
     ![Fehlerseite 404](docs/04-prototype/screenshots/2026-11-29_ap2_fehlerseite-404.png)
+    ![Fehlerseite 404 innerhalb der App, mit Sidebar (angemeldet, `/gibtsnicht`)](docs/04-prototype/screenshots/2026-12-01_ap3_404-mit-sidebar.png)
 - **Designentscheidungen:** Sidebar statt Navigation oben, weil Studierende oft zwischen Abgaben und Modulen wechseln und die Bereiche so immer sichtbar sind (Mockup M03). Eine Sidebar-Komponente für alle Seiten, damit sie überall gleich aussieht (Befund 2b). Sichtbarer heller Fokusrahmen und ein Link «Zum Inhalt springen» für die Bedienung mit der Tastatur. Login und Registrieren ohne Sidebar, damit vor der Anmeldung nichts auf Bereiche zeigt, die man noch nicht öffnen kann; Felder mit Beschriftung, passendem `autocomplete` (Passwort-Manager) und Fehlertext, den auch Screenreader vorlesen. _[weitere Entscheide folgen]_
 
 #### 3.4.2. Umsetzung (Technik)
