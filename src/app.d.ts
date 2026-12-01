@@ -4,7 +4,7 @@
 declare global {
 	namespace App {
 		interface Locals {
-			// Angemeldeter User; null, wenn niemand angemeldet ist (kommt mit AP 3)
+			// Angemeldeter User; null, wenn niemand angemeldet ist (gesetzt in hooks.server.js)
 			user: { id: string; email: string; name: string } | null;
 		}
 

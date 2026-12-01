@@ -19,6 +19,21 @@ function text(wert) {
 	return typeof wert === 'string' ? wert.trim() : '';
 }
 
+// Passwörter werden NICHT getrimmt (Leerzeichen können gewollt sein) und kommen nie in `werte`,
+// damit sie nicht ans Formular zurückgeschickt werden.
+function passwortText(wert) {
+	return typeof wert === 'string' ? wert : '';
+}
+
+// Einfache Form «x@y.z»; ob die Adresse wirklich existiert, lässt sich nur mit einer Mail prüfen
+const EMAIL_FORM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const PASSWORT_MIN = 8;
+// Obergrenze, damit niemand mit riesigen Eingaben den Server mit scrypt beschäftigt
+const PASSWORT_MAX = 128;
+// Längste mögliche E-Mail-Adresse (RFC 5321); Registrierung und Login prüfen beide dagegen
+const EMAIL_MAX = 254;
+
 // Prüft die Länge eines Pflichtfelds und trägt bei Bedarf einen Fehler ein
 function pflichttext(fehler, feld, wert, bezeichnung, maxLaenge) {
 	if (wert === '') {
@@ -111,6 +126,68 @@ export function pruefeAbgabe(daten) {
 
 	if (werte.notiz.length > 2000) {
 		fehler.notiz = 'Maximal 2000 Zeichen erlaubt.';
+	}
+
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+export function pruefeRegistrierung(daten) {
+	const fehler = {};
+	const werte = {
+		name: text(daten.name),
+		email: text(daten.email).toLowerCase()
+	};
+	const passwort = passwortText(daten.passwort);
+	const wiederholung = passwortText(daten.passwortWiederholung);
+
+	pflichttext(fehler, 'name', werte.name, 'einen Namen', 100);
+
+	if (werte.email === '') {
+		fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
+	} else if (werte.email.length > EMAIL_MAX || !EMAIL_FORM.test(werte.email)) {
+		fehler.email = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+	}
+
+	if (passwort === '') {
+		fehler.passwort = 'Bitte ein Passwort eingeben.';
+	} else if (passwort.length < PASSWORT_MIN) {
+		fehler.passwort = `Das Passwort muss mindestens ${PASSWORT_MIN} Zeichen lang sein.`;
+	} else if (passwort.length > PASSWORT_MAX) {
+		fehler.passwort = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
+	}
+
+	if (wiederholung === '') {
+		fehler.passwortWiederholung = 'Bitte das Passwort wiederholen.';
+	} else if (wiederholung !== passwort) {
+		fehler.passwortWiederholung = 'Die Passwörter stimmen nicht überein.';
+	}
+
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// Beim Login wird nur geprüft, dass etwas eingegeben wurde. Ob E-Mail und Passwort stimmen,
+// entscheidet die Action; sie meldet beides mit derselben Meldung (US-02).
+export function pruefeLogin(daten) {
+	const fehler = {};
+	const werte = {
+		email: text(daten.email).toLowerCase(),
+		// Eine Checkbox schickt «on», wenn sie angekreuzt ist, sonst nichts
+		angemeldetBleiben: daten.angemeldetBleiben === 'on'
+	};
+	const passwort = passwortText(daten.passwort);
+
+	if (werte.email === '') {
+		fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
+	} else if (werte.email.length > EMAIL_MAX) {
+		// Gar nicht erst in die Datenbank fragen; die Meldung verrät nichts über vorhandene Konten
+		fehler.email = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+	}
+
+	if (passwort === '') {
+		fehler.passwort = 'Bitte ein Passwort eingeben.';
+	} else if (passwort.length > PASSWORT_MAX) {
+		// Riesige Passwörter gar nicht erst an scrypt geben (siehe PASSWORT_MAX)
+		fehler.passwort = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
 	}
 
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };

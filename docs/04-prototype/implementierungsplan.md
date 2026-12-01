@@ -94,6 +94,7 @@ src/
     server/
       db.js                    einziger Ort mit DB-Zugriff (alle CRUD-Funktionen)
       auth.js                  Passwort hashen/prüfen, Session-ID erzeugen (kein DB-Zugriff)
+      session.js               Session starten/beenden, User aus dem Cookie laden (Cookie-Regeln an einer Stelle)
     validierung.js             reine Funktionen: Abgabe, Modul, Registrierung prüfen (mit Tests)
     datum.js                   heuteZuerich, istUeberfaellig, formatiereDatum, tageBis (mit Tests, Zeitzone Europe/Zurich)
     konstanten.js              Listen für Typ, Status, Priorität, Modulfarben (eine Quelle für Validierung und Formulare)
@@ -140,7 +141,7 @@ src/
 
 ## 7 Arbeitspakete (Reihenfolge)
 
-**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 umgesetzt, Pull Request offen (Branch `feat/layout-sidebar`, 29.11.) · als Nächstes: AP 3
+**Stand:** AP 0+1 erledigt und gemergt (PR #53, 29.11.) · AP 2 erledigt und gemergt (PR #54, 29.11.) · AP 3 erledigt und gemergt (PR #56, 01.12.) · als Nächstes: AP 4
 
 Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbst testen → `/doku-check` → Commit → PR → Merge → Netlify prüfen.
 
@@ -148,8 +149,8 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 |---|---|---|---|---|---|
 | 0 | Grundlage: `app.css` mit Tokens, Bootstrap-Reste aus dem Layout entfernen, `AGENTS.md` | #50 | App startet, Schrift und Farben stimmen | – | erledigt (29.11., PR #53) |
 | 1 | Datenmodell und CRUD in `db.js` für `modules` und `deadlines`; `validierung.js`, `datum.js`; Vitest einrichten | #36, #46 | Funktionen mit `userId`; Tests grün | Codestellen in README 3.4.2 | erledigt (29.11., PR #53) |
-| 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar | umgesetzt (29.11.), PR offen; Sidebar mit Dashboard, Abgaben, Module (Einstellungen erst mit eigener Seite, D33) |
-| 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` | offen |
+| 2 | Layout und Sidebar als Komponente, Icons, aktiver Punkt aus der Route | #37 | Mockup-Befunde 2, 2a, 2b erledigt | Screenshot Sidebar | erledigt (29.11., PR #54); Sidebar mit Dashboard, Abgaben, Module (Einstellungen erst mit eigener Seite, D33) |
+| 3 | Registrieren, Anmelden, Abmelden, Login-Pflicht, Daten pro User | #16, #17, #18 | AK der Stories; `/security-check` vor dem Merge | Screenshots Login, Fehlermeldung; Ausgabe `/security-check` | erledigt (01.12., PR #56); zweiter `pr-reviewer`-Lauf 01.12. mit umgesetzten Befunden, Security-Korrekturen vom Reviewer bestätigt, Foto bleibt Platzhalter (D35, #57); Leer-Zustand M19 erst in AP 7 (#16 bleibt offen) |
 | 4 | Toast-Komponente für Erfolg/Fehler mit Flash-Cookie (D30) | #48 | nach jeder Action sichtbar | Screenshot Toast | offen |
 | 5 | Module: Liste, erfassen, bearbeiten, löschen (Abgaben werden mit gelöscht, Anzahl in der Rückfrage); Seed-Skript mit Testdaten für die Entwicklung | #19, #20, #38 | CRUD mit Feedback | Screenshots Module | offen |
 | 6 | **Hauptworkflow Abgaben:** Liste, erfassen, bearbeiten, löschen mit Rückfrage, Statuswechsel, «X von Y», Badge «Überfällig» | #22, #23, #24, #25 | End-to-End durchspielbar; Mockup-Befunde 4–7 erledigt | Screenshots Liste, Formular, Status | offen |
@@ -185,7 +186,7 @@ Toast kommt vor den Modulen, damit jedes Formular von Anfang an Feedback hat (D3
 - Datum der Zwischenabgabe auf Moodle prüfen.
 - Coaching-Termin auf Moodle buchen.
 - Modal statt eigener Seite für die Formulare: nach dem Mindestumfang entscheiden.
-- Rate-Limit für den Login (Schutz gegen Durchprobieren von Passwörtern): Could, nach dem Mindestumfang.
+- Rate-Limit für den Login (Schutz gegen Durchprobieren von Passwörtern): Could, nach dem Mindestumfang (#55, Befund `/security-check`).
 
 ## 11 Erweiterungen (Fahrplan, Entscheid D27)
 

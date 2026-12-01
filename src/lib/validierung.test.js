@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pruefeModul, pruefeAbgabe } from './validierung.js';
+import { pruefeModul, pruefeAbgabe, pruefeRegistrierung, pruefeLogin } from './validierung.js';
 
 // Gültige Beispieldaten; die Tests ändern jeweils nur ein Feld
 const gueltigesModul = {
@@ -168,5 +168,153 @@ describe('pruefeAbgabe', () => {
 		expect(ergebnis.ok).toBe(false);
 		expect(ergebnis.werte.notiz).toBe('Hinweis');
 		expect(ergebnis.werte.datum).toBe('2026-12-13');
+	});
+});
+
+describe('pruefeRegistrierung', () => {
+	const gueltig = {
+		name: 'Anna Muster',
+		email: 'anna@students.zhaw.ch',
+		passwort: 'geheim-123',
+		passwortWiederholung: 'geheim-123'
+	};
+
+	it('akzeptiert gültige Daten', () => {
+		const ergebnis = pruefeRegistrierung(gueltig);
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.fehler).toEqual({});
+	});
+
+	it('trimmt den Namen und schreibt die E-Mail klein', () => {
+		const ergebnis = pruefeRegistrierung({
+			...gueltig,
+			name: '  Anna Muster ',
+			email: '  Anna@Students.ZHAW.ch '
+		});
+		expect(ergebnis.werte).toEqual({ name: 'Anna Muster', email: 'anna@students.zhaw.ch' });
+	});
+
+	it('gibt nie ein Passwort in werte zurück', () => {
+		const werte = pruefeRegistrierung(gueltig).werte;
+		expect(JSON.stringify(werte)).not.toContain('geheim-123');
+		expect(Object.keys(werte)).toEqual(['name', 'email']);
+	});
+
+	it('meldet alle Pflichtfelder, die fehlen', () => {
+		const ergebnis = pruefeRegistrierung({});
+		expect(ergebnis.ok).toBe(false);
+		expect(Object.keys(ergebnis.fehler).sort()).toEqual([
+			'email',
+			'name',
+			'passwort',
+			'passwortWiederholung'
+		]);
+	});
+
+	it('lehnt ungültige E-Mail-Adressen ab', () => {
+		for (const email of ['anna', 'anna@', '@zhaw.ch', 'anna@zhaw', 'an na@zhaw.ch', 'a@@b.ch']) {
+			expect(pruefeRegistrierung({ ...gueltig, email }).fehler.email, email).toBeDefined();
+		}
+	});
+
+	it('lehnt eine zu lange E-Mail ab', () => {
+		const email = 'a'.repeat(250) + '@b.ch';
+		expect(pruefeRegistrierung({ ...gueltig, email }).fehler.email).toBeDefined();
+	});
+
+	it('verlangt mindestens 8 Zeichen beim Passwort', () => {
+		const kurz = pruefeRegistrierung({
+			...gueltig,
+			passwort: '1234567',
+			passwortWiederholung: '1234567'
+		});
+		expect(kurz.fehler.passwort).toContain('mindestens 8');
+		const genau = pruefeRegistrierung({
+			...gueltig,
+			passwort: '12345678',
+			passwortWiederholung: '12345678'
+		});
+		expect(genau.fehler.passwort).toBeUndefined();
+	});
+
+	it('begrenzt die Länge des Passworts', () => {
+		const lang = 'x'.repeat(129);
+		const ergebnis = pruefeRegistrierung({
+			...gueltig,
+			passwort: lang,
+			passwortWiederholung: lang
+		});
+		expect(ergebnis.fehler.passwort).toContain('Maximal 128');
+	});
+
+	it('trimmt das Passwort nicht: Leerzeichen zählen mit', () => {
+		const ergebnis = pruefeRegistrierung({
+			...gueltig,
+			passwort: '        ',
+			passwortWiederholung: '        '
+		});
+		expect(ergebnis.fehler.passwort).toBeUndefined();
+	});
+
+	it('meldet, wenn die Wiederholung nicht übereinstimmt', () => {
+		const ergebnis = pruefeRegistrierung({ ...gueltig, passwortWiederholung: 'anders-1234' });
+		expect(ergebnis.fehler.passwortWiederholung).toContain('nicht überein');
+		expect(ergebnis.fehler.passwort).toBeUndefined();
+	});
+
+	it('begrenzt die Länge des Namens', () => {
+		expect(pruefeRegistrierung({ ...gueltig, name: 'x'.repeat(101) }).fehler.name).toBeDefined();
+	});
+
+	it('behandelt Nicht-Text (z. B. Dateien aus dem Formular) wie leere Eingaben', () => {
+		const ergebnis = pruefeRegistrierung({
+			name: 1,
+			email: {},
+			passwort: [],
+			passwortWiederholung: null
+		});
+		expect(ergebnis.ok).toBe(false);
+		expect(Object.keys(ergebnis.fehler)).toHaveLength(4);
+	});
+});
+
+describe('pruefeLogin', () => {
+	it('akzeptiert E-Mail und Passwort und kleinschreibt die E-Mail', () => {
+		const ergebnis = pruefeLogin({ email: ' Anna@ZHAW.ch ', passwort: 'x' });
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte).toEqual({ email: 'anna@zhaw.ch', angemeldetBleiben: false });
+	});
+
+	it('liest die Checkbox «Angemeldet bleiben»', () => {
+		expect(
+			pruefeLogin({ email: 'a@b.ch', passwort: 'x', angemeldetBleiben: 'on' }).werte
+				.angemeldetBleiben
+		).toBe(true);
+		expect(pruefeLogin({ email: 'a@b.ch', passwort: 'x' }).werte.angemeldetBleiben).toBe(false);
+	});
+
+	it('meldet fehlende Eingaben', () => {
+		const ergebnis = pruefeLogin({});
+		expect(ergebnis.ok).toBe(false);
+		expect(Object.keys(ergebnis.fehler).sort()).toEqual(['email', 'passwort']);
+	});
+
+	it('gibt nie das Passwort in werte zurück', () => {
+		expect(Object.keys(pruefeLogin({ email: 'a@b.ch', passwort: 'geheim' }).werte)).not.toContain(
+			'passwort'
+		);
+	});
+
+	it('lehnt riesige Passwörter ab, bevor sie an scrypt gehen', () => {
+		expect(pruefeLogin({ email: 'a@b.ch', passwort: 'x'.repeat(129) }).ok).toBe(false);
+	});
+
+	it('lehnt E-Mail-Adressen über 254 Zeichen ab, wie die Registrierung', () => {
+		const lang = `${'a'.repeat(250)}@b.ch`; // 255 Zeichen
+		const ergebnis = pruefeLogin({ email: lang, passwort: 'x' });
+		expect(ergebnis.ok).toBe(false);
+		expect(ergebnis.fehler.email).toBe('Bitte eine gültige E-Mail-Adresse eingeben.');
+		// Genau 254 Zeichen sind noch erlaubt
+		expect(pruefeLogin({ email: `${'a'.repeat(249)}@b.ch`, passwort: 'x' }).ok).toBe(true);
 	});
 });

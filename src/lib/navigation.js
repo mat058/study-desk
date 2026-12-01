@@ -18,11 +18,3 @@ export function istAktiv(eintragPfad, aktuellerPfad) {
 	// Mit '/' am Ende vergleichen, damit /modulex nicht als /module zählt
 	return aktuellerPfad === eintragPfad || aktuellerPfad.startsWith(eintragPfad + '/');
 }
-
-// «Max Muster» → «MM» für den Kreis unten in der Sidebar (höchstens zwei Buchstaben)
-export function initialen(name) {
-	const teile = (name ?? '').trim().split(/\s+/).filter(Boolean);
-	if (teile.length === 0) return '?';
-	if (teile.length === 1) return teile[0][0].toUpperCase();
-	return (teile[0][0] + teile[teile.length - 1][0]).toUpperCase();
-}
