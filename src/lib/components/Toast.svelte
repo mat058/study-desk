@@ -56,7 +56,8 @@
 	/* Über Sidebar (z-index 5) und Skip-Link (10) */
 	.toast {
 		position: fixed;
-		top: var(--abstand-4);
+		/* Desktop: unten rechts, so verdeckt er keinen Seitenkopf und keine Buttons wie «+ Modul» (D36, Nachtrag AP 5) */
+		bottom: var(--abstand-4);
 		right: var(--abstand-4);
 		z-index: 20;
 		display: flex;
@@ -108,10 +109,11 @@
 		outline-offset: 2px;
 	}
 
-	/* Handy: volle Breite, aber unter der Kopfzeile, damit der Menü-Button nicht verdeckt wird */
+	/* Handy: volle Breite, oben unter der Kopfzeile, damit der Menü-Button nicht verdeckt wird */
 	@media (max-width: 767px) {
 		.toast {
 			top: calc(var(--kopfzeile-hoehe) + var(--abstand-2));
+			bottom: auto;
 			right: var(--abstand-2);
 			left: var(--abstand-2);
 			width: auto;
@@ -119,7 +121,7 @@
 		}
 	}
 
-	/* Einblenden von oben, nur wenn der User keine reduzierte Bewegung eingestellt hat */
+	/* Einblenden von unten, nur wenn der User keine reduzierte Bewegung eingestellt hat */
 	@media (prefers-reduced-motion: no-preference) {
 		.toast {
 			animation: einblenden 0.2s ease-out;
@@ -128,7 +130,7 @@
 		@keyframes einblenden {
 			from {
 				opacity: 0;
-				transform: translateY(-8px);
+				transform: translateY(8px);
 			}
 		}
 	}
