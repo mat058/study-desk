@@ -9,8 +9,10 @@ declare global {
 		}
 
 		interface PageData {
-			// Kurze Meldung nach einer Aktion, wird im Toast angezeigt (D30, kommt mit AP 4)
-			flash?: { art: 'erfolg' | 'fehler'; text: string } | null;
+			// Kurze Meldung nach einer Aktion, wird im Toast angezeigt (D30).
+			// Kommt aus src/routes/+layout.server.js; Layout-Daten landen in SvelteKit immer in PageData
+			// (es gibt kein eigenes LayoutData). null, wenn es keine Meldung gibt.
+			flash: { art: 'erfolg' | 'fehler'; text: string } | null;
 		}
 	}
 }

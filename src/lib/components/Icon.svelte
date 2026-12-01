@@ -58,6 +58,15 @@
 		<!-- x: Menü schliessen -->
 		<path d="M18 6 6 18" />
 		<path d="m6 6 12 12" />
+	{:else if name === 'circle-check'}
+		<!-- circle-check: Erfolgs-Toast -->
+		<circle cx="12" cy="12" r="10" />
+		<path d="m16 9-5.5 5.5L8 12" />
+	{:else if name === 'circle-alert'}
+		<!-- circle-alert: Fehler-Toast -->
+		<circle cx="12" cy="12" r="10" />
+		<line x1="12" x2="12" y1="8" y2="12" />
+		<line x1="12" x2="12.01" y1="16" y2="16" />
 	{/if}
 </svg>
 

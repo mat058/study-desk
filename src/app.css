@@ -33,6 +33,9 @@
 	--farbe-sidebar-text-gedaempft: #a7c4bc; /* «Abmelden» unter dem Namen */
 	--farbe-sidebar-hover: rgba(255, 255, 255, 0.08);
 	--sidebar-breite: 232px;
+	/* Höhe der Kopfzeile auf dem Handy (Menü-Button 40 px + 2 × 8 px Abstand, siehe Sidebar.svelte).
+	   Der Toast sitzt darunter, damit er den Menü-Button nicht verdeckt */
+	--kopfzeile-hoehe: 56px;
 
 	/* Schrift */
 	--schrift: 'Inter', system-ui, sans-serif;

@@ -25,6 +25,10 @@
 - [x] Registrieren mit Feldfehlern, Name/E-Mail bleiben stehen (AP 3) → `docs/04-prototype/screenshots/2026-12-01_ap3_registrieren-fehler.jpg` (3.4.1)
 - [x] Dashboard nach dem Registrieren mit «Hallo …» und Name in der Sidebar (AP 3) → `docs/04-prototype/screenshots/2026-12-01_ap3_dashboard-hallo.png` (3.4.1)
 - [x] 404 innerhalb der App mit Sidebar, `/gibtsnicht` angemeldet (AP 3) → `docs/04-prototype/screenshots/2026-12-01_ap3_404-mit-sidebar.png` (3.4.1)
+- [x] Grüner Toast «Konto erstellt – du bist angemeldet.» auf dem Dashboard, Desktop (AP 4) → `docs/04-prototype/screenshots/2026-12-01_ap4_konto-erstellt.jpg` (3.4.1)
+- [x] Grüner Toast «Du bist abgemeldet.» auf `/login` (AP 4) → `docs/04-prototype/screenshots/2026-12-01_ap4_abgemeldet.jpg` (3.4.1)
+- [x] Toast auf Handy-Breite (375 px), unter der Kopfzeile, Menü-Button frei (AP 4; roter Fehler-Toast, mit von Hand gesetztem Cookie ausgelöst, bis AP 5 ein echter Speichern-Fehler existiert) → `docs/04-prototype/screenshots/2026-12-01_ap4_handy-toast.jpg` (3.4.1)
+- [ ] Roter Fehler-Toast bei einem echten Speichern-Fehler (AP 5) → `docs/04-prototype/screenshots/JJJJ-MM-TT_ap5_toast-fehler.png`
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x
@@ -35,5 +39,6 @@
 - [x] Review-Subagent `pr-reviewer` zu AP 3 (zweiter Lauf 01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap3.md` (4.2.2)
 - [x] Hook blockiert `.env`-Zugriff (Claude Code) → `docs/extensions/2026-11-29_hook-env-blockiert.png` (4.2.2)
 - [x] Review-Subagent `pr-reviewer` (AP 2), Zusammenfassung in Claude Code → `docs/extensions/2026-11-29_pr-reviewer.png` (4.2.2); bei AP 3 besser den Originalbericht des Subagents aufnehmen
+- [x] Review-Subagent `pr-reviewer` zu AP 4 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap4.md` (4.2.2)
 - [ ] Commit-Historie (Conventional Commits) → `docs/organisation/JJJJ-MM-TT_commit-historie.png` (4.2.3)
 - [ ] Erster Pull Request → `docs/organisation/JJJJ-MM-TT_pull-request.png` (4.2.3)

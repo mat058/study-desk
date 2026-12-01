@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { hashePasswort } from '#lib/server/auth.js';
 import { starteSession } from '#lib/server/session.js';
+import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeRegistrierung } from '#lib/validierung.js';
 
 export const actions = {
@@ -25,6 +26,7 @@ export const actions = {
 
 		// Nach dem Registrieren gleich angemeldet (ohne «Angemeldet bleiben»)
 		await starteSession(cookies, user._id, false);
+		setzeFlash(cookies, 'erfolg', 'Konto erstellt – du bist angemeldet.');
 		redirect(303, '/');
 	}
 };

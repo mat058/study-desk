@@ -13,3 +13,4 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 01 | [Grundlage und Datenmodell](01_grundlage-und-datenmodell.md) | AP 0 + 1 | #36, #46 |
 | 02 | [Layout und Sidebar](02_layout-sidebar.md) | AP 2 | #37 |
 | 03 | [Registrieren, Anmelden, Abmelden](03_login.md) | AP 3 | US-01–03 |
+| 04 | [Toast für Erfolg und Fehler mit Flash-Cookie](04_toast.md) | AP 4 | #48, D30 |
