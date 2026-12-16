@@ -88,7 +88,7 @@ const SUCHE_MAX_ZEICHEN = 100;
 // das Suchfeld den Text so zurückzeigt. Array.from zählt Zeichen statt Bytes: kein Emoji wird zerschnitten.
 export function normalisiereSuche(text) {
 	if (typeof text !== 'string') return '';
-	return Array.from(text.normalize('NFC').trim()).slice(0, SUCHE_MAX_ZEICHEN).join('');
+	return Array.from(text.normalize('NFC').trim()).slice(0, SUCHE_MAX_ZEICHEN).join('').trim();
 }
 
 // Gross-/Kleinschreibung ignorieren und «Ü» vereinheitlichen. Reiner Textvergleich mit includes,
@@ -217,7 +217,7 @@ export function filterAdresse(filter = {}) {
 }
 
 // Kanban (10a): Zeilen nach Status in drei Spalten verteilen. Die Reihenfolge innerhalb einer Spalte
-// bleibt wie in der Liste (db.getDeadlines sortiert nach Datum und Zeit).
+// ist die der Eingabe; load sortiert vorher mit sortiereAbgaben (10b).
 export function gruppiereNachStatus(zeilen) {
 	const spalten = Object.fromEntries(STATI.map((eintrag) => [eintrag.wert, []]));
 	for (const zeile of zeilen) {

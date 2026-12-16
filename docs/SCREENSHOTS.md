@@ -69,8 +69,10 @@
 - [x] Suche ohne Treffer, Leer-Zustand mit Link zum Zurücksetzen (10b) → `docs/04-prototype/screenshots/2026-12-16_10b_suche-keine-treffer.jpg` (4.1.2)
 - [x] Liste sortiert nach Priorität (hoch zuerst, gleiche Priorität nach Datum) (10b) → `docs/04-prototype/screenshots/2026-12-16_10b_sortierung-prioritaet.jpg` (4.1.2)
 - [x] Kanban mit Modul, Typ, Suche und Sortierung kombiniert (10b) → `docs/04-prototype/screenshots/2026-12-16_10b_filter-kombiniert-kanban.jpg` (4.1.2)
+- [x] Kanban mit Typ «Abgabe» und Sortierung nach Priorität, in jeder Spalte sortiert (10b, Nachweis nach Review) → `docs/04-prototype/screenshots/2026-12-16_10b_kanban-sortierung.jpg` (4.1.2)
 - [x] Filterzeile auf dem Handy (375 px), Felder untereinander (10b) → `docs/04-prototype/screenshots/2026-12-16_10b_filter-handy.jpg` (4.1.2)
 - [x] Review-Subagent `pr-reviewer` zu AP 9 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap9.md` (4.2.2)
+- [x] Review-Subagent `pr-reviewer` zu AP 10b (16.12.), Originalbericht als Text → `docs/extensions/2026-12-16_pr-reviewer-10b.md` (4.2.2)
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x

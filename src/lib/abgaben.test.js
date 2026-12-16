@@ -469,6 +469,11 @@ describe('normalisiereSuche', () => {
 		expect(normalisiereSuche('a'.repeat(101))).toHaveLength(100);
 	});
 
+	it('schneidet auch ein Leerzeichen ab, das nach dem Kürzen am Ende steht', () => {
+		const text = normalisiereSuche(`${'a'.repeat(99)} b`);
+		expect(text).toBe('a'.repeat(99));
+	});
+
 	it('zerschneidet kein Zeichen aus mehreren Teilen (Emoji zählt als ein Zeichen)', () => {
 		const text = normalisiereSuche('😀'.repeat(101));
 		expect(Array.from(text)).toHaveLength(100);

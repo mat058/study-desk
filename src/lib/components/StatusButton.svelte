@@ -8,7 +8,7 @@
 	filter: aktuelle Filter; gehen als versteckte Felder mit, damit man nach dem Klick in derselben
 	        Ansicht landet. Namen und Standardwerte kommen aus filterParameter (gleich wie in der Adresse).
 	        Achtung: Das Feld «status» ist der Status-FILTER der Liste, nicht der neue Status – den rechnet
-	        der Server selbst aus dem gespeicherten Status (naechsterStatus).
+	        der Server selbst aus dem gespeicherten Status (zielStatus: vorwärts, bei richtung=zurueck einen Schritt zurück).
 	zurueck: optional «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
 	zeigeNaechsten: im Kanban steht der nächste Status auf dem Button («In Arbeit ›»), weil die Spalte
 	        den aktuellen schon zeigt (D43); in der Liste der aktuelle.
