@@ -59,14 +59,58 @@ export function zaehleEintraege(sichtbar, gesamt) {
 	return `${sichtbar} von ${gesamt} ${gesamt === 1 ? 'Eintrag' : 'Einträgen'}`;
 }
 
-// Adresse der Liste mit Filtern; Standardwerte bleiben weg, damit die Adresse kurz bleibt.
-// Die Werte laufen vorher durch waehleStatusFilter / waehleModulFilter.
-export function filterAdresse({ status = 'aktiv', modulId = 'alle' } = {}) {
+// Ansicht der Abgaben (10a, D43): 'liste' (Standard) oder 'kanban'. `param` kommt aus ?ansicht=…
+// und ist Benutzereingabe: nur genau 'kanban' gilt, alles andere ergibt die Liste.
+export function waehleAnsicht(param) {
+	return param === 'kanban' ? 'kanban' : 'liste';
+}
+
+// Liest alle Filter aus der Adresse (url.searchParams in load) ODER aus einem Formular (FormData in
+// der Action). Beide haben .get(name), darum reicht eine Funktion – und load und Action prüfen die
+// Benutzereingabe mit demselben Code. Im Kanban sind die Spalten der Status: dort immer 'alle'.
+export function leseFilter(params, module) {
+	const ansicht = waehleAnsicht(params.get('ansicht'));
+	return {
+		status: ansicht === 'kanban' ? 'alle' : waehleStatusFilter(params.get('status')),
+		modulId: waehleModulFilter(params.get('modul'), module),
+		ansicht
+	};
+}
+
+// Die Filter als Adress-Parameter. Nur Werte, die vom Standard abweichen, damit die Adresse kurz bleibt.
+// Eine Stelle für Namen und Standardwerte: filterAdresse baut daraus die Adresse, der StatusButton
+// daraus seine versteckten Felder, leseFilter liest dieselben Namen wieder ein.
+export function filterParameter({ status = 'aktiv', modulId = 'alle', ansicht = 'liste' } = {}) {
 	const teile = new URLSearchParams();
-	if (status !== 'aktiv') teile.set('status', status);
+	// Im Kanban gibt es keinen Status-Filter (die Spalten sind der Status)
+	if (ansicht !== 'kanban' && status !== 'aktiv') teile.set('status', status);
 	if (modulId !== 'alle') teile.set('modul', modulId);
-	const text = teile.toString();
+	if (ansicht === 'kanban') teile.set('ansicht', 'kanban');
+	return teile;
+}
+
+// Adresse der Abgaben mit Filtern und Ansicht. Die Werte laufen vorher durch leseFilter.
+export function filterAdresse(filter = {}) {
+	const text = filterParameter(filter).toString();
 	return text ? `/abgaben?${text}` : '/abgaben';
+}
+
+// Kanban (10a): Zeilen nach Status in drei Spalten verteilen. Die Reihenfolge innerhalb einer Spalte
+// bleibt wie in der Liste (db.getDeadlines sortiert nach Datum und Zeit).
+export function gruppiereNachStatus(zeilen) {
+	const spalten = Object.fromEntries(STATI.map((eintrag) => [eintrag.wert, []]));
+	for (const zeile of zeilen) {
+		// Unbekannter Status (sollte nie vorkommen): keine Spalte, kein Absturz
+		spalten[zeile.status]?.push(zeile);
+	}
+	return spalten;
+}
+
+// So viele erledigte Karten sind im Kanban direkt sichtbar, der Rest ist aufklappbar (Mockup M05)
+export const ERLEDIGT_SICHTBAR = 5;
+
+export function teileSpalte(zeilen, anzahl) {
+	return { sichtbar: zeilen.slice(0, anzahl), weitere: zeilen.slice(anzahl) };
 }
 
 // Wohin nach dem Statuswechsel oder Speichern? `zurueck` kommt aus einem versteckten Formularfeld und ist
