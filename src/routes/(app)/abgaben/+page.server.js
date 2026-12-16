@@ -10,7 +10,7 @@ import {
 	gruppiereNachStatus,
 	filtereAbgaben,
 	zaehleEintraege,
-	naechsterStatus,
+	zielStatus,
 	statusMeldung,
 	ruecksprungZiel,
 	bereiteZeileAuf,
@@ -78,6 +78,7 @@ export const actions = {
 	// aber nicht den neuen Status: Den rechnet der Server selbst aus dem gespeicherten Status. So kann
 	// niemand über das Formular einen beliebigen Wert einschleusen. Stimmt «von» nicht mehr mit dem
 	// gespeicherten Status überein (Doppelklick, veralteter zweiter Tab), ändert sich nichts.
+	// «richtung» (#74): nur der Wert «zurueck» schaltet einen Schritt zurück, alles andere vorwärts.
 	status: async ({ request, cookies, locals }) => {
 		const daten = await request.formData();
 		const userId = locals.user.id;
@@ -90,8 +91,9 @@ export const actions = {
 		const module = await db.getModules(userId);
 		const filter = leseFilter(daten, module);
 
-		if (daten.get('von') === abgabe.status) {
-			const neuerStatus = naechsterStatus(abgabe.status);
+		const neuerStatus = zielStatus(abgabe.status, daten.get('richtung'));
+		// Ist das Ziel der aktuelle Status (zurück bei «offen», nur per Hand möglich), gibt es nichts zu speichern
+		if (daten.get('von') === abgabe.status && neuerStatus !== abgabe.status) {
 			const geaendert = await db.updateDeadline(userId, abgabe._id, { status: neuerStatus });
 			if (!geaendert) nichtGefunden(cookies);
 

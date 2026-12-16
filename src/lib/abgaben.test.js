@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
 	naechsterStatus,
+	vorherigerStatus,
+	zielStatus,
 	deadlineZustand,
 	waehleStatusFilter,
 	waehleModulFilter,
@@ -35,6 +37,42 @@ describe('naechsterStatus', () => {
 	it('beginnt bei einem unbekannten Status wieder bei «offen»', () => {
 		expect(naechsterStatus('quatsch')).toBe('offen');
 		expect(naechsterStatus(undefined)).toBe('offen');
+	});
+});
+
+describe('vorherigerStatus', () => {
+	it('geht einen Schritt zurück: erledigt → in Arbeit → offen', () => {
+		expect(vorherigerStatus('erledigt')).toBe('in-arbeit');
+		expect(vorherigerStatus('in-arbeit')).toBe('offen');
+	});
+
+	it('bleibt bei «offen» (kein Kreis rückwärts nach «erledigt»)', () => {
+		expect(vorherigerStatus('offen')).toBe('offen');
+	});
+
+	it('gibt bei einem unbekannten Status «offen» zurück', () => {
+		expect(vorherigerStatus('quatsch')).toBe('offen');
+		expect(vorherigerStatus(undefined)).toBe('offen');
+	});
+});
+
+describe('zielStatus', () => {
+	it('geht nur bei genau «zurueck» zurück', () => {
+		expect(zielStatus('in-arbeit', 'zurueck')).toBe('offen');
+		expect(zielStatus('erledigt', 'zurueck')).toBe('in-arbeit');
+	});
+
+	it('geht bei allem anderen vorwärts wie bisher (Fehlen, andere Schreibweise, Unsinn)', () => {
+		expect(zielStatus('offen', null)).toBe('in-arbeit');
+		expect(zielStatus('offen', undefined)).toBe('in-arbeit');
+		expect(zielStatus('offen', 'vorwaerts')).toBe('in-arbeit');
+		expect(zielStatus('offen', 'ZURUECK')).toBe('in-arbeit');
+		expect(zielStatus('in-arbeit', 'hack')).toBe('erledigt');
+		expect(zielStatus('erledigt', '')).toBe('offen');
+	});
+
+	it('ändert bei «zurueck» auf «offen» nichts (Ziel gleich aktuellem Status)', () => {
+		expect(zielStatus('offen', 'zurueck')).toBe('offen');
 	});
 });
 
@@ -186,6 +224,14 @@ describe('bereiteZeileAuf', () => {
 		});
 		expect(zeile.userId).toBeUndefined();
 		expect(zeile.modul.userId).toBeUndefined();
+	});
+
+	it('liefert den Zurück-Text nur, wenn es einen vorherigen Status gibt', () => {
+		expect(bereiteZeileAuf(abgabe, modulNachId, JETZT).vorherigerLabel).toBeNull();
+		const inArbeit = bereiteZeileAuf({ ...abgabe, status: 'in-arbeit' }, modulNachId, JETZT);
+		expect(inArbeit.vorherigerLabel).toBe('Offen');
+		const erledigt = bereiteZeileAuf({ ...abgabe, status: 'erledigt' }, modulNachId, JETZT);
+		expect(erledigt.vorherigerLabel).toBe('In Arbeit');
 	});
 
 	it('zeigt «?», wenn das Modul fehlt', () => {

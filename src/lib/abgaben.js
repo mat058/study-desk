@@ -15,6 +15,22 @@ export function naechsterStatus(status) {
 	return werte[(stelle + 1) % werte.length];
 }
 
+// Ein Schritt zurück (Issue #74): Erledigt → In Arbeit → Offen. Bei «offen» bleibt es «offen»:
+// Es gibt bewusst keinen Kreis rückwärts nach «erledigt». Ein unbekannter Status wird zu «offen».
+export function vorherigerStatus(status) {
+	const werte = STATI.map((eintrag) => eintrag.wert);
+	const stelle = werte.indexOf(status);
+	if (stelle === -1) return werte[0];
+	return werte[Math.max(stelle - 1, 0)];
+}
+
+// Zielstatus eines Klicks. `richtung` kommt aus einem versteckten Formularfeld (Benutzereingabe):
+// Nur genau «zurueck» geht zurück, alles andere (fehlt, falsch geschrieben, Unsinn) geht vorwärts
+// wie bisher. Den Status selbst schickt der Browser nie, er wird immer aus dem gespeicherten gerechnet.
+export function zielStatus(status, richtung) {
+	return richtung === 'zurueck' ? vorherigerStatus(status) : naechsterStatus(status);
+}
+
 // Wie steht eine Abgabe zeitlich? Für Farbe und Badge in der Liste.
 //   'erledigt'     – Status erledigt (dann spielt das Datum keine Rolle mehr)
 //   'ueberfaellig' – Frist (Datum + Zeit) vorbei
@@ -166,6 +182,11 @@ export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 		status: abgabe.status,
 		statusLabel: labelFuer(STATI, abgabe.status),
 		naechsterLabel: labelFuer(STATI, naechsterStatus(abgabe.status)),
+		// null bei «offen»: Dort gibt es keinen Zurück-Knopf
+		vorherigerLabel:
+			vorherigerStatus(abgabe.status) === abgabe.status
+				? null
+				: labelFuer(STATI, vorherigerStatus(abgabe.status)),
 		zustand: deadlineZustand(abgabe, jetzt),
 		modul: modul
 			? { _id: modul._id, kuerzel: modul.kuerzel, farbe: modul.farbe, name: modul.name }
