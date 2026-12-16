@@ -102,12 +102,12 @@ Priorisiert; Begründung in Kap. 6. Umgesetzte Verbesserungen werden in README K
 
 | Prio | Verbesserung | Probleme | Begründung | Stand |
 |---|---|---|---|---|
-| 1 | Dashboard: «Nächste Abgaben» nur kommende, Überfällige getrennt; «Diese Woche» mit Zeitraum und nächstem Termin | P1, P2 | Schwere 3; betrifft die Kernfrage «Was steht an?» (Proof of Value, Persona Leonie) | offen |
-| 2 | Performance messen und verbessern | P7 | von TP1 und Matteo genannt; beeinflusst jeden Workflow | offen (10d) |
+| 1 | Dashboard: «Nächste Abgaben» nur kommende, Überfällige getrennt; «Diese Woche» mit Zeitraum und nächstem Termin | P1, P2 | Schwere 3; betrifft die Kernfrage «Was steht an?» (Proof of Value, Persona Leonie) | offen ([#77](https://github.com/mat058/study-desk/issues/77)) |
+| 2 | Performance messen und verbessern | P7 | von TP1 und Matteo genannt; beeinflusst jeden Workflow | offen (10d, [#78](https://github.com/mat058/study-desk/issues/78)) |
 | 3 | Status zurück | P4 | bestätigt durch TP2 | **umgesetzt** in 10b (PR #76) |
-| 4 | Status-Button: sichtbare Bestätigung, eindeutiges Symbol | P3 | Unsicherheit bei jedem Statuswechsel | offen |
-| 5 | Hinweis «x erledigte ausgeblendet – anzeigen» | P6 | kleine Änderung, klärt den Zähler | offen |
-| 6 | Zeit bei Prüfungen nicht vorbelegen | P5 | kosmetisch bis klein | offen |
+| 4 | Status-Button: sichtbare Bestätigung, eindeutiges Symbol | P3 | Unsicherheit bei jedem Statuswechsel | offen ([#79](https://github.com/mat058/study-desk/issues/79)) |
+| 5 | Hinweis «x erledigte ausgeblendet – anzeigen» | P6 | kleine Änderung, klärt den Zähler | offen ([#80](https://github.com/mat058/study-desk/issues/80)) |
+| 6 | Zeit bei Prüfungen nicht vorbelegen | P5 | kosmetisch bis klein | offen ([#81](https://github.com/mat058/study-desk/issues/81)) |
 | – | Balkenstärke | P8 | erst bei weiterer Nennung | beobachten |
 
 ## 8 Grenzen dieses Kurztests
@@ -140,12 +140,14 @@ Abgleich mit Vorlesung SW14 («Typischer Ablauf», Testreport, Schweregrad) und 
 - [ ] **Nach Möglichkeit aufzeichnen** (Bildschirm und Ton, nur mit Einverständnis) – Evidenz für die Beobachtungen
 - [ ] **Testreport** nach Folie SW14 und **Vorher/Nachher-Messung** nach den Verbesserungen (gleiche Aufgaben, 1–2 Personen)
 
-## Issues zum Anlegen
+## Issues
 
-| Titel | Label | Probleme |
+Angelegt am 16.12.2026 mit Label `usability` und Milestone «5 Validate»; auf dem Board stehen P1/P2 und P7 unter «Als Nächstes», die übrigen im Backlog.
+
+| Issue | Titel | Probleme |
 |---|---|---|
-| Dashboard: kommende und überfällige Abgaben trennen, «Diese Woche» erklären | `usability` | P1, P2 |
-| Performance messen und verbessern (Vorher/Nachher) | `usability` | P7 |
-| Status-Button: Bestätigung nach Klick, eindeutiges Symbol | `usability` | P3 |
-| Abgabenliste: Hinweis auf ausgeblendete erledigte Einträge | `usability` | P6 |
-| Prüfung: Uhrzeit nicht mit 23:59 vorbelegen | `usability` | P5 |
+| [#77](https://github.com/mat058/study-desk/issues/77) | Dashboard: kommende und überfällige Abgaben trennen, «Diese Woche» erklären | P1, P2 |
+| [#78](https://github.com/mat058/study-desk/issues/78) | Performance messen und verbessern (Vorher/Nachher) | P7 |
+| [#79](https://github.com/mat058/study-desk/issues/79) | Status-Button: Bestätigung nach Klick, eindeutiges Symbol | P3 |
+| [#80](https://github.com/mat058/study-desk/issues/80) | Abgabenliste: Hinweis auf ausgeblendete erledigte Einträge | P6 |
+| [#81](https://github.com/mat058/study-desk/issues/81) | Prüfung: Uhrzeit nicht mit 23:59 vorbelegen | P5 |

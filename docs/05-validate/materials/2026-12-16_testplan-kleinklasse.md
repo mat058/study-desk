@@ -8,7 +8,7 @@ Vorgabe SW14 (Übung «Usability Evaluation», Folie «Abgabe»): «URL der gete
 - Getestet über: https://study-desk-mr.netlify.app (Production-Deploy von `main`)
 - Commit: `main` @ `6c6d88d` (Merge PR #70, 16.12.2026, 14:18; Stand AP 0–9 und 09b, **ohne** Kanban 10a und ohne 10b) – **Korrektur 16.12. abends:** ursprünglich stand hier `b289846` (Merge PR #75, mit Kanban). Seit 14:18 sind die Production-Deploys bei Netlify pausiert (Credits des Abrechnungszyklus aufgebraucht); die Merges von #73 (Kanban), #75 und #76 (10b) wurden nicht veröffentlicht («Skipped»). Festgestellt am 16.12. abends in der Netlify-Deploy-Liste; vorher war fälschlich `b289846` eingetragen.
 - Git-Tag: `kk-test-2026-12-16` auf `6c6d88d` (von Matteo gesetzt, 16.12.; zuerst auf `b289846`, korrigiert) → https://github.com/mat058/study-desk/tree/kk-test-2026-12-16
-- Separat deployt: Netlify-Permalink des Deploys von `6c6d88d` (Netlify → Deploys → Deploy mit Commit `b289846` → «Permalink», Form `https://<deploy-id>--study-desk-mr.netlify.app`) – bleibt unverändert, auch wenn `main` weiterläuft *(Link nachtragen)*
+- Separat deployt: Netlify-Permalink des Deploys von `6c6d88d` (Netlify → Deploys → Deploy mit Commit `6c6d88d` → «Permalink», Form `https://<deploy-id>--study-desk-mr.netlify.app`) – bleibt unverändert, auch wenn `main` weiterläuft *(Link nachtragen)*
 - Einschränkung: Der Permalink nutzt dieselbe Datenbank wie die Live-App (keine eigene Test-DB); für den Kurztest unkritisch, da TP1/TP2 eigene Konten verwenden
 - Nachtragen in README: Projektübersicht «Getestete Version» und Kap. 3.5
 
