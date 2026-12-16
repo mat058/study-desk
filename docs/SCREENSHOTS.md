@@ -73,6 +73,8 @@
 - [x] Filterzeile auf dem Handy (375 px), Felder untereinander (10b) → `docs/04-prototype/screenshots/2026-12-16_10b_filter-handy.jpg` (4.1.2)
 - [x] Review-Subagent `pr-reviewer` zu AP 9 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap9.md` (4.2.2)
 - [x] Review-Subagent `pr-reviewer` zu AP 10b (16.12.), Originalbericht als Text → `docs/extensions/2026-12-16_pr-reviewer-10b.md` (4.2.2)
+- [x] Usability-Kurztest Kleinklasse (16.12.): anonymisierte Protokolle TP1/TP2, Testplan, Aufgaben-PDFs und Auswertung als Text, keine Bildschirmaufzeichnung → `docs/05-validate/` (3.5)
+- [ ] Git-Tag `kk-test-2026-12-16` (GitHub, Tag-Seite) und Netlify-Deploy von `b289846` mit Permalink → `docs/05-validate/JJJJ-MM-TT_getestete-version.png` (3.5, Projektübersicht «Getestete Version»)
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x
