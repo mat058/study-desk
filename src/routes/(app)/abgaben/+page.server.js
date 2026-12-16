@@ -5,8 +5,9 @@ import { aktuellesSemester } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
 import {
 	STATUS_FILTER,
-	waehleStatusFilter,
-	waehleModulFilter,
+	leseFilter,
+	filterAdresse,
+	gruppiereNachStatus,
 	filtereAbgaben,
 	zaehleEintraege,
 	naechsterStatus,
@@ -16,26 +17,43 @@ import {
 	ABGABE_NICHT_GEFUNDEN
 } from '#lib/abgaben.js';
 
-// Liste der Abgaben (Mockup M04, US-09–US-13). Zwei Datenbank-Aufrufe (Module, Abgaben),
-// gefiltert wird in abgaben.js. Die Filter kommen aus der Adresse (?status=…&modul=…),
-// so funktionieren sie ohne JavaScript (normales GET-Formular).
+// Abgaben als Liste (Mockup M04, US-09–US-13) oder Kanban (M05, 10a, D43). Zwei Datenbank-Aufrufe
+// (Module, Abgaben), gefiltert wird in abgaben.js. Filter und Ansicht kommen aus der Adresse
+// (?status=…&modul=…&ansicht=kanban), so funktionieren sie ohne JavaScript (normales GET-Formular, Links).
 export async function load({ locals, url }) {
 	const userId = locals.user.id;
 	const module = await db.getModules(userId);
 	const abgaben = await db.getDeadlines(userId);
 
 	// Werte aus der Adresse sind Benutzereingabe: nur bekannte Filter und eigene Module gelten
-	const filter = {
-		status: waehleStatusFilter(url.searchParams.get('status')),
-		modulId: waehleModulFilter(url.searchParams.get('modul'), module)
-	};
+	const filter = leseFilter(url.searchParams, module);
 	const sichtbar = filtereAbgaben(abgaben, filter);
 	const modulNachId = new Map(module.map((modul) => [modul._id, modul]));
 	const jetzt = new Date();
+	const zeilen = sichtbar.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt));
+	const kanban = filter.ansicht === 'kanban';
 
 	return {
-		abgaben: sichtbar.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt)),
+		abgaben: zeilen,
+		// Im Kanban zusätzlich nach Status verteilt (die Reihenfolge bleibt: Datum, Zeit)
+		spalten: kanban ? gruppiereNachStatus(zeilen) : null,
 		filter,
+		// Umschalter Liste | Kanban: Der Modul-Filter bleibt beim Wechsel. Der Status-Filter gilt nur in
+		// der Liste – zurück aus dem Kanban gilt wieder der Standard (Offen + In Arbeit).
+		ansichten: [
+			{
+				wert: 'liste',
+				label: 'Liste',
+				adresse: kanban ? filterAdresse({ modulId: filter.modulId }) : filterAdresse(filter)
+			},
+			{
+				wert: 'kanban',
+				label: 'Kanban',
+				adresse: filterAdresse({ modulId: filter.modulId, ansicht: 'kanban' })
+			}
+		],
+		// «Filter zurücksetzen» bleibt in derselben Ansicht
+		zuruecksetzen: filterAdresse({ status: 'alle', ansicht: filter.ansicht }),
 		// «7 von 12 Einträgen · HS26» (Mockup-Befund 4)
 		kopfzeile: `${zaehleEintraege(sichtbar.length, abgaben.length)} · ${aktuellesSemester(heuteZuerich())}`,
 		hatAbgaben: abgaben.length > 0,
@@ -67,12 +85,10 @@ export const actions = {
 		const abgabe = await db.getDeadline(userId, String(daten.get('id') ?? ''));
 		if (!abgabe) nichtGefunden(cookies);
 
-		// Filterwerte sind Benutzereingabe (versteckte Felder): wieder prüfen
+		// Filterwerte sind Benutzereingabe (versteckte Felder mit denselben Namen wie in der Adresse):
+		// wieder prüfen, mit derselben Funktion wie in load
 		const module = await db.getModules(userId);
-		const filter = {
-			status: waehleStatusFilter(daten.get('filterStatus')),
-			modulId: waehleModulFilter(daten.get('filterModul'), module)
-		};
+		const filter = leseFilter(daten, module);
 
 		if (daten.get('von') === abgabe.status) {
 			const neuerStatus = naechsterStatus(abgabe.status);

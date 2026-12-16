@@ -1,10 +1,13 @@
-<!-- Liste der Abgaben (Mockup M04, US-09–US-13): Filter, Tabelle, Status per Klick -->
+<!-- Abgaben (Mockup M04 Liste, M05 Kanban, US-09–US-13, D43): Umschalter, Filter, Status per Klick -->
 <script>
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
+	import AbgabenKanban from '#lib/components/AbgabenKanban.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 
 	let { data } = $props();
+
+	let kanban = $derived(data.filter.ansicht === 'kanban');
 </script>
 
 <svelte:head>
@@ -18,7 +21,21 @@
 			<p class="unterzeile">{data.kopfzeile}</p>
 		{/if}
 	</div>
-	<a class="button" href="/abgaben/neu">+ Abgabe</a>
+	<div class="knoepfe">
+		{#if data.hatAbgaben}
+			<!-- Umschalter als zwei Links: Ansicht steht in der Adresse, geht ohne JavaScript (D43) -->
+			<nav class="umschalter" aria-label="Ansicht">
+				{#each data.ansichten as ansicht (ansicht.wert)}
+					<a
+						href={ansicht.adresse}
+						aria-current={data.filter.ansicht === ansicht.wert ? 'page' : undefined}
+						>{ansicht.label}</a
+					>
+				{/each}
+			</nav>
+		{/if}
+		<a class="button" href="/abgaben/neu">+ Abgabe</a>
+	</div>
 </header>
 
 {#if !data.hatAbgaben}
@@ -50,22 +67,29 @@
 			optionen={data.modulFilterOptionen}
 			wert={data.filter.modulId}
 		/>
-		<AuswahlFeld
-			name="status"
-			label="Status"
-			optionen={data.statusOptionen}
-			wert={data.filter.status}
-		/>
+		{#if kanban}
+			<!-- Im Kanban sind die Spalten der Status: kein Status-Filter, aber die Ansicht bleibt -->
+			<input type="hidden" name="ansicht" value="kanban" />
+		{:else}
+			<AuswahlFeld
+				name="status"
+				label="Status"
+				optionen={data.statusOptionen}
+				wert={data.filter.status}
+			/>
+		{/if}
 		<button type="submit" class="zweitrangig">Anzeigen</button>
 	</form>
 
-	{#if data.abgaben.length > 0}
-		<AbgabenTabelle abgaben={data.abgaben} filter={data.filter} />
-	{:else}
+	{#if data.abgaben.length === 0}
 		<div class="filter-leer">
 			<p>Keine Einträge für diesen Filter.</p>
-			<a href="/abgaben?status=alle">Filter zurücksetzen (alle anzeigen)</a>
+			<a href={data.zuruecksetzen}>Filter zurücksetzen (alle anzeigen)</a>
 		</div>
+	{:else if kanban}
+		<AbgabenKanban spalten={data.spalten} filter={data.filter} />
+	{:else}
+		<AbgabenTabelle abgaben={data.abgaben} filter={data.filter} />
 	{/if}
 {/if}
 
@@ -77,6 +101,41 @@
 		align-items: flex-start;
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
+	}
+
+	.knoepfe {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--abstand-3);
+	}
+
+	/* Umschalter im Look der Segment-Auswahl (M04/M05): aktive Ansicht weiss und fett */
+	.umschalter {
+		display: inline-flex;
+		gap: 2px;
+		padding: 3px;
+		border-radius: var(--radius-gross);
+		background: var(--farbe-neutral-bg);
+	}
+
+	.umschalter a {
+		padding: var(--abstand-1) var(--abstand-3);
+		border-radius: var(--radius-klein);
+		color: var(--farbe-text-gedaempft);
+		text-decoration: none;
+	}
+
+	.umschalter a:hover {
+		color: var(--farbe-text);
+	}
+
+	/* Aktiv: nicht nur über die Farbe erkennbar (fett + Schatten), aria-current für Screenreader */
+	.umschalter a[aria-current='page'] {
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		font-weight: 600;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 	}
 
 	.unterzeile {
