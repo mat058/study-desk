@@ -1,8 +1,9 @@
-<!-- Abgaben (Mockup M04 Liste, M05 Kanban, US-09–US-13, D43): Umschalter, Filter, Status per Klick -->
+<!-- Abgaben (Mockup M04 Liste, M05 Kanban, US-09–US-13, D43, D44): Umschalter, Suche, Filter, Sortierung, Status per Klick -->
 <script>
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import AbgabenKanban from '#lib/components/AbgabenKanban.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
+	import Feld from '#lib/components/Feld.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 
 	let { data } = $props();
@@ -59,8 +60,20 @@
 		</LeerZustand>
 	{/if}
 {:else}
-	<!-- GET-Formular: die Filter stehen in der Adresse, funktioniert ohne JavaScript -->
+	<!-- GET-Formular: Suche, Filter und Sortierung stehen in der Adresse, geht ohne JavaScript. Abgeschickt
+	     wird nur mit dem Button (oder Enter im Suchfeld), nicht bei jeder Änderung (Lehre AP 5). -->
 	<form method="GET" class="filter">
+		<div class="suche">
+			<Feld
+				name="q"
+				label="Suche"
+				type="search"
+				wert={data.filter.suche}
+				placeholder="Titel oder Notiz …"
+				maxlength="100"
+				autocomplete="off"
+			/>
+		</div>
 		<AuswahlFeld
 			name="modul"
 			label="Modul"
@@ -78,7 +91,20 @@
 				wert={data.filter.status}
 			/>
 		{/if}
-		<button type="submit" class="zweitrangig">Anzeigen</button>
+		<AuswahlFeld name="typ" label="Typ" optionen={data.typOptionen} wert={data.filter.typ} />
+		<AuswahlFeld
+			name="sort"
+			label="Sortieren"
+			optionen={data.sortOptionen}
+			wert={data.filter.sort}
+		/>
+		<div class="aktionen">
+			<button type="submit" class="zweitrangig">Anzeigen</button>
+			<!-- Bei leerem Ergebnis zeigt der Leer-Zustand unten seinen eigenen Link -->
+			{#if data.filterAktiv && data.abgaben.length > 0}
+				<a class="zuruecksetzen" href={data.standardAdresse}>Filter zurücksetzen</a>
+			{/if}
+		</div>
 	</form>
 
 	{#if data.abgaben.length === 0}
@@ -162,6 +188,54 @@
 		align-items: flex-end;
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-4);
+	}
+
+	/* Das Suchfeld bekommt den freien Platz, die Auswahlfelder bleiben schmal */
+	.suche {
+		flex: 1 1 14rem;
+		min-width: 12rem;
+	}
+
+	.suche :global(input) {
+		width: 100%;
+	}
+
+	.aktionen {
+		display: flex;
+		align-items: center;
+		gap: var(--abstand-3);
+	}
+
+	.zuruecksetzen {
+		color: var(--farbe-akzent);
+		font-weight: 500;
+	}
+
+	/* Handy: Felder untereinander in voller Breite, Button gut erreichbar */
+	@media (max-width: 767px) {
+		.filter {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.filter :global(.feld select),
+		.filter :global(.feld input) {
+			width: 100%;
+			min-height: 44px;
+		}
+
+		.suche {
+			flex: none;
+			min-width: 0;
+		}
+
+		.aktionen {
+			justify-content: space-between;
+		}
+
+		.zweitrangig {
+			min-height: 44px;
+		}
 	}
 
 	.zweitrangig {

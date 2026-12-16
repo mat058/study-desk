@@ -5,12 +5,16 @@ import { aktuellesSemester } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
 import {
 	STATUS_FILTER,
+	TYP_FILTER,
+	SORTIERUNGEN,
 	leseFilter,
+	filterAktiv,
+	sortiereAbgaben,
 	filterAdresse,
 	gruppiereNachStatus,
 	filtereAbgaben,
 	zaehleEintraege,
-	naechsterStatus,
+	zielStatus,
 	statusMeldung,
 	ruecksprungZiel,
 	bereiteZeileAuf,
@@ -18,8 +22,9 @@ import {
 } from '#lib/abgaben.js';
 
 // Abgaben als Liste (Mockup M04, US-09–US-13) oder Kanban (M05, 10a, D43). Zwei Datenbank-Aufrufe
-// (Module, Abgaben), gefiltert wird in abgaben.js. Filter und Ansicht kommen aus der Adresse
-// (?status=…&modul=…&ansicht=kanban), so funktionieren sie ohne JavaScript (normales GET-Formular, Links).
+// (Module, Abgaben), gefiltert und sortiert wird in abgaben.js (D44). Filter und Ansicht kommen aus der Adresse
+// (?status=…&modul=…&typ=…&q=…&sort=…&ansicht=kanban), so funktionieren sie ohne JavaScript
+// (normales GET-Formular, Links).
 export async function load({ locals, url }) {
 	const userId = locals.user.id;
 	const module = await db.getModules(userId);
@@ -30,30 +35,43 @@ export async function load({ locals, url }) {
 	const sichtbar = filtereAbgaben(abgaben, filter);
 	const modulNachId = new Map(module.map((modul) => [modul._id, modul]));
 	const jetzt = new Date();
-	const zeilen = sichtbar.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt));
+	// Reihenfolge: erst filtern, dann sortieren, im Kanban danach nach Status gruppieren – so gilt die
+	// Sortierung innerhalb jeder Spalte
+	const zeilen = sortiereAbgaben(
+		sichtbar.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt)),
+		filter.sort
+	);
 	const kanban = filter.ansicht === 'kanban';
 
 	return {
 		abgaben: zeilen,
-		// Im Kanban zusätzlich nach Status verteilt (die Reihenfolge bleibt: Datum, Zeit)
+		// Im Kanban zusätzlich nach Status verteilt (die gewählte Sortierung bleibt in jeder Spalte)
 		spalten: kanban ? gruppiereNachStatus(zeilen) : null,
 		filter,
-		// Umschalter Liste | Kanban: Der Modul-Filter bleibt beim Wechsel. Der Status-Filter gilt nur in
-		// der Liste – zurück aus dem Kanban gilt wieder der Standard (Offen + In Arbeit).
+		// Umschalter Liste | Kanban: Modul, Typ, Suche und Sortierung bleiben beim Wechsel. Der
+		// Status-Filter gilt nur in der Liste – zurück aus dem Kanban gilt wieder der Standard
+		// (Offen + In Arbeit).
 		ansichten: [
 			{
 				wert: 'liste',
 				label: 'Liste',
-				adresse: kanban ? filterAdresse({ modulId: filter.modulId }) : filterAdresse(filter)
+				adresse: filterAdresse({
+					...filter,
+					status: kanban ? 'aktiv' : filter.status,
+					ansicht: 'liste'
+				})
 			},
 			{
 				wert: 'kanban',
 				label: 'Kanban',
-				adresse: filterAdresse({ modulId: filter.modulId, ansicht: 'kanban' })
+				adresse: filterAdresse({ ...filter, ansicht: 'kanban' })
 			}
 		],
-		// «Filter zurücksetzen» bleibt in derselben Ansicht
+		// Leer-Zustand: alle Filter weg und auch Erledigte zeigen, in derselben Ansicht
 		zuruecksetzen: filterAdresse({ status: 'alle', ansicht: filter.ansicht }),
+		// Link neben dem Filter: zurück zu den Standardwerten, nur wenn ein Filter abweicht
+		filterAktiv: filterAktiv(filter),
+		standardAdresse: filterAdresse({ ansicht: filter.ansicht }),
 		// «7 von 12 Einträgen · HS26» (Mockup-Befund 4)
 		kopfzeile: `${zaehleEintraege(sichtbar.length, abgaben.length)} · ${aktuellesSemester(heuteZuerich())}`,
 		hatAbgaben: abgaben.length > 0,
@@ -62,7 +80,9 @@ export async function load({ locals, url }) {
 		modulFilterOptionen: [
 			{ wert: 'alle', label: 'Alle Module' },
 			...module.map((modul) => ({ wert: modul._id, label: `${modul.kuerzel} – ${modul.name}` }))
-		]
+		],
+		typOptionen: TYP_FILTER,
+		sortOptionen: SORTIERUNGEN
 	};
 }
 
@@ -78,6 +98,7 @@ export const actions = {
 	// aber nicht den neuen Status: Den rechnet der Server selbst aus dem gespeicherten Status. So kann
 	// niemand über das Formular einen beliebigen Wert einschleusen. Stimmt «von» nicht mehr mit dem
 	// gespeicherten Status überein (Doppelklick, veralteter zweiter Tab), ändert sich nichts.
+	// «richtung» (#74): nur der Wert «zurueck» schaltet einen Schritt zurück, alles andere vorwärts.
 	status: async ({ request, cookies, locals }) => {
 		const daten = await request.formData();
 		const userId = locals.user.id;
@@ -90,8 +111,9 @@ export const actions = {
 		const module = await db.getModules(userId);
 		const filter = leseFilter(daten, module);
 
-		if (daten.get('von') === abgabe.status) {
-			const neuerStatus = naechsterStatus(abgabe.status);
+		const neuerStatus = zielStatus(abgabe.status, daten.get('richtung'));
+		// Ist das Ziel der aktuelle Status (zurück bei «offen», nur per Hand möglich), gibt es nichts zu speichern
+		if (daten.get('von') === abgabe.status && neuerStatus !== abgabe.status) {
 			const geaendert = await db.updateDeadline(userId, abgabe._id, { status: neuerStatus });
 			if (!geaendert) nichtGefunden(cookies);
 

@@ -2,6 +2,7 @@
 
 > Antworten mit Claude Code (Opus 5.5, Rezept 09b, 16.12.2026) aus dem Code erarbeitet; Matteo geht jede Antwort durch und hakt sie ab. **Stand 16.12.2026: alle 21 Antworten von Matteo durchgegangen und abgehakt.**
 > Das Rezept sah Sonnet 5.5 vor; die Session lief mit Opus 5.5 (Abweichung im Rezept 09b notiert).
+> Fragen 22–24 gehören zu 10a, **Fragen 25–28 zu 10b** (noch nicht abgehakt).
 
 Diese Datei hält fest, dass ich die wichtigen Stellen aus dem Code von StudyDesk (AP 3 bis AP 9) nicht nur blind übernommen habe, sondern wirklich nachvollzogen habe – vor allem nach dem autonomen Lauf, wo vieles auf einmal reinkam. Bei jeder Frage habe ich kurz in eigenen Worten notiert, was für mich der Knackpunkt ist, damit ich es bei Rückfragen oder im Video auch frei erklären kann.
 
@@ -230,3 +231,39 @@ Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `leseFilter` (Z. 74) und `s
 
 - [x] Von Matteo erklärt
   > Spalten sind ja schon der Status, darum `status = 'alle'` im Kanban. Und weil nix aus dem Filter rausfliegt, kommt von `statusMeldung` automatisch kein Toast – ganz ohne Extra-Logik in der Action.
+
+## 10b – Status zurück, Suche, Typ-Filter, Sortierung (D44)
+
+> Antworten mit Claude Code (Sonnet 5.5, 16.12.2026) aus dem Code erarbeitet; Matteo geht sie durch und hakt sie ab.
+
+### 25. Warum rechnet der Server den Zielstatus selbst, und warum kennt `richtung` nur «zurueck» oder vorwärts?
+Das Formular schickt nur die ID, den angezeigten Status (`von`), die Filter und beim Zurück-Knopf `richtung=zurueck` – nie den neuen Status. Der Browser ist nicht vertrauenswürdig: Mit den Entwicklertools oder `curl` kann jeder Formularfelder ändern. Würde das Formular `neuerStatus=…` mitschicken, könnte man beliebige Werte in die Datenbank schreiben oder Schritte überspringen. So gibt es nur zwei erlaubte Bewegungen, beide aus dem **gespeicherten** Status gerechnet: Genau `'zurueck'` ruft `vorherigerStatus` auf, alles andere (fehlt, `ZURUECK`, `hack`) fällt in den sicheren Standardfall «vorwärts» (`naechsterStatus`), wie vor 10b. Bei «Offen» ist das Ziel gleich dem aktuellen Status: Die Action speichert dann nichts. `von` schützt weiter vor Doppelklick und veraltetem Tab. In Java wäre das eine Whitelist (z. B. ein `enum`) statt eines freien Strings.
+
+Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `vorherigerStatus`, `zielStatus` (Z. 18–33); [`+page.server.js`](../../src/routes/(app)/abgaben/+page.server.js) Action `status` (Z. 98–128); Tests «zielStatus» in [`abgaben.test.js`](../../src/lib/abgaben.test.js) (Z. 64–82).
+
+- [x] Von Matteo erklärt
+  > Client-Daten nie trauen – Zielstatus wird serverseitig berechnet und bei `richtung` greift nur exakt `'zurueck'`, sonst der sichere Vorwärts-Pfad.
+
+### 26. Warum baut die Suche keine Regex aus der Eingabe, und warum führt Svelte `<script>` im Suchtext nicht aus?
+Der Suchtext ist Benutzereingabe. Eine Regex daraus wäre gefährlich: `.*(` ist ungültig und würde einen Fehler werfen, böse Muster können den Server durch Backtracking lahmlegen (ReDoS), und in einer MongoDB-Abfrage mit `$regex` käme eine Injection dazu. `includes` auf kleingeschriebenem Text behandelt jedes Zeichen als normalen Text – es kann nichts schiefgehen. Gefiltert wird im Code, nicht in der Datenbankabfrage, also gibt es auch keinen Suchtext in einer Abfrage. Gegen Cross-Site-Scripting (XSS) schützt Svelte: Ausdrücke wie `{text}` und Attribute wie `value={wert}` werden automatisch maskiert (`<` wird zu `&lt;`), das Skript erscheint nur als Text im Suchfeld. Ausgeführt würde es nur mit `{@html …}`, und das nutzt 10b nirgends. Dazu kürzt `normalisiereSuche` auf 100 Zeichen. Im Browser geprüft mit `?q=<script>…</script><img onerror=…>`: Das Feld zeigt den Text, `window.__xss` blieb leer.
+
+Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `normalisiereSuche`, `fuerVergleich`, `passtZurSuche` (Z. 84–124); [`+page.svelte`](../../src/routes/(app)/abgaben/+page.svelte) Suchfeld (Z. 66–75); Tests «Sonderzeichen … (keine Regex)» und «Suchtext unverändert als Text» in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
+
+- [x] Von Matteo erklärt
+  > Keine dynamische Regex aus User-Input (kein ReDoS, keine Crashs, kein `$regex`-Stress), und Svelte escapet `{...}` automatisch statt es als HTML/JS auszuführen.
+
+### 27. Warum wird erst gefiltert, dann sortiert und im Kanban zuletzt gruppiert – und warum muss die Sortierung stabil sein?
+Filtern zuerst, damit weniger Einträge sortiert werden müssen. Sortiert wird nach dem Aufbereiten (`bereiteZeileAuf`), weil Priorität und Modul-Kürzel erst in den Zeilen stehen. Gruppiert wird zuletzt: `gruppiereNachStatus` hängt die Zeilen der Reihe nach an die drei Spalten und **behält die Reihenfolge** – dadurch gilt die Sortierung automatisch in jeder Spalte. Hätte man zuerst gruppiert, müsste man drei Listen einzeln sortieren. Stabil heisst: Haben zwei Einträge denselben Sortierschlüssel, bleiben sie in der bisherigen Reihenfolge. Bei einem nicht stabilen Sortieren wäre die Reihenfolge zweier «Hoch»-Einträge am selben Tag nicht garantiert; sie könnte von einem Laden zum nächsten anders sein. `Array.sort` ist seit ES2019 stabil; `sortiereAbgaben` sortiert eine **Kopie** (`[...zeilen]`), die Eingabe bleibt unverändert, und die Priorität hat als zweites Kriterium die Frist.
+
+Codestelle: [`+page.server.js`](../../src/routes/(app)/abgaben/+page.server.js) `load` (Z. 28–50); [`abgaben.js`](../../src/lib/abgaben.js) `sortiereAbgaben` (Z. 126–153), `gruppiereNachStatus` (Z. 221–); Tests «sortiereAbgaben» in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
+
+- [x] Von Matteo erklärt
+  > Erst filtern, dann Zeilen aufbereiten & sortieren (`[...zeilen]` als Kopie), zum Schluss gruppieren – durch stabile Sortierung bleibt bei Gleichstand die Reihenfolge verlässlich.
+
+### 28. Warum gibt `statusMeldung` nur Status und Modul an `filtereAbgaben` weiter?
+`statusMeldung` fragt: «Wäre die Zeile mit dem neuen Status im Filter noch sichtbar?» Dazu baut es ein Mini-Objekt `{ status, moduleId }` und lässt `filtereAbgaben` darüber laufen. Seit 10b prüft `filtereAbgaben` auch Typ und Suche. Das Mini-Objekt hat aber weder Titel noch Typ: Bei aktiver Suche würde es «herausfallen», und es käme ein falscher Toast («… zu sehen unter Status «Alle»»), obwohl ein Statuswechsel an Suche und Typ nichts ändert. Darum bekommt der Filter dort nur `{ status, modulId }` (`filterNurStatus`). Allgemeiner Lehrsatz: Wer eine gemeinsam genutzte Funktion erweitert, muss ihre **Aufrufer** prüfen – hier hätte der Test «Suche und Typ lösen keinen falschen Toast aus» den Fehler sofort gezeigt.
+
+Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `statusMeldung` (Z. 254–268); Tests «statusMeldung mit Suche und Typ (10b)» in [`abgaben.test.js`](../../src/lib/abgaben.test.js) (Z. 278–292).
+
+- [x] Von Matteo erklärt
+  > Beim Statuswechsel ändern sich Suche und Typ ja nicht – mit nur `{ status, modulId }` gibt es keinen falschen «ausgefiltert»-Toast. Gute Lehre auch für gemeinsame Helper-Funktionen.
