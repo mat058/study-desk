@@ -17,7 +17,7 @@ Beide Testpersonen haben die Kern-Workflows (Zugang, Fach erfassen, Termine erfa
 |---|---|
 | Getestete Version | Live-App https://study-desk-mr.netlify.app, `main` @ `6c6d88d` (Merge PR #70, 16.12.2026, 14:18; Stand AP 0–9 und 09b, **ohne** Kanban 10a und ohne 10b). Seit 14:18 sind die Production-Deploys bei Netlify pausiert (Credits des Abrechnungszyklus aufgebraucht); die Merges von #73 (Kanban), #75 und #76 (10b) wurden nicht veröffentlicht («Skipped»). Festgestellt am 16.12. abends in der Netlify-Deploy-Liste; vorher war fälschlich `b289846` eingetragen. |
 | Git-Tag | [`kk-test-2026-12-16`](https://github.com/mat058/study-desk/tree/kk-test-2026-12-16) |
-| Separat deployt | Netlify-Permalink des Deploys von `6c6d88d` (in Netlify «Published») – *noch nachzutragen* |
+| Separat deployt | Netlify-Permalink des Deploys von `6c6d88d`: https://6b228fac493a77f77ce3c57d--study-desk-mr.netlify.app (bleibt unverändert, auch wenn `main` weiterläuft; gleiche Datenbank wie die Live-App) |
 | Art | formativ, moderiert, on-site, lautes Denken, ca. 10 Min. pro Person |
 | Stichprobe | 2 Mitstudierende ZHAW SML (TP1, TP2), kennen StudyDesk nicht. TP2: 3. Semester, nutzt Notion und iPhone-Kalender. TP1: Profil nicht erfasst |
 | Gerät | Matteos Laptop; TP1 zusätzlich kurz auf dem Smartphone |
@@ -28,7 +28,7 @@ Beide Testpersonen haben die Kern-Workflows (Zugang, Fach erfassen, Termine erfa
 
 **Störungen im Testaufbau (Einschätzung Testleiter):** Bei TP2 stand im Login bereits `demo@studydesk.example` – vermutlich durch das Autofill des Browsers auf dem Testleiter-Laptop (kein privates Fenster oder gespeicherte Eingabe). TP2 sah danach Daten des Demo-Kontos (Modul PT schon vorhanden, Einträge «seit 318 Tagen» überfällig). Die Demo-Daten waren seit dem 01.12. gealtert. Das verstärkte die Befunde zu A2 und A5; der Kern des Dashboard-Problems bleibt aber bestehen (siehe P1).
 
-**Ungeklärt:** Das Protokoll von TP2 erwähnt das Kanban («Im Kanban oder bei den Abgaben …», «Kanban-Ansicht … super praktisch»). In der getesteten Version (`6c6d88d`) gab es noch kein Kanban. Entweder lief TP2 auf einer Deploy-Preview, oder die Notiz verwechselt die Statusänderung in der Liste mit dem Kanban. Bis zur Klärung werden die Aussagen zum Kanban **nicht gewertet**; alle übrigen Befunde betreffen Teile, die in beiden Ständen gleich sind (Login, Formulare, Status-Button, Dashboard).
+**Kanban-Aussagen bei TP2:** Das Protokoll von TP2 erwähnt das Kanban («Im Kanban oder bei den Abgaben …», «Kanban-Ansicht … super praktisch»). Beide Testpersonen testeten laut Testleiter auf der Live-App (`6c6d88d`), die noch kein Kanban hatte. Die Notiz verwechselt also vermutlich die Statusänderung in der Abgabenliste mit dem Kanban; die Aussagen zum Kanban werden darum **nicht gewertet**; alle übrigen Befunde betreffen Teile, die in beiden Ständen gleich sind (Login, Formulare, Status-Button, Dashboard).
 
 ## 3 Kennzahlen
 
@@ -115,7 +115,7 @@ Priorisiert; Begründung in Kap. 6. Umgesetzte Verbesserungen werden in README K
 - Nur **2 Testpersonen**, beide aus demselben Studiengang; kein Ersatz für den ausführlichen Test (Folie SW14: 5–10 Personen).
 - **Zeiten** bei TP1 nicht gemessen, bei TP2 nur geschätzt; Profil von TP1 nicht erfasst.
 - **Testaufbau-Störungen** T1–T3 haben Ergebnisse bei TP2 beeinflusst.
-- Getestet wurde die Live-App (gleiche Datenbank wie im Betrieb); die eingetragene Version war zuerst falsch (`b289846` statt `6c6d88d`, siehe Kap. 2) – Lehre: Version vor dem Test in Netlify («Published») prüfen, nicht aus Git ableiten. Der Permalink ist noch nachzutragen.
+- Getestet wurde die Live-App (gleiche Datenbank wie im Betrieb); die eingetragene Version war zuerst falsch (`b289846` statt `6c6d88d`, siehe Kap. 2) – Lehre: Version vor dem Test in Netlify («Published») prüfen, nicht aus Git ableiten. Permalink: https://6b228fac493a77f77ce3c57d--study-desk-mr.netlify.app
 - Kanban (10a) und die Funktionen aus 10b (Suche, Typ-Filter, Sortierung, Status zurück) waren nicht Teil der getesteten Version.
 
 ## 9 Lehren für den ausführlichen Test
