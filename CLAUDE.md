@@ -62,8 +62,8 @@ Bei **jeder** Antwort **ganz oben** einen kurzen Block «⚡ JETZT WICHTIG» aus
 - Keine fremden Bilder/Code ohne Quellen- und Lizenzangabe.
 
 ## Current status / next steps
-- Stand 2026-12-16: **AP 0–9 und 10a gemergt** (zuletzt PR #73 Kanban, D43, #72 geschlossen). `StatusButton.svelte` gemeinsam für Liste/Kanban/Modul-Space; Filter-Namen und Standardwerte nur in `filterParameter`/`leseFilter` (`src/lib/abgaben.js`).
-- Nächstes: **10b Suche/Typ-Filter/Sortierung** (#29, Rezept `docs/prompts/10b_suche-sortierung.md`, Branch `feat/suche-sortierung`); beim Start in #29 kommentieren, dass Typ-Filter + Sortierung nach Priorität den Prio-Filter ersetzen. Dann AP 11 (getestete Version, #14).
+- Stand 2026-12-16: **AP 0–9 und 10a gemergt**; **10b** (Status zurück #74 + Suche/Typ-Filter/Sortierung #29, D44) liegt als PR #76 auf `feat/suche-sortierung` vor (Closes #29, #74), Review `pr-reviewer` in `docs/extensions/`, **nicht gemergt**. Filter-Namen und Standardwerte nur in `filterParameter`/`leseFilter` (`src/lib/abgaben.js`).
+- Nächstes: Matteo prüft PR #76, hakt Verständnisfragen 25–28 ab (`docs/04-prototype/verstaendnisfragen.md`) und sagt «merge #76»; danach AP 11 (getestete Version, #14).
 - Matteo: Test-Konten löschen (`ap4-test` … `ap7-test`, `ap10-test`; Reminder), eigenes Login-Foto (#57, aktuell nur Testbild).
-- Offen: Fehler-/Erfolgsfarben mit Figma abgleichen; Mockup-Befund «ausgefüllte Werte nicht grau»; Ideen #52, #60, #66 (inkl. Review 10a); `svelte-check` für die CI (#49). Gestapelte PRs: vor dem Merge die Base des nächsten PR auf `main` stellen.
+- Offen: Fehler-/Erfolgsfarben mit Figma abgleichen; Mockup-Befund «ausgefüllte Werte nicht grau»; Ideen #52, #60, #66 (inkl. Review 10a); Filterzeile auf dem Handy einklappen; `svelte-check` für die CI (#49). Gestapelte PRs: vor dem Merge die Base des nächsten PR auf `main` stellen.
 - Regeln: **Modellregel D29** (`opusplan`; Sonnet setzt um; Opus für Architektur, Security, wichtige Reviews; Fable nie für Security; nach der Plan-Freigabe Modell **und** Modus umstellen; Details `docs/ki-einsatz.md` 1a). Modell pro AP im Rezept und in `docs/ki-einsatz.md` §5 dokumentieren. Hooks sperren `.env`, Prettier/Tests laufen automatisch; vor jedem PR `pr-reviewer` (D28). Nach jedem AP: `docs/ki-einsatz.md` §5, `docs/ai-log.md`, README 3.4, Screenshots.

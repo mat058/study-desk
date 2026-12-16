@@ -73,7 +73,7 @@ Genaue Werte beim Bau aus der Figma-Datei übernehmen (Seite «0 Komponenten»).
 | `/registrieren` | (auth) | M02 | Konto erstellen | Action `default`: validieren, User anlegen, anmelden |
 | `/abmelden` | – | Sidebar | `+server.js`, nur POST | Session löschen, Cookie löschen, zu `/login` |
 | `/` | (app) | M03, M19 | Dashboard: Kennzahlen, nächste 5 Abgaben, Module; Leer-Zustand | `load`: Kennzahlen, Abgaben, Module |
-| `/abgaben` | (app) | M04, M05 (10a) | Liste oder Kanban (`?ansicht=kanban`, D43), Statuswechsel, «X von Y», Badge «Überfällig» | `load`; Action `status` |
+| `/abgaben` | (app) | M04, M05 (10a) | Liste oder Kanban (`?ansicht=kanban`, D43), Suche, Typ-Filter, Sortierung (10b, D44), Statuswechsel vor und zurück (#74), «X von Y», Badge «Überfällig» | `load`; Action `status` |
 | `/abgaben/neu` | (app) | M06 | Formular | Action `default`: validieren, erstellen |
 | `/abgaben/[id]` | (app) | M06, M14 | Formular bearbeiten, Löschen mit Rückfrage | `load` (404 bei fremder ID); Actions `speichern`, `loeschen` |
 | `/module` | (app) | M07 | Modulkarten | `load` |
@@ -109,7 +109,7 @@ src/
       LeerZustand.svelte       Hinweis + Aktion, wenn keine Daten da sind
       AbgabenTabelle.svelte    Liste der Abgaben
       AbgabenKanban.svelte     Kanban der Abgaben, drei Spalten (10a, D43)
-      StatusButton.svelte      Status-Formular, gemeinsam für Liste, Kanban und Modul-Space (10a)
+      StatusButton.svelte      Status-Formular mit Zurück-Knopf (#74), gemeinsam für Liste, Kanban und Modul-Space (10a)
       AbgabeFormular.svelte    Erfassen und Bearbeiten
       ModulKarte.svelte        Karte in der Modulübersicht
       ModulFormular.svelte     Erfassen und Bearbeiten
@@ -162,7 +162,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 8 | Modul-Space | #21 | Infos und Abgaben des Moduls | Screenshot | erledigt (01.12., PR #64); Mini-Kennzahlen, Abgaben mit Status-Button und Notiz, «+ Abgabe» mit Vorauswahl und Rücksprung, Badge-Link aus der Liste (D41) |
 | 9 | Demo-Konto mit Beispieldaten (Seed erweitern), Deployment prüfen, CI-Workflow | #38, #49, #47 | Demo-Login funktioniert online; CI grün | Screenshot Actions | erledigt (01.12., PR #65, CI grün, auch auf `main`); CI mit Node 22 + 24, `seed.js --demo` (Passwort aus `DEMO_PASSWORT`), Live-Seite geprüft; `svelte-check` offen in #49 (D42); Demo-Konto von Matteo am 01.12. angelegt, Passwortweg im README (09b, 16.12.) |
 | 10a | Erweiterung Kanban der Abgaben (M05, D17/D18) | #72 (#31 ist US-22, nicht Kanban) | Umschalter, drei Spalten, Status per Button, Modul-Filter | README 4.1.1, 5 Screenshots | erledigt (16.12., PR #73 gemergt); Ansicht in der Adresse, `StatusButton` gemeinsam, Erledigt ab der 6. Karte aufklappbar (D43) |
-| 10b | Erweiterung Suche, Typ-Filter, Sortierung (US-13) | #29 | Suche Titel + Notiz, Typ, drei Sortierungen, in Liste und Kanban | README 4.1.2 | offen (startet nach dem Merge von 10a) |
+| 10b | Erweiterung Suche, Typ-Filter, Sortierung (US-13) und Status zurück | #29, #74 | Suche Titel + Notiz, Typ, drei Sortierungen, in Liste und Kanban | README 4.1.2 | erledigt (16.12., PR #76); **Teil A «Status zurück» (#74)** zuerst, eigener Commit: Zurück-Knopf im `StatusButton` (`richtung=zurueck`); Teil B: Suche in Titel + Notiz im Code, Typ-Filter, Sortierung Datum/Priorität/Modul, Typ + Sortierung ersetzen den Prio-Filter (D44) |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
@@ -205,7 +205,7 @@ Gewählt am 29.11.2026. Reihenfolge nach Punkten pro Aufwand; jede Erweiterung w
 | 3 | CI mit Lint, Tests, Build | Qualität (10) | AP 9 | klein |
 | 4 | Heuristische Evaluation (Nielsen), Befunde als Issues | Methoden (10) | vor dem Test, W13 | klein |
 | 5 | SUS-Fragebogen + Messung (Zeit, Erfolgsquote) im Test | Methoden (10) | W14 | klein |
-| 6 | Kanban + Suche, Typ-Filter, Sortierung (Filter Status und Modul sind seit AP 6 im Mindestumfang, D39) – **Kanban erledigt (10a, 16.12., D43)**, Suche/Typ/Sortierung folgt (10b) | Produkt (15) | W13 | mittel |
+| 6 | Kanban + Suche, Typ-Filter, Sortierung (Filter Status und Modul sind seit AP 6 im Mindestumfang, D39) – **Kanban erledigt (10a, 16.12., D43), Suche/Typ/Sortierung erledigt (10b, 16.12., D44)** | Produkt (15) | W13 | mittel |
 | 7 | End-to-End-Test (Playwright) für den Hauptworkflow | Qualität (10) | nach AP 7 | mittel |
 | 8 | Barrierefreiheit prüfen (Lighthouse/axe, Tastatur, Kontraste) | Qualität (10) | nach AP 7 | klein |
 | 9 | Noten mit Wunschnote | Produkt (15) | nach dem Test | mittel |
