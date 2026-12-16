@@ -163,9 +163,19 @@ Nachbereitung vom 16.12.2026 (Rezept 09b). Übersicht des Laufs: [docs/organisat
 
 **Nutzen:** Der Mindestumfang (AP 0–9) war am 01.12. fertig, rund 1,5 Wochen vor Plan, und Übung 11 konnte mit einer funktionierenden App abgegeben werden.
 
-**Matteos Einschätzung (16.12.):** «Wieder, aber enger begleitet». (Ausgewählte Antwort auf die Frage im Rezept 09b; Angaben zu Kosten oder Kontingent hat Matteo keine gemacht, darum stehen hier keine.)
+**Matteos Einschätzung (16.12., aus Fragen im Chat, Claude Opus 5.5):**
+- *Warum autonom:* «Zeit nutzen» – während des Gyms sollte die App weiterwachsen. Dahinter steht eine grundsätzliche Haltung: Ich wollte ausprobieren, wie ein automatisierter Workflow funktioniert, weil das für mich die Zukunft ist. Was Claude ohne mich erledigen kann, soll Claude erledigen, damit ich meine Zeit für anderes nutze (Training, Übungen, Lernen fürs Studium).
+- *Begleitung während des Laufs:* Ich war nicht ganz weg. Im Gym habe ich immer wieder aufs Handy geschaut, um zu sehen, wie weit Claude ist, um Freigaben zu geben und um den Überblick zu behalten.
+- *Prüfung vor dem Merge (ab 21:40):* Reviewer-Berichte gelesen, die App durchgeklickt, den Code in den PRs angeschaut und auf grüne Checks (CI, Netlify-Preview) geachtet. Ehrliche Einordnung: Für fünf PRs blieben bis zum letzten Merge rund 15 Minuten. Der Blick in den Code war deshalb eine Durchsicht, kein vollständiges Verstehen – das kam erst mit den Verständnisfragen.
+- *Positiv überrascht:* wie gut es funktioniert hat und wie wenig ich freigeben oder entscheiden musste. Das führe ich darauf zurück, dass ich die Arbeitspakete vorher genau durchgeplant hatte (Rezepte 06/07 mit Vorentscheiden, D38).
+- *Negativ:* Danach liegt ein riesiger Block da, den man überprüfen muss. Ich will ja wissen und lernen, was Claude Code gemacht hat – und das braucht im Nachhinein viel Zeit.
+- *Fazit:* Ich würde es wieder so machen, aber enger begleitet.
 
-**Lehren für den nächsten Lauf:** nach jedem AP kurz anhalten und die Verständnisfragen beantworten, bevor das nächste beginnt; gestapelte PRs nur mit der Merge-Reihenfolge aus §6 der Übersicht; Handarbeit für Matteo (Umgebungsdatei, Skripte, Test-Konten) schon im Auftrag einplanen.
+**Lehren für den nächsten Lauf:**
+- *Gute Planung ist die Voraussetzung:* Je genauer Rezept und Vorentscheide, desto weniger Rückfragen und desto besser das Ergebnis. Ohne Rezept würde ich keinen autonomen Lauf starten.
+- *Den Prüfblock verkleinern:* Nach jedem AP eine kurze Zusammenfassung mit den Verständnisfragen schreiben lassen, die ich unterwegs am Handy lesen kann – dann ist der Block am Schluss kleiner, und das Lernen läuft mit statt zwei Wochen später.
+- *Mergen erst nach dem Verstehen:* Freigabe pro PR erst, wenn ich die Verständnisfragen dieses APs beantworten kann, nicht schon dann, wenn die Checks grün sind.
+- *Technik:* gestapelte PRs nur mit der Merge-Reihenfolge aus §6 der Übersicht; Handarbeit für mich (Umgebungsdatei, Skripte, Test-Konten) schon im Auftrag einplanen.
 
 ## 6 Was sich bewährt hat / was ich anders machen würde
 
