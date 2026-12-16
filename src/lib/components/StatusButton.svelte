@@ -68,9 +68,11 @@
 </div>
 
 <style>
-	/* Zurück-Knopf links, Vorwärts-Knopf rechts (Lesereihenfolge = Tab-Reihenfolge) */
+	/* Zurück-Knopf links, Vorwärts-Knopf rechts (Lesereihenfolge = Tab-Reihenfolge). Reicht der Platz
+	   nicht (Tabelle auf Tablet-Breite), rutscht der zweite Knopf darunter, statt die Tabelle zu verbreitern. */
 	.knoepfe {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--abstand-2);
 	}
