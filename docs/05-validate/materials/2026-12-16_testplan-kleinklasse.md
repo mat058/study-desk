@@ -6,9 +6,9 @@ Kurztest in der Kleinklasse (Übung «Usability Evaluation», SW14): moderiert, 
 Vorgabe SW14 (Übung «Usability Evaluation», Folie «Abgabe»): «URL der getesteten Version (separat deployt) oder Commit/Tag»; wird der Prototyp danach überarbeitet, muss der Zustand der evaluierten Version festgehalten sein. Projektregel (CLAUDE.md): separat deployt **und** Git-Tag.
 
 - Getestet über: https://study-desk-mr.netlify.app (Production-Deploy von `main`)
-- Commit: `b289846` (Merge PR #75, 16.12.2026, 15:05) – enthält 10a Kanban, **nicht** 10b (#29 bleibt bis nach dem Test ungemergt)
-- Git-Tag: `kk-test-2026-12-16` auf `b289846` (von Matteo gesetzt, 16.12.) → https://github.com/mat058/study-desk/tree/kk-test-2026-12-16
-- Separat deployt: Netlify-Permalink des Deploys von `b289846` (Netlify → Deploys → Deploy mit Commit `b289846` → «Permalink», Form `https://<deploy-id>--study-desk-mr.netlify.app`) – bleibt unverändert, auch wenn `main` weiterläuft *(Link nachtragen)*
+- Commit: `main` @ `6c6d88d` (Merge PR #70, 16.12.2026, 14:18; Stand AP 0–9 und 09b, **ohne** Kanban 10a und ohne 10b) – **Korrektur 16.12. abends:** ursprünglich stand hier `b289846` (Merge PR #75, mit Kanban). Seit 14:18 sind die Production-Deploys bei Netlify pausiert (Credits des Abrechnungszyklus aufgebraucht); die Merges von #73 (Kanban), #75 und #76 (10b) wurden nicht veröffentlicht («Skipped»). Festgestellt am 16.12. abends in der Netlify-Deploy-Liste; vorher war fälschlich `b289846` eingetragen.
+- Git-Tag: `kk-test-2026-12-16` auf `6c6d88d` (von Matteo gesetzt, 16.12.; zuerst auf `b289846`, korrigiert) → https://github.com/mat058/study-desk/tree/kk-test-2026-12-16
+- Separat deployt: Netlify-Permalink des Deploys von `6c6d88d` (Netlify → Deploys → Deploy mit Commit `b289846` → «Permalink», Form `https://<deploy-id>--study-desk-mr.netlify.app`) – bleibt unverändert, auch wenn `main` weiterläuft *(Link nachtragen)*
 - Einschränkung: Der Permalink nutzt dieselbe Datenbank wie die Live-App (keine eigene Test-DB); für den Kurztest unkritisch, da TP1/TP2 eigene Konten verwenden
 - Nachtragen in README: Projektübersicht «Getestete Version» und Kap. 3.5
 
@@ -80,7 +80,7 @@ Sie möchten auf einen Blick sehen, was bei Ihnen als Nächstes ansteht.
 | A4 | | | |
 | A5 | | | |
 
-**Feedback-Grid** – Testperson: TP1 · Version: `b289846` · Datum: 16.12.2026
+**Feedback-Grid** – Testperson: TP1 · Version: `6c6d88d` · Datum: 16.12.2026
 
 | 👍 Was hat gut funktioniert / gefallen? | 👎 Was hat nicht funktioniert / gestört / gefehlt? |
 |---|---|
