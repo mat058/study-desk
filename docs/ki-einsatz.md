@@ -140,6 +140,42 @@ Jeder Wechsel weg von `opusplan` wird mit Grund im Prompt-Rezept des Arbeitspake
 | 01.12. | AP 7 Dashboard (#26, #32, #16), autonomer Lauf | **Opus 5.5 für Plan und Umsetzung** (Abweichung von D29, D38) · Review: Subagent `pr-reviewer` | Plan schriftlich, Logik mit festen Zeitpunkten getestet (Wochenende, Jahreswechsel, Zeitzone), dann Seite; Kennzahlen im Browser von Hand nachgerechnet | 215 Tests, Prettier, Build, Browser-Pane (1024 px und 375 px) | Vorentscheide von Matteo (Rezept 07); eigene Definition «Diese Woche» ohne überfällige begründet (D40); Grenzfall «heute überfällig» erst vom Reviewer gefunden – Lehre: Tests auch für denselben Tag mit früherer Uhrzeit | Branch `feat/dashboard`, D40; Review «erst nachbessern», behoben |
 | 01.12. | AP 8 Modul-Space (#21), autonomer Lauf | **Opus 5.5 für Plan und Umsetzung** (Abweichung von D29, D38) · Review: Subagent `pr-reviewer` | Rezept 08 nach Vorlage selbst geschrieben, Plan schriftlich, Rücksprung als reine Funktion mit Tests (inkl. Open-Redirect-Versuchen), dann Seite | 222 Tests, Prettier, Build, Browser-Pane (1024 px und 375 px) | Vorentscheide von Matteo aus dem Auftrag; Umsetzungsentscheide in D41 begründet; der Reviewer schlug für «+ Abgabe» einen einfacheren und sichereren Rücksprung vor (Ziel aus der DB) – übernommen | Branch `feat/modul-space`, D41; Review «erst nachbessern», behoben |
 | 01.12. | AP 9 CI + Demo-Konto (#49, #38, #47), autonomer Lauf | **Opus 5.5 für Plan und Umsetzung** (Abweichung von D29, D38) · Review: Subagent `pr-reviewer` | Rezept 09 selbst geschrieben, Workflow nach den Vorentscheiden, Build in einem frischen Checkout nur mit Platzhalter geprüft, `svelte-check` gemessen statt geraten | 226 Tests, Prettier, Build, curl und Browser-Pane auf der Live-Seite | Vorentscheide von Matteo; `svelte-check` bewusst draussen gelassen (D42); Skripte mit Zugangsdaten startet nur Matteo (Hook) | Branch `feat/ci-demo`, D42 |
+| 16.12. | Rezept 09b Nachbereitung (#38, #57) | **Opus 5.5** statt Sonnet 5.5 laut Rezept – die Session lief mit Opus, nicht umgestellt (Abweichung von D29, im Rezept notiert) · Review: Subagent `pr-reviewer` (Bericht `docs/extensions/2026-12-16_pr-reviewer-09b.md`) | Editor-Sicherung gelöscht (ohne sie zu öffnen), `*.save` ignoriert; 21 Verständnisfragen aus dem Code beantwortet; §5a, Übung 11, README-Testzugänge, 6.1, 6.3 und Status nachgeführt | Zeilennummern der Codestellen gegen den Code geprüft, `npm run lint`, `npm test`, `/doku-check` | Zwei Fragen zu Beginn: Einschätzung zum autonomen Lauf (§5a) und Weg für das Foto (#57: Testbild, wird später ersetzt) | Branch `docs/nachbereitung`, PR |
+
+## 5a Autonomer Lauf AP 6–9: Nutzen, Kosten, Lehren
+
+Nachbereitung vom 16.12.2026 (Rezept 09b). Übersicht des Laufs: [docs/organisation/2026-12-01_autonomer-lauf.md](organisation/2026-12-01_autonomer-lauf.md), Entscheid D38.
+
+**Ablauf (01.12.2026):**
+- 16:45 bis ca. 21:30: Claude Code (Opus 5.5, ohne Modellwechsel, D38) setzt AP 6, 7, 8 und 9 nacheinander um, während Matteo im Gym ist. Gestapelte PRs #62–#65 (dazu #61 Doku), nichts gemergt, nichts auf `main` gepusht.
+- ab 21:40: Matteo prüft die PRs und gibt sie einzeln frei; Merges 21:42–21:54 (Merge-Lauf, §6 der Übersicht).
+- ca. 22:15: Matteo legt das Demo-Konto mit `seed.js --demo` an; 22:21: Abgabe Übung 11 auf Moodle ([uebung11_abgabe.md](04-prototype/uebung11_abgabe.md)).
+
+**Was der Agent allein gemacht hat:** pro AP Plan schriftlich in der Antwort, reine Logik mit Tests zuerst, dann Komponenten und Seiten; Browser-Test Desktop und 375 px mit eigenen Test-Konten; Screenshots, Doku (README, Entscheide D39–D42, KI-Log); `pr-reviewer` pro AP und die Befunde umgesetzt; Rezepte 08 und 09 nach Vorlage selbst geschrieben; CI-Workflow gebaut und auf PR #65 grün gesehen. Von 171 auf 226 Tests.
+
+**Was Matteo danach prüfen und korrigieren musste:**
+- *Reviewer-Befunde:* Alle vier Reviews lauteten «erst nachbessern» – AP 6: kein Feedback, wenn die Zeile aus dem Filter fällt, Doppelklick, Modul-Vorauswahl; AP 7: Grenzfall «heute überfällig»; AP 8: Rücksprung aus der DB statt aus dem Formular, Badge-Label; AP 9: Demo-Passwort aus der Umgebungsdatei statt von der Kommandozeile. Der Agent hat sie selbst behoben; Matteo hat beim Merge-Lauf die PRs geprüft und freigegeben.
+- *Merge-Pannen:* `gh pr merge 61 --delete-branch` hat #62 geschlossen statt umzustellen (Branch wiederhergestellt, PR neu geöffnet); Netlify baute nach dem Base-Wechsel keine Preview, darum je ein leerer Commit auf #62–#65.
+- *Hook-Grenzen:* Der Schutz der Umgebungsdatei liess den Agent weder `.env.example` ändern noch Skripte mit Zugangsdaten starten. Die Zeile `DEMO_PASSWORT=` und das Anlegen des Demo-Kontos blieben bei Matteo – so gewollt, aber Handarbeit nach dem Lauf.
+- *Test-Konten:* Sechs Test-Konten aus AP 4–7 in Atlas, die nur Matteo löschen kann (`scripts/loesche-test-user.js`).
+
+**Was offen blieb:** Die zwölf Verständnisfragen aus AP 6–9 wurden erst am 16.12. beantwortet ([verstaendnisfragen.md](04-prototype/verstaendnisfragen.md)). Ehrliche Lehre: Beim autonomen Lauf hinkte das Verstehen dem Code zwei Wochen hinterher – der Code war gemergt und abgegeben, bevor Matteo jede Stelle erklären konnte. Ausserdem offen: `svelte-check` in der CI (#49), kleine Grenzen aus den Reviews (#66).
+
+**Nutzen:** Der Mindestumfang (AP 0–9) war am 01.12. fertig, rund 1,5 Wochen vor Plan, und Übung 11 konnte mit einer funktionierenden App abgegeben werden.
+
+**Matteos Einschätzung (16.12., aus Fragen im Chat, Claude Opus 5.5):**
+- *Warum autonom:* «Zeit nutzen» – während des Gyms sollte die App weiterwachsen. Dahinter steht eine grundsätzliche Haltung: Ich wollte ausprobieren, wie ein automatisierter Workflow funktioniert, weil das für mich die Zukunft ist. Was Claude ohne mich erledigen kann, soll Claude erledigen, damit ich meine Zeit für anderes nutze (Training, Übungen, Lernen fürs Studium).
+- *Begleitung während des Laufs:* Ich war nicht ganz weg. Im Gym habe ich immer wieder aufs Handy geschaut, um zu sehen, wie weit Claude ist, um Freigaben zu geben und um den Überblick zu behalten.
+- *Prüfung vor dem Merge (ab 21:40):* Reviewer-Berichte gelesen, die App durchgeklickt, den Code in den PRs angeschaut und auf grüne Checks (CI, Netlify-Preview) geachtet. Ehrliche Einordnung: Für fünf PRs blieben bis zum letzten Merge rund 15 Minuten. Der Blick in den Code war deshalb eine Durchsicht, kein vollständiges Verstehen – das kam erst mit den Verständnisfragen.
+- *Positiv überrascht:* wie gut es funktioniert hat und wie wenig ich freigeben oder entscheiden musste. Das führe ich darauf zurück, dass ich die Arbeitspakete vorher genau durchgeplant hatte (Rezepte 06/07 mit Vorentscheiden, D38).
+- *Negativ:* Danach liegt ein riesiger Block da, den man überprüfen muss. Ich will ja wissen und lernen, was Claude Code gemacht hat – und das braucht im Nachhinein viel Zeit.
+- *Fazit:* Ich würde es wieder so machen, aber enger begleitet.
+
+**Lehren für den nächsten Lauf:**
+- *Gute Planung ist die Voraussetzung:* Je genauer Rezept und Vorentscheide, desto weniger Rückfragen und desto besser das Ergebnis. Ohne Rezept würde ich keinen autonomen Lauf starten.
+- *Den Prüfblock verkleinern:* Nach jedem AP eine kurze Zusammenfassung mit den Verständnisfragen schreiben lassen, die ich unterwegs am Handy lesen kann – dann ist der Block am Schluss kleiner, und das Lernen läuft mit statt zwei Wochen später.
+- *Mergen erst nach dem Verstehen:* Freigabe pro PR erst, wenn ich die Verständnisfragen dieses APs beantworten kann, nicht schon dann, wenn die Checks grün sind.
+- *Technik:* gestapelte PRs nur mit der Merge-Reihenfolge aus §6 der Übersicht; Handarbeit für mich (Umgebungsdatei, Skripte, Test-Konten) schon im Auftrag einplanen.
 
 ## 6 Was sich bewährt hat / was ich anders machen würde
 
