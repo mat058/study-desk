@@ -1,7 +1,9 @@
 # Verständnisfragen AP 3–9
 
-> Antworten mit Claude Code (Opus 5.5, Rezept 09b, 16.12.2026) aus dem Code erarbeitet; Matteo geht jede Antwort durch und hakt sie ab.
+> Antworten mit Claude Code (Opus 5.5, Rezept 09b, 16.12.2026) aus dem Code erarbeitet; Matteo geht jede Antwort durch und hakt sie ab. **Stand 16.12.2026: alle 21 Antworten von Matteo durchgegangen und abgehakt.**
 > Das Rezept sah Sonnet 5.5 vor; die Session lief mit Opus 5.5 (Abweichung im Rezept 09b notiert).
+
+Diese Datei hält fest, dass ich die wichtigen Stellen aus dem Code von StudyDesk (AP 3 bis AP 9) nicht nur blind übernommen habe, sondern wirklich nachvollzogen habe – vor allem nach dem autonomen Lauf, wo vieles auf einmal reinkam. Bei jeder Frage habe ich kurz in eigenen Worten notiert, was für mich der Knackpunkt ist, damit ich es bei Rückfragen oder im Video auch frei erklären kann.
 
 Die Fragen stammen aus den Reviews des Subagents `pr-reviewer`: AP 3 aus [Rezept 03](../prompts/03_login.md), AP 4 aus [Rezept 04](../prompts/04_toast.md), AP 5 aus [Rezept 05](../prompts/05_module.md), AP 6–9 aus [autonomer Lauf §3](../organisation/2026-12-01_autonomer-lauf.md). Codestellen mit Zeilennummern beziehen sich auf den Stand vom 16.12.2026 (`main` nach PR #67).
 
@@ -16,21 +18,24 @@ Ein Passwort ist von einem Menschen gewählt und darum ratbar («Sommer2026!»).
 
 Codestelle: [`auth.js`](../../src/lib/server/auth.js) `neueSessionId` und `hasheSessionId` (Z. 103–113), `rechneScrypt` (Z. 33–36).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Merkpunkt für mich: Zufall von `randomBytes(32)` kann man nicht erraten, darum reicht SHA-256 (und ist schön schnell bei jedem Request). Bei Passwörtern muss scrypt bremsen.
 
 ### 2. Warum rechnet der Login bei unbekannter E-Mail gegen einen Attrappen-Hash?
 Ohne Attrappe würde der Login bei unbekannter E-Mail sofort «falsch» melden, bei bekannter E-Mail aber erst nach ca. 160 ms scrypt. An dieser Zeitdifferenz könnte ein Angreifer ablesen, welche E-Mails registriert sind – obwohl die Meldung gleich lautet (US-02). Darum nimmt der Login bei fehlendem User `ATTRAPPEN_HASH` und rechnet trotzdem scrypt. Die Attrappe muss dasselbe Format und dieselben Kosten haben wie ein echter Hash, sonst bräche `pruefePasswort` vorher ab oder rechnete kürzer.
 
 Codestelle: [`login/+page.server.js`](../../src/routes/(auth)/login/+page.server.js) Z. 23–28; [`auth.js`](../../src/lib/server/auth.js) `ATTRAPPEN_HASH` (Z. 68–78).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Timing-Angriff vermeiden: Wenn unbekannte Mail sofort zurückkommt, merkt man am Tempo wer ein Konto hat. Darum rechnet er einfach mit dem Dummy-Hash mit.
 
 ### 3. Warum steht die Login-Pflicht im Hook und nicht nur im Layout?
 In SvelteKit läuft ein Layout-`load` **nicht** vor einer Form Action. Ein POST auf `/module/neu` würde also die Action ausführen, ohne dass das Layout je prüft, ob jemand angemeldet ist. Der Hook `handle` läuft dagegen bei **jeder** Anfrage zuerst – vergleichbar mit einem Servlet-Filter in Java oder einer Middleware in Flask/Django. Er setzt `locals.user` und leitet für alle Routen der Gruppe `(app)` ohne User auf `/login` um. Das `load` im `(app)`-Layout prüft nur noch als zweites Netz.
 
 Codestelle: [`hooks.server.js`](../../src/hooks.server.js) `handle` (Z. 13–30); [`(app)/+layout.server.js`](../../src/routes/(app)/+layout.server.js).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Wichtiges Detail gemerkt: Layout-`load` läuft nicht bei Form Actions! Hook ist wie ein Filter ganz vorne und fängt auch POSTs ab.
 
 ---
 
@@ -41,21 +46,24 @@ Eine Action endet bei Erfolg mit `redirect(303, …)` (Post/Redirect/Get). Der B
 
 Codestelle: [`login/+page.server.js`](../../src/routes/(auth)/login/+page.server.js) Z. 30–32; [`flash.js`](../../src/lib/server/flash.js) `setzeFlash` (Z. 58–64).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > PRG-Pattern: Nach dem `redirect` kommt ein neuer GET-Request, also hilft `return` nicht mehr – und `redirect` wirft eh und bricht ab. Cookie überbrückt das.
 
 ### 5. Warum löscht `liesFlash` das Cookie vor der Prüfung, und warum braucht `delete` dieselben Optionen wie `set`?
 `liesFlash` löscht das Cookie, sobald es da ist – auch wenn der Inhalt kaputt oder manipuliert ist. Sonst bliebe ein ungültiges Cookie liegen und würde bei jeder Anfrage neu gelesen. Erst danach prüft `parseFlash` den Inhalt und gibt im Zweifel `null` zurück (keine Meldung statt Fehlerseite). Zum Löschen schickt der Server ein Cookie mit gleichem Namen und Ablauf in der Vergangenheit. Der Browser ersetzt aber nur ein Cookie mit **gleichem Namen, Pfad und Domain** – mit anderem `path` entstünde ein zweites Cookie, und das alte bliebe. Darum nutzen `set` und `delete` dieselbe Funktion `cookieOptionen()`.
 
 Codestelle: [`flash.js`](../../src/lib/server/flash.js) `liesFlash` (Z. 66–74), `cookieOptionen` (Z. 19–25), `parseFlash` (Z. 38–56).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Kaputtes Cookie sofort wegputzen damit es nicht endlos klemmt, und beim Löschen müssen `path` usw. exakt stimmen sonst löscht der Browser gar nix.
 
 ### 6. Warum erscheint der Toast bei einer neuen Meldung wieder, bei normaler Navigation nicht?
 Der Toast merkt sich mit `offen = $state(true)`, ob er geschlossen wurde. Im Root-Layout steht er in `{#key data.flash}`: Liefert der `load` ein **neues** Meldungs-Objekt, baut Svelte den Toast komplett neu auf (wie ein neues Objekt mit `new` in Java), und `offen` ist wieder `true`. Das passiert nach der Weiterleitung aus einer Action und beim Neuladen der Seite: Dann läuft der Root-`load` neu und liefert die neue Meldung oder `null`. Bei einem normalen Link-Klick navigiert SvelteKit im Browser und führt den Root-`load` **nicht** neu aus – er hängt nur von Cookies ab, und Cookies verfolgt SvelteKit nicht als Abhängigkeit (nur `url`, `params`, `parent`, `depends`). `data.flash` bleibt dasselbe Objekt, `{#key}` reagiert nicht, und der Toast behält seinen Zustand: Ein geschlossener bleibt zu, ein noch offener (z. B. ein roter Fehler) bleibt sichtbar.
 
 Codestelle: [`+layout.svelte`](../../src/routes/+layout.svelte) Z. 21–23; [`Toast.svelte`](../../src/lib/components/Toast.svelte) Z. 21–23.
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > `{#key data.flash}` erzwingt einen Neuaufbau mit `offen = true` wenn ein neues Flash-Objekt kommt. Bei normaler Client-Navigation bleibt der State wie er ist.
 
 ---
 
@@ -66,21 +74,24 @@ Von Matteo erklärt: ☐
 
 Codestelle: [`module/[id]/bearbeiten/+page.server.js`](../../src/routes/(app)/module/[id]/bearbeiten/+page.server.js) `nichtGefunden` (Z. 16–22) und `loeschen` (Z. 62–73).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Weil `redirect` throwt, ist nach `nichtGefunden` Schluss im Block. Spart verschachtelte `else`-Blöcke.
 
 ### 8. Was verhindert `ects=999` oder eine manipulierte Farbe per `curl`?
 Mit `curl` umgeht man alles, was im Browser steht (`required`, `min`, `max`, die Farbauswahl). Entscheidend ist darum die Prüfung auf dem Server: `pruefeModul` lässt ECTS nur als ganze Zahl von 1 bis 30 zu und die Farbe nur, wenn sie in der festen Liste `WERTE.farbe` steht. Sonst antwortet die Action mit `fail(400, …)` und speichert nichts. In `db.js` kommen ausserdem nur erlaubte Felder in die Datenbank (`nurErlaubte`). Beim Anzeigen schützt `sichereFarbe` zusätzlich, falls doch ein fremder Wert in der Datenbank stünde.
 
 Codestelle: [`validierung.js`](../../src/lib/validierung.js) `pruefeModul` (Z. 46–81); [`module.js`](../../src/lib/module.js) `sichereFarbe` (Z. 43–45).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > HTML-Attribute wie `min`/`max` sind nur für den Browser – per `curl` schickt man was man will. Darum `pruefeModul` auf dem Server + `nurErlaubte` + `sichereFarbe`.
 
 ### 9. Wo scheitert ein POST auf `loeschen` mit der ID eines fremden Moduls?
 Zuerst im Hook: ohne Anmeldung kommt der POST gar nicht bis zur Action. Mit Anmeldung ruft die Action `db.getModule(locals.user.id, params.id)` auf. Die Abfrage sucht `{ _id, userId }` – das fremde Modul hat eine andere `userId`, also kommt `null` zurück. Dann folgt `nichtGefunden`: roter Toast «Modul nicht gefunden …» und Weiterleitung. Auch `deleteModule` selbst filtert noch einmal nach `userId`, es löscht also nie ein fremdes Modul. Der Angreifer erfährt nicht, ob die ID existiert.
 
 Codestelle: [`module/[id]/bearbeiten/+page.server.js`](../../src/routes/(app)/module/[id]/bearbeiten/+page.server.js) `loeschen` (Z. 62–68); [`db.js`](../../src/lib/server/db.js) `getModule` (Z. 229–236), `deleteModule` (Z. 277–292).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Immer `{ _id, userId }` mitgeben. Selbst wenn jemand die ID errät, kriegt er sie nicht gelöscht und sieht nicht mal ob sie existiert.
 
 ---
 
@@ -91,21 +102,24 @@ Jede Zeile enthält ein eigenes kleines `<form method="POST" action="/abgaben?/s
 
 Codestelle: [`AbgabenTabelle.svelte`](../../src/lib/components/AbgabenTabelle.svelte) Z. 71–88; [`abgaben/+page.server.js`](../../src/routes/(app)/abgaben/+page.server.js) Action `status` (Z. 63–90).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Schöne Lösung ohne JS-Zwang: eigenes Formular pro Zeile, `?/status` ruft die Action und nach dem Speichern `redirect(303)` lädt frisch neu.
 
 ### 11. Warum schickt das Formular nur ID und `von`, nicht den neuen Status, und was passiert bei einem Doppelklick?
 Wenn das Formular den neuen Status mitschickte, könnte man mit Entwicklerwerkzeugen einen beliebigen Wert einschleusen. Darum rechnet der Server selbst mit `naechsterStatus` aus dem **gespeicherten** Status (Offen → In Arbeit → Erledigt → Offen). `von` ist der Status, den der Browser angezeigt hat. Die Action ändert nur, wenn `von` noch dem gespeicherten Status entspricht. Beim Doppelklick hat der erste Klick den Status schon geändert, der zweite schickt noch das alte `von` – passt nicht mehr, also passiert nichts. Dasselbe gilt für einen veralteten zweiten Tab.
 
 Codestelle: [`abgaben/+page.server.js`](../../src/routes/(app)/abgaben/+page.server.js) Z. 77–86; [`abgaben.js`](../../src/lib/abgaben.js) `naechsterStatus` (Z. 10–16).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Server bestimmt den nächsten Zustand selber und prüft `von` gegen den aktuellen Stand – so kann man nicht spoofen und Doppelklicks überschreiben nix falsch.
 
 ### 12. Was verhindert eine fremde `moduleId` oder ein manipuliertes `filterModul`?
 **`moduleId` beim Anlegen/Bearbeiten:** `createDeadline` und `updateDeadline` prüfen mit `modulGehoertUser`, ob das Modul dem angemeldeten User gehört; sonst geben sie `null` zurück, und das Formular zeigt «Bitte ein Modul wählen.». **`filterModul` (Adresse oder verstecktes Feld):** `waehleModulFilter` übernimmt den Wert nur, wenn er die ID eines **eigenen** Moduls ist, sonst gilt `'alle'`. Die Liste selbst kommt ohnehin nur aus `getDeadlines(userId)` – fremde Abgaben sind gar nie dabei.
 
 Codestelle: [`db.js`](../../src/lib/server/db.js) `createDeadline` (Z. 319–337), `updateDeadline` (Z. 339–356); [`abgaben.js`](../../src/lib/abgaben.js) `waehleModulFilter` (Z. 43–45).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > `modulGehoertUser` prüft beim Schreiben und `waehleModulFilter` beim Filtern – alles was nicht zu meinem User gehört fliegt raus oder fällt auf `'alle'` zurück.
 
 ---
 
@@ -116,21 +130,24 @@ Ein Student hat höchstens einige Dutzend Abgaben – zwei einfache Abfragen (Mo
 
 Codestelle: [`dashboard.js`](../../src/lib/dashboard.js) `kennzahlen` (Z. 30–46); [`(app)/+page.server.js`](../../src/routes/(app)/+page.server.js).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Bei den Mengen hier reicht im Code rechnen locker, und mit `jetzt` als Parameter lassen sich die Funktionen super einfach mit Vitest testen.
 
 ### 14. Wo wäre «diese Woche» ohne Zeitzone falsch (Netlify rechnet in UTC)?
 Der Server auf Netlify läuft in UTC, Zürich ist im Winter eine Stunde voraus (im Sommer zwei). Beispiel: Montag 00:30 in Zürich ist in UTC noch Sonntag 23:30. Würde der Code den Wochentag aus der Serverzeit nehmen, zählte das Dashboard in dieser Stunde noch die **alte** Woche – und «heute» und «überfällig» wären ebenso eine bis zwei Stunden lang falsch. Darum holt `wochenbereich` das heutige Datum über `heuteZuerich` (mit `Intl.DateTimeFormat` und `timeZone: 'Europe/Zurich'`) und rechnet den Wochentag aus diesem Datum, nicht aus der Serverzeit.
 
 Codestelle: [`dashboard.js`](../../src/lib/dashboard.js) `wochenbereich` (Z. 14–22); [`datum.js`](../../src/lib/datum.js) `heuteZuerich` (Z. 37–41), `istUeberfaellig` (Z. 49–54).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Klassiker auf Netlify: Server läuft UTC, wir sind in Zürich. Um Mitternacht rum verschiebt sich sonst Tag und Woche – `heuteZuerich` fängt das ab.
 
 ### 15. Warum kommt die `userId` nie in den Browser (`bereiteZeileAuf`)?
 Alles, was ein `load` zurückgibt, landet als JSON im HTML der Seite und ist im Browser lesbar. `bereiteZeileAuf` baut darum ein neues Objekt nur mit den Feldern, die die Tabelle braucht (Titel, Datum, Labels, Zustand, Modul-Kürzel) – wie ein DTO in Java. Die `userId` ist nicht dabei: Sie ist intern, der Browser braucht sie nie, und jede Information weniger ist eine weniger, die man missbrauchen könnte. Ein Test prüft, dass die Zeile keine `userId` enthält.
 
 Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `bereiteZeileAuf` (Z. 107–130); Test in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Wie ein DTO: nur schicken was die UI wirklich braucht, `userId` hat im Client-JSON nichts verloren.
 
 ---
 
@@ -141,14 +158,16 @@ Im Space gibt die Seite der Tabelle `zurueck="/module/<id>"` mit; das Formular s
 
 Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `ruecksprungZiel` (Z. 72–79); [`module/[id]/+page.svelte`](../../src/routes/(app)/module/[id]/+page.svelte) Z. 21 und 64.
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Strenger Whitelist-Check für `zurueck`: nur `/module/` + 24 Hex-Zeichen eines eigenen Moduls, sonst zurück in die Liste – kein Open Redirect.
 
 ### 17. Warum zieht der Space die überfälligen von «Offen» ab, und warum gibt es dort beim Statuswechsel nie einen Toast?
 **Kennzahlen:** Jede Abgabe soll in genau einer Karte zählen, damit Offen + Überfällig + Erledigt = Gesamt ergibt. `modulKennzahlen` fragt pro Abgabe `deadlineZustand` und zählt sie entweder als erledigt, überfällig oder offen (inkl. «in Arbeit»). **Toast:** Der Space übergibt den Filter `{ status: 'alle', … }`. `statusMeldung` setzt einen Toast nur, wenn die Zeile wegen des Filters aus der Liste fallen würde. Bei «Alle» bleibt jede Zeile sichtbar, also kommt `null` zurück – man sieht die Änderung direkt in der Zeile.
 
 Codestelle: [`dashboard.js`](../../src/lib/dashboard.js) `modulKennzahlen` (Z. 109–120); [`abgaben.js`](../../src/lib/abgaben.js) `statusMeldung` (Z. 89–97); [`module/[id]/+page.svelte`](../../src/routes/(app)/module/[id]/+page.svelte) Z. 24.
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Zahlen gehen sauber auf (keine Doppelzählung), und im Space mit Filter «Alle» verschwindet nichts aus der Sicht, darum brauchts keinen Toast.
 
 ---
 
@@ -159,25 +178,29 @@ Bei jedem Pull Request und jedem Push auf `main` startet GitHub Actions zwei Lä
 
 Codestelle: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) Z. 1–4 und 35–48.
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Node 22 & 24, `npm ci`, Lint, Tests und Build – und `DB_URI` mit `.invalid` als Platzhalter, nie echte Secrets ins Repo.
 
 ### 19. Warum kommt das Demo-Passwort aus der Umgebungsdatei und nicht aus dem Code, dem README oder der Kommandozeile?
 Code und README sind öffentlich auf GitHub – dort wäre das Passwort für alle lesbar. Auf der Kommandozeile (`seed.js --demo geheim123`) landet es in der Shell-History (`~/.zsh_history`) und ist für andere Prozesse in der Prozessliste sichtbar. Die Umgebungsdatei ist per `.gitignore` ausgeschlossen und bleibt lokal. `seed.js` liest `process.env.DEMO_PASSWORT`, prüft es mit denselben Regeln wie die Registrierung (`pruefeDemoPasswort`) und speichert nur den scrypt-Hash. Den Dozierenden gibt Matteo das Passwort über den Abgabekommentar auf Moodle.
 
 Codestelle: [`scripts/seed.js`](../../scripts/seed.js) `demoKonto` (Z. 39–67); [`scripts/seed-daten.js`](../../scripts/seed-daten.js) `pruefeDemoPasswort` (Z. 134–144).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Nicht in Git, nicht in der Shell-History und nicht in `ps`: über `.env` (`DEMO_PASSWORT`) rein und im Moodle-Kommentar für die Dozierenden.
 
 ### 20. Was würde in der CI passieren, wenn eine Seite schon beim Build (Prerendering) Daten aus `db.js` laden würde?
 Beim Prerendering führt SvelteKit den `load` schon während `npm run build` aus und speichert die fertige HTML-Seite. Ein `load` mit `db.js` würde dann `holeDb()` aufrufen und versuchen, sich mit `DB_URI` zu verbinden. In der CI zeigt `DB_URI` auf `ci-platzhalter.invalid` – die Verbindung schlägt fehl, der Build bricht ab, und die CI wird rot. (Lokal ginge es, würde aber Daten eines Moments ins HTML einbacken.) Heute prerendert keine Seite: Alle Seiten brauchen den angemeldeten User und laufen bei jeder Anfrage auf dem Server; die Verbindung entsteht erst beim ersten Zugriff.
 
 Codestelle: [`db.js`](../../src/lib/server/db.js) `holeDb` und `verbinden` (Z. 27–51); [`ci.yml`](../../.github/workflows/ci.yml) Z. 44–48.
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Prerendering beim Build würde mit `.invalid` knallen weil `holeDb()` verbinden will. Da alles user-spezifisch dynamisch läuft, passt das so wie es ist.
 
 ### 21. Du führst `seed.js --demo` ein zweites Mal mit einem anderen Passwort aus – mit welchem meldest du dich danach an?
 Mit dem **ersten** Passwort. `demoKonto` sucht zuerst mit `getUserByEmail`, ob es `demo@studydesk.example` schon gibt. Wenn ja, gibt es «Passwort bleibt unverändert» aus und verwendet das bestehende Konto; `DEMO_PASSWORT` wird gar nicht gelesen. Um das Passwort zu ändern, müsste man das Konto zuerst löschen oder eine eigene Funktion zum Ändern bauen.
 
 Codestelle: [`scripts/seed.js`](../../scripts/seed.js) `demoKonto` (Z. 40–45).
 
-Von Matteo erklärt: ☐
+- [x] Von Matteo erklärt
+  > Bleibt beim ersten Passwort – `demoKonto` überschreibt ein bestehendes Demo-Konto nicht einfach. Gut zu wissen vor dem Neu-Seeden vor dem Test und der Abgabe.
