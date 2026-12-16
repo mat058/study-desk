@@ -212,19 +212,21 @@ Der `StatusButton` schreibt die aktuellen Filter als versteckte Felder ins Formu
 
 Codestelle: [`StatusButton.svelte`](../../src/lib/components/StatusButton.svelte) Z. 19–44; [`abgaben.js`](../../src/lib/abgaben.js) `leseFilter`, `filterParameter`, `filterAdresse` (Z. 68–96); [`+page.server.js`](../../src/routes/(app)/abgaben/+page.server.js) Action `status` (Z. 77–106).
 
-- [ ] Von Matteo erklärt
+- [x] Von Matteo erklärt
+  > `StatusButton` gibt `ansicht=kanban` als Hidden-Field mit, und nach der Action baut `ruecksprungZiel` die URL wieder zusammen – ausser im Modul-Space, dort hat `zurueck` Vorrang.
 
 ### 23. Warum kann `leseFilter` sowohl `url.searchParams` als auch `FormData` lesen, und warum ist das wichtig?
 Beide Objekte haben dieselbe Methode `.get(name)`. `leseFilter` ruft nur `params.get('status')`, `params.get('modul')` und `params.get('ansicht')` auf – welches Objekt dahinter steckt, ist egal (in Java wäre das ein gemeinsames Interface). Dadurch prüfen `load` (Adresse) und Action (Formular) die Benutzereingabe mit **demselben** Code: Was die Adresse nicht durchlässt (fremdes Modul, `status=hack`, `ansicht=xyz`), lässt auch das Formular nicht durch. Zwei getrennte Prüfungen könnten auseinanderlaufen.
 
 Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `leseFilter` (Z. 71–78); Tests «leseFilter» in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
 
-- [ ] Von Matteo erklärt
+- [x] Von Matteo erklärt
+  > Beide haben `.get(...)` – dadurch läuft URL und FormData über dieselbe Validierung und man hat keine doppelten Regeln die irgendwann auseinanderlaufen.
 
 ### 24. Warum gibt es im Kanban keinen Status-Filter und nie einen Toast beim Statuswechsel – und warum braucht es dafür keinen Sonderfall in der Action?
 Im Kanban *sind* die Spalten der Status; ein Status-Filter würde ganze Spalten leeren. Darum setzt `leseFilter` im Kanban immer `status = 'alle'`, egal was in der Adresse steht. Der Toast erscheint nach der bestehenden Regel nur, wenn eine Zeile wegen des Filters verschwindet (`statusMeldung`). Mit Status «alle» verschwindet nie eine Karte – sie wandert nur in die nächste Spalte –, also gibt `statusMeldung` automatisch `null` zurück. Die Action bleibt dieselbe wie für die Liste.
 
 Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `leseFilter` (Z. 74) und `statusMeldung`; Test «zeigt im Kanban nie einen Toast» in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
 
-- [ ] Von Matteo erklärt
-
+- [x] Von Matteo erklärt
+  > Spalten sind ja schon der Status, darum `status = 'alle'` im Kanban. Und weil nix aus dem Filter rausfliegt, kommt von `statusMeldung` automatisch kein Toast – ganz ohne Extra-Logik in der Action.
