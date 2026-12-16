@@ -204,3 +204,27 @@ Codestelle: [`scripts/seed.js`](../../scripts/seed.js) `demoKonto` (Z. 40–45).
 
 - [x] Von Matteo erklärt
   > Bleibt beim ersten Passwort – `demoKonto` überschreibt ein bestehendes Demo-Konto nicht einfach. Gut zu wissen vor dem Neu-Seeden vor dem Test und der Abgabe.
+
+## 10a – Kanban (D43)
+
+### 22. Wie bleibt man nach einem Klick auf den Status-Button im Kanban, obwohl Liste, Kanban und Modul-Space dieselbe Action `?/status` benutzen?
+Der `StatusButton` schreibt die aktuellen Filter als versteckte Felder ins Formular – im Kanban also `ansicht=kanban` (und `modul=…`, falls gefiltert). Die Felder entstehen aus `filterParameter(filter)`, das nur Werte schreibt, die vom Standard abweichen. Die Action liest sie mit `leseFilter(daten, module)` wieder ein und prüft sie dabei (Benutzereingabe!). `ruecksprungZiel` baut daraus mit `filterAdresse` die Adresse `/abgaben?ansicht=kanban`; nur im Modul-Space gewinnt das Feld `zurueck`.
+
+Codestelle: [`StatusButton.svelte`](../../src/lib/components/StatusButton.svelte) Z. 19–44; [`abgaben.js`](../../src/lib/abgaben.js) `leseFilter`, `filterParameter`, `filterAdresse` (Z. 68–96); [`+page.server.js`](../../src/routes/(app)/abgaben/+page.server.js) Action `status` (Z. 77–106).
+
+- [ ] Von Matteo erklärt
+
+### 23. Warum kann `leseFilter` sowohl `url.searchParams` als auch `FormData` lesen, und warum ist das wichtig?
+Beide Objekte haben dieselbe Methode `.get(name)`. `leseFilter` ruft nur `params.get('status')`, `params.get('modul')` und `params.get('ansicht')` auf – welches Objekt dahinter steckt, ist egal (in Java wäre das ein gemeinsames Interface). Dadurch prüfen `load` (Adresse) und Action (Formular) die Benutzereingabe mit **demselben** Code: Was die Adresse nicht durchlässt (fremdes Modul, `status=hack`, `ansicht=xyz`), lässt auch das Formular nicht durch. Zwei getrennte Prüfungen könnten auseinanderlaufen.
+
+Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `leseFilter` (Z. 71–78); Tests «leseFilter» in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
+
+- [ ] Von Matteo erklärt
+
+### 24. Warum gibt es im Kanban keinen Status-Filter und nie einen Toast beim Statuswechsel – und warum braucht es dafür keinen Sonderfall in der Action?
+Im Kanban *sind* die Spalten der Status; ein Status-Filter würde ganze Spalten leeren. Darum setzt `leseFilter` im Kanban immer `status = 'alle'`, egal was in der Adresse steht. Der Toast erscheint nach der bestehenden Regel nur, wenn eine Zeile wegen des Filters verschwindet (`statusMeldung`). Mit Status «alle» verschwindet nie eine Karte – sie wandert nur in die nächste Spalte –, also gibt `statusMeldung` automatisch `null` zurück. Die Action bleibt dieselbe wie für die Liste.
+
+Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `leseFilter` (Z. 74) und `statusMeldung`; Test «zeigt im Kanban nie einen Toast» in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
+
+- [ ] Von Matteo erklärt
+
