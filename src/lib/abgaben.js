@@ -60,13 +60,96 @@ export function waehleModulFilter(param, module) {
 	return module.some((modul) => modul._id === param) ? param : 'alle';
 }
 
-export function filtereAbgaben(abgaben, { status = 'aktiv', modulId = 'alle' } = {}) {
+// Typ-Filter (10b): «Alle Typen» plus die Typen aus konstanten.js. `param` kommt aus ?typ=… und ist
+// Benutzereingabe: nur bekannte Werte gelten, sonst 'alle'.
+export const TYP_FILTER = [{ wert: 'alle', label: 'Alle Typen' }, ...TYPEN];
+
+export function waehleTypFilter(param) {
+	return TYP_FILTER.some((eintrag) => eintrag.wert === param) ? param : 'alle';
+}
+
+// Sortierung (10b). `param` kommt aus ?sort=… und ist Benutzereingabe: nur bekannte Werte gelten,
+// sonst 'datum' (früheste Frist zuerst, wie die Datenbank sie liefert).
+export const SORTIERUNGEN = [
+	{ wert: 'datum', label: 'Datum (früheste zuerst)' },
+	{ wert: 'prioritaet', label: 'Priorität (hoch zuerst)' },
+	{ wert: 'modul', label: 'Modul (A–Z)' }
+];
+
+export function waehleSortierung(param) {
+	return SORTIERUNGEN.some((eintrag) => eintrag.wert === param) ? param : 'datum';
+}
+
+// So viele Zeichen sind in der Suche erlaubt; mehr wird abgeschnitten (kurze Adresse, kein Missbrauch)
+const SUCHE_MAX_ZEICHEN = 100;
+
+// Suchtext aus ?q=… oder dem Formular (Benutzereingabe): nur Text, Ränder weg, «Ü» immer als ein
+// Zeichen (macOS liefert manchmal U + Pünktchen), höchstens 100 Zeichen. Die Schreibweise bleibt, damit
+// das Suchfeld den Text so zurückzeigt. Array.from zählt Zeichen statt Bytes: kein Emoji wird zerschnitten.
+export function normalisiereSuche(text) {
+	if (typeof text !== 'string') return '';
+	return Array.from(text.normalize('NFC').trim()).slice(0, SUCHE_MAX_ZEICHEN).join('');
+}
+
+// Gross-/Kleinschreibung ignorieren und «Ü» vereinheitlichen. Reiner Textvergleich mit includes,
+// niemals eine Regex aus der Eingabe (sonst könnte jemand mit «.*(» die Suche stören).
+function fuerVergleich(text) {
+	return String(text ?? '')
+		.normalize('NFC')
+		.toLocaleLowerCase('de-CH');
+}
+
+// Titel und Notiz einzeln prüfen, damit nichts über die Grenze der beiden Felder hinweg «gefunden» wird
+function passtZurSuche(abgabe, gesuchterText) {
+	return (
+		fuerVergleich(abgabe.titel).includes(gesuchterText) ||
+		fuerVergleich(abgabe.notiz).includes(gesuchterText)
+	);
+}
+
+export function filtereAbgaben(
+	abgaben,
+	{ status = 'aktiv', modulId = 'alle', typ = 'alle', suche = '' } = {}
+) {
+	// Einmal vor der Schleife vorbereiten; eine leere Suche lässt alles durch
+	const gesucht = fuerVergleich(normalisiereSuche(suche));
 	return abgaben.filter((abgabe) => {
 		if (modulId !== 'alle' && abgabe.moduleId !== modulId) return false;
+		if (typ !== 'alle' && abgabe.typ !== typ) return false;
+		if (gesucht !== '' && !passtZurSuche(abgabe, gesucht)) return false;
 		if (status === 'aktiv') return abgabe.status !== 'erledigt';
 		if (status === 'erledigt') return abgabe.status === 'erledigt';
 		return true;
 	});
+}
+
+// Sortiert aufbereitete Zeilen (bereiteZeileAuf). Läuft NACH dem Filtern und VOR dem Gruppieren im
+// Kanban, damit die Sortierung innerhalb jeder Spalte gilt. Array.sort ist stabil: Gleiche Einträge
+// behalten ihre Reihenfolge. Gibt eine Kopie zurück, die Eingabe bleibt unverändert.
+const PRIO_RANG = { hoch: 0, mittel: 1, tief: 2 };
+
+function nachFrist(a, b) {
+	// «2026-12-10 23:59»: Datum und Zeit sind fest formatiert (datum.js), darum reicht der Textvergleich
+	const fristA = `${a.datum} ${a.zeit ?? ''}`;
+	const fristB = `${b.datum} ${b.zeit ?? ''}`;
+	if (fristA === fristB) return 0;
+	return fristA < fristB ? -1 : 1;
+}
+
+export function sortiereAbgaben(zeilen, sort) {
+	const kopie = [...zeilen];
+	const art = waehleSortierung(sort);
+	if (art === 'prioritaet') {
+		// Unbekannte Priorität (sollte nie vorkommen) ans Ende
+		const rang = (zeile) => PRIO_RANG[zeile.prioritaet] ?? 3;
+		return kopie.sort((a, b) => rang(a) - rang(b) || nachFrist(a, b));
+	}
+	if (art === 'modul') {
+		return kopie.sort(
+			(a, b) => a.modul.kuerzel.localeCompare(b.modul.kuerzel, 'de-CH') || nachFrist(a, b)
+		);
+	}
+	return kopie.sort(nachFrist);
 }
 
 // Kopfzeile (Mockup-Befund 4): «12 Einträge» oder «7 von 12 Einträgen»
@@ -89,20 +172,42 @@ export function leseFilter(params, module) {
 	return {
 		status: ansicht === 'kanban' ? 'alle' : waehleStatusFilter(params.get('status')),
 		modulId: waehleModulFilter(params.get('modul'), module),
-		ansicht
+		ansicht,
+		// 10b: Suche, Typ und Sortierung gelten in Liste und Kanban
+		suche: normalisiereSuche(params.get('q')),
+		typ: waehleTypFilter(params.get('typ')),
+		sort: waehleSortierung(params.get('sort'))
 	};
 }
 
 // Die Filter als Adress-Parameter. Nur Werte, die vom Standard abweichen, damit die Adresse kurz bleibt.
 // Eine Stelle für Namen und Standardwerte: filterAdresse baut daraus die Adresse, der StatusButton
 // daraus seine versteckten Felder, leseFilter liest dieselben Namen wieder ein.
-export function filterParameter({ status = 'aktiv', modulId = 'alle', ansicht = 'liste' } = {}) {
+export function filterParameter({
+	status = 'aktiv',
+	modulId = 'alle',
+	ansicht = 'liste',
+	suche = '',
+	typ = 'alle',
+	sort = 'datum'
+} = {}) {
 	const teile = new URLSearchParams();
 	// Im Kanban gibt es keinen Status-Filter (die Spalten sind der Status)
 	if (ansicht !== 'kanban' && status !== 'aktiv') teile.set('status', status);
 	if (modulId !== 'alle') teile.set('modul', modulId);
+	if (typ !== 'alle') teile.set('typ', typ);
+	if (suche !== '') teile.set('q', suche);
+	if (sort !== 'datum') teile.set('sort', sort);
 	if (ansicht === 'kanban') teile.set('ansicht', 'kanban');
 	return teile;
+}
+
+// Weicht ein Filter vom Standard ab? Dann zeigt die Seite «Filter zurücksetzen». Die Ansicht (Liste
+// oder Kanban) zählt nicht als Filter. Wieder über filterParameter, damit die Namen nur dort stehen.
+export function filterAktiv(filter = {}) {
+	const teile = filterParameter(filter);
+	teile.delete('ansicht');
+	return teile.size > 0;
 }
 
 // Adresse der Abgaben mit Filtern und Ansicht. Die Werte laufen vorher durch leseFilter.
@@ -149,7 +254,13 @@ export const ABGABE_NICHT_GEFUNDEN = 'Abgabe nicht gefunden – vielleicht wurde
 // Feedback beim Statuswechsel: Ein Toast nur dann, wenn die Zeile wegen des Filters aus der Liste
 // verschwindet (sonst sieht man die Änderung direkt in der Zeile). Gibt den Text oder null zurück.
 export function statusMeldung(titel, neuerStatus, filter) {
-	if (filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filter).length > 0) {
+	// Nur Status und Modul an den Filter geben: Das Fake-Objekt hat weder Titel noch Typ, mit aktiver
+	// Suche oder Typ-Filter würde es sonst «herausfallen» und einen falschen Toast auslösen. Ein
+	// Statuswechsel ändert Suche und Typ nicht, nur der Status-Filter kann die Zeile ausblenden.
+	const filterNurStatus = { status: filter.status, modulId: filter.modulId };
+	if (
+		filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filterNurStatus).length > 0
+	) {
 		return null;
 	}
 	const label = labelFuer(STATI, neuerStatus);

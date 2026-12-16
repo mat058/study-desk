@@ -20,7 +20,12 @@ import {
 	gruppiereNachStatus,
 	teileSpalte,
 	filterParameter,
-	leseFilter
+	leseFilter,
+	normalisiereSuche,
+	waehleTypFilter,
+	waehleSortierung,
+	sortiereAbgaben,
+	filterAktiv
 } from './abgaben.js';
 import { TYPEN } from './konstanten.js';
 
@@ -270,6 +275,20 @@ describe('statusMeldung', () => {
 	});
 });
 
+describe('statusMeldung mit Suche und Typ (10b)', () => {
+	it('gibt nur Status und Modul an den Filter weiter: Suche und Typ lösen keinen falschen Toast aus', () => {
+		const filter = { status: 'aktiv', modulId: 'alle', suche: 'übung', typ: 'uebung' };
+		expect(statusMeldung('Übung 4', 'in-arbeit', filter)).toBeNull();
+	});
+
+	it('meldet weiterhin, wenn die Zeile wegen des Status-Filters verschwindet', () => {
+		const filter = { status: 'aktiv', modulId: 'alle', suche: 'übung', typ: 'uebung' };
+		expect(statusMeldung('Übung 4', 'erledigt', filter)).toBe(
+			'«Übung 4» ist jetzt «Erledigt» – zu sehen unter Status «Alle».'
+		);
+	});
+});
+
 describe('ruecksprungZiel', () => {
 	const id = '0123456789abcdef01234567';
 	const module = [{ _id: id }];
@@ -369,6 +388,9 @@ describe('filterParameter / filterAdresse mit Ansicht', () => {
 	});
 });
 
+// Standardwerte der Filter aus 10b (Suche, Typ, Sortierung)
+const STANDARD_NEU = { suche: '', typ: 'alle', sort: 'datum' };
+
 describe('leseFilter', () => {
 	const id = '0123456789abcdef01234567';
 	const module = [{ _id: id }];
@@ -377,7 +399,8 @@ describe('leseFilter', () => {
 		expect(leseFilter(new URLSearchParams(`status=alle&modul=${id}`), module)).toEqual({
 			status: 'alle',
 			modulId: id,
-			ansicht: 'liste'
+			ansicht: 'liste',
+			...STANDARD_NEU
 		});
 	});
 
@@ -388,7 +411,8 @@ describe('leseFilter', () => {
 		expect(leseFilter(daten, module)).toEqual({
 			status: 'erledigt',
 			modulId: id,
-			ansicht: 'liste'
+			ansicht: 'liste',
+			...STANDARD_NEU
 		});
 	});
 
@@ -396,7 +420,8 @@ describe('leseFilter', () => {
 		expect(leseFilter(new URLSearchParams('status=erledigt&ansicht=kanban'), module)).toEqual({
 			status: 'alle',
 			modulId: 'alle',
-			ansicht: 'kanban'
+			ansicht: 'kanban',
+			...STANDARD_NEU
 		});
 	});
 
@@ -404,7 +429,8 @@ describe('leseFilter', () => {
 		expect(leseFilter(new URLSearchParams('status=hack&modul=fremd&ansicht=xyz'), module)).toEqual({
 			status: 'aktiv',
 			modulId: 'alle',
-			ansicht: 'liste'
+			ansicht: 'liste',
+			...STANDARD_NEU
 		});
 	});
 });
@@ -420,5 +446,329 @@ describe('Kanban: Rücksprung und Toast', () => {
 		for (const status of ['offen', 'in-arbeit', 'erledigt']) {
 			expect(statusMeldung('Übung 4', status, kanban)).toBeNull();
 		}
+	});
+});
+
+// --- 10b Suche, Typ-Filter, Sortierung (#29) ---
+
+describe('normalisiereSuche', () => {
+	it('gibt bei fehlender oder nicht-textlicher Eingabe einen leeren Text zurück', () => {
+		expect(normalisiereSuche(null)).toBe('');
+		expect(normalisiereSuche(undefined)).toBe('');
+		expect(normalisiereSuche(42)).toBe('');
+		expect(normalisiereSuche({})).toBe('');
+	});
+
+	it('schneidet Leerzeichen am Rand ab, lässt die Mitte stehen', () => {
+		expect(normalisiereSuche('  Übung   4 ')).toBe('Übung   4');
+		expect(normalisiereSuche('   ')).toBe('');
+	});
+
+	it('kürzt auf 100 Zeichen', () => {
+		expect(normalisiereSuche('a'.repeat(100))).toHaveLength(100);
+		expect(normalisiereSuche('a'.repeat(101))).toHaveLength(100);
+	});
+
+	it('zerschneidet kein Zeichen aus mehreren Teilen (Emoji zählt als ein Zeichen)', () => {
+		const text = normalisiereSuche('😀'.repeat(101));
+		expect(Array.from(text)).toHaveLength(100);
+		expect(text.endsWith('😀')).toBe(true);
+	});
+
+	it('vereinheitlicht «Ü» aus zwei Teilen (macOS) zu einem Zeichen', () => {
+		const zweiTeilig = 'U\u0308bung'; // U + kombinierender Umlaut
+		expect(normalisiereSuche(zweiTeilig)).toBe('Übung');
+		expect(normalisiereSuche(zweiTeilig)).toHaveLength(5);
+	});
+});
+
+describe('waehleTypFilter / waehleSortierung', () => {
+	it('nimmt nur bekannte Typen, sonst «alle»', () => {
+		expect(waehleTypFilter('pruefung')).toBe('pruefung');
+		expect(waehleTypFilter('alle')).toBe('alle');
+		expect(waehleTypFilter('xyz')).toBe('alle');
+		expect(waehleTypFilter('Pruefung')).toBe('alle');
+		expect(waehleTypFilter(null)).toBe('alle');
+	});
+
+	it('nimmt nur bekannte Sortierungen, sonst «datum»', () => {
+		expect(waehleSortierung('datum')).toBe('datum');
+		expect(waehleSortierung('prioritaet')).toBe('prioritaet');
+		expect(waehleSortierung('modul')).toBe('modul');
+		expect(waehleSortierung('hack')).toBe('datum');
+		expect(waehleSortierung('PRIORITAET')).toBe('datum');
+		expect(waehleSortierung(null)).toBe('datum');
+	});
+});
+
+describe('filtereAbgaben mit Typ und Suche', () => {
+	const abgaben = [
+		{
+			_id: '1',
+			moduleId: 'a',
+			status: 'offen',
+			typ: 'uebung',
+			titel: 'Übung 4',
+			notiz: 'Aufgaben 1–3'
+		},
+		{
+			_id: '2',
+			moduleId: 'a',
+			status: 'in-arbeit',
+			typ: 'pruefung',
+			titel: 'Zwischenprüfung',
+			notiz: ''
+		},
+		{
+			_id: '3',
+			moduleId: 'b',
+			status: 'offen',
+			typ: 'abgabe',
+			titel: 'Mockups Figma',
+			notiz: 'Übung abgeben'
+		},
+		{ _id: '4', moduleId: 'b', status: 'erledigt', typ: 'uebung', titel: 'Serie 5' }
+	];
+	const ids = (liste) => liste.map((abgabe) => abgabe._id);
+	const alle = { status: 'alle' };
+
+	it('filtert nach Typ', () => {
+		expect(ids(filtereAbgaben(abgaben, { ...alle, typ: 'uebung' }))).toEqual(['1', '4']);
+		expect(ids(filtereAbgaben(abgaben, { ...alle, typ: 'alle' }))).toEqual(['1', '2', '3', '4']);
+	});
+
+	it('sucht Teilwörter im Titel ohne Gross-/Kleinschreibung', () => {
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: 'MOCK' }))).toEqual(['3']);
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: 'prüf' }))).toEqual(['2']);
+	});
+
+	it('findet «übung» auch als «Übung» (Umlaute)', () => {
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: 'übung' }))).toEqual(['1', '3']);
+	});
+
+	it('sucht auch in der Notiz', () => {
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: 'aufgaben' }))).toEqual(['1']);
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: 'abgeben' }))).toEqual(['3']);
+	});
+
+	it('findet nichts über die Grenze von Titel und Notiz hinweg', () => {
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: '4\nAufgaben' }))).toEqual([]);
+	});
+
+	it('findet alles bei leerer oder nur aus Leerzeichen bestehender Suche', () => {
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: '' }))).toHaveLength(4);
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: '   ' }))).toHaveLength(4);
+	});
+
+	it('behandelt Sonderzeichen als normalen Text (keine Regex) und wirft keinen Fehler', () => {
+		for (const suche of ['.*', '(', '[', '\\', '^$', '+?']) {
+			expect(() => filtereAbgaben(abgaben, { ...alle, suche })).not.toThrow();
+			expect(ids(filtereAbgaben(abgaben, { ...alle, suche }))).toEqual([]);
+		}
+	});
+
+	it('kommt mit fehlender Notiz zurecht (Serie 5 hat keine)', () => {
+		expect(ids(filtereAbgaben(abgaben, { ...alle, suche: 'serie' }))).toEqual(['4']);
+	});
+
+	it('erkennt auch gespeicherten Text mit «Ü» aus zwei Teilen', () => {
+		const alt = [
+			{ _id: 'x', moduleId: 'a', status: 'offen', typ: 'uebung', titel: 'U\u0308bung 1' }
+		];
+		expect(ids(filtereAbgaben(alt, { ...alle, suche: 'übung' }))).toEqual(['x']);
+	});
+
+	it('kombiniert Modul, Typ, Suche und Status', () => {
+		expect(
+			ids(filtereAbgaben(abgaben, { status: 'aktiv', modulId: 'a', typ: 'uebung', suche: 'übung' }))
+		).toEqual(['1']);
+		expect(
+			ids(
+				filtereAbgaben(abgaben, { status: 'erledigt', modulId: 'b', typ: 'uebung', suche: 'serie' })
+			)
+		).toEqual(['4']);
+		expect(ids(filtereAbgaben(abgaben, { status: 'aktiv', modulId: 'b', typ: 'uebung' }))).toEqual(
+			[]
+		);
+	});
+});
+
+describe('sortiereAbgaben', () => {
+	const zeile = (id, datum, zeit, prioritaet, kuerzel) => ({
+		_id: id,
+		datum,
+		zeit,
+		prioritaet,
+		modul: { kuerzel }
+	});
+	const zeilen = [
+		zeile('1', '2026-12-20', '12:00', 'tief', 'PT'),
+		zeile('2', '2026-12-10', '23:59', 'hoch', 'MA'),
+		zeile('3', '2026-12-10', '08:00', 'mittel', 'RE'),
+		zeile('4', '2026-12-15', '12:00', 'hoch', 'MA'),
+		zeile('5', '2026-12-05', '12:00', 'tief', 'PT')
+	];
+	const ids = (liste) => liste.map((eintrag) => eintrag._id);
+
+	it('sortiert nach Datum und Zeit, früheste zuerst', () => {
+		expect(ids(sortiereAbgaben(zeilen, 'datum'))).toEqual(['5', '3', '2', '4', '1']);
+	});
+
+	it('sortiert nach Priorität (hoch zuerst), bei Gleichstand nach Datum', () => {
+		expect(ids(sortiereAbgaben(zeilen, 'prioritaet'))).toEqual(['2', '4', '3', '5', '1']);
+	});
+
+	it('sortiert nach Modul-Kürzel A–Z, bei Gleichstand nach Datum', () => {
+		expect(ids(sortiereAbgaben(zeilen, 'modul'))).toEqual(['2', '4', '5', '1', '3']);
+	});
+
+	it('ist stabil: gleiche Einträge behalten ihre Reihenfolge', () => {
+		const gleich = [
+			zeile('a', '2026-12-10', '12:00', 'hoch', 'MA'),
+			zeile('b', '2026-12-10', '12:00', 'hoch', 'MA'),
+			zeile('c', '2026-12-10', '12:00', 'hoch', 'MA')
+		];
+		for (const sort of ['datum', 'prioritaet', 'modul']) {
+			expect(ids(sortiereAbgaben(gleich, sort))).toEqual(['a', 'b', 'c']);
+		}
+	});
+
+	it('verändert die Eingabe nicht', () => {
+		const kopie = ids(zeilen);
+		sortiereAbgaben(zeilen, 'prioritaet');
+		expect(ids(zeilen)).toEqual(kopie);
+	});
+
+	it('nimmt bei unbekannter Sortierung die Datum-Reihenfolge', () => {
+		expect(ids(sortiereAbgaben(zeilen, 'hack'))).toEqual(['5', '3', '2', '4', '1']);
+	});
+
+	it('kommt mit fehlender Zeit und unbekannter Priorität zurecht (ans Ende)', () => {
+		const wirr = [
+			zeile('x', '2026-12-10', undefined, 'quatsch', 'MA'),
+			zeile('y', '2026-12-10', '09:00', 'tief', 'MA')
+		];
+		expect(ids(sortiereAbgaben(wirr, 'prioritaet'))).toEqual(['y', 'x']);
+		expect(() => sortiereAbgaben(wirr, 'datum')).not.toThrow();
+	});
+});
+
+describe('filterParameter / filterAdresse mit Suche, Typ und Sortierung', () => {
+	it('schreibt nur Werte, die vom Standard abweichen', () => {
+		expect(filterAdresse({ suche: '', typ: 'alle', sort: 'datum' })).toBe('/abgaben');
+		expect(filterAdresse({ typ: 'pruefung' })).toBe('/abgaben?typ=pruefung');
+		expect(filterAdresse({ sort: 'prioritaet' })).toBe('/abgaben?sort=prioritaet');
+	});
+
+	it('kodiert Leerzeichen und Umlaute in der Suche korrekt', () => {
+		expect(filterAdresse({ suche: 'übung 4' })).toBe('/abgaben?q=%C3%BCbung+4');
+		expect(filterAdresse({ suche: 'a&b=c#d' })).toBe('/abgaben?q=a%26b%3Dc%23d');
+	});
+
+	it('hängt alle Filter in fester Reihenfolge an, die Ansicht zuletzt', () => {
+		expect(
+			filterAdresse({
+				status: 'alle',
+				modulId: 'abc',
+				typ: 'uebung',
+				suche: 'x',
+				sort: 'modul',
+				ansicht: 'kanban'
+			})
+		).toBe('/abgaben?modul=abc&typ=uebung&q=x&sort=modul&ansicht=kanban');
+	});
+
+	it('liefert die Paare für versteckte Formularfelder (auch q, typ, sort)', () => {
+		expect([...filterParameter({ typ: 'uebung', suche: 'x y', sort: 'prioritaet' })]).toEqual([
+			['typ', 'uebung'],
+			['q', 'x y'],
+			['sort', 'prioritaet']
+		]);
+	});
+});
+
+describe('leseFilter mit Suche, Typ und Sortierung', () => {
+	const id = '0123456789abcdef01234567';
+	const module = [{ _id: id }];
+
+	it('liest q, typ und sort aus der Adresse', () => {
+		const filter = leseFilter(
+			new URLSearchParams('q=%C3%BCbung+4&typ=uebung&sort=prioritaet'),
+			module
+		);
+		expect(filter).toMatchObject({ suche: 'übung 4', typ: 'uebung', sort: 'prioritaet' });
+	});
+
+	it('liest dieselben Namen aus einem Formular (FormData)', () => {
+		const daten = new FormData();
+		daten.set('q', '  Serie ');
+		daten.set('typ', 'abgabe');
+		daten.set('sort', 'modul');
+		expect(leseFilter(daten, module)).toMatchObject({
+			suche: 'Serie',
+			typ: 'abgabe',
+			sort: 'modul'
+		});
+	});
+
+	it('setzt manipulierte Werte auf die Standardwerte zurück', () => {
+		const filter = leseFilter(new URLSearchParams('typ=xyz&sort=hack'), module);
+		expect(filter).toMatchObject({ typ: 'alle', sort: 'datum', suche: '' });
+	});
+
+	it('gibt einen Suchtext unverändert als Text zurück (kein HTML, keine Regex), gekürzt auf 100 Zeichen', () => {
+		const html = '<script>alert(1)</script>';
+		expect(leseFilter(new URLSearchParams({ q: html }), module).suche).toBe(html);
+		expect(leseFilter(new URLSearchParams({ q: 'x'.repeat(500) }), module).suche).toHaveLength(100);
+	});
+
+	it('behält Suche, Typ und Sortierung im Kanban', () => {
+		const filter = leseFilter(
+			new URLSearchParams('ansicht=kanban&q=x&typ=uebung&sort=modul'),
+			module
+		);
+		expect(filter).toEqual({
+			status: 'alle',
+			modulId: 'alle',
+			ansicht: 'kanban',
+			suche: 'x',
+			typ: 'uebung',
+			sort: 'modul'
+		});
+	});
+
+	it('Adresse und Formular liefern denselben Filter (Rundreise)', () => {
+		const filter = {
+			status: 'alle',
+			modulId: id,
+			ansicht: 'liste',
+			suche: 'übung 4',
+			typ: 'uebung',
+			sort: 'prioritaet'
+		};
+		const ausAdresse = leseFilter(new URL(`http://x${filterAdresse(filter)}`).searchParams, module);
+		expect(ausAdresse).toEqual(filter);
+		const daten = new FormData();
+		for (const [name, wert] of filterParameter(filter)) daten.set(name, wert);
+		expect(leseFilter(daten, module)).toEqual(filter);
+	});
+});
+
+describe('filterAktiv', () => {
+	it('ist falsch bei den Standardwerten (Ansicht zählt nicht)', () => {
+		expect(filterAktiv({})).toBe(false);
+		expect(filterAktiv({ ansicht: 'kanban' })).toBe(false);
+	});
+
+	it('ist wahr, sobald ein Filter vom Standard abweicht', () => {
+		expect(filterAktiv({ status: 'alle' })).toBe(true);
+		expect(filterAktiv({ modulId: 'abc' })).toBe(true);
+		expect(filterAktiv({ typ: 'uebung' })).toBe(true);
+		expect(filterAktiv({ suche: 'x' })).toBe(true);
+		expect(filterAktiv({ sort: 'modul' })).toBe(true);
+	});
+
+	it('ignoriert den Status im Kanban (dort gibt es keinen Status-Filter)', () => {
+		expect(filterAktiv({ status: 'alle', ansicht: 'kanban' })).toBe(false);
 	});
 });
