@@ -51,7 +51,7 @@ Codestelle: [`flash.js`](../../src/lib/server/flash.js) `liesFlash` (Z. 66–74)
 Von Matteo erklärt: ☐
 
 ### 6. Warum erscheint der Toast bei einer neuen Meldung wieder, bei normaler Navigation nicht?
-Der Toast merkt sich mit `offen = $state(true)`, ob er geschlossen wurde. Im Root-Layout steht er in `{#key data.flash}`: Liefert der `load` ein **neues** Meldungs-Objekt, baut Svelte den Toast komplett neu auf (wie ein neues Objekt mit `new` in Java), und `offen` ist wieder `true`. Bei normaler Navigation ohne Flash-Cookie gibt `liesFlash` `null` zurück; dann ist `sichtbar` (`Boolean(flash) && offen`) falsch und nichts erscheint.
+Der Toast merkt sich mit `offen = $state(true)`, ob er geschlossen wurde. Im Root-Layout steht er in `{#key data.flash}`: Liefert der `load` ein **neues** Meldungs-Objekt, baut Svelte den Toast komplett neu auf (wie ein neues Objekt mit `new` in Java), und `offen` ist wieder `true`. Das passiert nach der Weiterleitung aus einer Action und beim Neuladen der Seite: Dann läuft der Root-`load` neu und liefert die neue Meldung oder `null`. Bei einem normalen Link-Klick navigiert SvelteKit im Browser und führt den Root-`load` **nicht** neu aus – er hängt nur von Cookies ab, und Cookies verfolgt SvelteKit nicht als Abhängigkeit (nur `url`, `params`, `parent`, `depends`). `data.flash` bleibt dasselbe Objekt, `{#key}` reagiert nicht, und der Toast behält seinen Zustand: Ein geschlossener bleibt zu, ein noch offener (z. B. ein roter Fehler) bleibt sichtbar.
 
 Codestelle: [`+layout.svelte`](../../src/routes/+layout.svelte) Z. 21–23; [`Toast.svelte`](../../src/lib/components/Toast.svelte) Z. 21–23.
 
@@ -78,7 +78,7 @@ Von Matteo erklärt: ☐
 ### 9. Wo scheitert ein POST auf `loeschen` mit der ID eines fremden Moduls?
 Zuerst im Hook: ohne Anmeldung kommt der POST gar nicht bis zur Action. Mit Anmeldung ruft die Action `db.getModule(locals.user.id, params.id)` auf. Die Abfrage sucht `{ _id, userId }` – das fremde Modul hat eine andere `userId`, also kommt `null` zurück. Dann folgt `nichtGefunden`: roter Toast «Modul nicht gefunden …» und Weiterleitung. Auch `deleteModule` selbst filtert noch einmal nach `userId`, es löscht also nie ein fremdes Modul. Der Angreifer erfährt nicht, ob die ID existiert.
 
-Codestelle: [`module/[id]/bearbeiten/+page.server.js`](../../src/routes/(app)/module/[id]/bearbeiten/+page.server.js) `loeschen` (Z. 62–68); [`db.js`](../../src/lib/server/db.js) `getModule` (Z. 229–236), `deleteModule` (Z. 277–293).
+Codestelle: [`module/[id]/bearbeiten/+page.server.js`](../../src/routes/(app)/module/[id]/bearbeiten/+page.server.js) `loeschen` (Z. 62–68); [`db.js`](../../src/lib/server/db.js) `getModule` (Z. 229–236), `deleteModule` (Z. 277–292).
 
 Von Matteo erklärt: ☐
 
@@ -86,7 +86,7 @@ Von Matteo erklärt: ☐
 
 ## AP 6 – Abgaben (D39)
 
-### 10. Wie funktioniert der Status-Button ohne JavaScript?
+### 10. Wie funktioniert der Status-Button ohne JavaScript (Formular pro Zeile, Action, `redirect`)?
 Jede Zeile enthält ein eigenes kleines `<form method="POST" action="/abgaben?/status">` mit versteckten Feldern (ID, `von`, Filter) und einem Button. Ein Klick ist ein normales Absenden des Formulars – das kann jeder Browser ohne JavaScript. `?/status` wählt in SvelteKit die benannte Action `status`. Sie rechnet den nächsten Status, speichert ihn und antwortet mit `redirect(303, …)` zurück in dieselbe Liste; der `load` zeigt dann die geänderte Zeile.
 
 Codestelle: [`AbgabenTabelle.svelte`](../../src/lib/components/AbgabenTabelle.svelte) Z. 71–88; [`abgaben/+page.server.js`](../../src/routes/(app)/abgaben/+page.server.js) Action `status` (Z. 63–90).
@@ -103,7 +103,7 @@ Von Matteo erklärt: ☐
 ### 12. Was verhindert eine fremde `moduleId` oder ein manipuliertes `filterModul`?
 **`moduleId` beim Anlegen/Bearbeiten:** `createDeadline` und `updateDeadline` prüfen mit `modulGehoertUser`, ob das Modul dem angemeldeten User gehört; sonst geben sie `null` zurück, und das Formular zeigt «Bitte ein Modul wählen.». **`filterModul` (Adresse oder verstecktes Feld):** `waehleModulFilter` übernimmt den Wert nur, wenn er die ID eines **eigenen** Moduls ist, sonst gilt `'alle'`. Die Liste selbst kommt ohnehin nur aus `getDeadlines(userId)` – fremde Abgaben sind gar nie dabei.
 
-Codestelle: [`db.js`](../../src/lib/server/db.js) `createDeadline` (Z. 319–336), `updateDeadline` (Z. 339–355); [`abgaben.js`](../../src/lib/abgaben.js) `waehleModulFilter` (Z. 43–45).
+Codestelle: [`db.js`](../../src/lib/server/db.js) `createDeadline` (Z. 319–337), `updateDeadline` (Z. 339–356); [`abgaben.js`](../../src/lib/abgaben.js) `waehleModulFilter` (Z. 43–45).
 
 Von Matteo erklärt: ☐
 
@@ -136,7 +136,7 @@ Von Matteo erklärt: ☐
 
 ## AP 8 – Modul-Space (D41)
 
-### 16. Wie führt derselbe Status-Button in Liste und Space an den richtigen Ort zurück, ohne dass eine fremde Adresse eingeschleust werden kann?
+### 16. Wie führt derselbe Status-Button in Liste und Space an den richtigen Ort zurück, ohne dass eine fremde Adresse eingeschleust werden kann (`ruecksprungZiel`)?
 Im Space gibt die Seite der Tabelle `zurueck="/module/<id>"` mit; das Formular schickt es als verstecktes Feld. In der Liste fehlt das Feld. Die Action ruft `ruecksprungZiel` auf: Die Funktion akzeptiert nur Text, der **genau** `/module/` plus 24 kleine Hex-Zeichen ist, **und** dessen ID zu einem eigenen Modul gehört. Alles andere – `https://boese.example`, `//boese.example`, fremde Module, Zeilenumbrüche – führt zurück in die gefilterte Liste (`filterAdresse`). So ist kein «Open Redirect» möglich.
 
 Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `ruecksprungZiel` (Z. 72–79); [`module/[id]/+page.svelte`](../../src/routes/(app)/module/[id]/+page.svelte) Z. 21 und 64.
