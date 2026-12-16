@@ -37,6 +37,9 @@ Die PRs bauen aufeinander auf. Reihenfolge einhalten; nach jedem Merge die Base 
 - **Offen / Grenzen:** Die leere Zeile `DEMO_PASSWORT=` fehlt noch in `.env.example` (für den Agenten gesperrt, Matteo). `svelte-check` meldet 408 Fehler und ist nicht in der CI (#49 bleibt offen). #38 bleibt offen, bis das Demo-Konto angelegt und der Passwortweg im README steht. Nicht umgesetzt (Kann aus dem Review): `timeout-minutes`/`concurrency` in der CI, Testabsatz in README 3.4.2 als Liste. Deploy-Preview #61 ist durch Netlify «Team protection» gesperrt; der Agent hat sich nicht angemeldet. Getestete Version mit Tag ist nicht Teil dieses Laufs (AP 11).
 
 ## 3 Verständnisfragen (Antworten in README 3.4.2)
+
+> **Beantwortet am 16.12.2026 (Rezept 09b):** alle zwölf Fragen mit Antwort und Codestelle in [docs/04-prototype/verstaendnisfragen.md](../04-prototype/verstaendnisfragen.md) (Fragen 10–21).
+
 1. **AP 6:** Wie funktioniert der Status-Button ohne JavaScript (Formular pro Zeile, Action, `redirect`)?
 2. **AP 6:** Warum schickt das Formular nur ID und `von`, nicht den neuen Status, und was passiert bei einem Doppelklick?
 3. **AP 6:** Was verhindert eine fremde `moduleId` oder ein manipuliertes `filterModul`?
