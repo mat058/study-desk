@@ -13,7 +13,12 @@ import {
 	bereiteZeileAuf,
 	modulOptionen,
 	statusMeldung,
-	ruecksprungZiel
+	ruecksprungZiel,
+	waehleAnsicht,
+	gruppiereNachStatus,
+	teileSpalte,
+	filterParameter,
+	leseFilter
 } from './abgaben.js';
 import { TYPEN } from './konstanten.js';
 
@@ -238,5 +243,136 @@ describe('ruecksprungZiel', () => {
 		expect(ruecksprungZiel(null, { status: 'alle', modulId: 'alle' }, module)).toBe(
 			'/abgaben?status=alle'
 		);
+	});
+});
+
+// --- 10a Kanban ---
+
+describe('waehleAnsicht', () => {
+	it('nimmt nur «kanban», sonst die Liste', () => {
+		expect(waehleAnsicht('kanban')).toBe('kanban');
+		expect(waehleAnsicht('liste')).toBe('liste');
+		expect(waehleAnsicht(null)).toBe('liste');
+		expect(waehleAnsicht('xyz')).toBe('liste');
+		expect(waehleAnsicht('KANBAN')).toBe('liste');
+	});
+});
+
+describe('gruppiereNachStatus', () => {
+	it('verteilt auf drei Spalten und behält die Reihenfolge', () => {
+		const zeilen = [
+			{ _id: '1', status: 'offen' },
+			{ _id: '2', status: 'erledigt' },
+			{ _id: '3', status: 'offen' },
+			{ _id: '4', status: 'in-arbeit' }
+		];
+		const spalten = gruppiereNachStatus(zeilen);
+		expect(spalten.offen.map((z) => z._id)).toEqual(['1', '3']);
+		expect(spalten['in-arbeit'].map((z) => z._id)).toEqual(['4']);
+		expect(spalten.erledigt.map((z) => z._id)).toEqual(['2']);
+	});
+
+	it('liefert drei leere Spalten für eine leere Liste', () => {
+		expect(gruppiereNachStatus([])).toEqual({ offen: [], 'in-arbeit': [], erledigt: [] });
+	});
+
+	it('ignoriert einen unbekannten Status ohne Absturz', () => {
+		expect(gruppiereNachStatus([{ _id: '1', status: 'kaputt' }])).toEqual({
+			offen: [],
+			'in-arbeit': [],
+			erledigt: []
+		});
+	});
+});
+
+describe('teileSpalte', () => {
+	const liste = (n) => Array.from({ length: n }, (_, i) => i);
+
+	it('zeigt bis zur Grenze alles', () => {
+		expect(teileSpalte([], 5)).toEqual({ sichtbar: [], weitere: [] });
+		expect(teileSpalte(liste(5), 5)).toEqual({ sichtbar: liste(5), weitere: [] });
+	});
+
+	it('legt den Rest in «weitere»', () => {
+		expect(teileSpalte(liste(6), 5)).toEqual({ sichtbar: liste(5), weitere: [5] });
+	});
+});
+
+describe('filterParameter / filterAdresse mit Ansicht', () => {
+	it('schreibt im Kanban nie den Status', () => {
+		expect(filterAdresse({ status: 'alle', modulId: 'alle', ansicht: 'kanban' })).toBe(
+			'/abgaben?ansicht=kanban'
+		);
+		expect(filterAdresse({ status: 'erledigt', modulId: 'abc', ansicht: 'kanban' })).toBe(
+			'/abgaben?modul=abc&ansicht=kanban'
+		);
+	});
+
+	it('lässt die Standard-Ansicht (Liste) weg', () => {
+		expect(filterAdresse({ status: 'alle', modulId: 'abc', ansicht: 'liste' })).toBe(
+			'/abgaben?status=alle&modul=abc'
+		);
+	});
+
+	it('liefert die Paare für versteckte Formularfelder', () => {
+		expect([...filterParameter({ status: 'alle', modulId: 'abc' })]).toEqual([
+			['status', 'alle'],
+			['modul', 'abc']
+		]);
+		expect([...filterParameter({})]).toEqual([]);
+	});
+});
+
+describe('leseFilter', () => {
+	const id = '0123456789abcdef01234567';
+	const module = [{ _id: id }];
+
+	it('liest aus der Adresse (URLSearchParams)', () => {
+		expect(leseFilter(new URLSearchParams(`status=alle&modul=${id}`), module)).toEqual({
+			status: 'alle',
+			modulId: id,
+			ansicht: 'liste'
+		});
+	});
+
+	it('liest aus einem Formular (FormData) mit denselben Namen', () => {
+		const daten = new FormData();
+		daten.set('status', 'erledigt');
+		daten.set('modul', id);
+		expect(leseFilter(daten, module)).toEqual({
+			status: 'erledigt',
+			modulId: id,
+			ansicht: 'liste'
+		});
+	});
+
+	it('nimmt im Kanban immer alle Status', () => {
+		expect(leseFilter(new URLSearchParams('status=erledigt&ansicht=kanban'), module)).toEqual({
+			status: 'alle',
+			modulId: 'alle',
+			ansicht: 'kanban'
+		});
+	});
+
+	it('setzt Unsinn auf die Standardwerte zurück', () => {
+		expect(leseFilter(new URLSearchParams('status=hack&modul=fremd&ansicht=xyz'), module)).toEqual({
+			status: 'aktiv',
+			modulId: 'alle',
+			ansicht: 'liste'
+		});
+	});
+});
+
+describe('Kanban: Rücksprung und Toast', () => {
+	const kanban = { status: 'alle', modulId: 'alle', ansicht: 'kanban' };
+
+	it('führt nach dem Statuswechsel zurück ins Kanban', () => {
+		expect(ruecksprungZiel('', kanban, [])).toBe('/abgaben?ansicht=kanban');
+	});
+
+	it('zeigt im Kanban nie einen Toast (die Karte wandert sichtbar)', () => {
+		for (const status of ['offen', 'in-arbeit', 'erledigt']) {
+			expect(statusMeldung('Übung 4', status, kanban)).toBeNull();
+		}
 	});
 });

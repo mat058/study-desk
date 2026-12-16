@@ -1,14 +1,14 @@
 <!--
 	Liste der Abgaben (Mockup M04): Tabelle ab 768 px, darunter Karten (gleiches Markup, nur CSS).
-	Jede Zeile hat einen Status-Button: ein eigenes kleines Formular, das per POST die Action «status»
-	aufruft – geht ohne JavaScript (US-12). Gesendet wird nur die ID; den nächsten Status rechnet der Server.
+	Jede Zeile hat einen Status-Button (StatusButton.svelte, US-12), derselbe wie im Kanban.
 	abgaben: Zeilen, wie sie +page.server.js aufbereitet (mit Labels, Modul und Zustand).
-	filter: { status, modulId } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
+	filter: { status, modulId, ansicht } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
 	zurueck: optional, z. B. «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
 	mitModul: Modul-Spalte zeigen (im Modul-Space nicht nötig). Das Badge führt zum Modul-Space (US-06).
 -->
 <script>
 	import Badge from '#lib/components/Badge.svelte';
+	import StatusButton from '#lib/components/StatusButton.svelte';
 
 	let { abgaben, filter, zurueck = '', mitModul = true } = $props();
 </script>
@@ -67,25 +67,7 @@
 						<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
 					</td>
 					<td class="status">
-						<!-- Feste Adresse, damit derselbe Button auch im Modul-Space funktioniert -->
-						<form method="POST" action="/abgaben?/status">
-							<input type="hidden" name="id" value={abgabe._id} />
-							<!-- angezeigter Status: Der Server schaltet nur weiter, wenn er noch stimmt -->
-							<input type="hidden" name="von" value={abgabe.status} />
-							<input type="hidden" name="filterStatus" value={filter.status} />
-							<input type="hidden" name="filterModul" value={filter.modulId} />
-							{#if zurueck}
-								<input type="hidden" name="zurueck" value={zurueck} />
-							{/if}
-							<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
-							<button
-								class="status-knopf {abgabe.status}"
-								aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Wechseln zu {abgabe.naechsterLabel}"
-								title="Wechseln zu «{abgabe.naechsterLabel}»"
-							>
-								{abgabe.statusLabel}<span class="pfeil" aria-hidden="true">›</span>
-							</button>
-						</form>
+						<StatusButton {abgabe} {filter} {zurueck} />
 					</td>
 					<td class="aktion">
 						<!-- Aus dem Modul-Space (zurueck gesetzt) führt «Bearbeiten» danach wieder dorthin -->
@@ -167,47 +149,6 @@
 
 	.modul-link:hover {
 		opacity: 0.8;
-	}
-
-	.status form {
-		margin: 0;
-	}
-
-	.status-knopf {
-		padding: 2px var(--abstand-3);
-		border: 1px solid transparent;
-		border-radius: 999px;
-		font: inherit;
-		font-size: 12px;
-		font-weight: 600;
-		white-space: nowrap;
-		cursor: pointer;
-	}
-
-	.status-knopf.offen {
-		background: var(--farbe-neutral-bg);
-		color: var(--farbe-text);
-	}
-
-	.status-knopf.in-arbeit {
-		background: var(--farbe-erfolg-bg);
-		color: var(--farbe-erfolg);
-	}
-
-	.status-knopf.erledigt {
-		border-color: var(--farbe-rand);
-		background: var(--farbe-karte);
-		color: var(--farbe-text-gedaempft);
-	}
-
-	/* Zeigt, dass der Status ein Knopf ist (Review AP 6: sah aus wie ein Badge) */
-	.pfeil {
-		margin-left: var(--abstand-1);
-		font-weight: 700;
-	}
-
-	.status-knopf:hover {
-		border-color: var(--farbe-text-gedaempft);
 	}
 
 	.aktion {
