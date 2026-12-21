@@ -74,4 +74,8 @@ Branch `feat/dashboard-naechste` von aktuellem `main`; dieses Rezept mitcommitte
 - [ ] PR mit `Closes #77` offen, Checks grün; **kein Merge** ohne «merge #Nr» von Matteo
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung eintragen_
+- **Plan:** Opus 5.5 im Plan-Modus, Vorentscheide unverändert übernommen. **Umsetzung:** Sonnet 5.5 (Modell und Modus umgestellt). Review: `pr-reviewer`, Bericht `docs/extensions/2026-12-21_pr-reviewer-10c.md`.
+- **Umgesetzt:** `naechsteAbgaben(abgaben, jetzt, n)`, `ueberfaelligeAbgaben`, `wochenText`, `wochenHinweis` und die Konstante `UEBERFAELLIG_ANZAHL` in `dashboard.js` (Tests zuerst); `+page.server.js` mit gemeinsamer `zeile()`-Funktion; `+page.svelte` mit `{#snippet abgabeZeile}`; `KpiKarte` mit neuer Zusatzzeile `zusatz`.
+- **Abweichungen vom Rezept:** `wochenHinweis` ist eine eigene, getestete Funktion (im Rezept nur «Texte der Wochenkarte»); die Karte «Diese Woche» bekommt den Zeitraum als eigene neutrale Zeile statt im Untertitel, damit er bei der roten Warnung grau bleibt.
+- **Im Browser geprüft** (Testkonto, Seed von Matteo, Desktop 1920 px und 757 px): beide Blöcke, nur überfällige, nur kommende (Woche 0 mit «nächste: in 6 Tagen»), alles erledigt, leeres Konto, 4 überfällige mit Link «Alle 4 überfälligen ansehen», Tab-Reihenfolge mit sichtbarem Fokus. **Nicht geprüft:** 375 px (Fenster im Browser-Werkzeug mindestens 500 px, Viewport nicht einstellbar), Screenreader.
+- **Bekannte Grenze:** Das Handy-Bild entstand bei 757 px (Handy-Layout unter 768 px), nicht bei 375 px.
