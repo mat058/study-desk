@@ -15,9 +15,9 @@ Beide Testpersonen haben die Kern-Workflows (Zugang, Fach erfassen, Termine erfa
 
 | Angabe | Inhalt |
 |---|---|
-| Getestete Version | Live-App https://study-desk-mr.netlify.app, `main` @ `6c6d88d` (Merge PR #70, 16.12.2026, 14:18; Stand AP 0–9 und 09b, **ohne** Kanban 10a und ohne 10b). Seit 14:18 sind die Production-Deploys bei Netlify pausiert (Credits des Abrechnungszyklus aufgebraucht); die Merges von #73 (Kanban), #75 und #76 (10b) wurden nicht veröffentlicht («Skipped»). Festgestellt am 16.12. abends in der Netlify-Deploy-Liste; vorher war fälschlich `b289846` eingetragen. |
-| Git-Tag | [`kk-test-2026-12-16`](https://github.com/mat058/study-desk/tree/kk-test-2026-12-16) |
-| Separat deployt | Netlify-Permalink des Deploys von `6c6d88d`: https://6b228fac493a77f77ce3c57d--study-desk-mr.netlify.app (bleibt unverändert, auch wenn `main` weiterläuft; gleiche Datenbank wie die Live-App) |
+| Getestete Version | **TP1 und TP2 testeten nicht denselben Stand** (Korrektur 21.12.2026, Angabe Testleiter).<br>**TP2:** Netlify-Deploy-Preview **mit** Kanban (10a) und 10b (Suche, Sortierung, Status zurück); Preview von PR #76, https://deploy-preview-76--study-desk-mr.netlify.app, Branch `feat/suche-sortierung`, App-Code ab `a86e1ea`.<br>**TP1:** Live-App https://study-desk-mr.netlify.app, `main` @ `6c6d88d` (Merge PR #70, 16.12.2026, 14:18; Stand AP 0–9 und 09b, **ohne** Kanban 10a und ohne 10b). Seit 14:18 sind die Production-Deploys bei Netlify pausiert (Credits des Abrechnungszyklus aufgebraucht); die Merges von #73 (Kanban), #75 und #76 (10b) wurden nicht veröffentlicht («Skipped»). Festgestellt am 16.12. abends in der Netlify-Deploy-Liste; vorher war fälschlich `b289846` eingetragen. |
+| Git-Tag | [`kk-test-2026-12-16`](https://github.com/mat058/study-desk/tree/kk-test-2026-12-16) (Stand von TP1; für die Preview von TP2 gibt es keinen Tag) |
+| Separat deployt | Stand von TP1: Netlify-Permalink des Deploys von `6c6d88d`: https://6b228fac493a77f77ce3c57d--study-desk-mr.netlify.app (bleibt unverändert, auch wenn `main` weiterläuft; gleiche Datenbank wie die Live-App) |
 | Art | formativ, moderiert, on-site, lautes Denken, ca. 10 Min. pro Person |
 | Stichprobe | 2 Mitstudierende ZHAW SML (TP1, TP2), kennen StudyDesk nicht. TP2: 3. Semester, nutzt Notion und iPhone-Kalender. TP1: Profil nicht erfasst |
 | Gerät | Matteos Laptop; TP1 zusätzlich kurz auf dem Smartphone |
@@ -28,7 +28,7 @@ Beide Testpersonen haben die Kern-Workflows (Zugang, Fach erfassen, Termine erfa
 
 **Störungen im Testaufbau (Einschätzung Testleiter):** Bei TP2 stand im Login bereits `demo@studydesk.example` – vermutlich durch das Autofill des Browsers auf dem Testleiter-Laptop (kein privates Fenster oder gespeicherte Eingabe). TP2 sah danach Daten des Demo-Kontos (Modul PT schon vorhanden, Einträge «seit 318 Tagen» überfällig). Die Demo-Daten waren seit dem 01.12. gealtert. Das verstärkte die Befunde zu A2 und A5; der Kern des Dashboard-Problems bleibt aber bestehen (siehe P1).
 
-**Kanban-Aussagen bei TP2:** Das Protokoll von TP2 erwähnt das Kanban («Im Kanban oder bei den Abgaben …», «Kanban-Ansicht … super praktisch»). Beide Testpersonen testeten laut Testleiter auf der Live-App (`6c6d88d`), die noch kein Kanban hatte. Die Notiz verwechselt also vermutlich die Statusänderung in der Abgabenliste mit dem Kanban; die Aussagen zum Kanban werden darum **nicht gewertet**; alle übrigen Befunde betreffen Teile, die in beiden Ständen gleich sind (Login, Formulare, Status-Button, Dashboard).
+**Kanban-Aussagen bei TP2 (korrigiert 21.12.2026):** TP2 testete auf einer Deploy-Preview, die das Kanban bereits enthielt. Die Aussagen zum Kanban («super praktisch zum Status schieben», «Kanban + Liste super») werden darum **gewertet**, als positive Rückmeldung einer Person. Vorher stand hier fälschlich, TP2 habe auf der Live-App ohne Kanban getestet. Auch die Netlify-Leiste (T3) passt zur Preview.
 
 ## 3 Kennzahlen
 
@@ -50,7 +50,7 @@ Beide Testpersonen haben die Kern-Workflows (Zugang, Fach erfassen, Termine erfa
 |---|---|
 | F1 Einstieg | **Ja.** Beide registrierten sich ohne Hilfe; «voll clean, nicht überladen» (TP2), keine lästigen Passwortregeln (TP1). Einziger Stolperstein war das vorausgefüllte Demo-Login (Testaufbau). |
 | F2 Erfassen | **Ja.** Formulare «mega selbsterklärend» (TP2); die geführte Datumseingabe wurde von TP1 besonders gelobt; Typ «Prüfung» positiv überraschend (TP2). Offen: Standardzeit 23:59 passt nicht zu Prüfungen (P5); Tempo noch nicht gemessen. |
-| F3 Fortschritt | **Ja, mit Unsicherheit.** Beide änderten und korrigierten den Stand. TP2 musste dafür im Kreis weiterklicken («Okay ja klick ich halt nochmal drauf») und war unsicher, ob gespeichert wurde; der Pfeil «›» wirkte wie ein Dropdown (P3). Das bestätigt den eigenen Fund «Status nur vorwärts», der in 10b bereits behoben ist (P4). |
+| F3 Fortschritt | **Ja, mit Unsicherheit.** Beide änderten und korrigierten den Stand. TP2 klickte zum Korrigieren «halt nochmal drauf», obwohl die Preview den Knopf «‹ zurück» schon hatte (welcher Knopf benutzt wurde, ist nicht festgehalten), und war unsicher, ob gespeichert wurde; der Pfeil «›» wirkte wie ein Dropdown (P3). Der eigene Fund «Status nur vorwärts» (P4) ist in 10b behoben, wird durch TP2 aber **nicht** bestätigt (korrigiert 21.12.2026). |
 | F4 Übersicht | **Teilweise.** TP1: alles Wichtige auf einen Blick. TP2: «Hä wieso ist das alles rot und seit 318 Tagen überfällig? Das ist doch nicht was als nächstes ansteht» – kommende Termine waren nicht auffindbar, «Diese Woche: 0» unklar (P1, P2). **Wichtigster Befund.** |
 
 **Auf dem richtigen Weg?** Ja. Beide würden die App nutzen, die Workflows funktionieren, und die Kritik betrifft die Darstellung im Dashboard und Rückmeldungen – nicht das Konzept. Keine grundsätzliche Anpassung nötig.
@@ -64,7 +64,7 @@ Nach Steimle/Wallach (Vorlesung SW14): Arbeitsschritte von links nach rechts, Is
 | A1 Zugang (Login/Registrieren) | 👍 keine Passwortregeln | 👍 «clean» · ⚠️ T1 Demo-E-Mail vorausgefüllt | – |
 | A2 Fach erfassen | 👍 Design · 💡 P8 Balken dünner | 👍 selbsterklärend · ⚠️ T2 «PT ist ja schon da» (Demo-Daten) | – |
 | A3 Termine erfassen | 👍 geführte Datumseingabe | 👍 Typ «Prüfung» · ❗ P5 23:59 bei Prüfung | – |
-| A4 Stand ändern | 👍 mehrere Wege | ❗ P3 Pfeil wie Dropdown, gespeichert? · ❗ P4 nur im Kreis | ❗ P4 Status nur vorwärts |
+| A4 Stand ändern | 👍 mehrere Wege | ❗ P3 Pfeil wie Dropdown, gespeichert? | ❗ P4 Status nur vorwärts |
 | A5 Übersicht (Dashboard) | 👍 alles auf einen Blick | ❗ P1 überfällige statt nächste · ❗ P2 «Diese Woche: 0» unklar · 👍 «kommt mit den Noten» ehrlich | – |
 | Abgabenliste | – | ❗ P6 «10 von 13» – wo sind die anderen? | – |
 | Allgemein | ❗ P7 Ladezeit · 💡 N1 Notenschnitt · 👍 Handy «fast besser als PC» | ⚠️ T3 Netlify-Leiste überdeckt Inhalt · 💡 N2 Demo-Hinweis | ❗ P7 Ladezeit |
@@ -80,7 +80,7 @@ Schweregrad nach Nielsen (Folie SW14): 0 kein Problem · 1 kosmetisch · 2 klein
 | **P1** | Dashboard, «Nächste 5 Abgaben» ([Screenshot](../04-prototype/screenshots/2026-12-16_ap9_demo-dashboard.jpg)) | Überfällige Einträge stehen oben; kommende Termine sind nicht zu finden; widerspricht «als Nächstes» | `naechsteAbgaben` sortiert alle offenen Abgaben nach Frist, überfällige zuerst (`src/lib/dashboard.js`) | «Nächste Abgaben» nur mit kommenden Terminen; Überfällige getrennt anzeigen (eigener Block oder Link «8 überfällig ansehen» an der KPI-Karte) – entspricht TP2s Idee «Kommend getrennt von Überfällig» | A5 | **3** | TP2 | **Ändern (hoch)** |
 | **P2** | Dashboard, KPI «Diese Woche» (gleicher Screenshot) | «0 Abgaben» unverständlich, obwohl im Dezember/Januar Termine offen sind | Definition (Mo–So der laufenden Woche, ohne überfällige, D40) ist nirgends sichtbar | Zeitraum zeigen («Mo 14.–So 20.12.») und darunter den nächsten Termin («nächste: in 5 Tagen») | A5 | **2** | TP2 | **Ändern (hoch)** – gehört zum Umbau von P1 |
 | **P3** | Status-Button in der Abgabenliste ([Screenshot](../04-prototype/screenshots/2026-12-01_ap6_statuswechsel-toast.jpg)) | «In Arbeit ›» sieht aus wie ein Dropdown; nach dem Klick unsicher, ob gespeichert | Pfeil «›» ist ein typisches Dropdown-/Weiter-Symbol; Statuswechsel zeigt bewusst keinen Toast (D39) | Kurze sichtbare Bestätigung nach dem Klick (z. B. Zeile/Karte kurz hervorheben oder dezente Meldung) und eindeutigeres Symbol/Text («→ In Arbeit») | A4 | **2** | TP2 | **Ändern (tief)** |
-| **P4** | Status-Button | Zurück nur im Kreis (Offen → In Arbeit → Erledigt → Offen) | nur `naechsterStatus` vorhanden | Button «‹ zurück» – **bereits umgesetzt in 10b** (PR #76, noch nicht in der getesteten Version) | A4 | **2** | TP2, Matteo | **Ändern** – erledigt, im nächsten Test prüfen |
+| **P4** | Status-Button | Zurück nur im Kreis (Offen → In Arbeit → Erledigt → Offen) | nur `naechsterStatus` vorhanden | Button «‹ zurück» – **bereits umgesetzt in 10b** (PR #76; nicht im Stand von TP1, bei TP2 schon vorhanden) | A4 | **2** | Matteo | **Ändern** – erledigt, im nächsten Test prüfen |
 | **P5** | Formular «Neue Abgabe», Feld Zeit ([Screenshot](../04-prototype/screenshots/2026-12-01_ap6_abgabe-neu-fehler.jpg)) | Standardzeit 23:59 passt nicht zu Prüfungen | Eine Standardzeit für alle Typen (`STANDARD_ZEIT` in `src/lib/konstanten.js`) | Bei Typ «Prüfung» Zeit leer lassen oder Hinweis «Uhrzeit der Prüfung eintragen» | A3 | **1** | TP2 | **Ändern (tief)** |
 | **P6** | Abgabenliste, Kopfzeile «10 von 13 Einträgen» ([Screenshot](../04-prototype/screenshots/2026-12-01_ap6_abgaben-liste.jpg)) | Unklar, wo die übrigen 3 Einträge sind | Standardfilter «Offen + In Arbeit» blendet erledigte aus; der Zusammenhang wird nicht erklärt | Text ergänzen: «3 erledigte ausgeblendet – anzeigen» (Link setzt den Filter) | – (beim Erkunden) | **2** | TP2 | **Ändern (tief)** |
 | **P7** | ganze App | Seiten laden spürbar langsam | *noch nicht gemessen* – Vermutungen: Region Netlify ↔ Atlas, Kaltstart, Abfragen nacheinander, Neuladen der ganzen Seite | Paket 10d Performance: erst messen, dann verbessern, dann erneut messen (Vorher/Nachher) | alle | **2** | TP1, Matteo | **Ändern (hoch)** |
@@ -92,7 +92,7 @@ Schweregrad nach Nielsen (Folie SW14): 0 kein Problem · 1 kosmetisch · 2 klein
 |---|---|---|---|
 | T1 | Demo-E-Mail im Login vorausgefüllt | Browser-Autofill auf dem Testleiter-Laptop | Test nur im privaten Fenster oder eigenem Browser-Profil |
 | T2 | TP2 sah Demo-Daten (PT vorhanden, «seit 318 Tagen») | Test lief im Demo-Konto mit gealterten Daten | Jede Testperson eigenes, leeres Konto (`tpN@example.com`); Demo-Daten vor jedem Test mit `seed.js --demo --reset` erneuern |
-| T3 | Netlify-Leiste unten rechts überdeckt Inhalt | Netlify blendet sie ein, weil der Browser bei Netlify angemeldet ist (Vermutung) | Im privaten Fenster prüfen; erscheint sie dort nicht, nichts an der App ändern |
+| T3 | Netlify-Leiste unten rechts überdeckt Inhalt | TP2 testete auf einer Deploy-Preview; Netlify blendet die Leiste dort ein | Nächsten Test nicht auf einer Deploy-Preview durchführen; nichts an der App ändern |
 
 **Neue Ideen/Anforderungen:** N1 Notenschnitt (TP1) → bereits geplante Erweiterung «Noten mit Wunschnote». N2 Hinweis/Umschalter für Demo-Daten (TP2) → tiefe Priorität; mit T2 grösstenteils gelöst.
 
@@ -104,7 +104,7 @@ Priorisiert; Begründung in Kap. 6. Umgesetzte Verbesserungen werden in README K
 |---|---|---|---|---|
 | 1 | Dashboard: «Nächste Abgaben» nur kommende, Überfällige getrennt; «Diese Woche» mit Zeitraum und nächstem Termin | P1, P2 | Schwere 3; betrifft die Kernfrage «Was steht an?» (Proof of Value, Persona Leonie) | offen ([#77](https://github.com/mat058/study-desk/issues/77)) |
 | 2 | Performance messen und verbessern | P7 | von TP1 und Matteo genannt; beeinflusst jeden Workflow | offen (10d, [#78](https://github.com/mat058/study-desk/issues/78)) |
-| 3 | Status zurück | P4 | bestätigt durch TP2 | **umgesetzt** in 10b (PR #76) |
+| 3 | Status zurück | P4 | eigener Fund beim Test von 10a | **umgesetzt** in 10b (PR #76) |
 | 4 | Status-Button: sichtbare Bestätigung, eindeutiges Symbol | P3 | Unsicherheit bei jedem Statuswechsel | offen ([#79](https://github.com/mat058/study-desk/issues/79)) |
 | 5 | Hinweis «x erledigte ausgeblendet – anzeigen» | P6 | kleine Änderung, klärt den Zähler | offen ([#80](https://github.com/mat058/study-desk/issues/80)) |
 | 6 | Zeit bei Prüfungen nicht vorbelegen | P5 | kosmetisch bis klein | offen ([#81](https://github.com/mat058/study-desk/issues/81)) |
@@ -115,8 +115,9 @@ Priorisiert; Begründung in Kap. 6. Umgesetzte Verbesserungen werden in README K
 - Nur **2 Testpersonen**, beide aus demselben Studiengang; kein Ersatz für den ausführlichen Test (Folie SW14: 5–10 Personen).
 - **Zeiten** bei TP1 nicht gemessen, bei TP2 nur geschätzt; Profil von TP1 nicht erfasst.
 - **Testaufbau-Störungen** T1–T3 haben Ergebnisse bei TP2 beeinflusst.
-- Getestet wurde die Live-App (gleiche Datenbank wie im Betrieb); die eingetragene Version war zuerst falsch (`b289846` statt `6c6d88d`, siehe Kap. 2) – Lehre: Version vor dem Test in Netlify («Published») prüfen, nicht aus Git ableiten. Permalink: https://6b228fac493a77f77ce3c57d--study-desk-mr.netlify.app
-- Kanban (10a) und die Funktionen aus 10b (Suche, Typ-Filter, Sortierung, Status zurück) waren nicht Teil der getesteten Version.
+- **Zwei verschiedene Stände:** TP1 testete die Live-App, TP2 eine Deploy-Preview mit Kanban. Die Ergebnisse sind darum nur bedingt vergleichbar, und für den Stand von TP2 gibt es keinen eigenen Git-Tag (Preview von PR #76, https://deploy-preview-76--study-desk-mr.netlify.app, Branch `feat/suche-sortierung`, App-Code ab `a86e1ea`). Lehre: alle Personen über dieselbe feste URL testen lassen und diese im Protokoll notieren.
+- TP1 testete die Live-App (gleiche Datenbank wie im Betrieb); die eingetragene Version war zuerst falsch (`b289846` statt `6c6d88d`, siehe Kap. 2) – Lehre: Version vor dem Test in Netlify («Published») prüfen, nicht aus Git ableiten. Permalink: https://6b228fac493a77f77ce3c57d--study-desk-mr.netlify.app
+- Kanban (10a) und die Funktionen aus 10b (Suche, Typ-Filter, Sortierung, Status zurück) waren nicht Teil des Stands von TP1; TP2 hatte beides (Preview von PR #76).
 
 ## 9 Lehren für den ausführlichen Test
 
