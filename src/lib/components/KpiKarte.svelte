@@ -1,10 +1,11 @@
 <!--
 	Kennzahl-Karte auf dem Dashboard (Mockup M03): Titel, grosse Zahl, Zusatzzeile, optional ein Balken.
 	warnung: Zahl und Zusatzzeile rot (z. B. Überfällig > 0); der Text sagt es zusätzlich, nicht nur die Farbe.
+	zusatz: neutrale Zeile unter der Zahl (z. B. Zeitraum), bleibt auch bei warnung grau.
 	anteil: 0–1 für den Fortschrittsbalken (nur Ansicht, die Zahl steht im Text).
 -->
 <script>
-	let { titel, wert, untertitel = '', warnung = false, anteil = null } = $props();
+	let { titel, wert, untertitel = '', zusatz = '', warnung = false, anteil = null } = $props();
 </script>
 
 <section class="kpi" class:warnung>
@@ -14,6 +15,9 @@
 		<div class="balken" aria-hidden="true">
 			<div class="fuellung" style:width="{Math.round(anteil * 100)}%"></div>
 		</div>
+	{/if}
+	{#if zusatz}
+		<p class="zusatz">{zusatz}</p>
 	{/if}
 	{#if untertitel}
 		<p class="untertitel">{untertitel}</p>
@@ -56,6 +60,12 @@
 	}
 
 	.untertitel {
+		margin: 0;
+		color: var(--farbe-text-gedaempft);
+		font-size: 12px;
+	}
+
+	.zusatz {
 		margin: 0;
 		color: var(--farbe-text-gedaempft);
 		font-size: 12px;

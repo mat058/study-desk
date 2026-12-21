@@ -5,11 +5,13 @@ import { bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
 import {
 	kennzahlen,
 	naechsteAbgaben,
+	ueberfaelligeAbgaben,
+	wochenText,
+	wochenHinweis,
 	relativerTag,
 	abgabenProModul,
 	modulZeile,
-	BELASTUNG_HOCH,
-	BELASTUNG_TEXT
+	UEBERFAELLIG_ANZAHL
 } from '#lib/dashboard.js';
 
 // Dashboard (Mockup M03, Leer-Zustand M19; #26, #32, #16).
@@ -33,6 +35,17 @@ export async function load({ locals }) {
 	const ersteModul = erste ? modulNachId.get(erste.moduleId) : null;
 	const zaehler = abgabenProModul(abgaben, jetzt);
 
+	const naechste = naechsteAbgaben(abgaben, jetzt);
+	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
+	// Frist der nächsten kommenden Abgabe (für «nächste: in 14 Tagen» bei 0 Abgaben in der Woche)
+	const hinweis = wochenHinweis(zahlen.dieseWoche, naechste[0]?.datum ?? null, jetzt);
+
+	// Eine Zeile für beide Listen: Felder für die Seite (ohne userId) plus «heute», «seit 3 Tagen» …
+	const zeile = (abgabe) => ({
+		...bereiteZeileAuf(abgabe, modulNachId, jetzt),
+		relativ: relativerTag(abgabe.datum, jetzt, deadlineZustand(abgabe, jetzt) === 'ueberfaellig')
+	});
+
 	return {
 		datumszeile: `${formatiereTagLang(jetzt)} · ${semester}`,
 		kennzahlen: {
@@ -42,15 +55,15 @@ export async function load({ locals }) {
 				? `${ersteModul?.kuerzel ?? '?'} · ${erste.titel} ${relativerTag(erste.datum, jetzt, true)}`
 				: '',
 			dieseWoche: zahlen.dieseWoche,
-			// Text kommt vom Server, damit die Schwelle nur an einer Stelle steht (dashboard.js)
-			belastung: zahlen.dieseWoche >= BELASTUNG_HOCH ? BELASTUNG_TEXT : '',
+			// Zeitraum und Hinweis kommen vom Server, damit Schwelle und Texte nur in dashboard.js stehen
+			wochenZeitraum: wochenText(jetzt),
+			wochenHinweis: hinweis,
 			erledigt: zahlen.erledigt,
 			gesamt: zahlen.gesamt
 		},
-		naechste: naechsteAbgaben(abgaben, 5).map((abgabe) => ({
-			...bereiteZeileAuf(abgabe, modulNachId, jetzt),
-			relativ: relativerTag(abgabe.datum, jetzt, deadlineZustand(abgabe, jetzt) === 'ueberfaellig')
-		})),
+		naechste: naechste.map(zeile),
+		// Die ältesten drei; die Seite zeigt bei mehr einen Link auf /abgaben (Anzahl: kennzahlen.ueberfaellig)
+		ueberfaellige: ueberfaellige.slice(0, UEBERFAELLIG_ANZAHL).map(zeile),
 		module: semesterModule.map(({ _id, name, kuerzel, semester, ects, dozierende, farbe }) => ({
 			_id,
 			name,
