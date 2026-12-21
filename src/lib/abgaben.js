@@ -315,7 +315,8 @@ export function modulOptionen(module) {
 
 // Uhrzeit im Formular beim Wechsel des Typs (Issue #81): Bei «Prüfung» soll die Standardzeit 23:59 nicht
 // vorbelegt sein, weil jede Prüfung ihre eigene Uhrzeit hat. Nur die Standardzeit und ein leeres Feld
-// werden angepasst; eine selbst eingetippte Zeit bleibt immer stehen.
+// werden angepasst; jede andere Zeit bleibt stehen. Eine selbst eingetippte 23:59 lässt sich von der
+// Standardzeit nicht unterscheiden und wird beim Wechsel zu «Prüfung» ebenfalls geleert.
 export function zeitNachTypwechsel(neuerTyp, zeit) {
 	if (neuerTyp === 'pruefung') return zeit === STANDARD_ZEIT ? '' : zeit;
 	return zeit === '' ? STANDARD_ZEIT : zeit;

@@ -85,7 +85,7 @@ export function pruefeAbgabe(daten) {
 	const werte = {
 		moduleId: text(daten.moduleId),
 		titel: text(daten.titel),
-		// Leere optionale Felder bekommen den Standardwert (US-09)
+		// Leere optionale Felder bekommen den Standardwert (US-09); die Uhrzeit weiter unten, weil sie vom Typ abhängt
 		typ: text(daten.typ) || STANDARD_TYP,
 		datum: text(daten.datum),
 		zeit: text(daten.zeit),

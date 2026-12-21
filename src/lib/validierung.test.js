@@ -164,6 +164,13 @@ describe('pruefeAbgabe', () => {
 		).toBeDefined();
 	});
 
+	it('ungültiger Typ mit leerer Uhrzeit: nur der Typ-Fehler, Uhrzeit wird 23:59', () => {
+		const ergebnis = pruefeAbgabe({ ...gueltigeAbgabe, typ: 'quiz', zeit: '' });
+		expect(ergebnis.fehler.typ).toBeDefined();
+		expect(ergebnis.fehler.zeit).toBeUndefined();
+		expect(ergebnis.werte.zeit).toBe('23:59');
+	});
+
 	it('andere Typen ohne Uhrzeit bekommen weiterhin 23:59', () => {
 		for (const typ of ['abgabe', 'uebung', 'praesentation']) {
 			const ergebnis = pruefeAbgabe({ ...gueltigeAbgabe, typ, zeit: '' });
