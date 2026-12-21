@@ -3,10 +3,14 @@ import {
 	wochenbereich,
 	kennzahlen,
 	naechsteAbgaben,
+	ueberfaelligeAbgaben,
+	wochenText,
+	wochenHinweis,
 	relativerTag,
 	abgabenProModul,
 	modulZeile,
-	modulKennzahlen
+	modulKennzahlen,
+	BELASTUNG_TEXT
 } from './dashboard.js';
 
 // Dienstag, 1.12.2026, 14:00 in Zürich (13:00 UTC)
@@ -96,13 +100,13 @@ describe('Sommerzeit und Eingabe', () => {
 
 	it('naechsteAbgaben verändert die Eingabeliste nicht', () => {
 		const liste = [abgabe('b', '2026-12-05'), abgabe('a', '2026-12-02')];
-		naechsteAbgaben(liste);
+		naechsteAbgaben(liste, JETZT);
 		expect(liste.map((a) => a._id)).toEqual(['b', 'a']);
 	});
 });
 
 describe('naechsteAbgaben', () => {
-	it('nur offene/in Arbeit, nach Datum und Zeit, höchstens n', () => {
+	it('nur kommende (offen/in Arbeit, Frist nicht vorbei), nach Datum und Zeit, höchstens n', () => {
 		const liste = [
 			abgabe('spaet', '2026-12-10'),
 			abgabe('erledigt', '2026-12-02', 'erledigt'),
@@ -110,7 +114,90 @@ describe('naechsteAbgaben', () => {
 			abgabe('mittag', '2026-12-02', 'in-arbeit', 'm1', '12:00'),
 			abgabe('alt', '2026-11-28')
 		];
-		expect(naechsteAbgaben(liste, 3).map((a) => a._id)).toEqual(['alt', 'frueh', 'mittag']);
+		expect(naechsteAbgaben(liste, JETZT, 3).map((a) => a._id)).toEqual([
+			'frueh',
+			'mittag',
+			'spaet'
+		]);
+		expect(naechsteAbgaben(liste, JETZT, 2).map((a) => a._id)).toEqual(['frueh', 'mittag']);
+	});
+
+	it('heute später zählt, heute schon vorbei nicht (JETZT = 14:00)', () => {
+		const liste = [
+			abgabe('vorbei', '2026-12-01', 'offen', 'm1', '08:00'),
+			abgabe('spaeter', '2026-12-01', 'offen', 'm1', '18:00')
+		];
+		expect(naechsteAbgaben(liste, JETZT).map((a) => a._id)).toEqual(['spaeter']);
+	});
+
+	it('Standard ist 5 Einträge', () => {
+		const liste = Array.from({ length: 8 }, (_, i) => abgabe(`x${i}`, `2026-12-${10 + i}`));
+		expect(naechsteAbgaben(liste, JETZT)).toHaveLength(5);
+	});
+});
+
+describe('ueberfaelligeAbgaben', () => {
+	const liste = [
+		abgabe('b', '2026-11-30', 'in-arbeit'),
+		abgabe('a', '2026-11-28'),
+		abgabe('erledigt', '2026-11-20', 'erledigt'),
+		abgabe('kommt', '2026-12-05'),
+		abgabe('heute-vorbei', '2026-12-01', 'offen', 'm1', '08:00'),
+		abgabe('heute-spaeter', '2026-12-01', 'offen', 'm1', '18:00')
+	];
+
+	it('nur überfällige, älteste zuerst, ohne erledigte und kommende', () => {
+		expect(ueberfaelligeAbgaben(liste, JETZT).map((a) => a._id)).toEqual([
+			'a',
+			'b',
+			'heute-vorbei'
+		]);
+	});
+
+	it('verändert die Eingabeliste nicht', () => {
+		const vorher = liste.map((a) => a._id);
+		ueberfaelligeAbgaben(liste, JETZT);
+		expect(liste.map((a) => a._id)).toEqual(vorher);
+	});
+
+	it('ohne überfällige eine leere Liste', () => {
+		expect(ueberfaelligeAbgaben([abgabe('x', '2026-12-05')], JETZT)).toEqual([]);
+	});
+});
+
+describe('wochenText', () => {
+	it('Woche im selben Monat: Monat nur am Ende', () => {
+		expect(wochenText(new Date('2026-12-09T12:00:00Z'))).toBe('Mo 07.–So 13.12.');
+	});
+
+	it('über den Monatswechsel', () => {
+		expect(wochenText(JETZT)).toBe('Mo 30.11.–So 06.12.');
+	});
+
+	it('über den Jahreswechsel', () => {
+		expect(wochenText(new Date('2026-12-30T12:00:00Z'))).toBe('Mo 28.12.–So 03.01.');
+	});
+});
+
+describe('wochenHinweis', () => {
+	it('ab 3 Abgaben die Belastungswarnung, rot', () => {
+		expect(wochenHinweis(3, '2026-12-05', JETZT)).toEqual({
+			text: BELASTUNG_TEXT,
+			warnung: true
+		});
+	});
+
+	it('bei 0 mit kommender Abgabe die nächste Frist, ohne Warnung', () => {
+		expect(wochenHinweis(0, '2026-12-15', JETZT)).toEqual({
+			text: 'nächste: in 14 Tagen',
+			warnung: false
+		});
+		expect(wochenHinweis(0, '2026-12-02', JETZT).text).toBe('nächste: morgen');
+	});
+
+	it('bei 0 ohne kommende Abgabe und bei 1–2 kein Hinweis', () => {
+		expect(wochenHinweis(0, null, JETZT)).toEqual({ text: '', warnung: false });
+		expect(wochenHinweis(2, '2026-12-05', JETZT)).toEqual({ text: '', warnung: false });
 	});
 });
 
