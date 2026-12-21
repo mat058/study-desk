@@ -1,5 +1,5 @@
 <!--
-	Dashboard (Mockup M03): Kennzahlen, die nächsten fünf Abgaben und die Module des aktuellen Semesters.
+	Dashboard (Mockup M03): Kennzahlen, kommende Abgaben (höchstens 5), überfällige Abgaben (eigener Block, höchstens 3) und die Module des aktuellen Semesters.
 	Ohne Module und Abgaben der Leer-Zustand M19 mit Willkommensbox (schliesst #16).
 	Bewusst nicht: «Widgets anpassen» (Erweiterung, kein toter Link, D33/D40).
 -->
@@ -15,6 +15,21 @@
 	let k = $derived(data.kennzahlen);
 	let istLeer = $derived(!data.hatModule && !data.hatAbgaben);
 </script>
+
+{#snippet abgabeZeile(abgabe)}
+	<li>
+		<!-- Badge als Link in den Modul-Space (US-06); Kürzel auch im Namen (WCAG «Label in Name») -->
+		<a class="modul-link" href="/module/{abgabe.modul._id}" title={abgabe.modul.name}>
+			<span aria-hidden="true">
+				<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
+			</span>
+			<span class="nur-screenreader">Modul {abgabe.modul.kuerzel} – {abgabe.modul.name}</span>
+		</a>
+		<a class="titel" href="/abgaben/{abgabe._id}">{abgabe.titel}</a>
+		<span class="typ">{abgabe.typLabel}</span>
+		<span class="relativ" class:rot={abgabe.zustand === 'ueberfaellig'}>{abgabe.relativ}</span>
+	</li>
+{/snippet}
 
 <svelte:head>
 	<title>Dashboard · StudyDesk</title>
@@ -41,8 +56,9 @@
 	<KpiKarte
 		titel="Diese Woche"
 		wert="{k.dieseWoche} {k.dieseWoche === 1 ? 'Abgabe' : 'Abgaben'}"
-		untertitel={k.belastung}
-		warnung={k.belastung !== ''}
+		zusatz={k.wochenZeitraum}
+		untertitel={k.wochenHinweis.text}
+		warnung={k.wochenHinweis.warnung}
 	/>
 	<KpiKarte
 		titel="Fortschritt"
@@ -63,7 +79,7 @@
 
 <section class="karte">
 	<div class="kopf">
-		<h2>Nächste 5 Abgaben</h2>
+		<h2>Nächste Abgaben</h2>
 		{#if data.hatAbgaben}
 			<a href="/abgaben">Alle Abgaben</a>
 		{/if}
@@ -71,29 +87,38 @@
 	{#if data.naechste.length > 0}
 		<ul class="liste">
 			{#each data.naechste as abgabe (abgabe._id)}
-				<li>
-					<!-- Badge als Link in den Modul-Space (US-06); Kürzel auch im Namen (WCAG «Label in Name») -->
-					<a class="modul-link" href="/module/{abgabe.modul._id}" title={abgabe.modul.name}>
-						<span aria-hidden="true">
-							<Badge variante="modul" farbe={abgabe.modul.farbe}>{abgabe.modul.kuerzel}</Badge>
-						</span>
-						<span class="nur-screenreader">Modul {abgabe.modul.kuerzel} – {abgabe.modul.name}</span>
-					</a>
-					<a class="titel" href="/abgaben/{abgabe._id}">{abgabe.titel}</a>
-					<span class="typ">{abgabe.typLabel}</span>
-					<span class="relativ" class:rot={abgabe.zustand === 'ueberfaellig'}>{abgabe.relativ}</span
-					>
-				</li>
+				{@render abgabeZeile(abgabe)}
 			{/each}
 		</ul>
 	{:else}
 		<p class="leer">
-			{data.hatAbgaben
-				? 'Alles erledigt – keine offenen Abgaben.'
-				: 'Noch keine Abgaben – sie erscheinen hier, sobald du welche erfasst.'}
+			{#if !data.hatAbgaben}
+				Noch keine Abgaben – sie erscheinen hier, sobald du welche erfasst.
+			{:else if k.ueberfaellig > 0}
+				Keine kommenden Abgaben.
+			{:else}
+				Alles erledigt – keine offenen Abgaben.
+			{/if}
 		</p>
 	{/if}
 </section>
+
+<!-- Überfällige getrennt von den kommenden (Kurztest P1); ohne überfällige Abgaben gibt es den Block nicht -->
+{#if data.ueberfaellige.length > 0}
+	<section class="karte">
+		<div class="kopf">
+			<h2>Überfällig</h2>
+			{#if k.ueberfaellig > data.ueberfaellige.length}
+				<a href="/abgaben">Alle {k.ueberfaellig} überfälligen ansehen</a>
+			{/if}
+		</div>
+		<ul class="liste">
+			{#each data.ueberfaellige as abgabe (abgabe._id)}
+				{@render abgabeZeile(abgabe)}
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 <section class="module">
 	<div class="kopf">
