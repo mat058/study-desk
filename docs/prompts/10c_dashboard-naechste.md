@@ -67,15 +67,15 @@ Branch `feat/dashboard-naechste` von aktuellem `main`; dieses Rezept mitcommitte
 - [x] «Diese Woche» zeigt den Zeitraum und bei 0 die nächste Frist
 - [x] Alle leeren Zustände haben den richtigen Text
 - [x] Neue Funktionen getestet; alle Tests, Prettier und Build grün
-- [ ] 375 px und Tastatur bedienbar (Tastatur geprüft; **375 px offen**, nur 757 px belegt, Matteo prüft vor dem Merge in den DevTools)
+- [x] 375 px und Tastatur bedienbar (Tastatur von Claude geprüft; **375 px von Matteo in den Chrome-DevTools geprüft**, 22.12.2026, nichts abgeschnitten)
 - [x] Vorher/Nachher im README 3.5, D45, restliche Doku nachgeführt
 - [x] Drei Verständnisfragen vorhanden
-- [x] `pr-reviewer` ohne offene Muss-Punkte am Code, Bericht in `docs/extensions/2026-12-21_pr-reviewer-10c.md` (Muss 375 px bleibt als Hinweis offen)
+- [x] `pr-reviewer` ohne offene Muss-Punkte am Code, Bericht in `docs/extensions/2026-12-21_pr-reviewer-10c.md` (Muss «375 px» durch Matteos Prüfung erledigt, siehe Nachtrag im Bericht)
 - [ ] PR mit `Closes #77` offen, Checks grün; **kein Merge** ohne «merge #Nr» von Matteo
 
 ## Ergebnis & eigene Anpassungen
-- **Plan:** Opus 5.5 im Plan-Modus, Vorentscheide unverändert übernommen. **Umsetzung:** Sonnet 5.5 (Modell und Modus umgestellt). Review: `pr-reviewer`, Bericht `docs/extensions/2026-12-21_pr-reviewer-10c.md`.
+- **Plan:** Opus 5.5 im Plan-Modus, Vorentscheide unverändert übernommen. **Umsetzung:** Sonnet 5.5 (Modell und Modus umgestellt); Versionen: `claude-opus-5-5` und `claude-sonnet-5-5`, Terminal-Session. Review: `pr-reviewer`, Bericht `docs/extensions/2026-12-21_pr-reviewer-10c.md`.
 - **Umgesetzt:** `naechsteAbgaben(abgaben, jetzt, n)`, `ueberfaelligeAbgaben`, `wochenText`, `wochenHinweis` und die Konstante `UEBERFAELLIG_ANZAHL` in `dashboard.js` (Tests zuerst); `+page.server.js` mit gemeinsamer `zeile()`-Funktion; `+page.svelte` mit `{#snippet abgabeZeile}`; `KpiKarte` mit neuer Zusatzzeile `zusatz`.
 - **Abweichungen vom Rezept:** `wochenHinweis` ist eine eigene, getestete Funktion (im Rezept nur «Texte der Wochenkarte»); die Karte «Diese Woche» bekommt den Zeitraum als eigene neutrale Zeile statt im Untertitel, damit er bei der roten Warnung grau bleibt.
-- **Im Browser geprüft** (Testkonto, Seed von Matteo, Desktop 1920 px und 757 px): beide Blöcke, nur überfällige, nur kommende (Woche 0 mit «nächste: in 6 Tagen»), alles erledigt, leeres Konto, 4 überfällige mit Link «Alle 4 überfälligen ansehen», Tab-Reihenfolge mit sichtbarem Fokus. **Nicht geprüft:** 375 px (Fenster im Browser-Werkzeug mindestens 500 px, Viewport nicht einstellbar), Screenreader.
-- **Bekannte Grenze:** Das Handy-Bild entstand bei 757 px (Handy-Layout unter 768 px), nicht bei 375 px.
+- **Im Browser geprüft** (Testkonto, Seed von Matteo, Desktop 1920 px, Claude bei 757 px, Handy-Bild von Matteo bei 375 px): beide Blöcke, nur überfällige, nur kommende (Woche 0 mit «nächste: in 6 Tagen»), alles erledigt, leeres Konto, 4 überfällige mit Link «Alle 4 überfälligen ansehen», Tab-Reihenfolge mit sichtbarem Fokus. **375 px:** Claude konnte es nicht einstellen (Fenster im Browser-Werkzeug mindestens 500 px, Viewport nicht einstellbar); Matteo hat es in den Chrome-DevTools geprüft und `dashboard-handy.jpg` selbst aufgenommen. **Nicht geprüft:** Screenreader.
+- **375 px:** Das Handy-Bild `dashboard-handy.jpg` stammt von Matteo (DevTools, 375 px, 22.12.2026); Claudes Bild bei 757 px wurde ersetzt.

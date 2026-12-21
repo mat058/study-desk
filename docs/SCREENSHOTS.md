@@ -91,4 +91,4 @@
 - [x] Dashboard nach 10c, Desktop (Viewport 1920 px, Bild auf 1568 px skaliert; aufgenommen am 22.12., Dateiname nach dem Datum des Rezepts 21.12.): «Nächste Abgaben» nur kommende, Block «Überfällig» darunter, Wochenkarte mit Zeitraum (10c, #77) → `docs/04-prototype/screenshots/2026-12-21_10c_dashboard-nachher.jpg` (3.5)
 - [x] Dashboard, Woche mit 0 Abgaben: Zeitraum und «nächste: in 6 Tagen» (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_woche-null.jpg` (3.5)
 - [x] Dashboard, nur überfällige offen: «Keine kommenden Abgaben.» und Block «Überfällig» (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_nur-ueberfaellig.jpg` (3.5)
-- [x] Dashboard in schmaler Ansicht (**757 px**, Handy-Layout unter 768 px; 375 px war in dieser Session nicht einstellbar) (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_dashboard-handy.jpg` (3.5)
+- [x] Dashboard auf dem Handy (**375 px**, von Matteo in den Chrome-DevTools aufgenommen und geprüft, 22.12.2026) (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_dashboard-handy.jpg` (3.5)

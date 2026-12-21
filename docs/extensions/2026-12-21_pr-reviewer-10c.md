@@ -8,7 +8,7 @@ Subagent `pr-reviewer` (Opus). Geprüft: Branch `feat/dashboard-naechste` gegen 
 
 ## Muss
 1. Bericht ablegen: erledigt (diese Datei).
-2. 375 px nicht belegt (nur 757 px, Fenster im Browser-Werkzeug mindestens 500 px). Haken bleibt offen, Matteo prüft vor dem Merge in den Chrome-DevTools (Geräteleiste, 375 px); die PR-Beschreibung sagt es.
+2. 375 px nicht belegt (zum Zeitpunkt des Berichts nur 757 px, Fenster im Browser-Werkzeug mindestens 500 px). Haken blieb offen, Matteo sollte vor dem Merge in den Chrome-DevTools prüfen. **Erledigt, siehe Nachtrag.**
 
 ## Soll (Stand der Umsetzung)
 1. Zwei gleiche h2 «Überfällig» (Kennzahlkarte und Block): **offen, bewusst nicht geändert**, weil die Screenshots und D45 den Namen «Überfällig» zeigen; Kandidat für ein Issue (z. B. «Überfällige Abgaben»).
@@ -32,3 +32,7 @@ Keine `userId` an den Browser, weiterhin zwei Datenbank-Aufrufe; «Überfällig�
 1. `+page.server.js`: Was passiert ohne `?.` bei `naechste[0]?.datum`, wenn es keine kommende Abgabe gibt? Warum reicht `naechste[0]` für die nächste Frist nach der Woche, wenn `dieseWoche` 0 ist?
 2. `zeile` ist eine Funktion in einer Variablen für `.map(zeile)`: Wie sähe das in Java aus (`Function<…>`)? Warum gehört `relativ` nicht in `bereiteZeileAuf`?
 3. `+page.svelte` prüft `k.ueberfaellig > 0`, nicht `data.ueberfaellige.length > 0`: Wann wären die Werte verschieden (`UEBERFAELLIG_ANZAHL`)?
+
+## Nachtrag 22.12.2026: 375 px geprüft
+
+Matteo hat die Handy-Ansicht bei **375 px** in den Chrome-DevTools selbst geprüft (nichts abgeschnitten) und `docs/04-prototype/screenshots/2026-12-21_10c_dashboard-handy.jpg` durch sein eigenes Bild bei 375 px ersetzt. Damit ist der Muss-Punkt 2 erledigt; Rezept, README, `SCREENSHOTS.md`, KI-Log und PR-Beschreibung sind nachgeführt. Der Bericht oben bleibt als damaliger Stand unverändert; der Review selbst konnte 375 px nicht prüfen.
