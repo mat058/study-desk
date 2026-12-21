@@ -11,6 +11,7 @@
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import { TYPEN, PRIORITAETEN, STATI } from '#lib/konstanten.js';
+	import { zeitNachTypwechsel } from '#lib/abgaben.js';
 
 	// werte: { moduleId, titel, typ, datum, zeit, prioritaet, status, notiz }
 	// modulOptionen: [{ wert: modulId, label: 'PT – Prototyping (HS26)' }]
@@ -22,6 +23,18 @@
 		knopfText = 'Speichern',
 		action = undefined
 	} = $props();
+
+	// Typ und Uhrzeit merkt sich das Formular selbst: Bei «Prüfung» ist die Uhrzeit Pflicht und nicht
+	// mit 23:59 vorbelegt (Issue #81). Der Server prüft trotzdem (pruefeAbgabe), auch ohne JavaScript.
+	// svelte-ignore state_referenced_locally
+	let typ = $state(werte.typ);
+	// svelte-ignore state_referenced_locally
+	let zeit = $state(werte.zeit ?? '');
+
+	function typGeaendert(ereignis) {
+		typ = ereignis.currentTarget.value;
+		zeit = zeitNachTypwechsel(typ, zeit);
+	}
 
 	// Ohne gewähltes Modul steht «Bitte wählen …» oben, damit nicht versehentlich das erste Modul gespeichert wird
 	// Auch wenn die gespeicherte moduleId nicht (mehr) in der Liste steht (Modul gelöscht, manipuliert),
@@ -52,7 +65,14 @@
 			wert={werte.moduleId ?? ''}
 			fehler={fehler.moduleId}
 		/>
-		<AuswahlFeld name="typ" label="Typ" optionen={TYPEN} wert={werte.typ} fehler={fehler.typ} />
+		<AuswahlFeld
+			name="typ"
+			label="Typ"
+			optionen={TYPEN}
+			wert={werte.typ}
+			fehler={fehler.typ}
+			onchange={typGeaendert}
+		/>
 	</div>
 
 	<div class="zeile zeile-deadline">
@@ -64,7 +84,15 @@
 			wert={werte.datum}
 			fehler={fehler.datum}
 		/>
-		<Feld name="zeit" label="Uhrzeit" type="time" wert={werte.zeit} fehler={fehler.zeit} />
+		<Feld
+			name="zeit"
+			label="Uhrzeit"
+			type="time"
+			required={typ === 'pruefung'}
+			wert={zeit}
+			fehler={fehler.zeit}
+			oninput={(ereignis) => (zeit = ereignis.currentTarget.value)}
+		/>
 	</div>
 
 	<div class="zeile">

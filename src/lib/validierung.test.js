@@ -144,6 +144,34 @@ describe('pruefeAbgabe', () => {
 		}
 	});
 
+	it('Prüfung ohne Uhrzeit: Fehler, die Zeit bleibt leer (nicht still 23:59)', () => {
+		const ergebnis = pruefeAbgabe({ ...gueltigeAbgabe, typ: 'pruefung', zeit: '' });
+		expect(ergebnis.ok).toBe(false);
+		expect(ergebnis.fehler.zeit).toBeDefined();
+		expect(ergebnis.werte.zeit).toBe('');
+		// Auch ein ganz fehlendes Feld (kein Formular, nur Aufruf) wird nicht ergänzt
+		const ohneFeld = { ...gueltigeAbgabe, typ: 'pruefung' };
+		delete ohneFeld.zeit;
+		expect(pruefeAbgabe(ohneFeld).fehler.zeit).toBeDefined();
+	});
+
+	it('Prüfung mit Uhrzeit ist gültig, eine ungültige Uhrzeit nicht', () => {
+		const ok = pruefeAbgabe({ ...gueltigeAbgabe, typ: 'pruefung', zeit: '10:00' });
+		expect(ok.ok).toBe(true);
+		expect(ok.werte.zeit).toBe('10:00');
+		expect(
+			pruefeAbgabe({ ...gueltigeAbgabe, typ: 'pruefung', zeit: '25:00' }).fehler.zeit
+		).toBeDefined();
+	});
+
+	it('andere Typen ohne Uhrzeit bekommen weiterhin 23:59', () => {
+		for (const typ of ['abgabe', 'uebung', 'praesentation']) {
+			const ergebnis = pruefeAbgabe({ ...gueltigeAbgabe, typ, zeit: '' });
+			expect(ergebnis.ok).toBe(true);
+			expect(ergebnis.werte.zeit).toBe('23:59');
+		}
+	});
+
 	it('lehnt Typ, Priorität und Status ausserhalb der Listen ab', () => {
 		expect(pruefeAbgabe({ ...gueltigeAbgabe, typ: 'quiz' }).fehler.typ).toBeDefined();
 		expect(
