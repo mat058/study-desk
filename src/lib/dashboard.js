@@ -84,7 +84,7 @@ export function wochenText(jetzt = new Date()) {
 	return `Mo ${vonText}–So ${bis}`;
 }
 
-// Zusatzzeile der Karte «Diese Woche»:
+// Untertitel der Karte «Diese Woche» (rot bei Warnung; der Zeitraum steht neutral in `zusatz`):
 //   ab BELASTUNG_HOCH Abgaben die Warnung (rot); bei 0 die nächste Frist («nächste: in 14 Tagen»),
 //   damit «0» nicht ratlos macht (Kurztest P2). `naechsteDatum` ist die Frist der nächsten kommenden
 //   Abgabe oder null. Sonst kein Hinweis.

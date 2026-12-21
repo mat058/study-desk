@@ -1,7 +1,7 @@
 <!--
-	Kennzahl-Karte auf dem Dashboard (Mockup M03): Titel, grosse Zahl, Zusatzzeile, optional ein Balken.
-	warnung: Zahl und Zusatzzeile rot (z. B. Überfällig > 0); der Text sagt es zusätzlich, nicht nur die Farbe.
-	zusatz: neutrale Zeile unter der Zahl (z. B. Zeitraum), bleibt auch bei warnung grau.
+	Kennzahl-Karte auf dem Dashboard (Mockup M03): Titel, grosse Zahl, Untertitel, optional ein Balken.
+	warnung: Zahl und Untertitel rot (z. B. Überfällig > 0); der Text sagt es zusätzlich, nicht nur die Farbe.
+	zusatz: neutrale Zusatzzeile unter der Zahl (z. B. Zeitraum), bleibt auch bei warnung grau.
 	anteil: 0–1 für den Fortschrittsbalken (nur Ansicht, die Zahl steht im Text).
 -->
 <script>

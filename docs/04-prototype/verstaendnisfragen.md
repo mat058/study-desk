@@ -273,7 +273,7 @@ Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `statusMeldung` (Z. 254–2
 ### 29. Warum braucht `naechsteAbgaben` jetzt den Parameter `jetzt`?
 Früher sortierte die Funktion nur und schnitt die ersten n ab, dafür brauchte sie keine Uhrzeit. Jetzt muss sie überfällige Abgaben aussortieren, und ob eine Frist vorbei ist, hängt vom Zeitpunkt ab: dieselbe Abgabe ist um 08:00 noch kommend und um 14:00 überfällig. Die Funktion fragt dafür `deadlineZustand(abgabe, jetzt)` und behält nur «heute» und «offen». `jetzt` wird von aussen mitgegeben (statt `new Date()` im Inneren), damit die Tests feste Zeitpunkte benutzen können und die Seite für alle Berechnungen denselben Zeitpunkt verwendet. Weil `jetzt` vor `n` steht, wurde die Parameterreihenfolge geändert: `naechsteAbgaben(abgaben, jetzt, n = 5)`; der einzige Aufrufer ist `+page.server.js`.
 
-Codestelle: [`dashboard.js`](../../src/lib/dashboard.js) `naechsteAbgaben` (Z. 61–67); [`abgaben.js`](../../src/lib/abgaben.js) `deadlineZustand` (Z. 39–45); Tests «naechsteAbgaben» in [`dashboard.test.js`](../../src/lib/dashboard.test.js).
+Codestelle: [`dashboard.js`](../../src/lib/dashboard.js) `naechsteAbgaben` (Z. 61–67); [`abgaben.js`](../../src/lib/abgaben.js) `deadlineZustand` (Z. 39–44); Tests «naechsteAbgaben» in [`dashboard.test.js`](../../src/lib/dashboard.test.js).
 
 - [ ] Von Matteo erklärt
   > _Antwort von Matteo_
@@ -281,7 +281,7 @@ Codestelle: [`dashboard.js`](../../src/lib/dashboard.js) `naechsteAbgaben` (Z. 6
 ### 30. Warum gilt eine Abgabe von heute 08:00 am Nachmittag als überfällig?
 Eine Frist ist Datum **und** Uhrzeit. `istUeberfaellig` vergleicht den Text «2026-12-01 08:00» mit dem aktuellen Zürcher Datum samt Uhrzeit («2026-12-01 14:00»); weil Jahr, Monat, Tag, Stunde und Minute von links nach rechts immer feiner werden, genügt der Textvergleich. Eine Abgabe von heute 08:00 ist um 14:00 also schon vorbei, obwohl der Kalendertag derselbe ist. Darum steht sie nicht in «Nächste Abgaben», sondern im Block «Überfällig», und `relativerTag` schreibt «heute überfällig» (nicht nur «heute»), damit nicht allein die rote Farbe den Zustand zeigt. Eine Abgabe von heute 23:59 bleibt kommend («heute»).
 
-Codestelle: [`datum.js`](../../src/lib/datum.js) `istUeberfaellig` (Z. 51–54); [`abgaben.js`](../../src/lib/abgaben.js) `deadlineZustand` (Z. 39–45); [`dashboard.js`](../../src/lib/dashboard.js) `relativerTag` (Z. 103–111); Test «heute schon vorbei nicht» in [`dashboard.test.js`](../../src/lib/dashboard.test.js).
+Codestelle: [`datum.js`](../../src/lib/datum.js) `istUeberfaellig` (Z. 51–54); [`abgaben.js`](../../src/lib/abgaben.js) `deadlineZustand` (Z. 39–44); [`dashboard.js`](../../src/lib/dashboard.js) `relativerTag` (Z. 103–110); Test «heute schon vorbei nicht» in [`dashboard.test.js`](../../src/lib/dashboard.test.js).
 
 - [ ] Von Matteo erklärt
   > _Antwort von Matteo_
@@ -289,7 +289,7 @@ Codestelle: [`datum.js`](../../src/lib/datum.js) `istUeberfaellig` (Z. 51–54);
 ### 31. Warum genügt der Link auf `/abgaben` ohne neuen Filter «Überfällig»?
 Der Link «Alle N überfälligen ansehen» öffnet `/abgaben` mit den Standardwerten: Status-Filter «Offen + In Arbeit» (`waehleStatusFilter` ergibt ohne Parameter `aktiv`) und Sortierung nach Datum, früheste zuerst. Überfällige Abgaben sind offen oder in Arbeit und haben die ältesten Fristen, stehen also schon zuoberst. Ein eigener Filter wäre eine doppelte Wahrheit neben `deadlineZustand` und brächte ein weiteres Feld in Adresse und Formular (D39, D44). Der Preis: Die Liste zeigt dahinter auch die kommenden; der Block auf dem Dashboard führt also zur Liste und nicht zu einer reinen Überfällig-Ansicht.
 
-Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `waehleStatusFilter` (Z. 54–57), `waehleSortierung` (Z. 79–81); Link in [`+page.svelte`](../../src/routes/(app)/+page.svelte) (Block «Überfällig»).
+Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `waehleStatusFilter` (Z. 54–56), `waehleSortierung` (Z. 79–81); Link in [`+page.svelte`](../../src/routes/(app)/+page.svelte) (Z. 112, Block «Überfällig»).
 
 - [ ] Von Matteo erklärt
   > _Antwort von Matteo_

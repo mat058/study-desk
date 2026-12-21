@@ -58,19 +58,19 @@ Branch `feat/dashboard-naechste` von aktuellem `main`; dieses Rezept mitcommitte
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus) · **Umsetzung:** Sonnet (Modell **und** Modus umstellen) · **Review:** Subagent `pr-reviewer` (Opus). Genaue Versionen beim Ausführen notieren.
-- **Abweichungen** mit Grund hier notieren: _keine_
+- **Abweichungen** mit Grund hier notieren: _keine geplanten; zwei kleine Abweichungen bei der Umsetzung siehe «Ergebnis & eigene Anpassungen»_
 - **Commands/Skills:** `/doku-check`, `/session-end`, Browser-Pane
 
 ## Akzeptanzkriterien
-- [ ] «Nächste Abgaben» enthält nie eine überfällige oder erledigte Abgabe
-- [ ] Überfällige stehen in einem eigenen Block, der ohne überfällige verschwindet
-- [ ] «Diese Woche» zeigt den Zeitraum und bei 0 die nächste Frist
-- [ ] Alle leeren Zustände haben den richtigen Text
-- [ ] Neue Funktionen getestet; alle Tests, Prettier und Build grün
-- [ ] 375 px und Tastatur bedienbar
-- [ ] Vorher/Nachher im README 3.5, D45, restliche Doku nachgeführt
-- [ ] Drei Verständnisfragen vorhanden
-- [ ] `pr-reviewer` ohne offene Muss-Punkte, Bericht in `docs/extensions/`
+- [x] «Nächste Abgaben» enthält nie eine überfällige oder erledigte Abgabe
+- [x] Überfällige stehen in einem eigenen Block, der ohne überfällige verschwindet
+- [x] «Diese Woche» zeigt den Zeitraum und bei 0 die nächste Frist
+- [x] Alle leeren Zustände haben den richtigen Text
+- [x] Neue Funktionen getestet; alle Tests, Prettier und Build grün
+- [ ] 375 px und Tastatur bedienbar (Tastatur geprüft; **375 px offen**, nur 757 px belegt, Matteo prüft vor dem Merge in den DevTools)
+- [x] Vorher/Nachher im README 3.5, D45, restliche Doku nachgeführt
+- [x] Drei Verständnisfragen vorhanden
+- [x] `pr-reviewer` ohne offene Muss-Punkte am Code, Bericht in `docs/extensions/2026-12-21_pr-reviewer-10c.md` (Muss 375 px bleibt als Hinweis offen)
 - [ ] PR mit `Closes #77` offen, Checks grün; **kein Merge** ohne «merge #Nr» von Matteo
 
 ## Ergebnis & eigene Anpassungen
