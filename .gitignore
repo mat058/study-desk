@@ -24,3 +24,4 @@ vite.config.ts.timestamp-*
 
 # Claude (lokale Einstellungen)
 .claude/settings.local.json
+.claude/worktrees/
