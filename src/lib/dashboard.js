@@ -29,16 +29,14 @@ export function wochenbereich(jetzt = new Date()) {
 //                         (die Seite gibt nur die Abgaben der Module des aktuellen Semesters mit)
 export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgaben) {
 	const { sonntag } = wochenbereich(jetzt);
-	const ueberfaellige = abgaben.filter(
-		(abgabe) => deadlineZustand(abgabe, jetzt) === 'ueberfaellig'
-	);
+	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
 	const dieseWoche = abgaben.filter((abgabe) => {
 		const zustand = deadlineZustand(abgabe, jetzt);
 		return (zustand === 'heute' || zustand === 'offen') && abgabe.datum <= sonntag;
 	});
 	return {
 		ueberfaellig: ueberfaellige.length,
-		ersteUeberfaellige: sortiereNachFrist(ueberfaellige)[0] ?? null,
+		ersteUeberfaellige: ueberfaellige[0] ?? null,
 		dieseWoche: dieseWoche.length,
 		erledigt: semesterAbgaben.filter((abgabe) => !istAktiv(abgabe)).length,
 		gesamt: semesterAbgaben.length
@@ -49,14 +47,53 @@ export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgabe
 export const BELASTUNG_HOCH = 3;
 export const BELASTUNG_TEXT = `Belastung hoch (≥ ${BELASTUNG_HOCH})`;
 
+// So viele überfällige Abgaben zeigt der eigene Block auf dem Dashboard (der Rest: Link auf /abgaben)
+export const UEBERFAELLIG_ANZAHL = 3;
+
 // Nach Datum und Uhrzeit, früheste zuerst (eine Kopie, die Eingabe bleibt unverändert)
 function sortiereNachFrist(abgaben) {
 	return [...abgaben].sort((a, b) => `${a.datum} ${a.zeit}`.localeCompare(`${b.datum} ${b.zeit}`));
 }
 
-// Die nächsten n offenen Abgaben (auch überfällige, die stehen dann zuerst)
-export function naechsteAbgaben(abgaben, n = 5) {
-	return sortiereNachFrist(abgaben.filter(istAktiv)).slice(0, n);
+// Die nächsten n kommenden Abgaben: offen oder in Arbeit, Frist (Datum + Zeit) noch nicht vorbei.
+// Überfällige stehen im eigenen Block (ueberfaelligeAbgaben). Darum braucht die Funktion `jetzt`:
+// ob eine Frist vorbei ist, hängt von der Uhrzeit ab (heute 08:00 ist um 14:00 überfällig).
+export function naechsteAbgaben(abgaben, jetzt = new Date(), n = 5) {
+	const kommende = abgaben.filter((abgabe) => {
+		const zustand = deadlineZustand(abgabe, jetzt);
+		return zustand === 'heute' || zustand === 'offen';
+	});
+	return sortiereNachFrist(kommende).slice(0, n);
+}
+
+// Alle überfälligen Abgaben (offen/in Arbeit, Frist vorbei), die ältesten zuerst
+export function ueberfaelligeAbgaben(abgaben, jetzt = new Date()) {
+	return sortiereNachFrist(
+		abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'ueberfaellig')
+	);
+}
+
+// Zeitraum der aktuellen Woche für die Karte «Diese Woche»: «Mo 21.–So 27.12.».
+// Über den Monats- oder Jahreswechsel steht der Monat bei beiden Tagen: «Mo 28.12.–So 03.01.».
+export function wochenText(jetzt = new Date()) {
+	const { montag, sonntag } = wochenbereich(jetzt);
+	const von = formatiereTagMonat(montag);
+	const bis = formatiereTagMonat(sonntag);
+	// '28.12.' → '28.' (Monat weglassen, wenn beide Tage im selben Monat liegen)
+	const vonText = montag.slice(0, 7) === sonntag.slice(0, 7) ? von.slice(0, 3) : von;
+	return `Mo ${vonText}–So ${bis}`;
+}
+
+// Untertitel der Karte «Diese Woche» (rot bei Warnung; der Zeitraum steht neutral in `zusatz`):
+//   ab BELASTUNG_HOCH Abgaben die Warnung (rot); bei 0 die nächste Frist («nächste: in 14 Tagen»),
+//   damit «0» nicht ratlos macht (Kurztest P2). `naechsteDatum` ist die Frist der nächsten kommenden
+//   Abgabe oder null. Sonst kein Hinweis.
+export function wochenHinweis(anzahl, naechsteDatum, jetzt = new Date()) {
+	if (anzahl >= BELASTUNG_HOCH) return { text: BELASTUNG_TEXT, warnung: true };
+	if (anzahl === 0 && naechsteDatum) {
+		return { text: `nächste: ${relativerTag(naechsteDatum, jetzt)}`, warnung: false };
+	}
+	return { text: '', warnung: false };
 }
 
 // «heute», «morgen», «in 3 Tagen», «seit 1 Tag», «seit 4 Tagen» (Kalendertage in Zürich).

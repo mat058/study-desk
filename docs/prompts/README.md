@@ -17,3 +17,9 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 05 | [Module: Liste, erfassen, bearbeiten, löschen + Seed](05_module.md) | AP 5 | #19, #20, #38 |
 | 06 | [Abgaben: Liste, erfassen, bearbeiten, löschen, Statuswechsel](06_abgaben.md) | AP 6 | #22–#25 |
 | 07 | [Dashboard mit Kennzahlen, nächsten Abgaben, Leer-Zustand M19](07_dashboard.md) | AP 7 | #26, #32, #16 |
+| 08 | [Modul-Space](08_modul-space.md) | AP 8 | #21 |
+| 09 | [CI und Demo-Konto](09_ci-demo.md) | AP 9 | #49, #38, #47 |
+| 09b | [Nachbereitung des autonomen Laufs](09b_nachbereitung-doku.md) | Nachbereitung | #38, #57 |
+| 10a | [Kanban der Abgaben](10a_kanban.md) | 10a | #72 |
+| 10b | [Suche, Typ-Filter, Sortierung, Status zurück](10b_suche-sortierung.md) | 10b | #29, #74 |
+| 10c | [Dashboard: kommende und überfällige Abgaben trennen](10c_dashboard-naechste.md) | 10c | #77 |

@@ -102,7 +102,7 @@ Priorisiert; Begründung in Kap. 6. Umgesetzte Verbesserungen werden in README K
 
 | Prio | Verbesserung | Probleme | Begründung | Stand |
 |---|---|---|---|---|
-| 1 | Dashboard: «Nächste Abgaben» nur kommende, Überfällige getrennt; «Diese Woche» mit Zeitraum und nächstem Termin | P1, P2 | Schwere 3; betrifft die Kernfrage «Was steht an?» (Proof of Value, Persona Leonie) | offen ([#77](https://github.com/mat058/study-desk/issues/77)) |
+| 1 | Dashboard: «Nächste Abgaben» nur kommende, Überfällige getrennt; «Diese Woche» mit Zeitraum und nächstem Termin | P1, P2 | Schwere 3; betrifft die Kernfrage «Was steht an?» (Proof of Value, Persona Leonie) | **umgesetzt** in 10c (21.12.2026, D45, [#77](https://github.com/mat058/study-desk/issues/77)); noch nicht erneut mit Testpersonen geprüft |
 | 2 | Performance messen und verbessern | P7 | von TP1 und Matteo genannt; beeinflusst jeden Workflow | offen (10d, [#78](https://github.com/mat058/study-desk/issues/78)) |
 | 3 | Status zurück | P4 | eigener Fund beim Test von 10a | **umgesetzt** in 10b (PR #76) |
 | 4 | Status-Button: sichtbare Bestätigung, eindeutiges Symbol | P3 | Unsicherheit bei jedem Statuswechsel | offen ([#79](https://github.com/mat058/study-desk/issues/79)) |
