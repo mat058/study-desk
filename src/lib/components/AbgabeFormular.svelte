@@ -147,19 +147,19 @@
 
 	.zeile {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: var(--abstand-4);
 		align-items: start;
 	}
 
 	.zeile-deadline {
-		grid-template-columns: 2fr 1fr;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 	}
 
 	@media (max-width: 767px) {
 		.zeile,
 		.zeile-deadline {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 

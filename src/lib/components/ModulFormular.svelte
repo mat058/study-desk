@@ -117,19 +117,19 @@
 
 	.zeile {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: var(--abstand-4);
 	}
 
 	.zeile-ects {
-		grid-template-columns: 1fr 2fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	}
 
 	/* Handy: Felder untereinander */
 	@media (max-width: 767px) {
 		.zeile,
 		.zeile-ects {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 
