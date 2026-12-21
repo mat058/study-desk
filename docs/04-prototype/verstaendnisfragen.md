@@ -293,3 +293,27 @@ Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `waehleStatusFilter` (Z. 54
 
 - [ ] Von Matteo erklärt
   > _Antwort von Matteo_
+
+### 32. Warum prüft der Server die Uhrzeit bei Prüfungen, obwohl das Formular das Feld schon leert und als Pflichtfeld zeigt?
+Das Formular ist nur eine Hilfe zum Bedienen: Es hat `novalidate`, `required` am Zeitfeld bremst also nichts. Ohne JavaScript greift `zeitNachTypwechsel` gar nicht, und eine Anfrage von aussen (curl, manipuliertes Formular) umgeht das Formular ganz. Darum steht die Regel in `pruefeAbgabe`: Eine leere Zeit wird nur bei Typ ≠ Prüfung zu 23:59, bei Prüfung entsteht `fehler.zeit` und `werte.zeit` bleibt leer. Alle Schreibwege (Neu, Bearbeiten, Seed-Skript) laufen über diese Funktion, deshalb kann keine Prüfung ohne Zeit als 23:59 in der Datenbank landen. Die Reihenfolge zählt: Erst wird der Typ bestimmt, dann entscheidet er, ob 23:59 eingesetzt wird; bei einem ungültigen Typ ergibt sich nur der Typ-Fehler.
+
+Codestelle: [`validierung.js`](../../src/lib/validierung.js) `pruefeAbgabe` (Z. 114–123); [`AbgabeFormular.svelte`](../../src/lib/components/AbgabeFormular.svelte) `novalidate` (Z. 49); Tests «Prüfung ohne Uhrzeit» und «ungültiger Typ mit leerer Uhrzeit» in [`validierung.test.js`](../../src/lib/validierung.test.js).
+
+- [ ] Von Matteo erklärt
+  > _Antwort von Matteo_
+
+### 33. Warum übernimmt `$state(werte.zeit ?? '')` nur den Startwert, und warum ist das hier trotzdem richtig?
+`$state(werte.zeit)` liest `werte` einmal beim Aufbau der Komponente; ändert sich `werte` später, folgt die Variable nicht (Svelte warnt davor mit `state_referenced_locally`, die Warnung ist an den zwei Stellen bewusst unterdrückt). Das ist hier gewollt: Das Formular ist nach dem Aufbau der Besitzer von `typ` und `zeit`, weil der Typwechsel die Zeit verändert, und der User kann sie danach selbst überschreiben. Möglich ist es, weil das Formular kein `use:enhance` hat: Nach jedem Absenden lädt die Seite neu und die Komponente wird mit den Werten aus `form.werte` (bei Fehlern) neu aufgebaut, die Zeit bleibt also leer oder wie eingegeben. Mit `use:enhance` bliebe die Komponente stehen und müsste die Werte nach einem Fehler selbst aus `werte` nachführen.
+
+Codestelle: [`AbgabeFormular.svelte`](../../src/lib/components/AbgabeFormular.svelte) `typ`, `zeit` und `typGeaendert` (Z. 30–37); Weitergabe von `onchange`/`oninput` über `...rest` in [`AuswahlFeld.svelte`](../../src/lib/components/AuswahlFeld.svelte) und [`Feld.svelte`](../../src/lib/components/Feld.svelte).
+
+- [ ] Von Matteo erklärt
+  > _Antwort von Matteo_
+
+### 34. Warum gibt es für Prüfungen kein «ganztägig» ohne Uhrzeit, und was passiert mit einer selbst eingetippten 23:59?
+Eine Frist ist im ganzen Code Datum **und** Uhrzeit als festes Textformat: Sortierung in der Datenbank (`datum`, `zeit`), `istUeberfaellig` und die Anzeige (`23:59` wird in Liste und Kanban weggelassen) setzen eine Zeit voraus. Eine Abgabe ohne Zeit würde jede dieser Stellen um einen Sonderfall erweitern, auch das Dashboard aus D45. Bei Prüfungen ist es unnötig, weil die Uhrzeit bekannt ist. `zeitNachTypwechsel` unterscheidet nur «Standardzeit 23:59» und «leer» von allem anderen. Darum bleibt eine eingetippte 14:15 beim Typwechsel stehen, aber eine eingetippte 23:59 gilt als Standard und wird beim Wechsel zu «Prüfung» geleert (und auch bei einer gespeicherten Prüfung mit 23:59, wenn man den Typ hin und zurück stellt). Das ist eine bewusste Vereinfachung (D46, Grenze 2).
+
+Codestelle: [`abgaben.js`](../../src/lib/abgaben.js) `zeitNachTypwechsel` (Z. 316–323); [`datum.js`](../../src/lib/datum.js) `istUeberfaellig`; Tests «zeitNachTypwechsel» in [`abgaben.test.js`](../../src/lib/abgaben.test.js).
+
+- [ ] Von Matteo erklärt
+  > _Antwort von Matteo_

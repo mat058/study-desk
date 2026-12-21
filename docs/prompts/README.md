@@ -23,3 +23,4 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 10a | [Kanban der Abgaben](10a_kanban.md) | 10a | #72 |
 | 10b | [Suche, Typ-Filter, Sortierung, Status zurück](10b_suche-sortierung.md) | 10b | #29, #74 |
 | 10c | [Dashboard: kommende und überfällige Abgaben trennen](10c_dashboard-naechste.md) | 10c | #77 |
+| 10e | [Prüfung: Uhrzeit nicht mit 23:59 vorbelegen](10e_pruefung-uhrzeit.md) | 10e | #81 |

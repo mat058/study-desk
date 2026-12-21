@@ -25,8 +25,8 @@ Nach dem Merge von 10c: D46, Verständnisfragen 32–34, README 3.5, Auswertung 
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen:** _keine_
-- **Commands/Skills:** `/doku-check`, `/session-end`, Browser
+- **Abweichungen:** _keine_ (Modell und Modus nach der Plan-Freigabe auf Sonnet 5.5 umgestellt)
+- **Commands/Skills:** `pr-reviewer`, Browser-Werkzeug; `/doku-check` und `/session-end` nicht ausgeführt
 
 ## Akzeptanzkriterien
 - [ ] Typwechsel zu Prüfung leert vorbelegte 23:59, eingetippte Zeit bleibt
@@ -39,4 +39,8 @@ Nach dem Merge von 10c: D46, Verständnisfragen 32–34, README 3.5, Auswertung 
 - [ ] PR mit `Closes #81`, Checks grün, kein Merge ohne Freigabe
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung eintragen_
+Umgesetzt wie im Plan, PR #89. Ergänzungen:
+- **Handy-Fund von Matteo (375 px):** «Modul» und «Typ» ragten bei langem Modulnamen aus dem Formular; behoben mit `minmax(0, 1fr)` und `select { width: 100%; min-width: 0 }`, eigener Commit.
+- **Review:** kein Muss-Punkt; zwei Kommentare korrigiert, ein Test für den ungültigen Typ ergänzt. Nicht umgesetzt: Hinweistext unter dem Zeitfeld.
+- **Offen (D46, Grenze 3):** Nach dem Wechsel weg von «Prüfung» bleibt die alte Fehlermeldung stehen, bis erneut gespeichert wird.
+- Doku erst nach dem Merge von 10c (#86) nachgeführt.

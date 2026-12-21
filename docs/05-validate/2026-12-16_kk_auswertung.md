@@ -107,7 +107,7 @@ Priorisiert; Begründung in Kap. 6. Umgesetzte Verbesserungen werden in README K
 | 3 | Status zurück | P4 | eigener Fund beim Test von 10a | **umgesetzt** in 10b (PR #76) |
 | 4 | Status-Button: sichtbare Bestätigung, eindeutiges Symbol | P3 | Unsicherheit bei jedem Statuswechsel | offen ([#79](https://github.com/mat058/study-desk/issues/79)) |
 | 5 | Hinweis «x erledigte ausgeblendet – anzeigen» | P6 | kleine Änderung, klärt den Zähler | offen ([#80](https://github.com/mat058/study-desk/issues/80)) |
-| 6 | Zeit bei Prüfungen nicht vorbelegen | P5 | kosmetisch bis klein | offen ([#81](https://github.com/mat058/study-desk/issues/81)) |
+| 6 | Zeit bei Prüfungen nicht vorbelegen | P5 | kosmetisch bis klein | **umgesetzt** in 10e (22.12.2026, D46, [#81](https://github.com/mat058/study-desk/issues/81)); noch nicht erneut mit Testpersonen geprüft |
 | – | Balkenstärke | P8 | erst bei weiterer Nennung | beobachten |
 
 ## 8 Grenzen dieses Kurztests
