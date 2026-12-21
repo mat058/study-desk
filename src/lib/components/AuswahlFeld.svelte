@@ -41,7 +41,10 @@
 		font-weight: 500;
 	}
 
+	/* width/min-width: Ein langer Optionstext (Modulname) darf das Grid nicht aufdrücken */
 	select {
+		width: 100%;
+		min-width: 0;
 		padding: var(--abstand-2) var(--abstand-3);
 		border: 1px solid var(--farbe-rand);
 		border-radius: var(--radius-klein);

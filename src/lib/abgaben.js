@@ -2,7 +2,7 @@
 // `abgaben` ist die Liste, wie sie db.getDeadlines liefert; alle Datumsfragen laufen über datum.js
 // (Zeitzone Europe/Zurich, D30).
 
-import { STATI, TYPEN, PRIORITAETEN } from '#lib/konstanten.js';
+import { STATI, TYPEN, PRIORITAETEN, STANDARD_ZEIT } from '#lib/konstanten.js';
 import { istUeberfaellig, heuteZuerich, formatiereDatumKurz } from '#lib/datum.js';
 
 // Reihenfolge beim Klick auf den Status-Button (US-12): Offen → In Arbeit → Erledigt → Offen.
@@ -311,4 +311,13 @@ export function modulOptionen(module) {
 		wert: modul._id,
 		label: `${modul.kuerzel} – ${modul.name} (${modul.semester})`
 	}));
+}
+
+// Uhrzeit im Formular beim Wechsel des Typs (Issue #81): Bei «Prüfung» soll die Standardzeit 23:59 nicht
+// vorbelegt sein, weil jede Prüfung ihre eigene Uhrzeit hat. Nur die Standardzeit und ein leeres Feld
+// werden angepasst; jede andere Zeit bleibt stehen. Eine selbst eingetippte 23:59 lässt sich von der
+// Standardzeit nicht unterscheiden und wird beim Wechsel zu «Prüfung» ebenfalls geleert.
+export function zeitNachTypwechsel(neuerTyp, zeit) {
+	if (neuerTyp === 'pruefung') return zeit === STANDARD_ZEIT ? '' : zeit;
+	return zeit === '' ? STANDARD_ZEIT : zeit;
 }

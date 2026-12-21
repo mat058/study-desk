@@ -92,3 +92,7 @@
 - [x] Dashboard, Woche mit 0 Abgaben: Zeitraum und «nächste: in 6 Tagen» (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_woche-null.jpg` (3.5)
 - [x] Dashboard, nur überfällige offen: «Keine kommenden Abgaben.» und Block «Überfällig» (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_nur-ueberfaellig.jpg` (3.5)
 - [x] Dashboard auf dem Handy (**375 px**, von Matteo in den Chrome-DevTools aufgenommen und geprüft, 22.12.2026) (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_dashboard-handy.jpg` (3.5)
+- [x] Formular «Neue Abgabe», Typ «Prüfung»: Uhrzeit leer mit Sternchen (Desktop; 10e, #81) → `docs/04-prototype/screenshots/2026-12-22_10e_pruefung-zeit-leer.jpg` (3.5)
+- [x] Formular «Neue Abgabe», Prüfung ohne Uhrzeit gespeichert: Fehler beim Feld, Eingaben bleiben (Desktop; 10e) → `docs/04-prototype/screenshots/2026-12-22_10e_pruefung-zeit-fehler.jpg` (3.5)
+- [x] Dasselbe auf dem Handy (**375 px**, Chrome-DevTools-Handyansicht; «Modul» und «Typ» ragen nicht mehr heraus; 10e) → `docs/04-prototype/screenshots/2026-12-22_10e_pruefung-zeit-leer-handy.jpg`, `…_pruefung-zeit-fehler-handy.jpg`, `…_pruefung-gespeichert-handy.jpg` (3.5)
+- [x] Review-Subagent `pr-reviewer` zu 10e, Originalbericht als Text → `docs/extensions/2026-12-22_pr-reviewer-10e.md` (4.2.2)

@@ -85,10 +85,10 @@ export function pruefeAbgabe(daten) {
 	const werte = {
 		moduleId: text(daten.moduleId),
 		titel: text(daten.titel),
-		// Leere optionale Felder bekommen den Standardwert (US-09)
+		// Leere optionale Felder bekommen den Standardwert (US-09); die Uhrzeit weiter unten, weil sie vom Typ abhängt
 		typ: text(daten.typ) || STANDARD_TYP,
 		datum: text(daten.datum),
-		zeit: text(daten.zeit) || STANDARD_ZEIT,
+		zeit: text(daten.zeit),
 		prioritaet: text(daten.prioritaet) || STANDARD_PRIORITAET,
 		status: text(daten.status) || STANDARD_STATUS,
 		notiz: text(daten.notiz)
@@ -111,8 +111,16 @@ export function pruefeAbgabe(daten) {
 		fehler.datum = 'Bitte ein gültiges Datum eingeben.';
 	}
 
+	// Ohne Uhrzeit gilt 23:59 – ausser bei Prüfungen: Dort hat jede Prüfung ihre eigene Uhrzeit,
+	// ein leeres Feld darf nicht still zu 23:59 werden (Issue #81).
+	if (werte.zeit === '' && werte.typ !== 'pruefung') {
+		werte.zeit = STANDARD_ZEIT;
+	}
+
 	// Uhrzeit HH:MM von 00:00 bis 23:59
-	if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(werte.zeit)) {
+	if (werte.zeit === '') {
+		fehler.zeit = 'Bitte die Uhrzeit der Prüfung eingeben.';
+	} else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(werte.zeit)) {
 		fehler.zeit = 'Bitte eine Uhrzeit im Format HH:MM eingeben.';
 	}
 
