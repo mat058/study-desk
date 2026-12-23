@@ -25,3 +25,6 @@ vite.config.ts.timestamp-*
 # Claude (lokale Einstellungen)
 .claude/settings.local.json
 .claude/worktrees/
+
+# Testdaten für den PDF-Import (ZHAW-Unterlagen, nicht ins öffentliche Repo)
+/testdaten/
