@@ -128,8 +128,8 @@ _Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Te
 
 ### E4 – Semesterplan & Modulbeschreibung importieren
 **US-17** – Als **Julian** möchte ich **eine Modulbeschreibung als PDF hochladen**, damit **Modul, ECTS und Leistungsnachweise mit Gewichtung automatisch erfasst werden**.
-- [ ] Erkennung mit KI (D47): Modulname/Kürzel, ECTS, Leistungsnachweise mit Gewichtung in %
-- [ ] Funktioniert mit den ZHAW-Modulbeschreibungen (getestet: 3Pt, 3DA)
+- [x] Erkennung mit KI (D47): Modulname/Kürzel, ECTS, Leistungsnachweise mit Gewichtung in % (10g Teil B, D54)
+- [x] Funktioniert mit den ZHAW-Modulbeschreibungen (getestet: 3Pt, 3DA, 3ITPM)
 
 **US-18** – Als **Leonie** möchte ich **ein Semesterprogramm als PDF hochladen**, damit **alle Termine (Prüfungen, Abgaben, Übungen) automatisch als Deadlines angelegt werden**.
 - [ ] Erkennt Wochen mit Datum und Einträge wie «Prüfung», «Abgabe», «Übung», «Präsentation»
