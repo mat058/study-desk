@@ -556,3 +556,99 @@ describe('Präsenzpflicht hat keine Bewertung (D52)', () => {
 		expect(pruefeAbgabe({ ...daten, typ: 'pruefung', bestanden: '' }).werte.gewichtung).toBe(20);
 	});
 });
+
+describe('pruefeModul: Infos zum Modul (US-17)', () => {
+	const zeile = (i, felder) =>
+		Object.fromEntries(Object.entries(felder).map(([name, wert]) => [`ln-${name}-${i}`, wert]));
+
+	it('alle neuen Felder sind freiwillig', () => {
+		const { ok, werte } = pruefeModul(gueltigesModul);
+		expect(ok).toBe(true);
+		expect(werte).toMatchObject({
+			sprache: '',
+			praesenz: '',
+			notizen: '',
+			leistungsnachweise: []
+		});
+	});
+
+	it('liest Leistungsnachweise und wandelt Zahlen um', () => {
+		const { ok, werte } = pruefeModul({
+			...gueltigesModul,
+			...zeile(0, {
+				name: ' Modulendprüfung ',
+				form: 'open book',
+				bewertung: 'note',
+				gewichtung: '60',
+				dauer: '60'
+			})
+		});
+		expect(ok).toBe(true);
+		expect(werte.leistungsnachweise).toEqual([
+			{ name: 'Modulendprüfung', form: 'open book', bewertung: 'note', gewichtung: 60, dauer: 60 }
+		]);
+	});
+
+	it('Pass/Fail mit 0 % bleibt erhalten, Dauer 0 wird leer', () => {
+		const { werte } = pruefeModul({
+			...gueltigesModul,
+			...zeile(0, { name: 'Übungen', bewertung: 'passfail', gewichtung: '0', dauer: '0' })
+		});
+		expect(werte.leistungsnachweise[0]).toMatchObject({
+			bewertung: 'passfail',
+			gewichtung: 0,
+			dauer: ''
+		});
+	});
+
+	it('eine geleerte Zeile fällt weg, auch wenn die Bewertung noch gewählt ist', () => {
+		const { ok, werte } = pruefeModul({
+			...gueltigesModul,
+			...zeile(0, { name: '', form: '', bewertung: 'note', gewichtung: '', dauer: '' }),
+			...zeile(1, { name: 'Projekt' })
+		});
+		expect(ok).toBe(true);
+		expect(werte.leistungsnachweise.map((n) => n.name)).toEqual(['Projekt']);
+	});
+
+	it('meldet Fehler bei der Zeile, gezählt ohne die geleerten', () => {
+		const { ok, fehler, werte } = pruefeModul({
+			...gueltigesModul,
+			...zeile(0, { name: '' }),
+			...zeile(1, { name: '', gewichtung: '120', dauer: 'lang' })
+		});
+		expect(ok).toBe(false);
+		expect(Object.keys(fehler).sort()).toEqual(['ln-dauer-0', 'ln-gewichtung-0', 'ln-name-0']);
+		// Die Eingaben bleiben für das Formular erhalten
+		expect(werte.leistungsnachweise[0]).toMatchObject({ gewichtung: '120', dauer: 'lang' });
+	});
+
+	it('prüft Längen und die Auswahl', () => {
+		const { fehler } = pruefeModul({
+			...gueltigesModul,
+			sprache: 'x'.repeat(41),
+			praesenz: 'x'.repeat(501),
+			notizen: 'x'.repeat(2001),
+			...zeile(0, { name: 'x'.repeat(101), form: 'x'.repeat(101), bewertung: 'sehr gut' })
+		});
+		expect(Object.keys(fehler).sort()).toEqual([
+			'ln-bewertung-0',
+			'ln-form-0',
+			'ln-name-0',
+			'notizen',
+			'praesenz',
+			'sprache'
+		]);
+	});
+
+	it('Zeilenumbrüche zählen als ein Zeichen', () => {
+		const notizen = `${'x'.repeat(1998)}\r\ny`;
+		expect(pruefeModul({ ...gueltigesModul, notizen }).ok).toBe(true);
+	});
+
+	it('nimmt höchstens zehn Zeilen', () => {
+		const viele = {};
+		for (let i = 0; i < 12; i++) Object.assign(viele, zeile(i, { name: `Nachweis ${i}` }));
+		expect(pruefeModul({ ...gueltigesModul, ...viele }).werte.leistungsnachweise).toHaveLength(10);
+	});
+});

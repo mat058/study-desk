@@ -617,3 +617,16 @@ describe('db.js', () => {
 		expect(fake.verbindungen).toBe(1);
 	});
 });
+
+describe('Infos zum Modul (US-17)', () => {
+	it('speichert die neuen Felder und liest sie wieder', async () => {
+		const infos = {
+			sprache: 'Deutsch',
+			praesenz: 'Woche 8',
+			notizen: 'Zusammenfassung schreiben',
+			leistungsnachweise: [{ name: 'Projekt', gewichtung: 50 }]
+		};
+		const modul = await neuesModul('anna', infos);
+		expect(await db.getModule('anna', modul._id)).toMatchObject(infos);
+	});
+});

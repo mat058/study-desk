@@ -11,7 +11,8 @@ import {
 	STANDARD_ZEIT,
 	istBewertbar,
 	STANDARD_PRIORITAET,
-	STANDARD_STATUS
+	STANDARD_STATUS,
+	MAX_LEISTUNGSNACHWEISE
 } from '#lib/konstanten.js';
 import { istEchtesDatum, istEchterMonat, terminArt } from '#lib/datum.js';
 
@@ -44,6 +45,62 @@ function pflichttext(fehler, feld, wert, bezeichnung, maxLaenge) {
 	}
 }
 
+// Der Browser schickt Zeilenumbrüche als \r\n; sie sollen nur ein Zeichen zählen
+function mehrzeilig(wert) {
+	return text(wert).replace(/\r\n/g, '\n');
+}
+
+function maximal(fehler, feld, wert, maxLaenge) {
+	if (wert.length > maxLaenge) fehler[feld] = `Maximal ${maxLaenge} Zeichen erlaubt.`;
+}
+
+// Die Zeilen heissen im Formular ln-name-0, ln-form-0, … Eine Zeile ohne Text und Zahlen gilt als
+// entfernt (so löscht man auch ohne JavaScript); die vorgewählte Bewertung allein zählt nicht.
+function leseLeistungsnachweise(daten) {
+	const liste = [];
+	for (let i = 0; i < MAX_LEISTUNGSNACHWEISE; i++) {
+		const feld = (name) => text(daten[`ln-${name}-${i}`]);
+		const nachweis = {
+			name: feld('name'),
+			form: feld('form'),
+			bewertung: feld('bewertung'),
+			gewichtung: feld('gewichtung'),
+			dauer: feld('dauer')
+		};
+		const { name, form, gewichtung, dauer } = nachweis;
+		if (name || form || gewichtung || dauer) liste.push(nachweis);
+	}
+	return liste;
+}
+
+// Ergänzt `fehler` und wandelt Gewichtung und Dauer in Zahlen um. `i` ist die Position in der
+// bereinigten Liste, so wie das Formular sie nach einem Fehler wieder anzeigt.
+function pruefeLeistungsnachweis(fehler, nachweis, i) {
+	pflichttext(fehler, `ln-name-${i}`, nachweis.name, 'eine Bezeichnung', 100);
+	maximal(fehler, `ln-form-${i}`, nachweis.form, 100);
+	if (!BEWERTUNGEN.some((eintrag) => eintrag.wert === nachweis.bewertung)) {
+		fehler[`ln-bewertung-${i}`] = 'Bitte eine gültige Bewertung wählen.';
+	}
+
+	// Anders als bei Terminen (pruefeBewertung) hat auch Pass/Fail eine Gewichtung, meist 0 %
+	if (nachweis.gewichtung !== '') {
+		if (!/^\d{1,3}$/.test(nachweis.gewichtung) || Number(nachweis.gewichtung) > 100) {
+			fehler[`ln-gewichtung-${i}`] = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';
+		} else {
+			nachweis.gewichtung = Number(nachweis.gewichtung);
+		}
+	}
+
+	if (nachweis.dauer !== '') {
+		if (!/^\d{1,3}$/.test(nachweis.dauer)) {
+			fehler[`ln-dauer-${i}`] = 'Bitte die Dauer in Minuten eingeben.';
+		} else {
+			// «0 Minuten» heisst in den Modulbeschreibungen: keine Dauer
+			nachweis.dauer = Number(nachweis.dauer) || '';
+		}
+	}
+}
+
 export function pruefeModul(daten) {
 	const fehler = {};
 	const werte = {
@@ -52,7 +109,12 @@ export function pruefeModul(daten) {
 		semester: text(daten.semester).toUpperCase(),
 		ects: text(String(daten.ects ?? '')),
 		dozierende: text(daten.dozierende),
-		farbe: text(daten.farbe)
+		farbe: text(daten.farbe),
+		// Infos zum Modul (US-17): alle freiwillig
+		sprache: text(daten.sprache),
+		praesenz: mehrzeilig(daten.praesenz),
+		notizen: mehrzeilig(daten.notizen),
+		leistungsnachweise: leseLeistungsnachweise(daten)
 	};
 
 	pflichttext(fehler, 'name', werte.name, 'einen Namen', 100);
@@ -77,6 +139,11 @@ export function pruefeModul(daten) {
 	if (!WERTE.farbe.includes(werte.farbe)) {
 		fehler.farbe = 'Bitte eine Farbe wählen.';
 	}
+
+	maximal(fehler, 'sprache', werte.sprache, 40);
+	maximal(fehler, 'praesenz', werte.praesenz, 500);
+	maximal(fehler, 'notizen', werte.notizen, 2000);
+	werte.leistungsnachweise.forEach((nachweis, i) => pruefeLeistungsnachweis(fehler, nachweis, i));
 
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
