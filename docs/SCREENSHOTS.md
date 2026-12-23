@@ -96,3 +96,7 @@
 - [x] Formular «Neue Abgabe», Prüfung ohne Uhrzeit gespeichert: Fehler beim Feld, Eingaben bleiben (Desktop; 10e) → `docs/04-prototype/screenshots/2026-12-22_10e_pruefung-zeit-fehler.jpg` (3.5)
 - [x] Dasselbe auf dem Handy (**375 px**, Chrome-DevTools-Handyansicht; «Modul» und «Typ» ragen nicht mehr heraus; 10e) → `docs/04-prototype/screenshots/2026-12-22_10e_pruefung-zeit-leer-handy.jpg`, `…_pruefung-zeit-fehler-handy.jpg`, `…_pruefung-gespeichert-handy.jpg` (3.5)
 - [x] Review-Subagent `pr-reviewer` zu 10e, Originalbericht als Text → `docs/extensions/2026-12-22_pr-reviewer-10e.md` (4.2.2)
+- [x] Parallele Sessions (10c/10e): Session A (10c) im Terminal → `docs/extensions/2026-12-22_parallele-sessions_1-session-a.png` (4.2.2)
+- [x] Parallele Sessions (10c/10e): Session B (10e) im Terminal → `docs/extensions/2026-12-22_parallele-sessions_2-session-b.png` (4.2.2)
+- [x] Parallele Sessions (10c/10e): Seed-Aufruf, von Matteo selbst ausgeführt → `docs/extensions/2026-12-22_parallele-sessions_3-seed-durch-matteo.png` (4.2.2)
+- [x] Parallele Sessions (10c/10e): git worktree list mit beiden Worktrees → `docs/extensions/2026-12-22_parallele-sessions_4-git-worktree-list.png` (4.2.2)

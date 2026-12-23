@@ -211,7 +211,7 @@ Gewählt am 29.11.2026. Reihenfolge nach Punkten pro Aufwand; jede Erweiterung w
 | 7 | End-to-End-Test (Playwright) für den Hauptworkflow | Qualität (10) | nach AP 7 | mittel |
 | 8 | Barrierefreiheit prüfen (Lighthouse/axe, Tastatur, Kontraste) | Qualität (10) | nach AP 7 | klein |
 | 9 | Noten mit Wunschnote | Produkt (15) | nach dem Test | mittel |
-| 10 | PDF-Import mit Vorschau | Produkt (15) | nach dem Test | gross |
+| 10 | PDF-Import mit Vorschau (mit KI, D47; Rezept 10f vorbereitet) | Produkt (15) | nach dem Test | gross |
 | 11 | Vorher/Nachher-Messung nach den Verbesserungen (1–2 Personen) | Methoden (10) | Januar | klein |
 | 12 | Mobile-Ansicht | Qualität (10) | bei Zeit | mittel |
 | 13 | Kalender + .ics-Abo | Produkt (15) | bei Zeit | mittel |

@@ -13,7 +13,7 @@ Priorität ist **vorläufig** – definitiv wird sie pro User Story in Abschnitt
 | E1 | Eigenes Konto nutzen | Registrieren, anmelden, abmelden. Alle Daten (Module, Abgaben, Noten, Dashboard-Einstellungen) gehören zu genau einem User. | Voraussetzung für persönliche Daten & anpassbares Dashboard | Julian, Leonie | Must |
 | E2 | Semester & Module organisieren | Semester anlegen, Module (Name, Kürzel, ECTS, Dozierende) erfassen und bearbeiten. Jedes Modul hat einen eigenen Space (Detailseite) mit allen Infos aus Semesterplan und Modulbeschreibung. Abgeschlossene Semester archivieren → History, nur noch lesbar. | 1.1, 2.3 – Infos verstreut | Julian, Leonie | Must (Archiv: Should) |
 | E3 | Leistungsnachweise & Deadlines verwalten | Abgaben, Prüfungen, Übungen mit Modul, Datum, Priorität, Status (offen / in Arbeit / erledigt) und Notizfeld erfassen, bearbeiten, löschen. Datumsänderungen werden protokolliert (alt → neu, Grund, wann). | 1.1, 2.3, 2.4, 2.6, 2.9, HMW 2 | Julian, Leonie | Must (Protokoll: Could) |
-| E4 | Semesterplan & Modulbeschreibung importieren | PDF hochladen, Inhalte **per Code (ohne KI)** erkennen: Modul + ECTS, Leistungsnachweise mit Gewichtung, Prüfungen/Abgaben/Übungen mit Datum. Vorschau zum Korrigieren/Abwählen vor dem Speichern. Unterstützt nur ZHAW-Formate (dokumentierte Einschränkung). | 2.5 – hoher Erfassungsaufwand | Julian, Leonie | Could |
+| E4 | Semesterplan & Modulbeschreibung importieren | PDF hochladen, Inhalte **mit KI** erkennen (seit D47, 23.12.; ursprünglich per Code, D11): Modul + ECTS, Leistungsnachweise mit Gewichtung, Prüfungen/Abgaben/Übungen mit Datum. Vorschau zum Korrigieren/Abwählen vor dem Speichern. Getestet nur mit ZHAW-Dokumenten (dokumentierte Einschränkung). | 2.5 – hoher Erfassungsaufwand | Julian, Leonie | Could |
 | E5 | Überblick behalten | Dashboard mit Widgets (nächste Deadlines, überfällig/diese Woche, Fortschritt/KPIs, Belastungswarnung ≥ 3 Abgaben/Woche, Notenschnitt) – pro User ein-/ausblendbar. Kalenderansicht (Monat/Woche, Farbe pro Modul) und Export als .ics-Abo für Apple/Google Kalender. | 2.7, 2.8, 2.9, HMW 1, HMW 3 | Julian, Leonie | Must (Basis-Dashboard), Rest Should/Could |
 | E6 | Noten & Notenpunkte im Griff haben | Im Modul-Space alle Leistungsnachweise mit Gewichtung (aus Import, anpassbar); erreichte Noten eintragen. Grafik zeigt, wie sich die Modulnote zusammensetzt. Semester- und Gesamtschnitt (nach ECTS gewichtet), Plus-/Minus-Notenpunkte. | Neu (nicht aus Übung 8) – im Usability-Test validieren | Julian, Leonie | Could |
 | E7 | Lernzeit erfassen | Lernsessions pro Modul per Timer (Start/Stopp) oder manuell erfassen; Statistik/Grafik pro Woche und Modul. | Projektidee «Lernzeit» | Julian, Leonie | Could |
@@ -21,7 +21,7 @@ Priorität ist **vorläufig** – definitiv wird sie pro User Story in Abschnitt
 ### 1.1 Entscheide aus der Klärung (12.11.2026)
 - Module = eigenes Epic (eigene Entität, Abgaben hängen an Modul) → sauberes Datenmodell, zweite CRUD-Entität
 - Notes = Notizfeld pro Abgabe, kein eigenes Epic
-- Import = PDF Semesterplan + Modulbeschreibung, **reine Code-Erkennung (Regex), keine KI**; falls nicht alle Formate gehen → nur ZHAW-Formate
+- Import = PDF Semesterplan + Modulbeschreibung, **reine Code-Erkennung (Regex), keine KI**; falls nicht alle Formate gehen → nur ZHAW-Formate _(Stand 12.11.; am 23.12. durch D47 ersetzt: KI liest, Vorschau bleibt Pflicht)_
 - Login von Anfang an (Must) – nötig für persönliche Daten und anpassbares Dashboard
 - Dashboard anpassbar = Widgets pro User ein-/ausblenden
 - Kalender = Ansicht in der App **und** .ics-Export
@@ -32,6 +32,8 @@ Priorität ist **vorläufig** – definitiv wird sie pro User Story in Abschnitt
 - Lernzeit: Timer, manuelle Sessions, Statistik/Grafik
 
 ### 1.2 Erkenntnisse PDF-Formate (Machbarkeit E4)
+_Stand 12.11. (Annahme: Erkennung per Code); seit dem 23.12. liest KI die PDFs, siehe D47._
+
 - **Modulbeschreibungen** (3Pt, 3DA): einheitlich (ZHAW-Moduldatenbank) – ECTS und Tabelle «Leistungsnachweise … Gewichtung xx.xx %» gut per Code lesbar
 - **Semesterprogramme**: 3Pt («Woche 9 / 09.11. – 15.11.») und 3DA («Week 1 / (15.09. - 18.09.)») ähnlich; **3PMo weicht ab** («KW / 15.09.2026 – 16:00», pro Lektion eine Zeile) → mind. 2 Parser-Muster nötig
 - Pflicht-Abgaben stehen teils nur im Fliesstext (z. B. 3DA: «60 % MEP, 40 % Projekt») → Vorschau mit manueller Korrektur ist Pflicht
@@ -119,12 +121,12 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 
 ### E4 – Semesterplan & Modulbeschreibung importieren
 **US-17** – Als **Julian** möchte ich **eine Modulbeschreibung als PDF hochladen**, damit **Modul, ECTS und Leistungsnachweise mit Gewichtung automatisch erfasst werden**.
-- [ ] Erkennung per Code (keine KI): Modulname/Kürzel, ECTS, Leistungsnachweise mit Gewichtung in %
+- [ ] Erkennung mit KI (D47): Modulname/Kürzel, ECTS, Leistungsnachweise mit Gewichtung in %
 - [ ] Funktioniert mit den ZHAW-Modulbeschreibungen (getestet: 3Pt, 3DA)
 
 **US-18** – Als **Leonie** möchte ich **ein Semesterprogramm als PDF hochladen**, damit **alle Termine (Prüfungen, Abgaben, Übungen) automatisch als Deadlines angelegt werden**.
 - [ ] Erkennt Wochen mit Datum und Einträge wie «Prüfung», «Abgabe», «Übung», «Präsentation»
-- [ ] Unterstützt die ZHAW-Formate (mind. 3Pt/3DA und 3PMo)
+- [ ] Geprüft mit vier ZHAW-Semesterprogrammen (3Pt, 3DA, 3ITPM, 3PMo; D47)
 
 **US-19** – Als **Julian** möchte ich **die erkannten Daten vor dem Speichern in einer Vorschau prüfen, korrigieren und abwählen**, damit **keine falschen Einträge entstehen**.
 - [ ] Vorschau als Tabelle mit Checkbox pro Eintrag, Felder editierbar
@@ -194,7 +196,7 @@ Leitlinie: **Must** = Mindestumfang (Teil A, 60 P.), muss bis zum Usability-Test
 
 | Must | Should | Could (Erweiterungen) | Won't (bewusst nicht) |
 |---|---|---|---|
-| US-01, US-02, US-03 (Login) | US-07, US-08 (Archiv/History) | US-15, US-16 (Änderungsprotokoll, bestätigt) | KI-Erkennung von PDFs (bewusster Entscheid: nur Code) |
+| US-01, US-02, US-03 (Login) | US-07, US-08 (Archiv/History) | US-15, US-16 (Änderungsprotokoll, bestätigt) | PDF-Import ohne Vorschau und Prüfung (D47; bis 23.12. auch: jede KI-Erkennung) |
 | US-04, US-05, US-06 (Module + Space) | US-13 (Filter/Sortierung) | US-17–US-20 (PDF-Import) | Direkte Moodle-Anbindung (keine offene Schnittstelle) |
 | US-09–US-12 (Abgaben CRUD + Status) | US-14 (Notizen) | US-24 (Belastungswarnung) | Teilen/Gruppen-Funktionen |
 | US-21 (Dashboard nächste Deadlines) | US-22, US-23 (Überfällig, Fortschritt) | US-27 (.ics-Export) | Push-/Mail-Benachrichtigungen |
