@@ -46,13 +46,15 @@
 		{ wert: '', label: 'Monat wählen' },
 		...MONATE.map((label, i) => ({ wert: String(i + 1).padStart(2, '0'), label }))
 	];
-	// Vorjahr bis in vier Jahren, dazu das gespeicherte Jahr, sonst ginge es beim Bearbeiten verloren
-	let jahrOptionen = $derived(
-		[...new Set([jahr, ...[-1, 0, 1, 2, 3, 4].map((n) => String(diesesJahr + n))])]
+	// Vorjahr bis in vier Jahren, dazu das gespeicherte Jahr, sonst ginge es beim Bearbeiten verloren.
+	// Nichts vorgewählt: Im Dezember läge «Mai» im laufenden Jahr sonst still in der Vergangenheit.
+	let jahrOptionen = $derived([
+		{ wert: '', label: 'Jahr wählen' },
+		...[...new Set([jahr, ...[-1, 0, 1, 2, 3, 4].map((n) => String(diesesJahr + n))])]
 			.filter((wert) => wert !== '')
 			.sort()
 			.map((wert) => ({ wert, label: wert }))
-	);
+	]);
 
 	function artGeaendert(ereignis) {
 		art = ereignis.currentTarget.value;
@@ -107,7 +109,7 @@
 			name="jahr{suffix}"
 			label="Jahr"
 			optionen={jahrOptionen}
-			wert={jahr || String(diesesJahr)}
+			wert={jahr}
 			disabled={mitJs && art !== 'monat'}
 		/>
 	</div>
