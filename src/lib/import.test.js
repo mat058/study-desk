@@ -130,12 +130,23 @@ describe('ergaenzeGruende und waehleVor', () => {
 	});
 
 	it.each([
-		['ohne Datum', { datum: '', unsicher: true }, ['Datum fehlt', 'Unsicher erkannt']],
-		['unsicher', { unsicher: true }, ['Unsicher erkannt']],
-		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit']],
-		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, ['Uhrzeit fehlt']]
-	])('%s: nicht vorgewählt, Grund als Text', (_name, felder, gruende) => {
-		expect(vorschau([eintrag(felder)])[0]).toMatchObject({ uebernehmen: false, gruende });
+		[
+			'ohne Datum',
+			{ datum: '', unsicher: true },
+			['Ohne Datum: wird als «Termin offen» gespeichert', 'Unsicher erkannt'],
+			true
+		],
+		['unsicher', { unsicher: true }, ['Unsicher erkannt'], true],
+		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit'], false],
+		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, ['Uhrzeit fehlt'], true],
+		[
+			'Prüfung ohne Datum und Uhrzeit',
+			{ typ: 'pruefung', datum: '', zeit: '' },
+			['Ohne Datum: wird als «Termin offen» gespeichert'],
+			true
+		]
+	])('%s: Grund als Text, Vorauswahl', (_name, felder, gruende, uebernehmen) => {
+		expect(vorschau([eintrag(felder)])[0]).toMatchObject({ uebernehmen, gruende });
 	});
 
 	it('erkennt Duplikate ohne Gross-/Kleinschreibung, aber nur am gleichen Datum', () => {
@@ -158,6 +169,33 @@ describe('Duplikate', () => {
 	it('erkennt «ü» auch aus zwei Zeichen', () => {
 		const [zeile] = vorschau([eintrag({ titel: 'U\u0308bung' })], [eintrag({ titel: 'Übung' })]);
 		expect(zeile.duplikat).toBe(true);
+	});
+
+	it('hält gleiche Titel ohne Datum in derselben Liste nicht für doppelt', () => {
+		const leer = eintrag({ titel: 'Quick Check', datum: '' });
+		const zeilen = vorschau([leer, leer, eintrag({ titel: 'Quick Check' })]);
+		expect(zeilen.map((zeile) => zeile.uebernehmen)).toEqual([true, true, true]);
+		expect(zeilen.map((zeile) => zeile.duplikat)).toEqual([false, false, false]);
+	});
+
+	it.each([
+		['gespeichert ohne Datum, neu mit', '', '2027-01-10'],
+		['gespeichert mit Datum, neu ohne', '2027-01-10', ''],
+		['beide ohne Datum', '', '']
+	])('gleicher Titel, %s: Duplikat gegenüber der Datenbank', (_name, alt, neu) => {
+		const vorhandene = [{ titel: 'Projektabgabe', datum: alt }];
+		const [zeile] = vorschau([eintrag({ datum: neu })], vorhandene);
+		expect(zeile).toMatchObject({ uebernehmen: false, duplikat: true });
+		expect(zeile.gruende).toContain('Schon im Modul vorhanden');
+	});
+
+	it('waehleNeueDuplikateAb erkennt auch ein fehlendes Datum', () => {
+		const zeile = { ...eintrag({ datum: '' }), uebernehmen: true, duplikat: false };
+		const gespeichert = [eintrag()];
+		expect(waehleNeueDuplikateAb([zeile], gespeichert)[0].uebernehmen).toBe(false);
+		// zwei gleiche Zeilen ohne Datum, nichts gespeichert: beide bleiben angekreuzt
+		const auswahl = waehleNeueDuplikateAb([zeile, zeile], []);
+		expect(auswahl.map((z) => z.uebernehmen)).toEqual([true, true]);
 	});
 
 	it('wählt nur ab, was erst seit der Vorschau gespeichert ist', () => {
@@ -219,6 +257,13 @@ describe('leseZeilen und pruefeZeilen', () => {
 		});
 	});
 
+	it('speichert eine angekreuzte Zeile ohne Datum als «Termin offen»', () => {
+		const zeilen = [{ uebernehmen: true, ...eintrag({ typ: 'pruefung', datum: '' }) }];
+		const ergebnis = pruefeZeilen(zeilen, MODUL);
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.abgaben[0]).toMatchObject({ datum: '', zeit: '' });
+	});
+
 	it('meldet eine Prüfung ohne Uhrzeit bei ihrer Zeile und behält alle Eingaben', () => {
 		const zeilen = [
 			{ uebernehmen: true, ...eintrag() },
@@ -235,4 +280,52 @@ describe('leseZeilen und pruefeZeilen', () => {
 it('importMeldung kennt Einzahl und Mehrzahl', () => {
 	expect(importMeldung(1)).toBe('1 Eintrag importiert');
 	expect(importMeldung(7)).toBe('7 Einträge importiert');
+});
+
+describe('Woche bei gleichen Titeln', () => {
+	const titel = (eintraege) => bereinigeVorschlaege(eintraege).map((zeile) => zeile.titel);
+	const quiz = (woche, felder = {}) =>
+		eintrag({ titel: 'Quick Check', datum: '', woche, ...felder });
+
+	it('hängt die Woche an, wenn ein Titel mehrmals vorkommt', () => {
+		expect(titel([quiz('2'), quiz('5')])).toEqual([
+			'Quick Check (Woche 2)',
+			'Quick Check (Woche 5)'
+		]);
+	});
+
+	it('lässt einen einmaligen Titel unverändert', () => {
+		expect(titel([quiz('2'), eintrag({ woche: '3' })])).toEqual(['Quick Check', 'Projektabgabe']);
+	});
+
+	it('erkennt gleiche Titel auch bei anderer Schreibweise', () => {
+		expect(titel([quiz('2'), quiz('3', { titel: 'quick check ' })])).toEqual([
+			'Quick Check (Woche 2)',
+			'quick check (Woche 3)'
+		]);
+	});
+
+	it.each([
+		['fehlt', ''],
+		['ist kein Zahlwert', 'Woche zwei'],
+		['ist zu gross', '99']
+	])('hängt nichts an, wenn die Woche %s', (_name, woche) => {
+		expect(titel([quiz(woche), quiz(woche)])).toEqual(['Quick Check', 'Quick Check']);
+	});
+
+	it('hängt nicht doppelt an, wenn die Woche schon im Titel steht', () => {
+		const schon = { titel: 'Übung Woche 2' };
+		expect(titel([quiz('2', schon), quiz('2', schon)])).toEqual(['Übung Woche 2', 'Übung Woche 2']);
+	});
+
+	it('kürzt lange Titel, damit die Woche noch Platz hat', () => {
+		const lang = { titel: 'x'.repeat(120) };
+		const [erster] = titel([quiz('12', lang), quiz('13', lang)]);
+		expect(erster).toHaveLength(120);
+		expect(erster.endsWith(' (Woche 12)')).toBe(true);
+	});
+
+	it('gibt die Woche nicht als eigenes Feld weiter', () => {
+		expect(bereinigeVorschlaege([quiz('2')])[0]).not.toHaveProperty('woche');
+	});
 });

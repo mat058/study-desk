@@ -54,6 +54,8 @@ describe('leseSemesterprogramm', () => {
 		expect(anfrage.messages[0].content[0].source.data).toBe('UERG');
 		expect(anfrage.output_config.format.type).toBe('json_schema');
 		expect(anfrage).not.toHaveProperty('tools');
+		const eintrag = anfrage.output_config.format.schema.properties.eintraege.items;
+		expect(eintrag.required).toContain('woche');
 		expect(optionen.signal).toBeInstanceOf(AbortSignal);
 	});
 

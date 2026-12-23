@@ -8,6 +8,7 @@
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import { TYPEN } from '#lib/konstanten.js';
 	import { zeitNachTypwechsel } from '#lib/abgaben.js';
+	import { OHNE_DATUM } from '#lib/import.js';
 
 	let { zeile, nummer } = $props();
 
@@ -18,6 +19,10 @@
 	let typ = $state(zeile.typ);
 	// svelte-ignore state_referenced_locally
 	let zeit = $state(zeile.zeit);
+	// Der Hinweis «Termin offen» folgt dem Feld: Er verschwindet, sobald man ein Datum einträgt
+	// svelte-ignore state_referenced_locally
+	let datum = $state(zeile.datum);
+	let gruende = $derived(zeile.gruende.filter((grund) => grund !== OHNE_DATUM));
 
 	function typGeaendert(ereignis) {
 		typ = ereignis.currentTarget.value;
@@ -31,9 +36,12 @@
 	<label class="ankreuzen">
 		<input type="checkbox" name="uebernehmen-{nummer}" checked={zeile.uebernehmen} />
 		<span>Übernehmen</span>
-		{#each zeile.gruende as grund (grund)}
+		{#each gruende as grund (grund)}
 			<span class="grund">{grund}</span>
 		{/each}
+		{#if datum === ''}
+			<span class="grund">{OHNE_DATUM}</span>
+		{/if}
 	</label>
 
 	<div class="felder">
@@ -50,15 +58,15 @@
 			name="datum-{nummer}"
 			label="Datum"
 			type="date"
-			required
 			wert={zeile.datum}
 			fehler={fehler.datum}
+			oninput={(ereignis) => (datum = ereignis.currentTarget.value)}
 		/>
 		<Feld
 			name="zeit-{nummer}"
 			label="Uhrzeit"
 			type="time"
-			required={typ === 'pruefung'}
+			required={typ === 'pruefung' && datum !== ''}
 			wert={zeit}
 			fehler={fehler.zeit}
 			oninput={(ereignis) => (zeit = ereignis.currentTarget.value)}

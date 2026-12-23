@@ -4,6 +4,8 @@
 // Ablauf: pruefePdf (Datei) → KI liest (server/ki-import.js) → bereinigeVorschlaege → ergaenzeGruende
 // → Vorschau im Browser → leseZeilen (Formular) → pruefeZeilen → speichern (server/db.js).
 //
+// Gleiche Titel bekommen die Woche angehängt («Quick Check (Woche 2)»), damit man sie unterscheidet.
+//
 // Eine Zeile der Vorschau: { uebernehmen, titel, typ, datum, zeit, unsicher, hinweis, fundstelle }
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
 
@@ -21,6 +23,7 @@ export const MAX_ZEILEN = 60;
 
 const MAX_TITEL = 120; // wie pruefeAbgabe
 const MAX_HINWEIS = 200;
+export const OHNE_DATUM = 'Ohne Datum: wird als «Termin offen» gespeichert';
 
 // Meldung pro Grund (US-20). Die Seite zeigt dazu immer den Link «Abgabe von Hand erfassen».
 export const IMPORT_MELDUNGEN = {
@@ -66,10 +69,32 @@ function kuerze(wert, maxLaenge) {
 // Datum oder falsche Uhrzeit werden ersetzt bzw. geleert, und die Zeile gilt dann als unsicher.
 export function bereinigeVorschlaege(eintraege) {
 	if (!Array.isArray(eintraege)) return [];
-	return eintraege
-		.map(bereinigeEintrag)
-		.filter((zeile) => zeile.titel !== '')
-		.slice(0, MAX_ZEILEN);
+	const zeilen = eintraege.map(bereinigeEintrag).filter((zeile) => zeile.titel !== '');
+	return haengeWocheAn(zeilen).slice(0, MAX_ZEILEN);
+}
+
+// Kommt ein Titel mehrmals vor, hängt «(Woche 2)» an, damit man die Einträge auseinanderhalten kann.
+// `woche` braucht es nur hier und wird nicht weitergegeben.
+function haengeWocheAn(zeilen) {
+	const anzahl = new Map();
+	for (const { titel } of zeilen) {
+		const name = vergleichsTitel(titel);
+		anzahl.set(name, (anzahl.get(name) ?? 0) + 1);
+	}
+	return zeilen.map(({ woche, ...zeile }) => {
+		const mehrfach = anzahl.get(vergleichsTitel(zeile.titel)) > 1;
+		const stehtSchon = new RegExp(`\\bWoche ${woche}\\b`, 'i').test(zeile.titel);
+		if (!mehrfach || woche === '' || stehtSchon) return zeile;
+		const zusatz = ` (Woche ${woche})`;
+		return { ...zeile, titel: `${zeile.titel.slice(0, MAX_TITEL - zusatz.length)}${zusatz}` };
+	});
+}
+
+// Nummer der Woche von 1 bis 53, sonst leer
+function leseWoche(wert) {
+	const text = kuerze(wert, 4);
+	const nummer = /^\d{1,2}$/.test(text) ? Number(text) : 0;
+	return nummer >= 1 && nummer <= 53 ? String(nummer) : '';
 }
 
 function bereinigeEintrag(eintrag) {
@@ -90,6 +115,7 @@ function bereinigeEintrag(eintrag) {
 
 	return {
 		titel: kuerze(eintrag?.titel, MAX_TITEL),
+		woche: leseWoche(eintrag?.woche),
 		typ,
 		datum: datumOk ? datumRoh : '',
 		zeit,
@@ -101,42 +127,62 @@ function bereinigeEintrag(eintrag) {
 
 // Schreibt zu jeder Zeile, warum man sie genauer ansehen soll (leer = nichts auffällig).
 // `vorhandene` sind die Abgaben, die im Modul schon gespeichert sind; `heute` ist 'YYYY-MM-DD'.
+// `abwaehlen` steht bei Duplikaten und vergangenen Terminen, alles andere ist vorausgewählt.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
-	const gespeichert = new Set(vorhandene.map(duplikatSchluessel));
+	const gespeichert = sucheGespeicherte(vorhandene);
 	const inListe = new Set();
 	return zeilen.map((zeile) => {
 		const gruende = [];
-		const schluessel = duplikatSchluessel(zeile);
-		const duplikat = gespeichert.has(schluessel);
-		if (duplikat) gruende.push('Schon im Modul vorhanden');
-		else if (inListe.has(schluessel)) gruende.push('Doppelt in dieser Liste');
+		const duplikat = gespeichert(zeile);
+		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem Datum: Ohne Datum können es
+		// verschiedene Termine sein (z. B. mehrere Quick Checks)
+		const schluessel = `${zeile.datum} ${vergleichsTitel(zeile.titel)}`;
+		const doppelt = !duplikat && zeile.datum !== '' && inListe.has(schluessel);
+		const vergangen = zeile.datum !== '' && zeile.datum < heute;
 		inListe.add(schluessel);
-		if (zeile.datum === '') gruende.push('Datum fehlt');
-		else if (zeile.datum < heute) gruende.push('Datum liegt in der Vergangenheit');
-		if (zeile.typ === 'pruefung' && zeile.zeit === '') gruende.push('Uhrzeit fehlt');
+		if (duplikat) gruende.push('Schon im Modul vorhanden');
+		if (doppelt) gruende.push('Doppelt in dieser Liste');
+		if (zeile.datum === '') gruende.push(OHNE_DATUM);
+		if (vergangen) gruende.push('Datum liegt in der Vergangenheit');
+		if (zeile.datum !== '' && zeile.typ === 'pruefung' && zeile.zeit === '') {
+			gruende.push('Uhrzeit fehlt');
+		}
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
-		return { ...zeile, duplikat, gruende };
+		return { ...zeile, duplikat, abwaehlen: duplikat || doppelt || vergangen, gruende };
 	});
 }
 
 // Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
 // «Übernehmen»). War das Duplikat schon in der Vorschau markiert, hat es der User bewusst angekreuzt.
 export function waehleNeueDuplikateAb(zeilen, vorhandene) {
-	const gespeichert = new Set(vorhandene.map(duplikatSchluessel));
+	const gespeichert = sucheGespeicherte(vorhandene);
 	return zeilen.map((zeile) => {
-		const neu = zeile.uebernehmen && !zeile.duplikat && gespeichert.has(duplikatSchluessel(zeile));
+		const neu = zeile.uebernehmen && !zeile.duplikat && gespeichert(zeile);
 		return neu ? { ...zeile, uebernehmen: false } : zeile;
 	});
 }
 
-// Gleiches Datum und gleicher Titel (ohne Gross-/Kleinschreibung) gelten als dieselbe Abgabe
-function duplikatSchluessel({ datum, titel }) {
-	return `${datum} ${titel.normalize('NFC').trim().toLocaleLowerCase('de-CH')}`;
+// Gegenüber gespeicherten Abgaben: gleicher Titel und gleiches Datum, oder eine der beiden Seiten hat
+// noch keinen Termin (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein)
+function sucheGespeicherte(vorhandene) {
+	const daten = new Map();
+	for (const { titel, datum } of vorhandene) {
+		const name = vergleichsTitel(titel);
+		daten.set(name, [...(daten.get(name) ?? []), datum]);
+	}
+	return ({ titel, datum }) => {
+		const gleiche = daten.get(vergleichsTitel(titel)) ?? [];
+		return gleiche.some((anderes) => anderes === datum || anderes === '' || datum === '');
+	};
 }
 
-// Angekreuzt ist am Anfang nur, was keinen Grund zum Nachschauen hat
+// Titel ohne Ränder und Gross-/Kleinschreibung; «ü» aus zwei Zeichen zählt wie «ü»
+function vergleichsTitel(titel) {
+	return titel.normalize('NFC').trim().toLocaleLowerCase('de-CH');
+}
+
 export function waehleVor(zeilen) {
-	return zeilen.map((zeile) => ({ ...zeile, uebernehmen: zeile.gruende.length === 0 }));
+	return zeilen.map((zeile) => ({ ...zeile, uebernehmen: !zeile.abwaehlen }));
 }
 
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
@@ -169,7 +215,16 @@ export function pruefeZeilen(zeilen, moduleId) {
 	const geprueft = zeilen.map((zeile) => {
 		if (!zeile.uebernehmen) return { ...zeile, fehler: {} };
 		const { titel, typ, datum, zeit } = zeile;
-		const { ok, fehler, werte } = pruefeAbgabe({ moduleId, titel, typ, datum, zeit });
+		// Eine angekreuzte Zeile ohne Datum wird bewusst als «Termin offen» gespeichert
+		const terminOffen = datum === '' ? 'on' : undefined;
+		const { ok, fehler, werte } = pruefeAbgabe({
+			moduleId,
+			titel,
+			typ,
+			datum,
+			zeit,
+			terminOffen
+		});
 		if (ok) abgaben.push(werte);
 		return { ...zeile, fehler };
 	});
