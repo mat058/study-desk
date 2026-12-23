@@ -60,66 +60,68 @@
 
 <svelte:window onpageshow={zuruecksetzen} />
 
-<a class="zurueck" href={modulSeite}>← {data.modul.name}</a>
-<h1>Semesterplan importieren</h1>
+<div class="formularseite">
+	<a class="zurueck" href={modulSeite}>← {data.modul.name}</a>
+	<h1>Semesterplan importieren</h1>
 
-{#if form?.zeilen?.length > 0}
-	<form
-		class="karte"
-		method="POST"
-		action="?/uebernehmen"
-		novalidate
-		onsubmit={(ereignis) => (speichert = !ereignis.defaultPrevented)}
-	>
-		{#if form.meldung}
-			<Meldung>{form.meldung}</Meldung>
-		{/if}
-		<ImportListe zeilen={form.zeilen} gekuerzt={form.gekuerzt} bind:anzahl />
-		<div class="knoepfe">
-			<a class="abbrechen" href={modulSeite}>Abbrechen</a>
-			<a class="zweitrangig" href="{modulSeite}/import">Anderes PDF</a>
-			<!-- Gesperrt nach dem ersten Klick, sonst speichert ein Doppelklick alles doppelt -->
-			<Button disabled={speichert}>{mitJs ? `${anzahl} übernehmen` : 'Übernehmen'}</Button>
-		</div>
-	</form>
-{:else}
-	<div class="karte">
-		{#if grund}
-			<div>
-				<Meldung>{IMPORT_MELDUNGEN[grund]}</Meldung>
-				<p class="ausweg">
-					<a href="/abgaben/neu?modul={data.modul._id}">Termin von Hand erfassen</a>
-				</p>
-			</div>
-		{/if}
-
-		{#if data.verfuegbar && data.uebrig > 0}
-			{#if laedt}
-				<Ladebalken datei={dateiname} />
+	{#if form?.zeilen?.length > 0}
+		<form
+			class="karte"
+			method="POST"
+			action="?/uebernehmen"
+			novalidate
+			onsubmit={(ereignis) => (speichert = !ereignis.defaultPrevented)}
+		>
+			{#if form.meldung}
+				<Meldung>{form.meldung}</Meldung>
 			{/if}
-			<!-- Nur versteckt, nicht entfernt: Sonst ginge die Datei beim Senden verloren -->
-			<form
-				bind:this={uploadFormular}
-				method="POST"
-				action="?/lesen"
-				enctype="multipart/form-data"
-				hidden={laedt}
-				onsubmit={() => (laedt = true)}
-			>
-				<PdfAblage onauswahl={gewaehlt} onfehler={abgewiesen} beschreibung="datenschutz" />
-			</form>
-			<!-- Steht immer da, damit Screenreader den Start vorlesen -->
-			<p class="nur-screenreader" role="status">{laedt ? 'Termine werden gesucht …' : ''}</p>
-		{/if}
-	</div>
+			<ImportListe zeilen={form.zeilen} gekuerzt={form.gekuerzt} bind:anzahl />
+			<div class="knoepfe">
+				<a class="abbrechen" href={modulSeite}>Abbrechen</a>
+				<a class="zweitrangig" href="{modulSeite}/import">Anderes PDF</a>
+				<!-- Gesperrt nach dem ersten Klick, sonst speichert ein Doppelklick alles doppelt -->
+				<Button disabled={speichert}>{mitJs ? `${anzahl} übernehmen` : 'Übernehmen'}</Button>
+			</div>
+		</form>
+	{:else}
+		<div class="karte">
+			{#if grund}
+				<div>
+					<Meldung>{IMPORT_MELDUNGEN[grund]}</Meldung>
+					<p class="ausweg">
+						<a href="/abgaben/neu?modul={data.modul._id}">Termin von Hand erfassen</a>
+					</p>
+				</div>
+			{/if}
 
-	{#if data.verfuegbar}
-		<p class="unterzeile" id="datenschutz">
-			Wird zur Erkennung an Claude gesendet, nicht gespeichert · noch {data.uebrig}
-			{data.uebrig === 1 ? 'Import' : 'Importe'}
-		</p>
+			{#if data.verfuegbar && data.uebrig > 0}
+				{#if laedt}
+					<Ladebalken datei={dateiname} />
+				{/if}
+				<!-- Nur versteckt, nicht entfernt: Sonst ginge die Datei beim Senden verloren -->
+				<form
+					bind:this={uploadFormular}
+					method="POST"
+					action="?/lesen"
+					enctype="multipart/form-data"
+					hidden={laedt}
+					onsubmit={() => (laedt = true)}
+				>
+					<PdfAblage onauswahl={gewaehlt} onfehler={abgewiesen} beschreibung="datenschutz" />
+				</form>
+				<!-- Steht immer da, damit Screenreader den Start vorlesen -->
+				<p class="nur-screenreader" role="status">{laedt ? 'Termine werden gesucht …' : ''}</p>
+			{/if}
+		</div>
+
+		{#if data.verfuegbar}
+			<p class="unterzeile" id="datenschutz">
+				Wird zur Erkennung an Claude gesendet, nicht gespeichert · noch {data.uebrig}
+				{data.uebrig === 1 ? 'Import' : 'Importe'}
+			</p>
+		{/if}
 	{/if}
-{/if}
+</div>
 
 <style>
 	.zurueck {
@@ -133,7 +135,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--abstand-4);
-		max-width: 680px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-rand);
@@ -148,7 +149,6 @@
 	}
 
 	.unterzeile {
-		max-width: 680px;
 		margin-top: var(--abstand-2);
 		color: var(--farbe-text-gedaempft);
 		font-size: 13px;

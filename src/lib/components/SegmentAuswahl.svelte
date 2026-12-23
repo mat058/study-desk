@@ -74,6 +74,8 @@
 	/* Radio unsichtbar, aber bedienbar; sichtbar ist das Segment */
 	input {
 		position: absolute;
+		/* Ohne inset verschiebt text-align: center (Handy) den unsichtbaren Radio-Button nach rechts */
+		inset: 0;
 		opacity: 0;
 		width: 100%;
 		height: 100%;

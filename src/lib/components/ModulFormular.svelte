@@ -153,9 +153,6 @@
 			wert={werte.semester}
 			fehler={fehler.semester}
 		/>
-	</div>
-
-	<div class="zeile zeile-ects">
 		<Feld
 			name="ects"
 			label="ECTS"
@@ -168,14 +165,15 @@
 			wert={werte.ects}
 			fehler={fehler.ects}
 		/>
-		<Feld
-			name="dozierende"
-			label="Dozierende"
-			placeholder="B. Beispiel, M. Muster"
-			wert={werte.dozierende}
-			fehler={fehler.dozierende}
-		/>
 	</div>
+
+	<Feld
+		name="dozierende"
+		label="Dozierende"
+		placeholder="B. Beispiel, M. Muster"
+		wert={werte.dozierende}
+		fehler={fehler.dozierende}
+	/>
 
 	<!-- Farbe: Radio-Buttons, sichtbar als Kreise. Das Label mit dem Farbnamen ist nur für Screenreader sichtbar. -->
 	<fieldset aria-describedby={fehler.farbe ? 'farbe-fehler' : undefined}>
@@ -255,18 +253,14 @@
 
 	.zeile {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		align-items: start;
 		gap: var(--abstand-4);
-	}
-
-	.zeile-ects {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	}
 
 	/* Handy: Felder untereinander */
 	@media (max-width: 767px) {
-		.zeile,
-		.zeile-ects {
+		.zeile {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}

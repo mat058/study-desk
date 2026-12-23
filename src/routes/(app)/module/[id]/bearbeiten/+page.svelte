@@ -12,41 +12,42 @@
 	<title>{data.modul.name} bearbeiten · StudyDesk</title>
 </svelte:head>
 
-<h1>Modul bearbeiten</h1>
+<div class="formularseite">
+	<h1>Modul bearbeiten</h1>
 
-<div class="karte">
-	<!-- Vorausgefüllt mit dem gespeicherten Modul; nach einem Fehler mit dem, was der User eingegeben hat -->
-	<ModulFormular
-		werte={form?.werte ?? data.modul}
-		meldung={form?.meldung}
-		fehler={form?.fehler ?? {}}
-		semesterOptionen={data.semesterOptionen}
-		abbrechenHref="/module/{data.modul._id}"
-		action="?/speichern"
-		pdf={data.pdf}
-		grund={form?.grund}
-		gelesen={form?.gelesen}
-	/>
-	<p class="termine">
-		Termine holst du mit <a href="/module/{data.modul._id}/import">Semesterplan importieren</a>.
-	</p>
+	<div class="karte">
+		<!-- Vorausgefüllt mit dem gespeicherten Modul; nach einem Fehler mit dem, was der User eingegeben hat -->
+		<ModulFormular
+			werte={form?.werte ?? data.modul}
+			meldung={form?.meldung}
+			fehler={form?.fehler ?? {}}
+			semesterOptionen={data.semesterOptionen}
+			abbrechenHref="/module/{data.modul._id}"
+			action="?/speichern"
+			pdf={data.pdf}
+			grund={form?.grund}
+			gelesen={form?.gelesen}
+		/>
+		<p class="termine">
+			Termine holst du mit <a href="/module/{data.modul._id}/import">Semesterplan importieren</a>.
+		</p>
+	</div>
+
+	<!-- Löschen steht bewusst getrennt und rot abgesetzt unter dem Formular (Mockup-Regel 9) -->
+	<section class="gefahr">
+		<h2>Modul löschen</h2>
+		<p>{rueckfrageText(data.abgabenAnzahl)}</p>
+		<Rueckfrage
+			triggerText="Modul löschen"
+			titel="Modul «{data.modul.kuerzel}» löschen?"
+			text="{rueckfrageText(data.abgabenAnzahl)} Das kann nicht rückgängig gemacht werden."
+			aktion="?/loeschen"
+		/>
+	</section>
 </div>
-
-<!-- Löschen steht bewusst getrennt und rot abgesetzt unter dem Formular (Mockup-Regel 9) -->
-<section class="gefahr">
-	<h2>Modul löschen</h2>
-	<p>{rueckfrageText(data.abgabenAnzahl)}</p>
-	<Rueckfrage
-		triggerText="Modul löschen"
-		titel="Modul «{data.modul.kuerzel}» löschen?"
-		text="{rueckfrageText(data.abgabenAnzahl)} Das kann nicht rückgängig gemacht werden."
-		aktion="?/loeschen"
-	/>
-</section>
 
 <style>
 	.karte {
-		max-width: 640px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-rand);
@@ -61,7 +62,6 @@
 	}
 
 	.gefahr {
-		max-width: 640px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-fehler);

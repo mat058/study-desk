@@ -38,6 +38,8 @@
 	--farbe-sidebar-text-gedaempft: #a7c4bc; /* «Abmelden» unter dem Namen */
 	--farbe-sidebar-hover: rgba(255, 255, 255, 0.08);
 	--sidebar-breite: 232px;
+	/* Breite der Formularseiten (Modul, Termin, Import), Titel und Karte mittig */
+	--formular-breite: 800px;
 	/* Höhe der Kopfzeile auf dem Handy (Menü-Button 40 px + 2 × 8 px Abstand, siehe Sidebar.svelte).
 	   Der Toast sitzt darunter, damit er den Menü-Button nicht verdeckt */
 	--kopfzeile-hoehe: 56px;
@@ -116,4 +118,10 @@ textarea {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* Spalte aller Formularseiten: hier und nur hier steht ihre Breite und Lage */
+.formularseite {
+	max-width: var(--formular-breite);
+	margin-inline: auto;
 }

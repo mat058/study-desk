@@ -1,5 +1,6 @@
 <!--
-	Kasten «Aus PDF ausfüllen» (Mockup M09, US-17): zwei freiwillige Dateien, gelesen wird mit einem Knopf.
+	«Aus PDF ausfüllen» (Mockup M09, US-17): zwei freiwillige Dateien in einer Zeile, gelesen wird mit einem
+	Knopf.
 	Steht INNERHALB des Modul-Formulars, so schickt der Knopf die schon getippten Werte mit.
 -->
 <script>
@@ -35,7 +36,7 @@
 			<PdfAblage
 				name="beschreibung"
 				titel="Modulbeschreibung"
-				sofort={false}
+				kompakt
 				beschreibung="pdf-hinweis"
 				{onauswahl}
 				{onfehler}
@@ -43,55 +44,53 @@
 			<PdfAblage
 				name="programm"
 				titel="Semesterprogramm"
-				sofort={false}
+				kompakt
 				beschreibung="pdf-hinweis"
 				{onauswahl}
 				{onfehler}
 			/>
+			<div class="knopf">
+				<Button formaction="?/lesen">PDFs lesen</Button>
+			</div>
 		</div>
 		<p class="hinweis" id="pdf-hinweis">
-			Eine Datei genügt, am besten beide zusammen. Die PDFs werden zur Erkennung an Claude gesendet,
-			nicht gespeichert · noch
-			{pdf.uebrig}
+			Wird an Claude gesendet, nicht gespeichert · noch {pdf.uebrig}
 			{pdf.uebrig === 1 ? 'Import' : 'Importe'}
 		</p>
 		{#if ersetztTermine}
 			<p class="hinweis">Erneutes Lesen ersetzt die Terminliste.</p>
 		{/if}
-		<div class="knopf">
-			<Button formaction="?/lesen">PDFs lesen</Button>
-		</div>
 	{/if}
 </fieldset>
 
 <style>
+	/* Kein Kasten: nur eine Linie zum Formular darunter */
 	.kasten {
 		display: flex;
 		flex-direction: column;
-		gap: var(--abstand-3);
+		gap: var(--abstand-2);
 		min-width: 0;
 		margin: 0;
-		padding: var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
-		background: var(--farbe-flaeche);
+		padding: 0 0 var(--abstand-4);
+		border: none;
+		border-bottom: 1px solid var(--farbe-rand);
 	}
 
 	legend {
-		padding: 0 var(--abstand-1);
+		margin-bottom: var(--abstand-2);
+		padding: 0;
 		font-weight: 500;
 	}
 
+	/* Eine Zeile; wird es eng, rutschen die Felder und der Knopf untereinander */
 	.dateien {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		display: flex;
+		flex-wrap: wrap;
 		gap: var(--abstand-3);
 	}
 
-	@media (max-width: 479px) {
-		.dateien {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.dateien > :global(.kompakt) {
+		flex: 1 1 220px;
 	}
 
 	.status:empty {
@@ -110,5 +109,10 @@
 	.knopf {
 		display: flex;
 		justify-content: flex-end;
+		margin-left: auto;
+	}
+
+	.knopf > :global(button) {
+		min-height: 44px;
 	}
 </style>

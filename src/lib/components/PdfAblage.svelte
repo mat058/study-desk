@@ -2,8 +2,8 @@
 	Ablagefläche für ein PDF (D51): hineinziehen oder «Datei auswählen», dann startet das Lesen sofort.
 	Muss in einem <form> stehen. Im Kern ist es ein normales Dateifeld; ohne JavaScript sieht man genau
 	das, dazu den Knopf. Name, Grösse und Anzahl prüft der Browser sofort, den Inhalt nur der Server.
-	Mit `sofort={false}` wird nur ausgewählt; gesendet wird dann mit einem Knopf der Seite («Modul aus PDFs»
-	hat zwei solche Flächen).
+	Mit `kompakt` ist es ein schmales Feld (44 px) mit `titel`: Es wird nur ausgewählt, gesendet wird mit
+	einem Knopf der Seite («Modul aus PDFs» hat zwei solche Felder nebeneinander).
 -->
 <script>
 	import Button from '#lib/components/Button.svelte';
@@ -13,8 +13,8 @@
 	// onauswahl(dateiname): gültige Datei, das Formular wird gleich gesendet
 	// onfehler(grund): abgelehnt, nichts wird gesendet
 	// beschreibung: ID des Texts, der sagt, was mit der Datei passiert
-	// name: Name des Dateifelds; titel: Überschrift, wenn es mehrere Flächen gibt
-	let { onauswahl, onfehler, beschreibung, name = 'pdf', titel = '', sofort = true } = $props();
+	// name: Name des Dateifelds; titel: Beschriftung des kompakten Felds
+	let { onauswahl, onfehler, beschreibung, name = 'pdf', titel = '', kompakt = false } = $props();
 
 	let gewaehlt = $state('');
 
@@ -29,7 +29,7 @@
 	function uebernimm() {
 		gewaehlt = '';
 		// Auswahl abgebrochen: ohne sofortiges Senden ist das kein Fehler
-		if (!sofort && feld.files.length === 0) return;
+		if (kompakt && feld.files.length === 0) return;
 		const { grund, datei } = pruefeDateiAngaben([...feld.files]);
 		if (grund) {
 			feld.value = '';
@@ -37,8 +37,14 @@
 			return;
 		}
 		onauswahl?.(datei.name);
-		if (sofort) feld.form.requestSubmit();
-		else gewaehlt = datei.name;
+		if (kompakt) gewaehlt = datei.name;
+		else feld.form.requestSubmit();
+	}
+
+	function entferne() {
+		feld.value = '';
+		gewaehlt = '';
+		feld.focus();
 	}
 
 	function abgelegt(ereignis) {
@@ -59,41 +65,62 @@
 <svelte:window
 	ondragover={(ereignis) => ereignis.preventDefault()}
 	ondrop={(ereignis) => ereignis.preventDefault()}
+	onpageshow={() => (gewaehlt = kompakt ? (feld.files[0]?.name ?? '') : gewaehlt)}
 />
+
+{#snippet dateifeld()}
+	<input
+		bind:this={feld}
+		{name}
+		type="file"
+		accept="application/pdf,.pdf"
+		required={!kompakt}
+		aria-describedby={beschreibung}
+		class:unsichtbar={mitJs}
+		onchange={mitJs ? uebernimm : undefined}
+	/>
+{/snippet}
 
 <!-- Ziehen ist ein Zusatz: Mit Tastatur und Screenreader bedient man das Dateifeld darin -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-	class="ablage"
+	class={kompakt ? 'kompakt' : 'ablage'}
 	class:zieht
+	class:gewaehlt={kompakt && gewaehlt}
+	title={kompakt && gewaehlt ? gewaehlt : undefined}
 	ondragover={darueber}
 	ondragleave={() => (zieht = false)}
 	ondrop={abgelegt}
 >
-	{#if titel}
-		<p class="titel">{titel}</p>
-	{/if}
-	<span class="symbol"><Icon name="upload" groesse={sofort ? 32 : 24} /></span>
-	{#if mitJs}
-		<p class="datei" aria-live="polite">{gewaehlt || 'PDF hierher ziehen'}</p>
-	{/if}
-	<label class:knopf={mitJs}>
-		<span class={mitJs ? '' : 'nur-screenreader'}
-			>{#if titel}<span class="nur-screenreader">{titel}: </span>{/if}Datei auswählen</span
-		>
-		<input
-			bind:this={feld}
-			{name}
-			type="file"
-			accept="application/pdf,.pdf"
-			required={sofort}
-			aria-describedby={beschreibung}
-			class:unsichtbar={mitJs}
-			onchange={mitJs ? uebernimm : undefined}
-		/>
-	</label>
-	{#if !mitJs && sofort}
-		<Button>PDF lesen</Button>
+	{#if kompakt}
+		<!-- Das Label füllt das Feld: Ein Klick irgendwo darauf öffnet die Dateiauswahl -->
+		<label class="flaeche">
+			<Icon name={gewaehlt ? 'circle-check' : 'upload'} groesse={20} />
+			<span class="name">{titel}</span>
+			{#if gewaehlt}
+				<span class="nur-screenreader">: {gewaehlt}</span>
+			{/if}
+			{@render dateifeld()}
+		</label>
+		{#if gewaehlt}
+			<button type="button" class="entfernen" onclick={entferne}>
+				<Icon name="x" />
+				<span class="nur-screenreader">{titel} entfernen</span>
+			</button>
+		{/if}
+		<p class="nur-screenreader" role="status">{gewaehlt ? `${titel}: ${gewaehlt} gewählt` : ''}</p>
+	{:else}
+		<span class="symbol"><Icon name="upload" groesse={32} /></span>
+		{#if mitJs}
+			<p class="datei" aria-live="polite">PDF hierher ziehen</p>
+		{/if}
+		<label class:knopf={mitJs}>
+			<span class={mitJs ? '' : 'nur-screenreader'}>Datei auswählen</span>
+			{@render dateifeld()}
+		</label>
+		{#if !mitJs}
+			<Button>PDF lesen</Button>
+		{/if}
 	{/if}
 </div>
 
@@ -112,10 +139,6 @@
 	.zieht {
 		border-color: var(--farbe-akzent);
 		background: color-mix(in srgb, var(--farbe-akzent) 8%, white);
-	}
-
-	.titel {
-		font-weight: 500;
 	}
 
 	.datei {
@@ -155,6 +178,59 @@
 
 	input {
 		max-width: 100%;
+	}
+
+	/* Schmales Feld: eine Zeile, 44 px hoch */
+	.kompakt {
+		display: flex;
+		align-items: stretch;
+		min-width: 0;
+		min-height: 44px;
+		border: 1px dashed var(--farbe-rand);
+		border-radius: var(--radius-klein);
+	}
+
+	.kompakt.zieht {
+		border-color: var(--farbe-akzent);
+	}
+
+	.kompakt.gewaehlt {
+		border-style: solid;
+		border-color: var(--farbe-erfolg);
+		background: var(--farbe-erfolg-bg);
+		color: var(--farbe-erfolg);
+	}
+
+	/* Ohne JavaScript steht das sichtbare Dateifeld neben bzw. unter der Beschriftung */
+	.flaeche {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--abstand-2);
+		min-width: 0;
+		padding: var(--abstand-2) var(--abstand-3);
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.flaeche:focus-within {
+		outline: 2px solid var(--farbe-akzent);
+		outline-offset: 2px;
+		border-radius: var(--radius-klein);
+	}
+
+	.entfernen {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		padding: 0;
+		border: none;
+		background: none;
+		color: inherit;
+		cursor: pointer;
 	}
 
 	/* Liegt unsichtbar über dem Knopf: klickbar und mit der Tastatur erreichbar */

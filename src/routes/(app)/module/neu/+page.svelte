@@ -13,27 +13,28 @@
 	<title>Neues Modul · StudyDesk</title>
 </svelte:head>
 
-<h1>Neues Modul</h1>
+<div class="formularseite">
+	<h1>Neues Modul</h1>
 
-<div class="karte">
-	<ModulFormular
-		{werte}
-		fehler={form?.fehler ?? {}}
-		semesterOptionen={semesterOptionen(data.aktuell, werte.semester)}
-		abbrechenHref="/module"
-		action="?/speichern"
-		pdf={data.pdf}
-		grund={form?.grund}
-		gelesen={form?.gelesen}
-		zeilen={form?.zeilen}
-		gekuerzt={form?.gekuerzt}
-		meldung={form?.meldung}
-	/>
+	<div class="karte">
+		<ModulFormular
+			{werte}
+			fehler={form?.fehler ?? {}}
+			semesterOptionen={semesterOptionen(data.aktuell, werte.semester)}
+			abbrechenHref="/module"
+			action="?/speichern"
+			pdf={data.pdf}
+			grund={form?.grund}
+			gelesen={form?.gelesen}
+			zeilen={form?.zeilen}
+			gekuerzt={form?.gekuerzt}
+			meldung={form?.meldung}
+		/>
+	</div>
 </div>
 
 <style>
 	.karte {
-		max-width: 680px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-rand);
