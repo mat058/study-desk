@@ -113,3 +113,5 @@ README 4.1.3 erweitern (gleiche Erweiterung, kein neues Kapitel), 3.4.1/3.4.2 (D
 Offen: Dauer auf der Netlify-Preview. Einschränkung «nichts erfunden»: siehe [Messung](../extensions/2026-12-23_pdf-import-messung.md).
 
 **Design-Nachtrag (24.12., nach Test auf der Preview):** Statt Kasten eine kompakte Zeile mit zwei Feldern, Formularseiten mittig mit höchstens 800 px, Kürzel, Semester und ECTS in einer Reihe (Nachtrag zu D54).
+
+**Abnahme (24.12.):** Matteo hat auf der Preview von PR #104 das neue Design geprüft und 3Pt mit beiden PDFs gelesen und gespeichert; Termine und Details im Modul OK. Aus dem Test entstanden die Vorentscheide in [10l](10l_uebungen.md).

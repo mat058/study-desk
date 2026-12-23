@@ -156,6 +156,6 @@
 - [x] «Modul bearbeiten» mittig, 800 px (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_15-bearbeiten-mittig.jpg` (4.1.3)
 - [x] Import-Seite mittig, grosse Fläche unverändert (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_16-import-mittig.jpg` (4.1.3)
 - [x] Review-Subagent `pr-reviewer` zu 10g Teil B, Befunde und Umgang → `docs/extensions/2026-12-23_pr-reviewer-10g-b.md` (4.2.2)
-- [ ] Matteo: Dauer mit beiden PDFs auf der Netlify-Preview notieren (10g B) → `docs/extensions/2026-12-23_pdf-import-messung.md`
+- [ ] Matteo: Dauer mit beiden PDFs auf Netlify notieren (10g B; auf der Preview am 24.12. getestet, ohne Dauer) → `docs/extensions/2026-12-23_pdf-import-messung.md`
 - [ ] Status-Auswahl und Zahnrad auf 375 px in den DevTools ansehen (10j B, Matteo)
 - [ ] **Nach 10i:** alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (die alten zeigen noch «Abgaben») (3.4.1)

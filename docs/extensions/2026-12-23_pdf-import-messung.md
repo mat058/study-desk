@@ -120,4 +120,4 @@ Lokal, `claude-haiku-5-5`, gleicher Effort, über die Oberfläche in Headless-Ch
 
 - **Einschränkung «nichts erfunden»:** Das Semesterprogramm 3DA nennt keinen Modulnamen. In einem Lauf blieb das Feld leer, in einem anderen stand «Data Analytics», aus dem Inhalt abgeleitet. Die Angabe stimmt, ist aber nicht abgeschrieben; man prüft sie vor dem Speichern.
 - Zwischen zwei Läufen schwanken Titel und Formulierungen.
-- Die Dauer auf der Netlify-Preview (Ziel unter 30 s) ist noch nicht gemessen.
+- Auf der Preview von PR #104 von Matteo getestet (24.12.): neues Design, 3Pt mit beiden PDFs gelesen und gespeichert, Termine und Details im Modul OK; Dauer nicht notiert (Ziel unter 30 s damit nicht belegt).
