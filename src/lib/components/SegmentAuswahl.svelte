@@ -101,6 +101,19 @@
 		outline-offset: 2px;
 	}
 
+	/* Handy: drei Optionen bleiben in einer Zeile, ein langer Text bricht im Segment um */
+	@media (max-width: 479px) {
+		.segmente:not(.raster) {
+			flex-wrap: nowrap;
+		}
+
+		.segmente:not(.raster) span {
+			height: 100%;
+			padding-inline: var(--abstand-2);
+			text-align: center;
+		}
+	}
+
 	.fehler {
 		margin: var(--abstand-1) 0 0;
 		color: var(--farbe-fehler);
