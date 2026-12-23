@@ -1,5 +1,7 @@
 <!--
-	Mehrzeiliges Textfeld mit Beschriftung und Fehlermeldung, gleich aufgebaut wie Feld.svelte.
+	Mehrzeiliges Textfeld mit Beschriftung und Fehlermeldung, wie Feld.svelte aufgebaut.
+	Gebraucht für die Notiz im Termin-Formular und in den Termin-Details (D53).
+	...rest: weitere Attribute für das <textarea>, z. B. maxlength, placeholder.
 -->
 <script>
 	let { name, label, wert = '', fehler = '', ...rest } = $props();
@@ -7,7 +9,7 @@
 	let fehlerId = $derived(`${name}-fehler`);
 </script>
 
-<div class="textfeld">
+<div class="feld">
 	<label for={name}>{label}</label>
 	<textarea
 		id={name}
@@ -15,7 +17,7 @@
 		rows="3"
 		aria-invalid={fehler ? 'true' : undefined}
 		aria-describedby={fehler ? fehlerId : undefined}
-		{...rest}>{wert}</textarea
+		{...rest}>{wert ?? ''}</textarea
 	>
 	{#if fehler}
 		<p class="fehler" id={fehlerId}>{fehler}</p>
@@ -23,7 +25,7 @@
 </div>
 
 <style>
-	.textfeld {
+	.feld {
 		display: flex;
 		flex-direction: column;
 		gap: var(--abstand-1);
@@ -39,6 +41,7 @@
 		border-radius: var(--radius-klein);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
+		font: inherit;
 		resize: vertical;
 	}
 
@@ -52,6 +55,7 @@
 	}
 
 	.fehler {
+		margin: 0;
 		color: var(--farbe-fehler);
 		font-size: 12px;
 	}

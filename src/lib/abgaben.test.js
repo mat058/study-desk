@@ -25,7 +25,8 @@ import {
 	sortiereAbgaben,
 	filterAktiv,
 	statiFuer,
-	gueltigerStatus
+	gueltigerStatus,
+	bewertungText
 } from './abgaben.js';
 import { TYPEN, istEreignis, istBewertbar } from './konstanten.js';
 
@@ -873,5 +874,43 @@ describe('istBewertbar', () => {
 		expect(istBewertbar('praesenz')).toBe(false);
 		expect(istBewertbar('pruefung')).toBe(true);
 		expect(istBewertbar(undefined)).toBe(true);
+	});
+});
+
+describe('bewertungText (Zeile im Modul-Space, D53)', () => {
+	const benotet = { typ: 'pruefung', bewertung: 'note', gewichtung: 60, note: 5.5 };
+
+	it('zeigt Gewichtung und Note', () => {
+		expect(bewertungText(benotet)).toBe('60 % · 5.5');
+		expect(bewertungText({ ...benotet, note: 5 })).toBe('60 % · 5.0');
+		expect(bewertungText({ ...benotet, note: 5.25 })).toBe('60 % · 5.25');
+		expect(bewertungText({ ...benotet, note: 1.1 })).toBe('60 % · 1.1');
+	});
+
+	it('zeigt nur, was da ist', () => {
+		expect(bewertungText({ ...benotet, note: '' })).toBe('60 %');
+		expect(bewertungText({ ...benotet, gewichtung: 0, note: '' })).toBe('0 %');
+		expect(bewertungText({ ...benotet, gewichtung: '', note: '' })).toBe('');
+	});
+
+	it('behandelt alte Einträge mit Gewichtung als Note', () => {
+		expect(bewertungText({ typ: 'abgabe', gewichtung: 20 })).toBe('20 %');
+		expect(bewertungText({ typ: 'abgabe' })).toBe('');
+	});
+
+	it('zeigt bei Pass/Fail das Ergebnis', () => {
+		const passfail = { typ: 'uebung', bewertung: 'passfail', gewichtung: '', note: '' };
+		expect(bewertungText(passfail)).toBe('Pass/Fail');
+		expect(bewertungText({ ...passfail, bestanden: 'ja' })).toBe('Bestanden');
+		expect(bewertungText({ ...passfail, bestanden: 'nein' })).toBe('Nicht bestanden');
+	});
+
+	it('zeigt bei der Präsenzpflicht nichts', () => {
+		expect(bewertungText({ ...benotet, typ: 'praesenz' })).toBe('');
+	});
+
+	it('steht auch in der aufbereiteten Zeile', () => {
+		const zeile = bereiteZeileAuf({ ...benotet, datum: '', status: 'offen' }, new Map());
+		expect(zeile.bewertungText).toBe('60 % · 5.5');
 	});
 });

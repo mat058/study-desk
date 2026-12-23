@@ -115,6 +115,8 @@ _Nachtrag 23.12. (D52): Der Status wird aus einer kleinen Auswahl gewählt (zwei
 - [ ] Mehrzeiliges Notizfeld beim Erfassen/Bearbeiten
 - [ ] Notizen im Modul-Space sichtbar
 
+_Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Termin ändern (Klick auf den Titel)._
+
 **US-15** – Als **Julian** möchte ich **sehen, wenn und wie sich eine Deadline geändert hat** (alt → neu, Grund, wann), damit **ich weiss, welches Datum gilt**.
 - [ ] Bei Datumsänderung optionales Feld «Grund / Quelle» (z. B. «Mail Dozent»)
 - [ ] Änderungsverlauf bei der Abgabe einsehbar
