@@ -1,12 +1,10 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
+import { mitImportLimit, uebrigeImporte } from '#lib/server/import-ablauf.js';
 import { istKiVerfuegbar, leseSemesterprogramm } from '#lib/server/ki-import.js';
 import { heuteZuerich } from '#lib/datum.js';
-import { aktuellesSemester } from '#lib/semester.js';
 import {
-	LIMIT_KONTO,
-	LIMIT_MONAT,
 	MAX_ZEILEN,
 	pruefePdf,
 	bereinigeVorschlaege,
@@ -29,21 +27,13 @@ async function holeModul(userId, id) {
 	return modul;
 }
 
-// Das Limit gilt für das laufende Semester, nicht für das Semester des Moduls:
-// Dieses wählt der User selbst und könnte sich so beliebig viele Importe holen.
-function zeitraum(heute) {
-	return { semester: aktuellesSemester(heute), monat: heute.slice(0, 7) };
-}
-
 export async function load({ locals, params }) {
 	const modul = await holeModul(locals.user.id, params.id);
-	const { semester } = zeitraum(heuteZuerich());
-	const gebraucht = await db.countImporte(locals.user.id, semester);
 	return {
 		modul: { _id: modul._id, name: modul.name, kuerzel: modul.kuerzel, semester: modul.semester },
 		// Nur ja/nein: Der Schlüssel selbst verlässt den Server nie
 		verfuegbar: istKiVerfuegbar(),
-		uebrig: Math.max(0, LIMIT_KONTO - gebraucht)
+		uebrig: await uebrigeImporte(locals.user.id)
 	};
 }
 
@@ -59,28 +49,16 @@ export const actions = {
 		// Vor dem Import laden: Fällt die Datenbank aus, geht so kein Import verloren
 		const vorhandene = await db.getDeadlines(userId, { moduleId: modul._id });
 
-		// Vor dem Aufruf der KI hochzählen, sonst umgehen zwei gleichzeitige Klicks das Limit
-		const heute = heuteZuerich();
-		const limit = await db.reserviereImport(userId, {
-			...zeitraum(heute),
-			limitKonto: LIMIT_KONTO,
-			limitMonat: LIMIT_MONAT
-		});
-		if (limit) return fail(429, { grund: limit });
-
 		const pdf = Buffer.from(await datei.arrayBuffer()).toString('base64');
-		const ergebnis = await leseSemesterprogramm(pdf, modul.semester);
-		if (!ergebnis.ok) {
-			if (ergebnis.zurueckzaehlen) await db.gibImportZurueck(userId, zeitraum(heute));
-			return fail(ergebnis.grund === 'nicht-verfuegbar' ? 503 : 400, { grund: ergebnis.grund });
-		}
+		const ergebnis = await mitImportLimit(userId, () => leseSemesterprogramm(pdf, modul.semester));
+		if (ergebnis.grund) return fail(ergebnis.status, { grund: ergebnis.grund });
 		if (!ergebnis.daten.istSemesterprogramm) return fail(400, { grund: 'kein-semesterprogramm' });
 
 		const zeilen = bereinigeVorschlaege(ergebnis.daten.eintraege);
 		if (zeilen.length === 0) return fail(400, { grund: 'keine-termine' });
 
 		return {
-			zeilen: waehleVor(ergaenzeGruende(zeilen, vorhandene, heute)),
+			zeilen: waehleVor(ergaenzeGruende(zeilen, vorhandene, ergebnis.heute)),
 			gekuerzt: ergebnis.daten.eintraege.length > MAX_ZEILEN
 		};
 	},
