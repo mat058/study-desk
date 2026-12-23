@@ -5,6 +5,7 @@
 	filter: { status, modulId, ansicht } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
 	zurueck: optional, z. B. «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
 	mitModul: Modul-Spalte zeigen (im Modul-Space nicht nötig). Das Badge führt zum Modul-Space (US-06).
+	Ohne diese Spalte steht die Bewertung («60 % · 5.5») unter dem Titel.
 	details, offenId: nur im Modul-Space (D53). Dann ist der Titel ein Link, der unter der Zeile die
 	Details auf- und zuklappt («?termin=<id>», geht ohne JavaScript). zurueck muss dann gesetzt sein.
 -->
@@ -65,13 +66,13 @@
 						{/if}
 						<!-- Ort und Notiz stehen bei offenen Details schon dort -->
 						{#if abgabe.ort && !offen}
-							<span class="notiz">{abgabe.ort}</span>
+							<span class="zusatz">{abgabe.ort}</span>
 						{/if}
 						{#if !mitModul && abgabe.bewertungText}
-							<span class="notiz">{abgabe.bewertungText}</span>
+							<span class="zusatz">{abgabe.bewertungText}</span>
 						{/if}
 						{#if abgabe.notiz && !offen}
-							<span class="notiz">{abgabe.notiz}</span>
+							<span class="zusatz">{abgabe.notiz}</span>
 						{/if}
 					</td>
 					{#if mitModul}
@@ -174,7 +175,7 @@
 
 	/* Ort, Bewertung und Notiz als eigene Zeilen unter dem Titel (US-14) */
 	/* overflow-wrap: ein langes Wort darf die Tabelle nicht aufdrücken */
-	.notiz {
+	.zusatz {
 		display: block;
 		color: var(--farbe-text-gedaempft);
 		font-size: 12px;

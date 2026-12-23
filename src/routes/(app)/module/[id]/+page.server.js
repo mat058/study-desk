@@ -60,7 +60,7 @@ export const actions = {
 		const daten = Object.fromEntries(await request.formData());
 		const abgabe = await db.getDeadline(userId, String(daten.id ?? ''));
 		// Auch ein eigener Termin aus einem anderen Modul wird hier nicht geändert
-		if (abgabe?.moduleId !== modul._id) nichtGefunden(cookies, modul._id);
+		if (!abgabe || abgabe.moduleId !== modul._id) nichtGefunden(cookies, modul._id);
 
 		const { ok, fehler, werte } = pruefeAngaben(daten, abgabe.typ);
 		if (!ok) return fail(400, { id: abgabe._id, fehler, werte });

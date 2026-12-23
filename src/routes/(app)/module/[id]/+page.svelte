@@ -1,6 +1,7 @@
 <!--
 	Modul-Space (Mockup M08, US-06, US-14): Kopf mit Modulfarbe, Mini-Kennzahlen und alle Abgaben des Moduls
-	mit Status-Button und Notizen. Ein Klick auf den Titel klappt die Details auf (D53). Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
+	mit Status-Button und Notizen.
+	Ein Klick auf den Titel klappt die Details auf (D53). Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
 	Bewusst nicht (Erweiterungen, keine toten Links, D33/D41): Archivieren,
 	Notizen & To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
