@@ -122,4 +122,5 @@
 - [x] Import: «Genaues Datum» leer, Fehler beim Feld (10h, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-23_10h_03-import-fehler-beim-datum.jpg` (4.1.3)
 - [x] Modul-Space: Typ-Icons, «Uhrzeit offen», Monat, Ort, Gewichtung (10h, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-23_10h_04-modul-space.jpg` (4.1.3)
 - [x] Liste: Suche nach dem Ort (10h, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-23_10h_05-liste-suche-ort.jpg` (4.1.3)
+- [x] Review-Subagent `pr-reviewer` zu 10h Teil A, Bericht als Text → `docs/extensions/2026-12-23_pr-reviewer-10h-a.md` (4.2.2)
 - [ ] **Nach 10i:** alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (die alten zeigen noch «Abgaben») (3.4.1)

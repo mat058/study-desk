@@ -69,7 +69,7 @@ Lokal, gleiches Modell und gleicher Effort. Die Anweisung wurde um `JJJJ-MM`, `o
 
 | PDF | Erwartet | Gefunden | Falsch oder erfunden | Dauer | Tokens ein / aus |
 |---|---|---|---|---|---|
-| 3DA | Projektabgabe 10.01.2027 (20 %), Präsentation (20 %) und Modulprüfung (60 %) ohne Datum | alle 3 mit Gewichtung, Präsentation mit Ort | 0 | 5,9 s | 11 140 / 1 219 |
+| 3DA | wie bei 10g, neu mit Gewichtung | alle 3 mit Gewichtung, Präsentation mit Ort | 0 | 5,9 s | 11 140 / 1 219 |
 | 3Pt | Übungen 1–12, Prüfung ohne Uhrzeit | alle 13 | 0 | 10,1 s | 6 721 / 2 783 |
 | Fiktives Programm FS27 (neue Fassung) | 11 Leistungen, davon eine «im Mai 2027» | alle 11; Monat, Ort und Gewichtung richtig | 0 | 11,7 s | 6 101 / 3 129 |
 

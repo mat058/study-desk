@@ -84,7 +84,8 @@ function haengeWocheAn(zeilen) {
 	return zeilen.map(({ woche, ...zeile }) => {
 		const mehrfach = anzahl.get(vergleichsTitel(zeile.titel)) > 1;
 		const stehtSchon = new RegExp(`\\bWoche ${woche}\\b`, 'i').test(zeile.titel);
-		const gleicherTermin = zeile.datum !== '' && gleicheTermine.get(terminSchluessel(zeile)) > 1;
+		const gleicherTermin =
+			terminArt(zeile.datum) === 'datum' && gleicheTermine.get(terminSchluessel(zeile)) > 1;
 		if (!mehrfach || gleicherTermin || woche === '' || stehtSchon) return zeile;
 		const zusatz = ` (Woche ${woche})`;
 		return { ...zeile, titel: `${zeile.titel.slice(0, MAX_TITEL - zusatz.length)}${zusatz}` };
@@ -157,10 +158,10 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 	return zeilen.map((zeile) => {
 		const gruende = [];
 		const duplikat = istGespeichert(zeile, vorhandene);
-		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem Datum: Ohne Datum können es
+		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem genauem Datum: Ohne Tag können es
 		// verschiedene Termine sein (z. B. mehrere Quick Checks)
 		const schluessel = terminSchluessel(zeile);
-		const doppelt = !duplikat && zeile.datum !== '' && inListe.has(schluessel);
+		const doppelt = !duplikat && terminArt(zeile.datum) === 'datum' && inListe.has(schluessel);
 		// Bei «Nur Monat» erst, wenn der Monat vorbei ist
 		const vergangen = zeile.datum !== '' && fristDatum(zeile.datum) < heute;
 		inListe.add(schluessel);
@@ -189,7 +190,10 @@ export function waehleNeueDuplikateAb(zeilen, vorhandene) {
 // Gegenüber gespeicherten Terminen: gleicher Titel und gleicher Termin, eine der beiden Seiten hat
 // noch keinen (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein), oder
 // eine Seite kennt nur den Monat und die andere ein Datum in diesem Monat
-function istGespeichert({ titel, datum }, vorhandene) {
+function istGespeichert({ titel, datum, terminArt: art }, vorhandene) {
+	// «Genaues Datum» oder «Nur Monat» gewählt, aber leer: unvollständig, kein offener Termin.
+	// Sonst würde die Zeile abgewählt, statt den Fehler beim Feld zu zeigen.
+	if (datum === '' && art !== undefined && art !== 'offen') return false;
 	const name = vergleichsTitel(titel);
 	return vorhandene.some(
 		(abgabe) => vergleichsTitel(abgabe.titel) === name && gleicherTermin(abgabe.datum, datum)

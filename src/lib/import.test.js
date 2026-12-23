@@ -418,3 +418,37 @@ describe('Alle / Keine auswählen', () => {
 		expect(angekreuztNachSammelKnopf(vorhanden, false, true)).toBe(false);
 	});
 });
+
+describe('Duplikate nur bei genauem Datum in der Liste', () => {
+	const imMai = { titel: 'Quick Check', datum: '2027-05', typ: 'pruefung' };
+
+	it('wählt zwei Termine im selben Monat nicht als doppelt ab', () => {
+		const zeilen = vorschau([eintrag({ ...imMai }), eintrag({ ...imMai })]);
+		expect(zeilen[1].abwaehlen).toBe(false);
+		expect(zeilen[1].gruende).not.toContain('Doppelt in dieser Liste');
+	});
+
+	it('hängt auch im selben Monat die Woche an', () => {
+		const zeilen = vorschau([
+			eintrag({ ...imMai, woche: '11' }),
+			eintrag({ ...imMai, woche: '13' })
+		]);
+		expect(zeilen.map((z) => z.titel)).toEqual([
+			'Quick Check (Woche 11)',
+			'Quick Check (Woche 13)'
+		]);
+	});
+
+	it('wertet ein leer gelassenes Datum nicht als Duplikat, damit der Fehler beim Feld erscheint', () => {
+		const gespeichert = [{ titel: 'Quick Check', datum: '2027-03-10' }];
+		const [leer, offen] = ['datum', 'offen'].map((art) => ({
+			titel: 'Quick Check',
+			datum: '',
+			terminArt: art,
+			uebernehmen: true,
+			duplikat: false
+		}));
+		const ergebnis = waehleNeueDuplikateAb([leer, offen], gespeichert);
+		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([true, false]);
+	});
+});

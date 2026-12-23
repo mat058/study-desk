@@ -21,8 +21,7 @@
 		fehler = {},
 		typ,
 		art = $bindable(),
-		zeit = $bindable(),
-		oninput = undefined
+		zeit = $bindable()
 	} = $props();
 
 	const ARTEN = [
@@ -48,13 +47,15 @@
 	];
 	// Vorjahr bis in vier Jahren, dazu das gespeicherte Jahr, sonst ginge es beim Bearbeiten verloren.
 	// Nichts vorgewählt: Im Dezember läge «Mai» im laufenden Jahr sonst still in der Vergangenheit.
-	let jahrOptionen = $derived([
-		{ wert: '', label: 'Jahr wählen' },
-		...[...new Set([jahr, ...[-1, 0, 1, 2, 3, 4].map((n) => String(diesesJahr + n))])]
-			.filter((wert) => wert !== '')
-			.sort()
-			.map((wert) => ({ wert, label: wert }))
-	]);
+	let jahrOptionen = $derived(jahreZurAuswahl(jahr));
+
+	function jahreZurAuswahl(gespeichert) {
+		const jahre = [];
+		for (let n = -1; n <= 4; n++) jahre.push(String(diesesJahr + n));
+		if (gespeichert && !jahre.includes(gespeichert)) jahre.push(gespeichert);
+		jahre.sort();
+		return [{ wert: '', label: 'Jahr wählen' }, ...jahre.map((wert) => ({ wert, label: wert }))];
+	}
 
 	function artGeaendert(ereignis) {
 		art = ereignis.currentTarget.value;
@@ -73,8 +74,7 @@
 		onchange={artGeaendert}
 	/>
 
-	<!-- Fehler muss man auch sehen, wenn die Felder ausgeblendet sind -->
-	<div class="zeile" hidden={mitJs && art !== 'datum' && !fehler.datum && !fehler.zeit}>
+	<div class="zeile" hidden={mitJs && art !== 'datum'}>
 		<Feld
 			name="datum{suffix}"
 			label="Datum"
@@ -83,7 +83,6 @@
 			disabled={mitJs && art !== 'datum'}
 			wert={terminArt(werte.datum) === 'datum' ? werte.datum : ''}
 			fehler={fehler.datum}
-			{oninput}
 		/>
 		<Feld
 			name="zeit{suffix}"
@@ -96,7 +95,7 @@
 		/>
 	</div>
 
-	<div class="zeile" hidden={mitJs && art !== 'monat' && !fehler.monat}>
+	<div class="zeile" hidden={mitJs && art !== 'monat'}>
 		<AuswahlFeld
 			name="monat{suffix}"
 			label="Monat"

@@ -83,7 +83,7 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 - [ ] Seite «Archiv» listet Semester mit ihren Modulen (und Noten, falls E6 umgesetzt)
 
 ### E3 – Leistungsnachweise & Deadlines verwalten
-**US-09** – Als **Julian** möchte ich **einen Termin mit Typ, Titel, Modul und Datum erfassen**, damit **ich sie nicht mehr in Moodle suchen muss**.
+**US-09** – Als **Julian** möchte ich **einen Termin mit Typ, Titel, Modul und Datum erfassen**, damit **ich ihn nicht mehr in Moodle suchen muss**.
 - [ ] Pflichtfelder: Titel, Modul; Typ (Abgabe / Prüfung / Präsentation / Übung) und Priorität (hoch/mittel/tief) mit Standardwert
 - [ ] «Wann?»: genaues Datum, nur Monat oder noch offen; die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen «Uhrzeit offen»)
 - [ ] Freiwillig: Ort, Gewichtung (0–100 %), Notiz

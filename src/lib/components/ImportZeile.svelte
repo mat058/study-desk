@@ -24,11 +24,10 @@
 	// svelte-ignore state_referenced_locally
 	let art = $state(zeile.terminArt);
 	let gruende = $derived(
-		zeile.gruende.filter(
-			(grund) =>
-				grund !== OHNE_DATUM && !(grund === 'Uhrzeit offen' && (zeit !== '' || art !== 'datum'))
-		)
+		zeile.gruende.filter((grund) => grund !== OHNE_DATUM && grund !== 'Uhrzeit offen')
 	);
+	// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
+	let uhrzeitOffen = $derived(typ === 'pruefung' && art === 'datum' && zeit === '');
 
 	// Was die KI gefunden hat, sieht man auch zugeklappt
 	let angaben = $derived(
@@ -50,6 +49,9 @@
 		{#each gruende as grund (grund)}
 			<span class="grund">{grund}</span>
 		{/each}
+		{#if uhrzeitOffen}
+			<span class="grund">Uhrzeit offen</span>
+		{/if}
 		{#if art === 'offen'}
 			<span class="grund">{OHNE_DATUM}</span>
 		{/if}
@@ -174,6 +176,7 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 
+		summary,
 		.ankreuzen {
 			min-height: 44px;
 		}
