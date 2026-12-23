@@ -7,12 +7,12 @@
 // Gleiche Titel bekommen die Woche angehängt («Quick Check (Woche 2)»), damit man sie unterscheidet.
 //
 // Eine Zeile der Vorschau: { uebernehmen, titel, typ, terminArt, datum, monat, jahr, zeit, ort,
-// gewichtung, unsicher, hinweis, fundstelle }
+// bewertung, gewichtung, unsicher, hinweis }
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
 
-import { WERTE, STANDARD_TYP, STANDARD_ZEIT } from '#lib/konstanten.js';
+import { WERTE, STANDARD_TYP } from '#lib/konstanten.js';
 import { istEchtesDatum, istEchterMonat, terminArt, fristDatum } from '#lib/datum.js';
-import { pruefeAbgabe, datumAusFormular } from '#lib/validierung.js';
+import { pruefeAbgabe, datumAusFormular, BEWERTUNGEN } from '#lib/validierung.js';
 
 // 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
 export const LIMIT_KONTO = 20;
@@ -23,7 +23,7 @@ export const MAX_PDF_BYTES = 4 * 1024 * 1024;
 export const MAX_ZEILEN = 60;
 
 const MAX_TITEL = 120; // wie pruefeAbgabe
-const MAX_HINWEIS = 200;
+const MAX_HINWEIS = 300;
 const MAX_ORT = 100; // wie pruefeAbgabe
 export const OHNE_DATUM = 'Ohne Datum: wird als «Termin offen» gespeichert';
 
@@ -44,11 +44,9 @@ export const IMPORT_MELDUNGEN = {
 	'nicht-verfuegbar': 'Der Import ist gerade nicht verfügbar. Bitte versuche es später nochmals.'
 };
 
-// Prüft die hochgeladenen Dateien. Gibt { grund } bei einer Ablehnung zurück, sonst { datei }:
-// Weiterverwendet wird nur diese Datei, damit nie eine ungeprüfte an die KI geht.
-// Name und MIME-Typ kommen vom Browser und lassen sich fälschen, darum zählt auch der Anfang
-// des Inhalts: Jedes PDF beginnt mit «%PDF-».
-export async function pruefePdf(dateien) {
+// Was sich ohne Inhalt prüfen lässt: Anzahl, Grösse, Name und Typ. Gibt { grund } oder { datei }.
+// Die Ablage im Browser prüft damit sofort, bevor etwas hochgeladen wird.
+export function pruefeDateiAngaben(dateien) {
 	// Ein leeres Dateifeld schickt eine Datei ohne Namen und Inhalt; Texte statt Dateien zählen nicht
 	const echte = dateien.filter((datei) => datei instanceof File && datei.name !== '');
 	if (echte.length === 0) return { grund: 'keine-datei' };
@@ -59,6 +57,16 @@ export async function pruefePdf(dateien) {
 	if (!datei.name.toLowerCase().endsWith('.pdf') || datei.type !== 'application/pdf') {
 		return { grund: 'kein-pdf' };
 	}
+	return { datei };
+}
+
+// Prüft die hochgeladenen Dateien auf dem Server. Gibt { grund } bei einer Ablehnung zurück, sonst
+// { datei }: Weiterverwendet wird nur diese Datei, damit nie eine ungeprüfte an die KI geht.
+// Name und MIME-Typ kommen vom Browser und lassen sich fälschen, darum zählt auch der Anfang
+// des Inhalts: Jedes PDF beginnt mit «%PDF-».
+export async function pruefePdf(dateien) {
+	const { grund, datei } = pruefeDateiAngaben(dateien);
+	if (grund) return { grund };
 	const anfang = await datei.slice(0, 5).text();
 	return anfang === '%PDF-' ? { datei } : { grund: 'kein-pdf' };
 }
@@ -123,15 +131,22 @@ function bereinigeEintrag(eintrag) {
 	const typ = typOk ? typRoh : STANDARD_TYP;
 	const datum = datumOk ? datumRoh : '';
 	const art = terminArt(datum);
-	let zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
-	// 23:59 schon in der Vorschau zeigen, statt es erst beim Speichern still einzusetzen.
-	// Bei Prüfungen bleibt das Feld leer: nie still 23:59 (D46).
-	if (zeit === '' && typ !== 'pruefung' && art !== 'monat') zeit = STANDARD_ZEIT;
+	// Ohne Uhrzeit bleibt das Feld leer, 23:59 setzt erst das Speichern ein (D51)
+	const zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
 
 	// «60 %» → '60'; alles andere als 0 bis 100 wird geleert
 	const gewichtungRoh = kuerze(eintrag?.gewichtung, 10).replace(/\s*%$/, '');
 	const gewichtungOk =
 		gewichtungRoh === '' || (/^\d{1,3}$/.test(gewichtungRoh) && Number(gewichtungRoh) <= 100);
+
+	// Eine Gewichtung heisst Note; bei Pass/Fail gibt es keine Prozente
+	const bewertungRoh = kuerze(eintrag?.bewertung, 20).toLowerCase();
+	const bewertungOk = BEWERTUNGEN.some((option) => option.wert === bewertungRoh);
+	let bewertung = bewertungOk ? bewertungRoh : '';
+	let gewichtung = gewichtungOk ? gewichtungRoh : '';
+	if (bewertung === '' && bewertungOk && gewichtung !== '') bewertung = 'note';
+	const passfailMitProzent = bewertung === 'passfail' && gewichtung !== '';
+	if (passfailMitProzent) gewichtung = '';
 
 	return {
 		titel: kuerze(eintrag?.titel, MAX_TITEL),
@@ -143,63 +158,128 @@ function bereinigeEintrag(eintrag) {
 		jahr: art === 'monat' ? datum.slice(0, 4) : '',
 		zeit,
 		ort: kuerze(eintrag?.ort, MAX_ORT),
-		gewichtung: gewichtungOk ? gewichtungRoh : '',
-		unsicher: eintrag?.unsicher !== false || !typOk || !datumOk || !zeitOk || !gewichtungOk,
-		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS),
-		fundstelle: kuerze(eintrag?.fundstelle, MAX_HINWEIS)
+		bewertung,
+		gewichtung,
+		unsicher:
+			eintrag?.unsicher !== false ||
+			!typOk ||
+			!datumOk ||
+			!zeitOk ||
+			!gewichtungOk ||
+			!bewertungOk ||
+			passfailMitProzent,
+		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS)
 	};
 }
 
 // Schreibt zu jeder Zeile, warum man sie genauer ansehen soll (leer = nichts auffällig).
 // `vorhandene` sind die Abgaben, die im Modul schon gespeichert sind; `heute` ist 'YYYY-MM-DD'.
-// `abwaehlen` steht bei Duplikaten und vergangenen Terminen, alles andere ist vorausgewählt.
+// `abwaehlen` steht bei sicheren und möglichen Duplikaten und vergangenen Terminen, alles andere ist
+// vorausgewählt. `vielleicht` = gleicher Typ und passender Termin, aber anderer Titel.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
-	const inListe = new Set();
-	return zeilen.map((zeile) => {
+	const treffer = ordneGespeicherteZu(zeilen, vorhandene);
+	const wiederholt = findeWiederholte(zeilen);
+	return zeilen.map((zeile, i) => {
 		const gruende = [];
-		const duplikat = istGespeichert(zeile, vorhandene);
-		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem genauem Datum: Ohne Tag können es
-		// verschiedene Termine sein (z. B. mehrere Quick Checks)
-		const schluessel = terminSchluessel(zeile);
-		const doppelt = !duplikat && terminArt(zeile.datum) === 'datum' && inListe.has(schluessel);
+		const duplikat = treffer.get(i)?.sicher === true;
+		const aehnlich = duplikat ? undefined : treffer.get(i)?.abgabe;
+		const doppelt = !duplikat && wiederholt.has(i);
 		// Bei «Nur Monat» erst, wenn der Monat vorbei ist
 		const vergangen = zeile.datum !== '' && fristDatum(zeile.datum) < heute;
-		inListe.add(schluessel);
 		if (duplikat) gruende.push('Schon im Modul vorhanden');
+		if (aehnlich) gruende.push(`Vielleicht schon vorhanden: «${aehnlich.titel}»`);
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
-		if (zeile.terminArt === 'offen') gruende.push(OHNE_DATUM);
+		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push('Datum liegt in der Vergangenheit');
-		// Nur ein Hinweis: Auch ohne Uhrzeit lässt sich die Zeile speichern
-		if (zeile.terminArt === 'datum' && zeile.datum !== '' && zeile.zeit === '') {
-			gruende.push('Uhrzeit offen');
-		}
+		// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
+		const ohneUhrzeit = zeile.typ === 'pruefung' && zeile.terminArt === 'datum';
+		if (ohneUhrzeit && zeile.datum !== '' && zeile.zeit === '') gruende.push('Uhrzeit offen');
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
-		return { ...zeile, duplikat, abwaehlen: duplikat || doppelt || vergangen, gruende };
+		const vielleicht = Boolean(aehnlich);
+		const abwaehlen = duplikat || vielleicht || doppelt || vergangen;
+		return { ...zeile, duplikat, vielleicht, doppelt, vergangen, abwaehlen, gruende };
 	});
+}
+
+// Nummern der Zeilen, die eine frühere Zeile wiederholen. Nur gleicher Titel MIT gleichem genauem
+// Datum zählt: Ohne Tag können es verschiedene Termine sein (z. B. mehrere Quick Checks).
+function findeWiederholte(zeilen) {
+	const gesehen = new Set();
+	const wiederholt = new Set();
+	zeilen.forEach((zeile, i) => {
+		const schluessel = terminSchluessel(zeile);
+		if (terminArt(zeile.datum) === 'datum' && gesehen.has(schluessel)) wiederholt.add(i);
+		gesehen.add(schluessel);
+	});
+	return wiederholt;
+}
+
+// Ordnet Zeilen einem gespeicherten Termin zu: Map Zeilennummer → { abgabe, sicher }.
+// sicher = gleicher Titel; sonst nur gleicher Typ und passender Termin («Vielleicht»).
+// Jeder gespeicherte Termin deckt höchstens eine Zeile ab, sonst würde eine einzige Übung ohne Datum
+// alle Übungen eines Semesterplans abwählen. Die Stufen laufen der Reihe nach, die genaueste zuerst.
+function ordneGespeicherteZu(zeilen, vorhandene) {
+	const genau = (datum) => terminArt(datum) === 'datum';
+	const gleicherTitel = (zeile, abgabe) =>
+		vergleichsTitel(zeile.titel) === vergleichsTitel(abgabe.titel);
+	const stufen = [
+		{
+			sicher: true,
+			passt: (zeile, abgabe) => gleicherTitel(zeile, abgabe) && zeile.datum === abgabe.datum
+		},
+		{
+			sicher: true,
+			passt: (zeile, abgabe) =>
+				gleicherTitel(zeile, abgabe) && gleicherTermin(abgabe.datum, zeile.datum)
+		},
+		{
+			sicher: false,
+			passt: (zeile, abgabe) =>
+				zeile.typ === abgabe.typ && genau(zeile.datum) && zeile.datum === abgabe.datum
+		},
+		{
+			sicher: false,
+			passt: (zeile, abgabe) =>
+				zeile.typ === abgabe.typ &&
+				!(genau(zeile.datum) && genau(abgabe.datum)) &&
+				gleicherTermin(abgabe.datum, zeile.datum)
+		}
+	];
+
+	const wiederholt = findeWiederholte(zeilen);
+	const frei = new Set(vorhandene);
+	const treffer = new Map();
+	for (const { sicher, passt } of stufen) {
+		zeilen.forEach((zeile, i) => {
+			// Ein halber Monat ist ein Eingabefehler; eine wiederholte Zeile soll keiner anderen
+			// den ähnlichen Termin wegnehmen
+			if (treffer.has(i) || istHalberMonat(zeile) || (!sicher && wiederholt.has(i))) return;
+			const abgabe = [...frei].find((kandidat) => passt(zeile, kandidat));
+			if (!abgabe) return;
+			frei.delete(abgabe);
+			treffer.set(i, { abgabe, sicher });
+		});
+	}
+	return treffer;
 }
 
 // Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
 // «Übernehmen»). War das Duplikat schon in der Vorschau markiert, hat es der User bewusst angekreuzt.
 export function waehleNeueDuplikateAb(zeilen, vorhandene) {
-	return zeilen.map((zeile) => {
-		const neu = zeile.uebernehmen && !zeile.duplikat && istGespeichert(zeile, vorhandene);
+	const treffer = ordneGespeicherteZu(zeilen, vorhandene);
+	return zeilen.map((zeile, i) => {
+		const neu = zeile.uebernehmen && !zeile.duplikat && treffer.get(i)?.sicher === true;
 		return neu ? { ...zeile, uebernehmen: false } : zeile;
 	});
 }
 
-// Gegenüber gespeicherten Terminen: gleicher Titel und gleicher Termin, eine der beiden Seiten hat
-// noch keinen (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein), oder
-// eine Seite kennt nur den Monat und die andere ein Datum in diesem Monat
-function istGespeichert({ titel, datum, terminArt: art }, vorhandene) {
-	// «Genaues Datum» oder «Nur Monat» gewählt, aber leer: unvollständig, kein offener Termin.
-	// Sonst würde die Zeile abgewählt, statt den Fehler beim Feld zu zeigen.
-	if (datum === '' && art !== undefined && art !== 'offen') return false;
-	const name = vergleichsTitel(titel);
-	return vorhandene.some(
-		(abgabe) => vergleichsTitel(abgabe.titel) === name && gleicherTermin(abgabe.datum, datum)
-	);
+// «Nur Monat» mit nur Monat oder nur Jahr: unvollständig, kein offener Termin
+function istHalberMonat({ terminArt: art, datum, monat, jahr }) {
+	return art === 'monat' && datum === '' && Boolean(monat || jahr);
 }
 
+// Passen zwei Daten zusammen? Ja, wenn sie gleich sind, eines fehlt (sonst käme eine Prüfung nach dem
+// Nachtragen des Datums ein zweites Mal hinein) oder eines nur den passenden Monat kennt.
 function gleicherTermin(a, b) {
 	if (a === b || a === '' || b === '') return true;
 	if (terminArt(a) === 'monat') return b.startsWith(a);
@@ -216,10 +296,10 @@ export function waehleVor(zeilen) {
 }
 
 // Häkchen einer Zeile nach «Alle auswählen» (ankreuzen = true) oder «Keine auswählen» (false).
-// «Alle» lässt Einträge aus, die es im Modul schon gibt, sonst würden sie mit einem Klick doppelt
-// gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
+// «Alle» lässt Einträge aus, die es im Modul (vielleicht) schon gibt, sonst würden sie mit einem
+// Klick doppelt gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
 export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
-	return ankreuzen && zeile.duplikat ? bisher : ankreuzen;
+	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
 }
 
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
@@ -244,11 +324,11 @@ export function leseZeilen(formular) {
 			datum: datumAusFormular(eingabe),
 			zeit: feld('zeit'),
 			ort: feld('ort', 500),
+			bewertung: feld('bewertung'),
 			gewichtung: feld('gewichtung'),
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
 			duplikat: formular.get(`duplikat-${i}`) === 'true',
-			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
-			fundstelle: kuerze(formular.get(`fundstelle-${i}`), MAX_HINWEIS)
+			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS)
 		});
 	}
 	return zeilen;
@@ -262,7 +342,8 @@ export function pruefeZeilen(zeilen, moduleId) {
 	const abgaben = [];
 	const geprueft = zeilen.map((zeile) => {
 		if (!zeile.uebernehmen) return { ...zeile, fehler: {} };
-		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, gewichtung } = zeile;
+		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, hinweis } = zeile;
+		const { bewertung, gewichtung } = zeile;
 		const { ok, fehler, werte } = pruefeAbgabe({
 			moduleId,
 			titel,
@@ -274,9 +355,12 @@ export function pruefeZeilen(zeilen, moduleId) {
 			jahr: jahr || undefined,
 			zeit,
 			ort,
+			bewertung,
 			gewichtung
 		});
-		if (ok) abgaben.push(werte);
+		// Den Hinweis kennt nur der Import: pruefeAbgabe lässt ihn weg, damit «Termin bearbeiten»
+		// ihn nicht überschreiben kann
+		if (ok) abgaben.push({ ...werte, hinweis: hinweis ?? '' });
 		return { ...zeile, fehler };
 	});
 	const ok = geprueft.every((zeile) => Object.keys(zeile.fehler).length === 0);

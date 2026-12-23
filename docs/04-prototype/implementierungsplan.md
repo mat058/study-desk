@@ -132,7 +132,7 @@ src/
 | `users` | `_id`, `email` (eindeutig, klein geschrieben), `name`, `passwordHash`, `createdAt` | Index unique auf `email` |
 | `sessions` | `_id` (zufällige ID), `userId`, `expiresAt` | TTL-Index auf `expiresAt` |
 | `modules` | `_id`, `userId`, `name`, `kuerzel`, `semester`, `ects`, `dozierende`, `farbe`, `archived`, `createdAt` | `assessments[]` (Noten) erst mit der Noten-Erweiterung |
-| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum` (`'YYYY-MM-DD'`, leer = Termin offen, D48), `zeit` (`'HH:MM'`, Standard `23:59`, leer bei Termin offen), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
+| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum` (`'YYYY-MM-DD'`, `'YYYY-MM'` = nur Monat, leer = Termin offen, D48/D49), `zeit` (`'HH:MM'`, Standard `23:59`; leer bei Termin offen, nur Monat und Prüfung ohne Uhrzeit), `ort`, `bewertung` (leer/note/passfail), `gewichtung` (0–100 oder leer), `note` (1.0–6.0 oder leer), `bestanden` (leer/ja/nein), `hinweis` (aus dem PDF, D51), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
 
 **Technische Regeln aus der Plan-Prüfung (29.11.):**
 - Kein `await client.connect()` auf oberster Ebene in `db.js`: Der Treiber verbindet beim ersten Zugriff selbst. So bricht der Build nicht ab, und ein Atlas-Ausfall legt nicht die ganze App lahm. Indizes einmal beim ersten Zugriff anlegen.
@@ -167,8 +167,8 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10e | Verbesserung aus dem Kurztest: Uhrzeit bei Prüfungen nicht mit 23:59 vorbelegen (P5) | #81 | Prüfung: Zeit leer und Pflicht, nie still 23:59; andere Typen weiterhin 23:59; Typwechsel im Formular | README 3.4, 3.5, D46 | erledigt (22.12., PR #89); Server prüft in `pruefeAbgabe`, Formular leert bzw. setzt die Zeit (`zeitNachTypwechsel`); dazu Grid-Fix für lange Modulnamen auf dem Handy; Verbesserung des Mindestumfangs, keine Erweiterung nach Kap. 4 |
 | 10f | Erweiterung PDF-Import mit KI, Teil 1 Semesterprogramm (US-18 bis US-20, D47) | #41 | Upload, Vorschau, erst «Übernehmen» speichert; Limit 20 pro Konto und Semester | README 4.1.3, 8 Screenshots, Messung, Security-Check | erledigt (23.12., PR #94; Netlify-Preview und `pruefe-db.js` von Matteo getestet); Teil 2 Modulbeschreibung (US-17) danach |
 | 10g | Erweiterung Teil A «Termin offen» (D48); Teil B «Modul aus PDFs» (US-17) folgt | #41 | Prüfung und Präsentation ohne Datum speicherbar, nie überfällig; neue Vorauswahl im Import | README 4.1.3, 5 Screenshots, Nachmessung | Teil A umgesetzt (23.12., PR #96 gemergt); Teil B nach 10h |
-| 10h A | Flexible Termine (Uhrzeit freiwillig, nur Monat), Oberbegriff «Termine», Typ mit Icon, Ort, Gewichtung (D49) | #41 | Akzeptanzkriterien im Rezept 10h | README 4.1.3, Screenshots 10h | umgesetzt (23.12., PR offen) |
-| 10h B | Import-Oberfläche: Schritte, Ablagefläche, Ladebalken, kompakte Liste | #41 | Akzeptanzkriterien im Rezept 10h | Vorher/Nachher | offen |
+| 10h A | Flexible Termine (Uhrzeit freiwillig, nur Monat), Oberbegriff «Termine», Typ mit Icon, Ort, Gewichtung (D49) | #41 | Akzeptanzkriterien im Rezept 10h | README 4.1.3, Screenshots 10h | erledigt (23.12., PR #97 gemergt) |
+| 10j A | Import-Oberfläche und einfache Felder (D51; ersetzt 10h B): Datum freiwillig, Bewertung, Hinweis, Ablagefläche, Ladebalken, kompakte Liste, «Vielleicht schon vorhanden» | #41 | Akzeptanzkriterien im Rezept 10j | README 4.1.3, 7 Screenshots, Messung | erledigt (23.12., PR #100, auf der Preview getestet) |
 | 10g B | «Modul aus PDFs» (US-17) | #41 | Rezept 10g Teil B | README 4.1.3 | offen |
 | 10i | Kalender als dritte Ansicht (D50) – **letzte neue Funktion** | US-26 | Rezept 10i | README 4.1.4; danach alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (alte zeigen noch «Abgaben») | offen |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
@@ -176,7 +176,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 
 Toast kommt vor den Modulen, damit jedes Formular von Anfang an Feedback hat (D30). Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört. Das Seed-Skript entsteht mit den Modulen, weil ab dann Testdaten zum Entwickeln nötig sind.
 
-Reihenfolge ab 23.12.2026: **10h A → 10h B → 10g Teil B → 10i Kalender**, danach keine neuen Funktionen mehr (nur noch Verbesserungen, Tests, Doku, Video).
+Reihenfolge ab 23.12.2026: **10h A → 10j (A und B parallel, dann C) → 10g Teil B → 10i Kalender**, danach keine neuen Funktionen mehr (nur noch Verbesserungen, Tests, Doku, Video).
 
 ## 8 Qualität (für die 15 Punkte «technische Qualität»)
 

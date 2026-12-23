@@ -85,9 +85,9 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 ### E3 – Leistungsnachweise & Deadlines verwalten
 **US-09** – Als **Julian** möchte ich **einen Termin mit Typ, Titel, Modul und Datum erfassen**, damit **ich ihn nicht mehr in Moodle suchen muss**.
 - [ ] Pflichtfelder: Titel, Modul; Typ (Abgabe / Prüfung / Präsentation / Übung) und Priorität (hoch/mittel/tief) mit Standardwert
-- [ ] «Wann?»: genaues Datum, nur Monat oder noch offen; die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen «Uhrzeit offen»)
-- [ ] Freiwillig: Ort, Gewichtung (0–100 %), Notiz
-- _Geändert am 23.12.2026 (D48, D49), vorher: «Pflichtfelder Titel, Modul, Deadline»_
+- [ ] «Wann?»: Datum oder nur Monat, beides freiwillig (leer = «Termin offen»); die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen «Uhrzeit offen»)
+- [ ] Freiwillig: Ort, Bewertung (Note mit Gewichtung 0–100 % und Note 1.0–6.0, oder Pass/Fail), Notiz
+- _Geändert am 23.12.2026 (D48, D49, D51), vorher: «Pflichtfelder Titel, Modul, Deadline»_
 - [ ] Fehlt ein Pflichtfeld → Fehlermeldung beim Feld, Eingaben bleiben erhalten
 - [ ] Nach dem Speichern Erfolgsmeldung, Eintrag ist in der Liste und nach Neuladen noch da
 - [ ] Erfassen dauert < 30 Sekunden (Hypothese Usability-Test)
@@ -132,7 +132,7 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 - [ ] Geprüft mit vier ZHAW-Semesterprogrammen (3Pt, 3DA, 3ITPM, 3PMo; D47)
 
 **US-19** – Als **Julian** möchte ich **die erkannten Daten vor dem Speichern in einer Vorschau prüfen, korrigieren und abwählen**, damit **keine falschen Einträge entstehen**.
-- [ ] Vorschau als Tabelle mit Checkbox pro Eintrag, Felder editierbar
+- [ ] Vorschau als Liste mit Checkbox pro Eintrag, Felder editierbar (aufklappbar, D51)
 - [ ] Erst «Übernehmen» speichert; Meldung «X Einträge importiert»
 
 **US-20** – Als **Leonie** möchte ich **eine verständliche Meldung bei einem nicht unterstützten PDF**, damit **ich weiss, dass ich manuell erfassen muss**.

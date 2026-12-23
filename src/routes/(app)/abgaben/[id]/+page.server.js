@@ -32,8 +32,8 @@ export async function load({ locals, params, url }) {
 	if (!abgabe) error(404, 'Termin nicht gefunden');
 
 	const module = await db.getModules(userId);
-	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz, ort, gewichtung } =
-		abgabe;
+	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz } = abgabe;
+	const { ort, gewichtung, bewertung, note, bestanden, hinweis } = abgabe;
 	return {
 		abgabe: {
 			_id,
@@ -47,6 +47,10 @@ export async function load({ locals, params, url }) {
 			notiz,
 			ort,
 			gewichtung,
+			bewertung,
+			note,
+			bestanden,
+			hinweis,
 			terminArt: terminArt(datum)
 		},
 		modulOptionen: modulOptionen(module),
