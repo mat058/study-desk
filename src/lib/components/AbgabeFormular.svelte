@@ -50,6 +50,16 @@
 </script>
 
 <form method="POST" {action} novalidate>
+	<SegmentAuswahl
+		name="typ"
+		legende="Typ"
+		optionen={TYPEN}
+		wert={typ}
+		fehler={fehler.typ}
+		onchange={typGeaendert}
+		raster
+	/>
+
 	<Feld
 		name="titel"
 		label="Titel"
@@ -59,24 +69,14 @@
 		fehler={fehler.titel}
 	/>
 
-	<div class="zeile">
-		<AuswahlFeld
-			name="moduleId"
-			label="Modul"
-			required
-			optionen={optionenMitLeer}
-			wert={werte.moduleId ?? ''}
-			fehler={fehler.moduleId}
-		/>
-		<AuswahlFeld
-			name="typ"
-			label="Typ"
-			optionen={TYPEN}
-			wert={werte.typ}
-			fehler={fehler.typ}
-			onchange={typGeaendert}
-		/>
-	</div>
+	<AuswahlFeld
+		name="moduleId"
+		label="Modul"
+		required
+		optionen={optionenMitLeer}
+		wert={werte.moduleId ?? ''}
+		fehler={fehler.moduleId}
+	/>
 
 	<TerminFelder {werte} {fehler} {typ} bind:art bind:zeit />
 

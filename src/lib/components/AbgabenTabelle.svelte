@@ -9,6 +9,7 @@
 <script>
 	import Badge from '#lib/components/Badge.svelte';
 	import StatusButton from '#lib/components/StatusButton.svelte';
+	import TypMarke from '#lib/components/TypMarke.svelte';
 	import Termin from '#lib/components/Termin.svelte';
 
 	let { abgaben, filter, zurueck = '', mitModul = true } = $props();
@@ -53,7 +54,7 @@
 							</a>
 						</td>
 					{/if}
-					<td class="typ">{abgabe.typLabel}</td>
+					<td class="typ"><TypMarke typ={abgabe.typ} /></td>
 					<td class="deadline">
 						<Termin {abgabe} />
 					</td>

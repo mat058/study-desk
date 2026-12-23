@@ -5,14 +5,22 @@
 	optionen: Liste von { wert, label }; wert: die gewählte Option.
 -->
 <script>
-	let { name, legende, optionen, wert = '', fehler = '', onchange = undefined } = $props();
+	let {
+		name,
+		legende,
+		optionen,
+		wert = '',
+		fehler = '',
+		onchange = undefined,
+		raster = false
+	} = $props();
 
 	let fehlerId = $derived(`${name}-fehler`);
 </script>
 
 <fieldset aria-describedby={fehler ? fehlerId : undefined}>
 	<legend>{legende}</legend>
-	<div class="segmente">
+	<div class="segmente" class:raster>
 		{#each optionen as option (option.wert)}
 			<label>
 				<input type="radio" {name} value={option.wert} checked={option.wert === wert} {onchange} />
@@ -47,6 +55,15 @@
 		padding: 3px;
 		border-radius: var(--radius-gross);
 		background: var(--farbe-neutral-bg);
+	}
+
+	/* raster: auf dem Handy zwei Spalten statt gequetscht oder unregelmässig umbrochen */
+	@media (max-width: 479px) {
+		.segmente.raster {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			text-align: center;
+		}
 	}
 
 	label {

@@ -8,6 +8,7 @@
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import ModulKarte from '#lib/components/ModulKarte.svelte';
 	import Badge from '#lib/components/Badge.svelte';
+	import TypMarke from '#lib/components/TypMarke.svelte';
 
 	// data.user kommt aus (app)/+layout.server.js, der Rest aus +page.server.js
 	let { data } = $props();
@@ -26,7 +27,7 @@
 			<span class="nur-screenreader">Modul {abgabe.modul.kuerzel} – {abgabe.modul.name}</span>
 		</a>
 		<a class="titel" href="/abgaben/{abgabe._id}">{abgabe.titel}</a>
-		<span class="typ">{abgabe.typLabel}</span>
+		<span class="typ"><TypMarke typ={abgabe.typ} /></span>
 		<span class="relativ" class:rot={abgabe.zustand === 'ueberfaellig'}>{abgabe.relativ}</span>
 	</li>
 {/snippet}
@@ -343,8 +344,17 @@
 			grid-template-columns: auto 1fr auto;
 		}
 
+		/* Typ unter dem Titel, die übrigen bleiben in der ersten Zeile */
+		.modul-link,
+		.titel,
+		.relativ {
+			grid-row: 1;
+		}
+
 		.typ {
-			display: none;
+			grid-column: 2 / -1;
+			grid-row: 2;
+			font-size: 13px;
 		}
 	}
 </style>

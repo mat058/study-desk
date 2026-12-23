@@ -2,11 +2,12 @@
 // und später für die Dropdowns in den Formularen.
 // `wert` wird in MongoDB gespeichert, `label` sieht der User.
 
+// `icon` ist der Name in Icon.svelte: die eine Zuordnung für alle Ansichten (D49)
 export const TYPEN = [
-	{ wert: 'abgabe', label: 'Abgabe' },
-	{ wert: 'pruefung', label: 'Prüfung' },
-	{ wert: 'uebung', label: 'Übung' },
-	{ wert: 'praesentation', label: 'Präsentation' }
+	{ wert: 'abgabe', label: 'Abgabe', icon: 'file-up' },
+	{ wert: 'pruefung', label: 'Prüfung', icon: 'graduation-cap' },
+	{ wert: 'praesentation', label: 'Präsentation', icon: 'presentation' },
+	{ wert: 'uebung', label: 'Übung', icon: 'pencil' }
 ];
 
 export const STATI = [

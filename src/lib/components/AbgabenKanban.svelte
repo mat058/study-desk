@@ -8,6 +8,7 @@
 <script>
 	import Badge from '#lib/components/Badge.svelte';
 	import StatusButton from '#lib/components/StatusButton.svelte';
+	import TypMarke from '#lib/components/TypMarke.svelte';
 	import Termin from '#lib/components/Termin.svelte';
 	import { STATI } from '#lib/konstanten.js';
 	import { ERLEDIGT_SICHTBAR, teileSpalte } from '#lib/abgaben.js';
@@ -36,7 +37,7 @@
 		>
 		<p class="details">
 			<Termin {abgabe} />
-			<span class="typ">· {abgabe.typLabel}</span>
+			<span class="typ">· <TypMarke typ={abgabe.typ} /></span>
 		</p>
 		<div class="fuss">
 			<StatusButton {abgabe} {filter} zeigeNaechsten />
