@@ -126,7 +126,8 @@
 
 	.felder {
 		display: grid;
-		grid-template-columns: minmax(0, 3fr) repeat(3, minmax(0, 1fr));
+		/* Feste Breiten, damit «Präsentation» und das Jahr nicht abgeschnitten werden */
+		grid-template-columns: minmax(0, 1fr) 155px 155px 120px;
 		gap: var(--abstand-3);
 		align-items: start;
 	}
@@ -137,9 +138,14 @@
 		overflow-wrap: anywhere;
 	}
 
-	@media (max-width: 1023px) {
+	/* Titel über die ganze Breite, sonst sieht man lange Titel beim Prüfen nur zur Hälfte */
+	@media (max-width: 1439px) {
 		.felder {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.felder > :global(:first-child) {
+			grid-column: 1 / -1;
 		}
 	}
 
