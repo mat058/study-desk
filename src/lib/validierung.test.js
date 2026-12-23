@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { pruefeModul, pruefeAbgabe, pruefeRegistrierung, pruefeLogin } from './validierung.js';
+import {
+	pruefeModul,
+	pruefeAbgabe,
+	pruefeBewertung,
+	bewertungVon,
+	pruefeRegistrierung,
+	pruefeLogin
+} from './validierung.js';
 
 // Gültige Beispieldaten; die Tests ändern jeweils nur ein Feld
 const gueltigesModul = {
@@ -119,10 +126,10 @@ describe('pruefeAbgabe', () => {
 		});
 	});
 
-	it('meldet Modul, Titel und Datum als Pflichtfelder', () => {
+	it('meldet nur Modul und Titel als Pflichtfelder', () => {
 		const ergebnis = pruefeAbgabe({});
 		expect(ergebnis.ok).toBe(false);
-		expect(Object.keys(ergebnis.fehler).sort()).toEqual(['datum', 'moduleId', 'titel']);
+		expect(Object.keys(ergebnis.fehler).sort()).toEqual(['moduleId', 'titel']);
 	});
 
 	it('prüft die Titel-Länge', () => {
@@ -386,9 +393,18 @@ describe('pruefeAbgabe: Art des Termins (D49)', () => {
 		expect(ergebnis.fehler.monat).toBe('Bitte Monat und Jahr wählen.');
 	});
 
-	it('verlangt bei «Genaues Datum» ein Datum', () => {
-		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '' });
-		expect(ergebnis.fehler.datum).toBe('Bitte ein Datum eingeben.');
+	it.each([
+		['leeres Datum', { terminArt: 'datum', datum: '', zeit: '10:00' }],
+		['Monat und Jahr leer', { terminArt: 'monat', monat: '', jahr: '' }]
+	])('%s: ohne Fehler «Termin offen», Uhrzeit verworfen', (_name, felder) => {
+		const ergebnis = pruefeAbgabe({ ...basis, ...felder });
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte).toMatchObject({ datum: '', zeit: '' });
+	});
+
+	it('lehnt ein ungültiges Datum weiterhin ab', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '2027-02-30' });
+		expect(ergebnis.fehler.datum).toBe('Bitte ein gültiges Datum eingeben.');
 	});
 
 	it('lehnt eine unbekannte Art ab', () => {
@@ -425,5 +441,92 @@ describe('pruefeAbgabe: Ort und Gewichtung', () => {
 	it('begrenzt den Ort auf 100 Zeichen, fehlende Felder sind leer', () => {
 		expect(pruefeAbgabe({ ...gueltigeAbgabe, ort: 'x'.repeat(101) }).fehler.ort).toBeDefined();
 		expect(pruefeAbgabe(gueltigeAbgabe).werte).toMatchObject({ ort: '', gewichtung: '' });
+	});
+});
+
+describe('pruefeBewertung (D51)', () => {
+	const note = (felder) => pruefeBewertung({ bewertung: 'note', gewichtung: '60', ...felder });
+
+	it('alles leer ist gültig', () => {
+		expect(pruefeBewertung({})).toEqual({
+			fehler: {},
+			werte: { bewertung: '', gewichtung: '', note: '', bestanden: '' }
+		});
+	});
+
+	it.each([
+		['0', 0],
+		['100', 100]
+	])('Gewichtung %s ist gültig', (gewichtung, erwartet) => {
+		expect(note({ gewichtung }).werte.gewichtung).toBe(erwartet);
+	});
+
+	it.each(['101', '-1', '2.5', 'viel'])('Gewichtung %s ist ungültig', (gewichtung) => {
+		expect(note({ gewichtung }).fehler.gewichtung).toBeDefined();
+	});
+
+	it.each([
+		['1.0', 1],
+		['6.0', 6],
+		['5,25', 5.25],
+		['4', 4]
+	])('Note %s ist gültig', (eingabe, erwartet) => {
+		const ergebnis = note({ note: eingabe });
+		expect(ergebnis.fehler).toEqual({});
+		expect(ergebnis.werte.note).toBe(erwartet);
+	});
+
+	it.each(['0.9', '6.1', '5.255', 'sehr gut'])('Note %s ist ungültig', (eingabe) => {
+		expect(note({ note: eingabe }).fehler.note).toBeDefined();
+	});
+
+	it('lehnt eine Note ohne Gewichtung ab', () => {
+		expect(note({ gewichtung: '', note: '5' }).fehler.note).toBe('Zuerst Gewichtung eingeben.');
+	});
+
+	it('leert, was nicht zur Bewertung passt', () => {
+		const alle = { gewichtung: '60', note: '5', bestanden: 'ja' };
+		expect(pruefeBewertung({ ...alle, bewertung: '' }).werte).toEqual({
+			bewertung: '',
+			gewichtung: '',
+			note: '',
+			bestanden: ''
+		});
+		expect(pruefeBewertung({ ...alle, bewertung: 'passfail' }).werte).toMatchObject({
+			gewichtung: '',
+			note: '',
+			bestanden: 'ja'
+		});
+		expect(note({ bestanden: 'ja' }).werte.bestanden).toBe('');
+	});
+
+	it('lehnt unbekannte Werte ab', () => {
+		expect(pruefeBewertung({ bewertung: 'sterne' }).fehler.bewertung).toBeDefined();
+		expect(
+			pruefeBewertung({ bewertung: 'passfail', bestanden: 'vielleicht' }).fehler.bestanden
+		).toBeDefined();
+	});
+
+	it('alte Einträge: Gewichtung ohne Feld «bewertung» gilt als Note', () => {
+		expect(pruefeBewertung({ gewichtung: 40 }).werte).toMatchObject({
+			bewertung: 'note',
+			gewichtung: 40
+		});
+		expect(bewertungVon({ gewichtung: 40 })).toBe('note');
+		expect(bewertungVon({ gewichtung: '' })).toBe('');
+		expect(bewertungVon({ bewertung: 'passfail' })).toBe('passfail');
+	});
+
+	it('pruefeAbgabe nimmt die Bewertung mit, den Hinweis nie', () => {
+		const ergebnis = pruefeAbgabe({
+			moduleId: 'm1',
+			titel: 'Test',
+			bewertung: 'note',
+			gewichtung: '60',
+			note: '5,5',
+			hinweis: 'aus dem PDF'
+		});
+		expect(ergebnis.werte).toMatchObject({ bewertung: 'note', gewichtung: 60, note: 5.5 });
+		expect(ergebnis.werte).not.toHaveProperty('hinweis');
 	});
 });

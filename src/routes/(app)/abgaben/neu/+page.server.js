@@ -2,12 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeAbgabe } from '#lib/validierung.js';
-import {
-	STANDARD_TYP,
-	STANDARD_ZEIT,
-	STANDARD_PRIORITAET,
-	STANDARD_STATUS
-} from '#lib/konstanten.js';
+import { STANDARD_TYP, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
 import { modulOptionen, abgabeGespeichert, gueltigerStatus } from '#lib/abgaben.js';
 
 // Formular «Neue Abgabe» (Mockup M06, US-09)
@@ -29,7 +24,7 @@ export async function load({ locals, url }) {
 			typ: STANDARD_TYP,
 			terminArt: 'datum',
 			datum: '',
-			zeit: STANDARD_ZEIT,
+			zeit: '',
 			prioritaet: STANDARD_PRIORITAET,
 			status: STANDARD_STATUS,
 			notiz: ''

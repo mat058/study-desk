@@ -27,4 +27,5 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 10f | [Semesterprogramm als PDF importieren (KI liest, Mensch prüft)](10f_pdf-import-ki.md) | 10f | #41 |
 | 10g | [Modul aus PDFs erstellen, Termine ohne Datum, Modulinfos](10g_modul-aus-pdf.md) | 10g | #41 |
 | 10h | [Flexible Termine und aufgeräumter Import](10h_termin-flexibel-import-design.md) | 10h | #41 |
+| 10j | [Import-Oberfläche, einfache Felder, Status und Kanban, Termin-Details](10j_import-oberflaeche-und-details.md) | 10j | #41 |
 | 10i | [Kalender als dritte Ansicht der Termine](10i_kalender.md) | 10i | US-26 |

@@ -13,6 +13,11 @@
 
 <h1>Termin bearbeiten</h1>
 
+{#if data.abgabe.hinweis}
+	<!-- Aus dem PDF-Import (D51), nur zum Lesen: Das Formular ändert ihn nicht -->
+	<p class="hinweis"><strong>Hinweis aus dem PDF:</strong> {data.abgabe.hinweis}</p>
+{/if}
+
 <div class="karte">
 	<!-- Vorausgefüllt mit der gespeicherten Abgabe; nach einem Fehler mit dem, was der User eingegeben hat -->
 	<AbgabeFormular
@@ -37,6 +42,13 @@
 </section>
 
 <style>
+	.hinweis {
+		max-width: 680px;
+		margin-top: var(--abstand-4);
+		color: var(--farbe-text-gedaempft);
+		overflow-wrap: anywhere;
+	}
+
 	.karte {
 		max-width: 680px;
 		margin-top: var(--abstand-6);

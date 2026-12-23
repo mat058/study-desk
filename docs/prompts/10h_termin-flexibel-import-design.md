@@ -79,6 +79,8 @@
 
 ## Teil B – Import-Oberfläche (Branch `feat/import-design`)
 
+> **Ersetzt durch [10j](10j_import-oberflaeche-und-details.md) Teil A** (23.12., D51).
+
 **Ziel:** Weniger Text, klare Schritte, eine Liste statt vieler offener Formulare. Nur bestehende Design-Tokens, keine neue Bibliothek.
 
 **Schritt 1, Hochladen**

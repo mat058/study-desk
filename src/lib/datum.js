@@ -26,6 +26,13 @@ export const MONATE = [
 	'Dezember'
 ];
 
+// Welche Uhrzeit steht im Formular? Die automatisch eingesetzte Standardzeit zeigen wir leer (D51),
+// sonst sähe es aus, als hätte der User 23:59 gewählt. Bei Prüfungen ist sie nie automatisch.
+export function zeitFuersFeld(typ, zeit) {
+	if (typ !== 'pruefung' && zeit === STANDARD_ZEIT) return '';
+	return zeit ?? '';
+}
+
 // Ist der Text ein Monat im Format 'YYYY-MM'?
 export function istEchterMonat(text) {
 	return typeof text === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(text);

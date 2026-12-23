@@ -56,6 +56,9 @@ describe('leseSemesterprogramm', () => {
 		expect(anfrage).not.toHaveProperty('tools');
 		const eintrag = anfrage.output_config.format.schema.properties.eintraege.items;
 		expect(eintrag.required).toContain('woche');
+		expect(eintrag.properties.bewertung.enum).toEqual(['', 'note', 'passfail']);
+		expect(eintrag.required).toContain('bewertung');
+		expect(eintrag.properties).not.toHaveProperty('fundstelle');
 		expect(optionen.signal).toBeInstanceOf(AbortSignal);
 	});
 

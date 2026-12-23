@@ -25,7 +25,6 @@ function eintrag(felder = {}) {
 		zeit: '23:59',
 		unsicher: false,
 		hinweis: '',
-		fundstelle: 'Woche 17',
 		...felder
 	};
 }
@@ -85,7 +84,15 @@ describe('pruefePdf', () => {
 describe('bereinigeVorschlaege', () => {
 	it('übernimmt einen gültigen Eintrag unverändert', () => {
 		expect(bereinigeVorschlaege([eintrag()])).toEqual([
-			{ ...eintrag(), terminArt: 'datum', monat: '', jahr: '', ort: '', gewichtung: '' }
+			{
+				...eintrag(),
+				terminArt: 'datum',
+				monat: '',
+				jahr: '',
+				ort: '',
+				bewertung: '',
+				gewichtung: ''
+			}
 		]);
 	});
 
@@ -100,7 +107,7 @@ describe('bereinigeVorschlaege', () => {
 		['unbekannter Typ', { typ: 'party' }, { typ: 'abgabe' }],
 		['unmögliches Datum', { datum: '2027-02-30' }, { datum: '' }],
 		['falsches Datumsformat', { datum: '10.01.2027' }, { datum: '' }],
-		['falsche Uhrzeit', { zeit: '25:00' }, { zeit: '23:59' }]
+		['falsche Uhrzeit', { zeit: '25:00' }, { zeit: '' }]
 	])('%s: Feld ersetzt und Zeile unsicher', (_name, eingabe, erwartet) => {
 		expect(bereinigeVorschlaege([eintrag(eingabe)])[0]).toMatchObject({
 			...erwartet,
@@ -108,9 +115,8 @@ describe('bereinigeVorschlaege', () => {
 		});
 	});
 
-	it('setzt ohne Uhrzeit 23:59 ein, aber nie bei Prüfungen (D46)', () => {
-		expect(bereinigeVorschlaege([eintrag({ zeit: '' })])[0].zeit).toBe('23:59');
-		expect(bereinigeVorschlaege([eintrag({ zeit: '', typ: 'pruefung' })])[0].zeit).toBe('');
+	it('schreibt ohne Uhrzeit nichts ins Feld, 23:59 kommt erst beim Speichern (D51)', () => {
+		expect(bereinigeVorschlaege([eintrag({ zeit: '' })])[0].zeit).toBe('');
 	});
 
 	it('kürzt lange Texte und lässt Einträge ohne Titel weg', () => {
@@ -118,7 +124,7 @@ describe('bereinigeVorschlaege', () => {
 			eintrag({ titel: 'x'.repeat(500), hinweis: 'y'.repeat(500) })
 		]);
 		expect(zeile.titel).toHaveLength(120);
-		expect(zeile.hinweis).toHaveLength(200);
+		expect(zeile.hinweis).toHaveLength(300);
 		expect(bereinigeVorschlaege([eintrag({ titel: '  ' }), null, 'text'])).toEqual([]);
 	});
 
@@ -222,6 +228,92 @@ describe('Duplikate', () => {
 	});
 });
 
+describe('Vielleicht schon vorhanden (D51)', () => {
+	const gespeichert = (titel, datum, typ = 'uebung') => ({ titel, datum, typ });
+	const neu = (titel, datum, typ = 'uebung') => eintrag({ titel, datum, typ });
+	const gruende = (zeilen, vorhandene) => vorschau(zeilen, vorhandene).map((z) => z.gruende);
+
+	it('gleicher Typ und gleiches Datum: abgewählt und nennt den Termin', () => {
+		const [zeile] = vorschau(
+			[neu('Exercise 3', '2027-01-10')],
+			[gespeichert('Übung 3', '2027-01-10')]
+		);
+		expect(zeile).toMatchObject({ uebernehmen: false, duplikat: false, vielleicht: true });
+		expect(zeile.gruende).toEqual(['Vielleicht schon vorhanden: «Übung 3»']);
+	});
+
+	it.each([
+		['gespeichert offen', '', '2027-01-10'],
+		['neu offen', '2027-01-10', ''],
+		['gespeichert nur Monat', '2027-01', '2027-01-10']
+	])('gleicher Typ, %s: vielleicht', (_name, alt, datum) => {
+		expect(vorschau([neu('Neu', datum)], [gespeichert('Alt', alt)])[0].vielleicht).toBe(true);
+	});
+
+	it.each([
+		['anderes Datum', gespeichert('Alt', '2027-01-11')],
+		['anderer Typ', gespeichert('Alt', '2027-01-10', 'pruefung')],
+		['anderer Monat', gespeichert('Alt', '2027-02')]
+	])('%s: nichts gefunden', (_name, alt) => {
+		expect(vorschau([neu('Neu', '2027-01-10')], [alt])[0].uebernehmen).toBe(true);
+	});
+
+	it('ein gespeicherter Termin deckt nur eine Zeile ab', () => {
+		const zeilen = [neu('Übung 1', ''), neu('Übung 2', ''), neu('Übung 3', '')];
+		const ergebnis = vorschau(zeilen, [gespeichert('Alt', '')]);
+		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([false, true, true]);
+	});
+
+	it('gleicher Titel geht vor, dann gleiches Datum, dann ohne Datum', () => {
+		const zeilen = [neu('Offen', ''), neu('Gleicher Tag', '2027-01-10'), neu('Übung 7', '')];
+		const vorhandene = [gespeichert('Übung 7', ''), gespeichert('Alt', '2027-01-10')];
+		expect(gruende(zeilen, vorhandene)).toEqual([
+			['Ohne Datum: wird als «Termin offen» gespeichert'],
+			['Vielleicht schon vorhanden: «Alt»'],
+			['Schon im Modul vorhanden', 'Ohne Datum: wird als «Termin offen» gespeichert']
+		]);
+	});
+
+	it('gilt auch für gleichen Titel: eine gespeicherte «Übung» deckt nur eine Zeile ab', () => {
+		const zeilen = ['2027-03-01', '2027-03-08', '2027-03-15'].map((datum) => neu('Übung', datum));
+		const ergebnis = vorschau(zeilen, [gespeichert('Übung', '')]);
+		expect(ergebnis.map((z) => z.duplikat)).toEqual([true, false, false]);
+		// «Übernehmen» zählt gleich und wählt die übrigen nicht doch noch ab
+		const abgeschickt = waehleNeueDuplikateAb(ergebnis, [gespeichert('Übung', '')]);
+		expect(abgeschickt.map((z) => z.uebernehmen)).toEqual([false, true, true]);
+	});
+
+	it('gleicher Titel: das genaue Datum geht dem offenen Eintrag vor', () => {
+		const vorhandene = [gespeichert('Übung', ''), gespeichert('Übung', '2027-03-08')];
+		const zeilen = [neu('Übung', '2027-03-08'), neu('Übung', '2027-03-15')];
+		expect(vorschau(zeilen, vorhandene).map((z) => z.duplikat)).toEqual([true, true]);
+	});
+
+	it('eine doppelte Zeile der Liste nimmt keiner anderen den Treffer weg', () => {
+		const vorhandene = [gespeichert('A', '2027-03-08'), gespeichert('C', '2027-03-08')];
+		const zeilen = ['A', 'A', 'B'].map((titel) => neu(titel, '2027-03-08'));
+		expect(vorschau(zeilen, vorhandene).map((z) => z.uebernehmen)).toEqual([false, false, false]);
+	});
+
+	it('«Alle auswählen» lässt auch «Vielleicht» aus', () => {
+		expect(angekreuztNachSammelKnopf({ vielleicht: true }, true, false)).toBe(false);
+	});
+
+	it('ein zweiter Import mit anderen Titeln wählt nichts vor', () => {
+		const vorhandene = [
+			gespeichert('A', '2027-01-10', 'abgabe'),
+			gespeichert('B', ''),
+			gespeichert('C', '2027-01', 'pruefung')
+		];
+		const zeilen = [
+			eintrag({ titel: 'X', datum: '2027-01-10' }),
+			neu('Y', ''),
+			eintrag({ titel: 'Z', datum: '2027-01', typ: 'pruefung' })
+		];
+		expect(vorschau(zeilen, vorhandene).map((z) => z.uebernehmen)).toEqual([false, false, false]);
+	});
+});
+
 describe('leseZeilen und pruefeZeilen', () => {
 	// Baut das Formular so, wie es der Browser schickt: Ohne Häkchen fehlt das Feld ganz
 	function formular(zeilen) {
@@ -281,15 +373,22 @@ describe('leseZeilen und pruefeZeilen', () => {
 		expect(ergebnis.abgaben[0]).toMatchObject({ datum: '', zeit: '' });
 	});
 
-	it('meldet ein leeres «Genaues Datum» bei seiner Zeile und behält alle Eingaben', () => {
+	it('meldet einen halben Monat bei seiner Zeile und behält alle Eingaben', () => {
 		const zeilen = [
 			{ uebernehmen: true, ...zeile() },
-			{ uebernehmen: true, ...zeile({ titel: 'Test' }), terminArt: 'datum', datum: '' }
+			{
+				uebernehmen: true,
+				...zeile({ titel: 'Test' }),
+				terminArt: 'monat',
+				datum: '',
+				monat: '05',
+				jahr: ''
+			}
 		];
 		const ergebnis = pruefeZeilen(zeilen, MODUL);
 		expect(ergebnis.ok).toBe(false);
 		expect(ergebnis.zeilen[0].fehler).toEqual({});
-		expect(ergebnis.zeilen[1].fehler.datum).toBe('Bitte ein Datum eingeben.');
+		expect(ergebnis.zeilen[1].fehler.monat).toBe('Bitte Monat und Jahr wählen.');
 		expect(ergebnis.zeilen[1]).toMatchObject(zeilen[1]);
 	});
 });
@@ -335,6 +434,30 @@ describe('Art des Termins in der Vorschau (D49)', () => {
 			unsicher: false
 		});
 		expect(zeile({ gewichtung: '150' })).toMatchObject({ gewichtung: '', unsicher: true });
+	});
+});
+
+describe('Bewertung und Hinweis in der Vorschau (D51)', () => {
+	it.each([
+		['Note genannt', { bewertung: 'Note' }, { bewertung: 'note', unsicher: false }],
+		['nur Gewichtung', { gewichtung: '40' }, { bewertung: 'note', gewichtung: '40' }],
+		['Pass/Fail', { bewertung: 'passfail' }, { bewertung: 'passfail' }],
+		[
+			'Pass/Fail mit Prozent',
+			{ bewertung: 'passfail', gewichtung: '40' },
+			{ bewertung: 'passfail', gewichtung: '', unsicher: true }
+		],
+		['unbekannt', { bewertung: 'sterne' }, { bewertung: '', unsicher: true }]
+	])('%s', (_name, felder, erwartet) => {
+		expect(zeile(felder)).toMatchObject(erwartet);
+	});
+
+	it('gibt Bewertung und Hinweis zum Speichern weiter', () => {
+		const zeilen = [{ uebernehmen: true, ...zeile({ bewertung: 'passfail', hinweis: 'Testat' }) }];
+		expect(pruefeZeilen(zeilen, MODUL).abgaben[0]).toMatchObject({
+			bewertung: 'passfail',
+			hinweis: 'Testat'
+		});
 	});
 });
 
@@ -439,16 +562,12 @@ describe('Duplikate nur bei genauem Datum in der Liste', () => {
 		]);
 	});
 
-	it('wertet ein leer gelassenes Datum nicht als Duplikat, damit der Fehler beim Feld erscheint', () => {
+	it('wertet ein leeres Datum als offen, einen halben Monat nicht (Fehler beim Feld)', () => {
 		const gespeichert = [{ titel: 'Quick Check', datum: '2027-03-10' }];
-		const [leer, offen] = ['datum', 'offen'].map((art) => ({
-			titel: 'Quick Check',
-			datum: '',
-			terminArt: art,
-			uebernehmen: true,
-			duplikat: false
-		}));
-		const ergebnis = waehleNeueDuplikateAb([leer, offen], gespeichert);
-		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([true, false]);
+		const leer = { titel: 'Quick Check', datum: '', uebernehmen: true, duplikat: false };
+		const offen = { ...leer, terminArt: 'datum', monat: '', jahr: '' };
+		const halb = { ...leer, terminArt: 'monat', monat: '05', jahr: '' };
+		const ergebnis = waehleNeueDuplikateAb([offen, halb], gespeichert);
+		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([false, true]);
 	});
 });
