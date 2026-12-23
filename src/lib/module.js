@@ -11,6 +11,15 @@ export function modulStatistik(module) {
 	};
 }
 
+// Summe der Gewichtungen aller Leistungsnachweise; null, wenn keine angegeben ist (US-17).
+// Weicht sie von 100 ab, zeigt die Seite einen Hinweis, keinen Fehler.
+export function summeGewichtung(leistungsnachweise = []) {
+	const werte = leistungsnachweise
+		.map((nachweis) => nachweis.gewichtung)
+		.filter((wert) => typeof wert === 'number');
+	return werte.length === 0 ? null : werte.reduce((summe, wert) => summe + wert, 0);
+}
+
 // Alle Semester, in denen der User Module hat: ohne Doppelte, neuestes zuerst
 export function semesterAuswahl(module) {
 	const semester = [...new Set(module.map((modul) => modul.semester))];
@@ -65,4 +74,10 @@ export function speichernMeldung(kuerzel) {
 export function loeschMeldung(kuerzel, anzahlAbgaben) {
 	const mitgeloescht = anzahlAbgaben > 0 ? `, ${abgabenText(anzahlAbgaben)} mitgelöscht` : '';
 	return `Modul «${kuerzel}» gelöscht${mitgeloescht}.`;
+}
+
+// Nach «Modul aus PDFs»: Modul und Termine werden zusammen gespeichert (US-17)
+export function modulMitTerminenMeldung(kuerzel, anzahl) {
+	if (anzahl === 0) return speichernMeldung(kuerzel);
+	return `Modul «${kuerzel}» mit ${anzahl} ${anzahl === 1 ? 'Termin' : 'Terminen'} gespeichert.`;
 }

@@ -11,46 +11,46 @@
 	<title>{data.abgabe.titel} bearbeiten · StudyDesk</title>
 </svelte:head>
 
-<h1>Termin bearbeiten</h1>
+<div class="formularseite">
+	<h1>Termin bearbeiten</h1>
 
-{#if data.abgabe.hinweis}
-	<!-- Aus dem PDF-Import (D51), nur zum Lesen: Das Formular ändert ihn nicht -->
-	<p class="hinweis"><strong>Hinweis aus dem PDF:</strong> {data.abgabe.hinweis}</p>
-{/if}
+	{#if data.abgabe.hinweis}
+		<!-- Aus dem PDF-Import (D51), nur zum Lesen: Das Formular ändert ihn nicht -->
+		<p class="hinweis"><strong>Hinweis aus dem PDF:</strong> {data.abgabe.hinweis}</p>
+	{/if}
 
-<div class="karte">
-	<!-- Vorausgefüllt mit der gespeicherten Abgabe; nach einem Fehler mit dem, was der User eingegeben hat -->
-	<AbgabeFormular
-		werte={form?.werte ?? data.abgabe}
-		fehler={form?.fehler ?? {}}
-		modulOptionen={data.modulOptionen}
-		abbrechenHref={data.abbrechenHref}
-		action={data.vonModul ? '?/speichern&von=modul' : '?/speichern'}
-	/>
+	<div class="karte">
+		<!-- Vorausgefüllt mit der gespeicherten Abgabe; nach einem Fehler mit dem, was der User eingegeben hat -->
+		<AbgabeFormular
+			werte={form?.werte ?? data.abgabe}
+			fehler={form?.fehler ?? {}}
+			modulOptionen={data.modulOptionen}
+			abbrechenHref={data.abbrechenHref}
+			action={data.vonModul ? '?/speichern&von=modul' : '?/speichern'}
+		/>
+	</div>
+
+	<!-- Löschen getrennt und rot abgesetzt unter dem Formular (wie bei den Modulen, Mockup-Regel 9) -->
+	<section class="gefahr">
+		<h2>Termin löschen</h2>
+		<p>Der Termin wird endgültig entfernt.</p>
+		<Rueckfrage
+			triggerText="Termin löschen"
+			titel="Termin «{data.abgabe.titel}» endgültig löschen?"
+			text="Das kann nicht rückgängig gemacht werden."
+			aktion={data.vonModul ? '?/loeschen&von=modul' : '?/loeschen'}
+		/>
+	</section>
 </div>
-
-<!-- Löschen getrennt und rot abgesetzt unter dem Formular (wie bei den Modulen, Mockup-Regel 9) -->
-<section class="gefahr">
-	<h2>Termin löschen</h2>
-	<p>Der Termin wird endgültig entfernt.</p>
-	<Rueckfrage
-		triggerText="Termin löschen"
-		titel="Termin «{data.abgabe.titel}» endgültig löschen?"
-		text="Das kann nicht rückgängig gemacht werden."
-		aktion={data.vonModul ? '?/loeschen&von=modul' : '?/loeschen'}
-	/>
-</section>
 
 <style>
 	.hinweis {
-		max-width: 680px;
 		margin-top: var(--abstand-4);
 		color: var(--farbe-text-gedaempft);
 		overflow-wrap: anywhere;
 	}
 
 	.karte {
-		max-width: 680px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-rand);
@@ -59,7 +59,6 @@
 	}
 
 	.gefahr {
-		max-width: 680px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-fehler);

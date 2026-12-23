@@ -11,33 +11,34 @@
 	<title>Neuer Termin · StudyDesk</title>
 </svelte:head>
 
-<h1>Neuer Termin</h1>
+<div class="formularseite">
+	<h1>Neuer Termin</h1>
 
-{#if data.hatModule}
-	<div class="karte">
-		<AbgabeFormular
-			werte={form?.werte ?? data.werte}
-			fehler={form?.fehler ?? {}}
-			modulOptionen={data.modulOptionen}
-			abbrechenHref={data.zurueck || '/abgaben'}
-		/>
-	</div>
-{:else}
-	<div class="hinweis">
-		<LeerZustand
-			titel="Zuerst ein Modul anlegen"
-			text="Jeder Termin gehört zu einem Modul. Lege zuerst ein Modul an, dann kannst du Termine erfassen."
-		>
-			{#snippet aktion()}
-				<a class="button" href="/module/neu">+ Modul anlegen</a>
-			{/snippet}
-		</LeerZustand>
-	</div>
-{/if}
+	{#if data.hatModule}
+		<div class="karte">
+			<AbgabeFormular
+				werte={form?.werte ?? data.werte}
+				fehler={form?.fehler ?? {}}
+				modulOptionen={data.modulOptionen}
+				abbrechenHref={data.zurueck || '/abgaben'}
+			/>
+		</div>
+	{:else}
+		<div class="hinweis">
+			<LeerZustand
+				titel="Zuerst ein Modul anlegen"
+				text="Jeder Termin gehört zu einem Modul. Lege zuerst ein Modul an, dann kannst du Termine erfassen."
+			>
+				{#snippet aktion()}
+					<a class="button" href="/module/neu">+ Modul anlegen</a>
+				{/snippet}
+			</LeerZustand>
+		</div>
+	{/if}
+</div>
 
 <style>
 	.karte {
-		max-width: 680px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-rand);
@@ -46,7 +47,6 @@
 	}
 
 	.hinweis {
-		max-width: 680px;
 		margin-top: var(--abstand-6);
 	}
 

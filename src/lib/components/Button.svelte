@@ -1,9 +1,10 @@
 <!-- Primär-Button im Stil des Mockups (Akzentgrün, volle Breite auf Wunsch). -->
 <script>
-	let { type = 'submit', breit = false, disabled = false, children } = $props();
+	// ...rest: weitere Attribute für das <button>, z. B. formaction
+	let { type = 'submit', breit = false, disabled = false, children, ...rest } = $props();
 </script>
 
-<button {type} {disabled} class:breit>
+<button {type} {disabled} class:breit {...rest}>
 	{@render children()}
 </button>
 

@@ -1,42 +1,97 @@
 import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
+import {
+	uebrigeImporte,
+	leseModulAusPdfs,
+	speichereModulMitTerminen
+} from '#lib/server/import-ablauf.js';
+import { istKiVerfuegbar } from '#lib/server/ki-import.js';
 import { pruefeModul } from '#lib/validierung.js';
-import { aktuellesSemester, semesterOptionen } from '#lib/semester.js';
+import { aktuellesSemester } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
-import { istKuerzelFrei, speichernMeldung } from '#lib/module.js';
+import { istKuerzelFrei, modulMitTerminenMeldung } from '#lib/module.js';
+import {
+	MAX_ZEILEN,
+	bereinigeVorschlaege,
+	ergaenzeGruende,
+	waehleVor,
+	leseZeilen,
+	pruefeZeilen
+} from '#lib/import.js';
+import { fuelleLeere } from '#lib/modul-import.js';
 
-// Formular «Neues Modul» (Mockup M09, US-04)
-export function load() {
+// Formular «Neues Modul» (Mockup M09, US-04), wahlweise aus PDFs ausgefüllt (US-17):
+//  ?/lesen     – PDFs → Formular und Terminliste. Speichert nichts.
+//  ?/speichern – Modul und angekreuzte Termine zusammen.
+export async function load({ locals }) {
 	const aktuell = aktuellesSemester(heuteZuerich());
 	return {
-		semesterOptionen: semesterOptionen(aktuell),
+		aktuell,
 		// Vorgabe: das laufende Semester
-		werte: { semester: aktuell }
+		werte: { semester: aktuell },
+		// Nur ja/nein: Der Schlüssel selbst verlässt den Server nie
+		pdf: { verfuegbar: istKiVerfuegbar(), uebrig: await uebrigeImporte(locals.user.id) }
 	};
 }
 
 export const actions = {
-	default: async ({ request, cookies, locals }) => {
-		const daten = Object.fromEntries(await request.formData());
+	lesen: async ({ request, locals }) => {
+		const formular = await request.formData();
+		// Was schon im Formular steht, bleibt: auch nach einem Fehler
+		const { fehler, werte: eingaben } = pruefeModul(Object.fromEntries(formular));
+		const bisherige = ergaenzeGruende(leseZeilen(formular), [], heuteZuerich());
+		const aktuell = aktuellesSemester(heuteZuerich());
+		// Für Programme ohne Jahreszahl: das gewählte Semester. Nur geprüft, der Wert geht in den Prompt.
+		const semester = fehler.semester ? aktuell : eingaben.semester;
 
-		// Die Prüfung im Browser (Pflichtfelder, Zahl) ersetzt diese hier nicht: Ein Formular lässt sich umgehen
-		const { ok, fehler, werte } = pruefeModul(daten);
-		if (!ok) return fail(400, { fehler, werte });
-
-		// Das Kürzel muss pro Semester eindeutig sein. Die Prüfung steht hier und nicht als DB-Index;
-		// zwei gleichzeitige Absendungen könnten sie theoretisch umgehen (bekannte Grenze, D37).
-		const bestehende = await db.getModules(locals.user.id);
-		if (!istKuerzelFrei(bestehende, werte.kuerzel, werte.semester)) {
-			return fail(400, {
-				fehler: { kuerzel: `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.` },
-				werte
+		const ergebnis = await leseModulAusPdfs(locals.user.id, formular, semester);
+		if (ergebnis.grund) {
+			return fail(ergebnis.status, {
+				grund: ergebnis.grund,
+				werte: eingaben,
+				zeilen: bisherige
 			});
 		}
 
-		const modul = await db.createModule(locals.user.id, werte);
-		setzeFlash(cookies, 'erfolg', speichernMeldung(modul.kuerzel));
-		// In das Semester des Moduls weiterleiten, damit es sofort in der Liste steht
-		redirect(303, `/module?semester=${modul.semester}`);
+		const zeilen = bereinigeVorschlaege(ergebnis.eintraege);
+		return {
+			gelesen: true,
+			werte: fuelleLeere(eingaben, ergebnis.modul, { vorbelegung: aktuell }),
+			zeilen:
+				zeilen.length > 0 ? waehleVor(ergaenzeGruende(zeilen, [], ergebnis.heute)) : bisherige,
+			gekuerzt: (ergebnis.eintraege?.length ?? 0) > MAX_ZEILEN
+		};
+	},
+
+	speichern: async ({ request, cookies, locals }) => {
+		const userId = locals.user.id;
+		const formular = await request.formData();
+
+		// Die Prüfung im Browser ersetzt diese hier nicht: Ein Formular lässt sich umgehen
+		const { fehler, werte } = pruefeModul(Object.fromEntries(formular));
+		// Das neue Modul hat noch keine ID; createDeadlines setzt die richtige ein
+		const termine = pruefeZeilen(leseZeilen(formular), 'neu');
+
+		// Das Kürzel muss pro Semester eindeutig sein. Die Prüfung steht hier und nicht als DB-Index;
+		// zwei gleichzeitige Absendungen könnten sie theoretisch umgehen (bekannte Grenze, D37).
+		const bestehende = await db.getModules(userId);
+		if (!fehler.kuerzel && !istKuerzelFrei(bestehende, werte.kuerzel, werte.semester)) {
+			fehler.kuerzel = `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.`;
+		}
+
+		// Alles oder nichts: Bei einem Fehler wird weder das Modul noch ein Termin gespeichert
+		if (Object.keys(fehler).length > 0 || !termine.ok) {
+			return fail(400, {
+				fehler,
+				werte,
+				zeilen: ergaenzeGruende(termine.zeilen, [], heuteZuerich()),
+				meldung: 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.'
+			});
+		}
+
+		const { modul, anzahl } = await speichereModulMitTerminen(userId, werte, termine.abgaben);
+		setzeFlash(cookies, 'erfolg', modulMitTerminenMeldung(modul.kuerzel, anzahl));
+		redirect(303, `/module/${modul._id}`);
 	}
 };

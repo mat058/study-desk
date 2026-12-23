@@ -1,6 +1,9 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
+import { uebrigeImporte, leseModulAusPdfs } from '#lib/server/import-ablauf.js';
+import { istKiVerfuegbar } from '#lib/server/ki-import.js';
+import { fuelleLeere } from '#lib/modul-import.js';
 import { pruefeModul } from '#lib/validierung.js';
 import { aktuellesSemester, semesterOptionen } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
@@ -26,8 +29,23 @@ export async function load({ locals, params }) {
 	if (!modul) error(404, 'Modul nicht gefunden');
 
 	const { _id, name, kuerzel, semester, ects, dozierende, farbe } = modul;
+	// Alten Modulen fehlen die Felder aus US-17; das Formular zeigt sie dann leer
+	const { sprache, praesenz, notizen, leistungsnachweise } = modul;
 	return {
-		modul: { _id, name, kuerzel, semester, ects, dozierende, farbe },
+		modul: {
+			_id,
+			name,
+			kuerzel,
+			semester,
+			ects,
+			dozierende,
+			farbe,
+			sprache,
+			praesenz,
+			notizen,
+			leistungsnachweise
+		},
+		pdf: { verfuegbar: istKiVerfuegbar(), uebrig: await uebrigeImporte(locals.user.id) },
 		// Für die Rückfrage vor dem Löschen (D30): Wie viele Abgaben gehen mit?
 		abgabenAnzahl: await db.countDeadlinesOfModule(locals.user.id, params.id),
 		// Das gespeicherte Semester bleibt wählbar, auch wenn es weit zurückliegt
@@ -36,19 +54,36 @@ export async function load({ locals, params }) {
 }
 
 export const actions = {
+	// Aus PDF ausfüllen (US-17): nur leere Felder, gespeichert wird erst mit «Modul speichern».
+	// Termine werden hier nicht übernommen, dafür gibt es den Import mit Duplikatschutz.
+	lesen: async ({ request, cookies, locals, params }) => {
+		const modul = await db.getModule(locals.user.id, params.id);
+		if (!modul) nichtGefunden(cookies);
+
+		const formular = await request.formData();
+		const eingaben = pruefeModul(Object.fromEntries(formular)).werte;
+		const ergebnis = await leseModulAusPdfs(locals.user.id, formular, modul.semester);
+		if (ergebnis.grund) {
+			return fail(ergebnis.status, { grund: ergebnis.grund, werte: eingaben });
+		}
+		return { gelesen: true, werte: fuelleLeere(eingaben, ergebnis.modul) };
+	},
+
 	speichern: async ({ request, cookies, locals, params }) => {
 		const bestehende = await db.getModules(locals.user.id);
 		if (!bestehende.some((modul) => modul._id === params.id)) nichtGefunden(cookies);
 
 		const daten = Object.fromEntries(await request.formData());
 		const { ok, fehler, werte } = pruefeModul(daten);
-		if (!ok) return fail(400, { fehler, werte });
+		const meldung = 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.';
+		if (!ok) return fail(400, { fehler, werte, meldung });
 
 		// Eigene ID ausnehmen: Das Modul darf sein eigenes Kürzel behalten
 		if (!istKuerzelFrei(bestehende, werte.kuerzel, werte.semester, params.id)) {
 			return fail(400, {
 				fehler: { kuerzel: `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.` },
-				werte
+				werte,
+				meldung
 			});
 		}
 

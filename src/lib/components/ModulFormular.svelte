@@ -3,29 +3,130 @@
 	Die Seite liefert die Werte (leer oder vom Server zurück nach einem Fehler) und die Fehler;
 	die Action steht auf der Seite (action).
 	novalidate: Der Server prüft (pruefeModul), damit die Fehler immer gleich aussehen.
+
+	Mit `pdf` steht oben der Kasten «Aus PDF ausfüllen» (US-17). Alles ist EIN Formular: «PDFs lesen»
+	(?/lesen) schickt die getippten Werte mit, «Modul speichern» auch die Terminliste (`zeilen`).
 -->
 <script>
 	import Feld from '#lib/components/Feld.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
+	import TextFeld from '#lib/components/TextFeld.svelte';
+	import LeistungsnachweisFelder from '#lib/components/LeistungsnachweisFelder.svelte';
+	import ModulPdfKasten from '#lib/components/ModulPdfKasten.svelte';
+	import ImportListe from '#lib/components/ImportListe.svelte';
+	import Ladebalken from '#lib/components/Ladebalken.svelte';
 	import { MODUL_FARBEN } from '#lib/konstanten.js';
+	import { MAX_PDF_BYTES } from '#lib/import.js';
 
-	// werte: { name, kuerzel, semester, ects, dozierende, farbe }; fehler: Meldung pro Feld
+	// werte: { name, kuerzel, semester, ects, dozierende, farbe, sprache, praesenz, notizen,
+	// leistungsnachweise }; fehler: Meldung pro Feld
+	// pdf: { verfuegbar, uebrig }; grund: Meldung zum PDF; gelesen: Felder eben ausgefüllt
+	// zeilen: Termine aus den PDFs (nur beim neuen Modul); meldung: warum nichts gespeichert wurde
 	let {
 		werte = {},
 		fehler = {},
 		semesterOptionen,
 		abbrechenHref,
 		knopfText = 'Modul speichern',
-		action = undefined
+		action = undefined,
+		pdf = undefined,
+		grund = '',
+		gelesen = false,
+		zeilen = [],
+		gekuerzt = false,
+		meldung = ''
 	} = $props();
 
 	// Ohne gewählte Farbe ist die erste (Blau) vorgewählt
 	let gewaehlteFarbe = $derived(werte.farbe || MODUL_FARBEN[0].wert);
+
+	// Namen der gewählten PDFs, für den Ladebalken
+	let dateien = $state([]);
+	// Vom Browser abgelehnte Datei
+	let abgelehnt = $state('');
+	let laedt = $state(false);
+	let speichert = $state(false);
+	let anzahl = $state(0);
+	let mitJs = $state(false);
+	$effect(() => {
+		mitJs = true;
+	});
+
+	function abschicken(ereignis) {
+		const felder = [...ereignis.currentTarget.querySelectorAll('input[type="file"]')];
+		if (ereignis.submitter?.getAttribute('formaction') === '?/lesen') {
+			const gewaehlt = felder.flatMap((feld) => [...feld.files]);
+			// Zu grosse Anfragen lehnt schon Netlify ab, darum vor dem Senden prüfen
+			if (gewaehlt.reduce((summe, datei) => summe + datei.size, 0) > MAX_PDF_BYTES) {
+				ereignis.preventDefault();
+				abgelehnt = 'zu-gross';
+				return;
+			}
+			dateien = gewaehlt.map((datei) => datei.name);
+			laedt = gewaehlt.length > 0;
+		} else {
+			// Beim Speichern braucht es die PDFs nicht
+			for (const feld of felder) feld.value = '';
+			speichert = true;
+		}
+	}
+
+	// Nach einer Ablehnung steht der Fokus beim ersten fehlerhaften Feld
+	function fokussiereFehler(element) {
+		element.querySelector('[aria-invalid="true"]')?.focus();
+	}
+
+	// Kommt man mit «Zurück» wieder auf die Seite, soll nichts mehr laden oder gesperrt sein
+	function zuruecksetzen() {
+		laedt = speichert = false;
+	}
+
+	let speichernText = $derived(
+		mitJs && anzahl > 0
+			? `Modul mit ${anzahl} ${anzahl === 1 ? 'Termin' : 'Terminen'} speichern`
+			: knopfText
+	);
 </script>
 
-<form method="POST" {action} novalidate>
+<svelte:window onpageshow={zuruecksetzen} />
+
+{#if laedt}
+	<Ladebalken datei={dateien.join(' · ')} text="PDFs werden gelesen" />
+{/if}
+<!-- Steht immer da, damit Screenreader den Start vorlesen -->
+<p class="nur-screenreader" role="status">{laedt ? 'PDFs werden gelesen …' : ''}</p>
+
+<!-- Beim Lesen nur versteckt, nicht entfernt: Sonst gingen die Dateien beim Senden verloren -->
+<form
+	method="POST"
+	{action}
+	novalidate
+	enctype={pdf ? 'multipart/form-data' : undefined}
+	onsubmit={abschicken}
+	hidden={laedt}
+	{@attach fokussiereFehler}
+>
+	<!-- Ganz oben, damit man es auch auf dem Handy sieht (dort füllt der PDF-Kasten den Bildschirm) -->
+	{#if meldung}
+		<Meldung>{meldung}</Meldung>
+	{/if}
+	{#if pdf}
+		<!-- Enter löst den ersten Knopf im Formular aus: Das soll Speichern sein, nicht Lesen -->
+		<button class="nur-screenreader" tabindex="-1" aria-hidden="true" disabled={speichert}>
+			Speichern
+		</button>
+		<ModulPdfKasten
+			{pdf}
+			grund={abgelehnt || grund}
+			{gelesen}
+			ersetztTermine={zeilen.length > 0}
+			onauswahl={() => (abgelehnt = '')}
+			onfehler={(warum) => (abgelehnt = warum)}
+		/>
+	{/if}
+
 	<Feld
 		name="name"
 		label="Name"
@@ -52,9 +153,6 @@
 			wert={werte.semester}
 			fehler={fehler.semester}
 		/>
-	</div>
-
-	<div class="zeile zeile-ects">
 		<Feld
 			name="ects"
 			label="ECTS"
@@ -67,14 +165,15 @@
 			wert={werte.ects}
 			fehler={fehler.ects}
 		/>
-		<Feld
-			name="dozierende"
-			label="Dozierende"
-			placeholder="B. Beispiel, M. Muster"
-			wert={werte.dozierende}
-			fehler={fehler.dozierende}
-		/>
 	</div>
+
+	<Feld
+		name="dozierende"
+		label="Dozierende"
+		placeholder="B. Beispiel, M. Muster"
+		wert={werte.dozierende}
+		fehler={fehler.dozierende}
+	/>
 
 	<!-- Farbe: Radio-Buttons, sichtbar als Kreise. Das Label mit dem Farbnamen ist nur für Screenreader sichtbar. -->
 	<fieldset aria-describedby={fehler.farbe ? 'farbe-fehler' : undefined}>
@@ -98,13 +197,45 @@
 		{/if}
 	</fieldset>
 
+	<LeistungsnachweisFelder werte={werte.leistungsnachweise} {fehler} />
+
+	<Feld
+		name="sprache"
+		label="Sprache"
+		maxlength="40"
+		wert={werte.sprache}
+		fehler={fehler.sprache}
+	/>
+	<TextFeld
+		name="praesenz"
+		label="Präsenzpflicht"
+		maxlength="500"
+		wert={werte.praesenz}
+		fehler={fehler.praesenz}
+	/>
+	<TextFeld
+		name="notizen"
+		label="Eigene Notizen"
+		maxlength="2000"
+		placeholder="Was du dir zum Modul merken willst. Kommt nie aus einem PDF."
+		wert={werte.notizen}
+		fehler={fehler.notizen}
+	/>
+
+	{#if zeilen.length > 0}
+		<section>
+			<ImportListe {zeilen} {gekuerzt} bind:anzahl />
+		</section>
+	{/if}
+
 	{#if fehler.formular}
 		<Meldung>{fehler.formular}</Meldung>
 	{/if}
 
 	<div class="knoepfe">
 		<a class="abbrechen" href={abbrechenHref}>Abbrechen</a>
-		<Button>{knopfText}</Button>
+		<!-- Gesperrt nach dem ersten Klick, sonst speichert ein Doppelklick doppelt -->
+		<Button disabled={speichert}>{speichernText}</Button>
 	</div>
 </form>
 
@@ -115,20 +246,21 @@
 		gap: var(--abstand-4);
 	}
 
-	.zeile {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: var(--abstand-4);
+	/* display: flex würde das Attribut hidden überstimmen */
+	form[hidden] {
+		display: none;
 	}
 
-	.zeile-ects {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	.zeile {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		align-items: start;
+		gap: var(--abstand-4);
 	}
 
 	/* Handy: Felder untereinander */
 	@media (max-width: 767px) {
-		.zeile,
-		.zeile-ects {
+		.zeile {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}

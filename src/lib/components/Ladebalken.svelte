@@ -4,7 +4,7 @@
 	keine erfundenen Schritte.
 -->
 <script>
-	let { datei } = $props();
+	let { datei, text = 'Termine werden gesucht' } = $props();
 
 	const LANGSAM_NACH_MS = 20_000;
 
@@ -18,11 +18,11 @@
 <div class="laden">
 	<p class="datei">{datei}</p>
 	<!-- Ohne aria-valuenow: für Screenreader «läuft», ohne Stand -->
-	<div class="spur" role="progressbar" aria-label="Termine werden gesucht">
+	<div class="spur" role="progressbar" aria-label={text}>
 		<div class="balken"></div>
 	</div>
 	<p class="text" aria-live="polite">
-		{langsam ? 'Dauert etwas länger …' : 'Termine werden gesucht …'}
+		{langsam ? 'Dauert etwas länger …' : `${text} …`}
 	</p>
 </div>
 

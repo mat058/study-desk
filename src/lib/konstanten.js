@@ -52,6 +52,9 @@ export const MODUL_FARBEN = [
 	{ wert: '#64748b', label: 'Grau' }
 ];
 
+// Leistungsnachweise pro Modul (US-17)
+export const MAX_LEISTUNGSNACHWEISE = 10;
+
 // Standardwerte für neue Abgaben
 export const STANDARD_TYP = 'abgabe';
 export const STANDARD_ZEIT = '23:59';

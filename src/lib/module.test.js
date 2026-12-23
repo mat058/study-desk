@@ -6,6 +6,8 @@ import {
 	istKuerzelFrei,
 	rueckfrageText,
 	speichernMeldung,
+	modulMitTerminenMeldung,
+	summeGewichtung,
 	loeschMeldung,
 	sichereFarbe
 } from './module.js';
@@ -107,5 +109,24 @@ describe('Texte', () => {
 		expect(loeschMeldung('PT', 0)).toBe('Modul «PT» gelöscht.');
 		expect(loeschMeldung('PT', 1)).toBe('Modul «PT» gelöscht, 1 Termin mitgelöscht.');
 		expect(loeschMeldung('PT', 3)).toBe('Modul «PT» gelöscht, 3 Termine mitgelöscht.');
+	});
+});
+
+describe('summeGewichtung', () => {
+	it('addiert die Gewichtungen', () => {
+		expect(summeGewichtung([{ gewichtung: 60 }, { gewichtung: 40 }, { gewichtung: 0 }])).toBe(100);
+	});
+
+	it('gibt null zurück, wenn keine Gewichtung angegeben ist', () => {
+		expect(summeGewichtung([{ gewichtung: '' }])).toBeNull();
+		expect(summeGewichtung(undefined)).toBeNull();
+	});
+});
+
+describe('modulMitTerminenMeldung', () => {
+	it('nennt die Anzahl Termine', () => {
+		expect(modulMitTerminenMeldung('DA', 3)).toBe('Modul «DA» mit 3 Terminen gespeichert.');
+		expect(modulMitTerminenMeldung('DA', 1)).toBe('Modul «DA» mit 1 Termin gespeichert.');
+		expect(modulMitTerminenMeldung('DA', 0)).toBe('Modul «DA» gespeichert.');
 	});
 });

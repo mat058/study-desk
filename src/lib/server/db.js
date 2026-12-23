@@ -115,7 +115,19 @@ function nurErlaubte(daten, felder) {
 	return ergebnis;
 }
 
-const MODUL_FELDER = ['name', 'kuerzel', 'semester', 'ects', 'dozierende', 'farbe'];
+const MODUL_FELDER = [
+	'name',
+	'kuerzel',
+	'semester',
+	'ects',
+	'dozierende',
+	'farbe',
+	// Infos zum Modul (US-17); alten Modulen fehlen diese Felder, das ist erlaubt
+	'sprache',
+	'praesenz',
+	'notizen',
+	'leistungsnachweise'
+];
 const ABGABE_FELDER = [
 	'moduleId',
 	'titel',

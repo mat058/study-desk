@@ -105,3 +105,19 @@ Lokal, gleiches Modell und gleicher Effort, über die echte Import-Action, in ei
 - **Ein Fehler vor dem Zusatz:** Mit der ersten Ergänzung kam bei 3ITPM in 2 von 3 Läufen die Unterrichtsstunde «HBP Project Management Simulation» als eigener Eintrag. Mit der Anweisung von `main` passierte das in 0 von 3 Läufen. Nach dem Satz «Unterricht … für den nichts abzugeben oder zu prüfen ist» war es wieder 0 von 3; in einem Lauf steht die Simulation in Klammern im Titel von LN 3.
 - **Schwankung:** Die Besprechung LN 1 heisst je nach Lauf «Anmeldung» oder «Besprechung», mit Datum aus Woche 8 oder ohne Datum. Das war schon vor der Änderung so.
 - Die Anweisung wurde wieder an PDFs verbessert, mit denen gemessen wird. Das fiktive Programm und 3PMo wurden nicht neu gelesen. Auf der Netlify-Preview ist diese Fassung noch nicht geprüft.
+
+## Messung für 10g Teil B «Modul aus PDFs» (23.12., ein Aufruf mit beiden PDFs)
+Lokal, `claude-haiku-5-5`, gleicher Effort, über die Oberfläche in Headless-Chrome, Stand nach dem Merge von 10j C. Dauer = KI-Aufruf laut Server-Log.
+
+| PDFs | Ergebnis | Dauer | Tokens ein / aus |
+|---|---|---|---|
+| 3DA, beide | DA, HS26, 6 ECTS, Dozierende, 60 % (60 Min., open book) und 40 %; Prüfung einmal; 3 Termine | 10,5 s | 21 761 / 2 221 |
+| 3ITPM, beide | 70 / 20 / 10 % und Pass/Fail 0 %; 8 Termine, vergangene abgewählt | 15,6 s | 16 761 / 4 101 |
+| 3Pt, beide | 50 / 50 % und Übungen Pass/Fail 0 %; 14 Termine, vergangene abgewählt | 18,6 s | 18 545 / 5 137 |
+| Fiktiv (FS27), beide | DPE, 60 / 40 / 0 %, 11 Termine | 13,9 s | 10 119 / 3 755 |
+| nur Modulbeschreibung 3DA | Modulfelder, Nachweise, Prüfung und Präsentation | 6,1 s | 12 538 / 1 342 |
+| nur Semesterprogramm 3DA | 3 Termine, Sprache und Präsenzpflicht leer | 9,3 s | 13 115 / 1 936 |
+
+- **Einschränkung «nichts erfunden»:** Das Semesterprogramm 3DA nennt keinen Modulnamen. In einem Lauf blieb das Feld leer, in einem anderen stand «Data Analytics», aus dem Inhalt abgeleitet. Die Angabe stimmt, ist aber nicht abgeschrieben; man prüft sie vor dem Speichern.
+- Zwischen zwei Läufen schwanken Titel und Formulierungen.
+- Auf der Preview von PR #104 von Matteo getestet (24.12.): neues Design, 3Pt mit beiden PDFs gelesen und gespeichert, Termine und Details im Modul OK; Dauer nicht notiert (Ziel unter 30 s damit nicht belegt).
