@@ -93,7 +93,14 @@ README 4.1.3 erweitern (gleiche Erweiterung, kein neues Kapitel), 3.4.1/3.4.2 (D
 
 ## Modell und Werkzeuge
 - **Plan, Security-Check, Review:** Opus · **Umsetzung:** Sonnet
-- **Abweichungen:** _nach der Ausführung eintragen_
+- **Abweichungen:** Teil A: keine (Plan Opus 5.6, Umsetzung Sonnet 5.6)
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+**Teil A (23.12.):** wie im Rezept, dazu fünf Ergänzungen aus Planung und Freigabe (D48):
+1. Duplikat gegenüber gespeicherten Abgaben auch, wenn eine Seite kein Datum hat.
+2. Fehlermeldung, wenn Datum **und** Häkchen gesetzt sind.
+3. Dashboard-Text «Keine kommenden Abgaben mit Termin (n ohne Termin)».
+4. «Termin offen»-Badge auch bei erledigten Abgaben ohne Datum.
+5. Innerhalb einer Liste gelten Einträge ohne Datum nie als doppelt; gleiche Titel bekommen die Woche angehängt (neues KI-Feld `woche`, Nachmessung).
+
+**Teil B:** offen.

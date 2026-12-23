@@ -111,3 +111,8 @@
 - [x] Ausgabenlimit in der Claude Console, von Matteo aufgenommen (10f) → `docs/extensions/2026-12-23_10f_ausgabenlimit.png` (4.1.3)
 - [x] Security-Check zu 10f, Bericht als Text → `docs/extensions/2026-12-23_security-check-10f.md` (4.1.3)
 - [x] Review-Subagent `pr-reviewer` zu 10f, Originalbericht als Text → `docs/extensions/2026-12-23_pr-reviewer-10f.md` (4.2.2)
+- [x] Import: Einträge ohne Datum angekreuzt, mit Hinweis (10g, #41; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-23_10g_01-vorschau-termin-offen.jpg` (4.1.3)
+- [x] Modul-Space mit «Termin offen» (10g, #41; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-23_10g_02-modul-space.jpg` (4.1.3)
+- [x] Formular: «Termin noch offen» (10g, #41; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-23_10g_03-checkbox-termin-offen.jpg` (4.1.3)
+- [x] Formular: Datum nachgetragen, Uhrzeit verlangt (10g, #41; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-23_10g_04-uhrzeit-verlangt.jpg` (4.1.3)
+- [x] Liste auf dem Handy (**375 px**) (10g, #41; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-23_10g_05-liste-375px.jpg` (4.1.3)

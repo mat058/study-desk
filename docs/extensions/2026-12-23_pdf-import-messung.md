@@ -41,3 +41,17 @@ Bei $0.10 (Eingabe) und $0.50 (Ausgabe) pro Million Tokens kostet der teuerste g
 | 3PMo (längster Lauf lokal, 13,2 s) | getestet | nicht notiert |
 
 Der Import lief innerhalb des Zeitlimits durch. Wie viel Reserve zu den 45 s bleibt, ist ohne Zahl nicht bekannt.
+
+## Nachmessung für 10g (23.12., nach Ergänzung der Anweisung um `woche`)
+Anlass: Gleiche Titel bekommen die Woche angehängt, dafür liefert die KI ein neues Feld `woche` (D48). Lokal, gleiches Modell und gleicher Effort.
+
+| PDF | Erwartet | Gefunden | Falsch oder erfunden | Dauer | Tokens ein / aus |
+|---|---|---|---|---|---|
+| 3DA | Projektabgabe 10.01.2027, Präsentation und Modulprüfung ohne Datum | alle 3 | 0 | 7,4 s | 10 872 / 1 231 |
+| 3PMo, Lauf 1 | 13 Einträge (Wochen 1–13), Datum leer | 13 | 0 | 13,8 s | 11 200 / 3 679 |
+| 3PMo, Lauf 2 | dasselbe, `woche` kontrolliert | 13, `woche` = 1 bis 13 | 0 | 12,1 s | 11 200 / 3 315 |
+| Fiktives Programm FS27 | 10 Leistungen, 3 ohne Datum | alle 10 | 0 | 11,4 s | 5 764 / 3 039 |
+
+- **3PMo:** Die Titel lauteten in beiden Läufen «Übung zu GK 1» bis «GK 13», teils mit «– Quick Check» oder «– Präsentation». Sie sind damit schon eindeutig, angehängt wurde nichts. Dass «(Woche N)» bei gleichen Titeln angehängt wird, ist mit Unit-Tests belegt, nicht mit einem echten Lauf.
+- `woche` wurde für Lauf 2 mit einer vorübergehenden Log-Zeile geprüft (nur die Zahlen, kein Text aus dem PDF); die Zeile ist wieder entfernt.
+- Dauer und Tokens sind ähnlich wie bei 10f. Auf Netlify wurde die neue Anweisung noch nicht getestet.

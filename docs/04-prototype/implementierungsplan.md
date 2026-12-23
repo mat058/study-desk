@@ -132,7 +132,7 @@ src/
 | `users` | `_id`, `email` (eindeutig, klein geschrieben), `name`, `passwordHash`, `createdAt` | Index unique auf `email` |
 | `sessions` | `_id` (zufällige ID), `userId`, `expiresAt` | TTL-Index auf `expiresAt` |
 | `modules` | `_id`, `userId`, `name`, `kuerzel`, `semester`, `ects`, `dozierende`, `farbe`, `archived`, `createdAt` | `assessments[]` (Noten) erst mit der Noten-Erweiterung |
-| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum` (`'YYYY-MM-DD'`), `zeit` (`'HH:MM'`, Standard `23:59`), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
+| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum` (`'YYYY-MM-DD'`, leer = Termin offen, D48), `zeit` (`'HH:MM'`, Standard `23:59`, leer bei Termin offen), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
 
 **Technische Regeln aus der Plan-Prüfung (29.11.):**
 - Kein `await client.connect()` auf oberster Ebene in `db.js`: Der Treiber verbindet beim ersten Zugriff selbst. So bricht der Build nicht ab, und ein Atlas-Ausfall legt nicht die ganze App lahm. Indizes einmal beim ersten Zugriff anlegen.
@@ -166,6 +166,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10c | Verbesserung aus dem Kurztest: Dashboard trennt kommende und überfällige Abgaben (P1, P2) | #77 | «Nächste Abgaben» nur kommende, Block «Überfällig», Wochenkarte mit Zeitraum und nächster Frist | README 3.4, 3.5, D45 | erledigt (21.12., PR #86 gemergt); Verbesserung des Mindestumfangs, keine Erweiterung nach Kap. 4 |
 | 10e | Verbesserung aus dem Kurztest: Uhrzeit bei Prüfungen nicht mit 23:59 vorbelegen (P5) | #81 | Prüfung: Zeit leer und Pflicht, nie still 23:59; andere Typen weiterhin 23:59; Typwechsel im Formular | README 3.4, 3.5, D46 | erledigt (22.12., PR #89); Server prüft in `pruefeAbgabe`, Formular leert bzw. setzt die Zeit (`zeitNachTypwechsel`); dazu Grid-Fix für lange Modulnamen auf dem Handy; Verbesserung des Mindestumfangs, keine Erweiterung nach Kap. 4 |
 | 10f | Erweiterung PDF-Import mit KI, Teil 1 Semesterprogramm (US-18 bis US-20, D47) | #41 | Upload, Vorschau, erst «Übernehmen» speichert; Limit 20 pro Konto und Semester | README 4.1.3, 8 Screenshots, Messung, Security-Check | erledigt (23.12., PR #94; Netlify-Preview und `pruefe-db.js` von Matteo getestet); Teil 2 Modulbeschreibung (US-17) danach |
+| 10g | Erweiterung Teil A «Termin offen» (D48); Teil B «Modul aus PDFs» (US-17) folgt | #41 | Prüfung und Präsentation ohne Datum speicherbar, nie überfällig; neue Vorauswahl im Import | README 4.1.3, 5 Screenshots, Nachmessung | Teil A umgesetzt (23.12., PR offen); Teil B offen |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
