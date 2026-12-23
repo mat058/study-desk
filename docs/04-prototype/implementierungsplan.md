@@ -165,6 +165,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10b | Erweiterung Suche, Typ-Filter, Sortierung (US-13) und Status zurück | #29, #74 | Suche Titel + Notiz, Typ, drei Sortierungen, in Liste und Kanban | README 4.1.2 | erledigt (16.12., PR #76); **Teil A «Status zurück» (#74)** zuerst, eigener Commit: Zurück-Knopf im `StatusButton` (`richtung=zurueck`); Teil B: Suche in Titel + Notiz im Code, Typ-Filter, Sortierung Datum/Priorität/Modul, Typ + Sortierung ersetzen den Prio-Filter (D44) |
 | 10c | Verbesserung aus dem Kurztest: Dashboard trennt kommende und überfällige Abgaben (P1, P2) | #77 | «Nächste Abgaben» nur kommende, Block «Überfällig», Wochenkarte mit Zeitraum und nächster Frist | README 3.4, 3.5, D45 | erledigt (21.12., PR #86 gemergt); Verbesserung des Mindestumfangs, keine Erweiterung nach Kap. 4 |
 | 10e | Verbesserung aus dem Kurztest: Uhrzeit bei Prüfungen nicht mit 23:59 vorbelegen (P5) | #81 | Prüfung: Zeit leer und Pflicht, nie still 23:59; andere Typen weiterhin 23:59; Typwechsel im Formular | README 3.4, 3.5, D46 | erledigt (22.12., PR #89); Server prüft in `pruefeAbgabe`, Formular leert bzw. setzt die Zeit (`zeitNachTypwechsel`); dazu Grid-Fix für lange Modulnamen auf dem Handy; Verbesserung des Mindestumfangs, keine Erweiterung nach Kap. 4 |
+| 10f | Erweiterung PDF-Import mit KI, Teil 1 Semesterprogramm (US-18 bis US-20, D47) | #41 | Upload, Vorschau, erst «Übernehmen» speichert; Limit 20 pro Konto und Semester | README 4.1.3, 8 Screenshots, Messung, Security-Check | umgesetzt (23.12., PR #94), Test auf der Netlify-Preview und Merge offen; Teil 2 Modulbeschreibung (US-17) danach |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
@@ -211,7 +212,7 @@ Gewählt am 29.11.2026. Reihenfolge nach Punkten pro Aufwand; jede Erweiterung w
 | 7 | End-to-End-Test (Playwright) für den Hauptworkflow | Qualität (10) | nach AP 7 | mittel |
 | 8 | Barrierefreiheit prüfen (Lighthouse/axe, Tastatur, Kontraste) | Qualität (10) | nach AP 7 | klein |
 | 9 | Noten mit Wunschnote | Produkt (15) | nach dem Test | mittel |
-| 10 | PDF-Import mit Vorschau (mit KI, D47; Rezept 10f vorbereitet) | Produkt (15) | nach dem Test | gross |
+| 10 | PDF-Import mit Vorschau (mit KI, D47) – **Semesterprogramm umgesetzt (10f Teil 1, 23.12., PR #94, noch nicht gemergt)**; Modulbeschreibung (US-17) offen | Produkt (15) | nach dem Test | gross |
 | 11 | Vorher/Nachher-Messung nach den Verbesserungen (1–2 Personen) | Methoden (10) | Januar | klein |
 | 12 | Mobile-Ansicht | Qualität (10) | bei Zeit | mittel |
 | 13 | Kalender + .ics-Abo | Produkt (15) | bei Zeit | mittel |
