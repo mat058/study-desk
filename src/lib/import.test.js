@@ -228,6 +228,71 @@ describe('Duplikate', () => {
 	});
 });
 
+describe('Vielleicht schon vorhanden (D51)', () => {
+	const gespeichert = (titel, datum, typ = 'uebung') => ({ titel, datum, typ });
+	const neu = (titel, datum, typ = 'uebung') => eintrag({ titel, datum, typ });
+	const gruende = (zeilen, vorhandene) => vorschau(zeilen, vorhandene).map((z) => z.gruende);
+
+	it('gleicher Typ und gleiches Datum: abgewählt und nennt den Termin', () => {
+		const [zeile] = vorschau(
+			[neu('Exercise 3', '2027-01-10')],
+			[gespeichert('Übung 3', '2027-01-10')]
+		);
+		expect(zeile).toMatchObject({ uebernehmen: false, duplikat: false, vielleicht: true });
+		expect(zeile.gruende).toEqual(['Vielleicht schon vorhanden: «Übung 3»']);
+	});
+
+	it.each([
+		['gespeichert offen', '', '2027-01-10'],
+		['neu offen', '2027-01-10', ''],
+		['gespeichert nur Monat', '2027-01', '2027-01-10']
+	])('gleicher Typ, %s: vielleicht', (_name, alt, datum) => {
+		expect(vorschau([neu('Neu', datum)], [gespeichert('Alt', alt)])[0].vielleicht).toBe(true);
+	});
+
+	it.each([
+		['anderes Datum', gespeichert('Alt', '2027-01-11')],
+		['anderer Typ', gespeichert('Alt', '2027-01-10', 'pruefung')],
+		['anderer Monat', gespeichert('Alt', '2027-02')]
+	])('%s: nichts gefunden', (_name, alt) => {
+		expect(vorschau([neu('Neu', '2027-01-10')], [alt])[0].uebernehmen).toBe(true);
+	});
+
+	it('ein gespeicherter Termin deckt nur eine Zeile ab', () => {
+		const zeilen = [neu('Übung 1', ''), neu('Übung 2', ''), neu('Übung 3', '')];
+		const ergebnis = vorschau(zeilen, [gespeichert('Alt', '')]);
+		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([false, true, true]);
+	});
+
+	it('gleicher Titel geht vor, dann gleiches Datum, dann ohne Datum', () => {
+		const zeilen = [neu('Offen', ''), neu('Gleicher Tag', '2027-01-10'), neu('Übung 7', '')];
+		const vorhandene = [gespeichert('Übung 7', ''), gespeichert('Alt', '2027-01-10')];
+		expect(gruende(zeilen, vorhandene)).toEqual([
+			['Ohne Datum: wird als «Termin offen» gespeichert'],
+			['Vielleicht schon vorhanden: «Alt»'],
+			['Schon im Modul vorhanden', 'Ohne Datum: wird als «Termin offen» gespeichert']
+		]);
+	});
+
+	it('«Alle auswählen» lässt auch «Vielleicht» aus', () => {
+		expect(angekreuztNachSammelKnopf({ vielleicht: true }, true, false)).toBe(false);
+	});
+
+	it('ein zweiter Import mit anderen Titeln wählt nichts vor', () => {
+		const vorhandene = [
+			gespeichert('A', '2027-01-10', 'abgabe'),
+			gespeichert('B', ''),
+			gespeichert('C', '2027-01', 'pruefung')
+		];
+		const zeilen = [
+			eintrag({ titel: 'X', datum: '2027-01-10' }),
+			neu('Y', ''),
+			eintrag({ titel: 'Z', datum: '2027-01', typ: 'pruefung' })
+		];
+		expect(vorschau(zeilen, vorhandene).map((z) => z.uebernehmen)).toEqual([false, false, false]);
+	});
+});
+
 describe('leseZeilen und pruefeZeilen', () => {
 	// Baut das Formular so, wie es der Browser schickt: Ohne Häkchen fehlt das Feld ganz
 	function formular(zeilen) {

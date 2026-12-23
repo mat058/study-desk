@@ -166,12 +166,15 @@ function bereinigeEintrag(eintrag) {
 
 // Schreibt zu jeder Zeile, warum man sie genauer ansehen soll (leer = nichts auffällig).
 // `vorhandene` sind die Abgaben, die im Modul schon gespeichert sind; `heute` ist 'YYYY-MM-DD'.
-// `abwaehlen` steht bei Duplikaten und vergangenen Terminen, alles andere ist vorausgewählt.
+// `abwaehlen` steht bei sicheren und möglichen Duplikaten und vergangenen Terminen, alles andere ist
+// vorausgewählt. `vielleicht` = gleicher Typ und passender Termin, aber anderer Titel.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
+	const aehnliche = findeAehnliche(zeilen, vorhandene);
 	const inListe = new Set();
-	return zeilen.map((zeile) => {
+	return zeilen.map((zeile, i) => {
 		const gruende = [];
 		const duplikat = istGespeichert(zeile, vorhandene);
+		const aehnlich = duplikat ? undefined : aehnliche.get(i);
 		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem genauem Datum: Ohne Tag können es
 		// verschiedene Termine sein (z. B. mehrere Quick Checks)
 		const schluessel = terminSchluessel(zeile);
@@ -180,6 +183,7 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		const vergangen = zeile.datum !== '' && fristDatum(zeile.datum) < heute;
 		inListe.add(schluessel);
 		if (duplikat) gruende.push('Schon im Modul vorhanden');
+		if (aehnlich) gruende.push(`Vielleicht schon vorhanden: «${aehnlich.titel}»`);
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
 		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push('Datum liegt in der Vergangenheit');
@@ -188,8 +192,52 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 			gruende.push('Uhrzeit offen');
 		}
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
-		return { ...zeile, duplikat, abwaehlen: duplikat || doppelt || vergangen, gruende };
+		const vielleicht = Boolean(aehnlich);
+		const abwaehlen = duplikat || vielleicht || doppelt || vergangen;
+		return { ...zeile, duplikat, vielleicht, abwaehlen, gruende };
 	});
+}
+
+// Ordnet Zeilen ohne gleichen Titel einem ähnlichen gespeicherten Termin zu (Map Zeilennummer → Termin).
+// Jeder gespeicherte Termin deckt höchstens eine Zeile ab, sonst würde eine einzige Übung ohne Datum
+// alle Übungen eines Semesterplans abwählen. Die sicheren Treffer werden zuerst vergeben, dann die mit
+// gleichem genauem Datum, zuletzt die, bei denen einer Seite der Tag fehlt.
+function findeAehnliche(zeilen, vorhandene) {
+	const frei = new Set(vorhandene);
+	const vergeben = new Set();
+	const treffer = new Map();
+
+	function ordneZu(passt, merken) {
+		zeilen.forEach((zeile, i) => {
+			if (vergeben.has(i) || istHalberMonat(zeile)) return;
+			const abgabe = [...frei].find((kandidat) => passt(zeile, kandidat));
+			if (!abgabe) return;
+			frei.delete(abgabe);
+			vergeben.add(i);
+			if (merken) treffer.set(i, abgabe);
+		});
+	}
+
+	const genau = (datum) => terminArt(datum) === 'datum';
+	ordneZu(
+		(zeile, abgabe) =>
+			vergleichsTitel(zeile.titel) === vergleichsTitel(abgabe.titel) &&
+			gleicherTermin(abgabe.datum, zeile.datum),
+		false
+	);
+	ordneZu(
+		(zeile, abgabe) =>
+			zeile.typ === abgabe.typ && genau(zeile.datum) && zeile.datum === abgabe.datum,
+		true
+	);
+	ordneZu(
+		(zeile, abgabe) =>
+			zeile.typ === abgabe.typ &&
+			!(genau(zeile.datum) && genau(abgabe.datum)) &&
+			gleicherTermin(abgabe.datum, zeile.datum),
+		true
+	);
+	return treffer;
 }
 
 // Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
@@ -235,10 +283,10 @@ export function waehleVor(zeilen) {
 }
 
 // Häkchen einer Zeile nach «Alle auswählen» (ankreuzen = true) oder «Keine auswählen» (false).
-// «Alle» lässt Einträge aus, die es im Modul schon gibt, sonst würden sie mit einem Klick doppelt
-// gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
+// «Alle» lässt Einträge aus, die es im Modul (vielleicht) schon gibt, sonst würden sie mit einem
+// Klick doppelt gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
 export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
-	return ankreuzen && zeile.duplikat ? bisher : ankreuzen;
+	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
 }
 
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
