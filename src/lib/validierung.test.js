@@ -119,10 +119,10 @@ describe('pruefeAbgabe', () => {
 		});
 	});
 
-	it('meldet Modul, Titel und Datum als Pflichtfelder', () => {
+	it('meldet nur Modul und Titel als Pflichtfelder', () => {
 		const ergebnis = pruefeAbgabe({});
 		expect(ergebnis.ok).toBe(false);
-		expect(Object.keys(ergebnis.fehler).sort()).toEqual(['datum', 'moduleId', 'titel']);
+		expect(Object.keys(ergebnis.fehler).sort()).toEqual(['moduleId', 'titel']);
 	});
 
 	it('prüft die Titel-Länge', () => {
@@ -386,9 +386,18 @@ describe('pruefeAbgabe: Art des Termins (D49)', () => {
 		expect(ergebnis.fehler.monat).toBe('Bitte Monat und Jahr wählen.');
 	});
 
-	it('verlangt bei «Genaues Datum» ein Datum', () => {
-		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '' });
-		expect(ergebnis.fehler.datum).toBe('Bitte ein Datum eingeben.');
+	it.each([
+		['leeres Datum', { terminArt: 'datum', datum: '', zeit: '10:00' }],
+		['Monat und Jahr leer', { terminArt: 'monat', monat: '', jahr: '' }]
+	])('%s: ohne Fehler «Termin offen», Uhrzeit verworfen', (_name, felder) => {
+		const ergebnis = pruefeAbgabe({ ...basis, ...felder });
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte).toMatchObject({ datum: '', zeit: '' });
+	});
+
+	it('lehnt ein ungültiges Datum weiterhin ab', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '2027-02-30' });
+		expect(ergebnis.fehler.datum).toBe('Bitte ein gültiges Datum eingeben.');
 	});
 
 	it('lehnt eine unbekannte Art ab', () => {

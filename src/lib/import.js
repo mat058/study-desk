@@ -10,7 +10,7 @@
 // gewichtung, unsicher, hinweis, fundstelle }
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
 
-import { WERTE, STANDARD_TYP, STANDARD_ZEIT } from '#lib/konstanten.js';
+import { WERTE, STANDARD_TYP } from '#lib/konstanten.js';
 import { istEchtesDatum, istEchterMonat, terminArt, fristDatum } from '#lib/datum.js';
 import { pruefeAbgabe, datumAusFormular } from '#lib/validierung.js';
 
@@ -123,10 +123,8 @@ function bereinigeEintrag(eintrag) {
 	const typ = typOk ? typRoh : STANDARD_TYP;
 	const datum = datumOk ? datumRoh : '';
 	const art = terminArt(datum);
-	let zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
-	// 23:59 schon in der Vorschau zeigen, statt es erst beim Speichern still einzusetzen.
-	// Bei Prüfungen bleibt das Feld leer: nie still 23:59 (D46).
-	if (zeit === '' && typ !== 'pruefung' && art !== 'monat') zeit = STANDARD_ZEIT;
+	// Ohne Uhrzeit bleibt das Feld leer, 23:59 setzt erst das Speichern ein (D51)
+	const zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
 
 	// «60 %» → '60'; alles andere als 0 bis 100 wird geleert
 	const gewichtungRoh = kuerze(eintrag?.gewichtung, 10).replace(/\s*%$/, '');
@@ -167,7 +165,7 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		inListe.add(schluessel);
 		if (duplikat) gruende.push('Schon im Modul vorhanden');
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
-		if (zeile.terminArt === 'offen') gruende.push(OHNE_DATUM);
+		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push('Datum liegt in der Vergangenheit');
 		// Nur ein Hinweis: Auch ohne Uhrzeit lässt sich die Zeile speichern
 		if (zeile.terminArt === 'datum' && zeile.datum !== '' && zeile.zeit === '') {
@@ -190,14 +188,19 @@ export function waehleNeueDuplikateAb(zeilen, vorhandene) {
 // Gegenüber gespeicherten Terminen: gleicher Titel und gleicher Termin, eine der beiden Seiten hat
 // noch keinen (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein), oder
 // eine Seite kennt nur den Monat und die andere ein Datum in diesem Monat
-function istGespeichert({ titel, datum, terminArt: art }, vorhandene) {
-	// «Genaues Datum» oder «Nur Monat» gewählt, aber leer: unvollständig, kein offener Termin.
-	// Sonst würde die Zeile abgewählt, statt den Fehler beim Feld zu zeigen.
-	if (datum === '' && art !== undefined && art !== 'offen') return false;
+function istGespeichert(zeile, vorhandene) {
+	// Sonst würde die Zeile abgewählt, statt den Fehler beim Feld zu zeigen
+	if (istHalberMonat(zeile)) return false;
+	const { titel, datum } = zeile;
 	const name = vergleichsTitel(titel);
 	return vorhandene.some(
 		(abgabe) => vergleichsTitel(abgabe.titel) === name && gleicherTermin(abgabe.datum, datum)
 	);
+}
+
+// «Nur Monat» mit nur Monat oder nur Jahr: unvollständig, kein offener Termin
+function istHalberMonat({ terminArt: art, datum, monat, jahr }) {
+	return art === 'monat' && datum === '' && Boolean(monat || jahr);
 }
 
 function gleicherTermin(a, b) {

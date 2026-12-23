@@ -103,15 +103,20 @@ function pruefeFrist(fehler, werte) {
 	if (werte.terminArt !== 'datum') {
 		// Ohne Tag gibt es keine Uhrzeit
 		werte.zeit = '';
-		if (werte.terminArt === 'monat' && !istEchterMonat(werte.datum)) {
+		// Beides leer heisst «Termin offen»; nur eines von beiden ist ein Fehler
+		const allesLeer = werte.datum === '' && werte.monat === '' && werte.jahr === '';
+		if (werte.terminArt === 'monat' && !allesLeer && !istEchterMonat(werte.datum)) {
 			fehler.monat = 'Bitte Monat und Jahr wählen.';
 		}
 		return;
 	}
 
+	// Kein Datum ist erlaubt (D51): der Termin ist offen, eine Uhrzeit ohne Datum verfällt
 	if (werte.datum === '') {
-		fehler.datum = 'Bitte ein Datum eingeben.';
-	} else if (!istEchtesDatum(werte.datum)) {
+		werte.zeit = '';
+		return;
+	}
+	if (!istEchtesDatum(werte.datum)) {
 		fehler.datum = 'Bitte ein gültiges Datum eingeben.';
 	}
 

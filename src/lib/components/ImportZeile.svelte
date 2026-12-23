@@ -8,39 +8,43 @@
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import TerminFelder from '#lib/components/TerminFelder.svelte';
 	import { TYPEN } from '#lib/konstanten.js';
-	import { zeitNachTypwechsel } from '#lib/abgaben.js';
+	import { zeitFuersFeld } from '#lib/datum.js';
 	import { OHNE_DATUM } from '#lib/import.js';
 
 	let { zeile, nummer } = $props();
 
 	let fehler = $derived(zeile.fehler ?? {});
 
-	// Wie im Termin-Formular: Bei «Prüfung» ist die Uhrzeit nicht mit 23:59 vorbelegt (D46, D49)
+	// Was gerade in den Feldern steht: Hinweise und Uhrzeit-Badge folgen der Eingabe
 	// svelte-ignore state_referenced_locally
-	let typ = $state(zeile.typ);
-	// svelte-ignore state_referenced_locally
-	let zeit = $state(zeile.zeit);
-	// Die Hinweise folgen den Feldern: «Termin offen» der Auswahl «Wann?», «Uhrzeit offen» der Uhrzeit
-	// svelte-ignore state_referenced_locally
-	let art = $state(zeile.terminArt);
+	let stand = $state({ ...zeile, zeit: zeitFuersFeld(zeile.typ, zeile.zeit) });
+
 	let gruende = $derived(
 		zeile.gruende.filter((grund) => grund !== OHNE_DATUM && grund !== 'Uhrzeit offen')
 	);
+	let art = $derived(stand.terminArt === 'monat' ? 'monat' : 'datum');
+	let offen = $derived(
+		art === 'datum' ? stand.datum === '' : stand.monat === '' && stand.jahr === ''
+	);
 	// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
-	let uhrzeitOffen = $derived(typ === 'pruefung' && art === 'datum' && zeit === '');
+	let uhrzeitOffen = $derived(
+		stand.typ === 'pruefung' && art === 'datum' && !offen && stand.zeit === ''
+	);
+
+	// Die Feldnamen heissen «feld-nummer»
+	function eingabe(ereignis) {
+		const { name, value } = ereignis.target;
+		if (name.startsWith('uebernehmen-')) return;
+		stand[name.slice(0, -`-${nummer}`.length)] = value;
+	}
 
 	// Was die KI gefunden hat, sieht man auch zugeklappt
 	let angaben = $derived(
 		[zeile.ort, zeile.gewichtung === '' ? '' : `${zeile.gewichtung} %`].filter(Boolean).join(', ')
 	);
-
-	function typGeaendert(ereignis) {
-		typ = ereignis.currentTarget.value;
-		zeit = zeitNachTypwechsel(typ, zeit);
-	}
 </script>
 
-<fieldset>
+<fieldset oninput={eingabe}>
 	<legend class="nur-vorlesen">Eintrag {nummer + 1}: {zeile.titel}</legend>
 
 	<label class="ankreuzen">
@@ -52,7 +56,7 @@
 		{#if uhrzeitOffen}
 			<span class="grund">Uhrzeit offen</span>
 		{/if}
-		{#if art === 'offen'}
+		{#if offen}
 			<span class="grund">{OHNE_DATUM}</span>
 		{/if}
 	</label>
@@ -65,11 +69,10 @@
 			optionen={TYPEN}
 			wert={zeile.typ}
 			fehler={fehler.typ}
-			onchange={typGeaendert}
 		/>
 	</div>
 
-	<TerminFelder suffix="-{nummer}" werte={zeile} {fehler} {typ} bind:art bind:zeit />
+	<TerminFelder suffix="-{nummer}" werte={zeile} {fehler} />
 
 	<details open={Boolean(fehler.ort || fehler.gewichtung)}>
 		<summary>Ort und Gewichtung{angaben ? `: ${angaben}` : ''}</summary>

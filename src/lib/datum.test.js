@@ -13,7 +13,8 @@ import {
 	vergleicheNachFrist,
 	terminArt,
 	fristDatum,
-	istEchterMonat
+	istEchterMonat,
+	zeitFuersFeld
 } from './datum.js';
 
 // Alle Zeitpunkte sind UTC (Z). Zürich ist im Winter UTC+1, im Sommer UTC+2.
@@ -245,5 +246,18 @@ describe('Nur Monat (D49)', () => {
 		}
 		expect(tageBis('2027-01', AM_31)).toBe(0);
 		expect(istEchterMonat('2027-13')).toBe(false);
+	});
+});
+
+describe('zeitFuersFeld', () => {
+	it('zeigt die Standardzeit leer, damit nie 23:59 vorgeschrieben wird', () => {
+		expect(zeitFuersFeld('abgabe', '23:59')).toBe('');
+		expect(zeitFuersFeld('uebung', '23:59')).toBe('');
+	});
+
+	it('zeigt eigene Zeiten und bei Prüfungen auch 23:59', () => {
+		expect(zeitFuersFeld('abgabe', '12:00')).toBe('12:00');
+		expect(zeitFuersFeld('pruefung', '23:59')).toBe('23:59');
+		expect(zeitFuersFeld('abgabe', undefined)).toBe('');
 	});
 });

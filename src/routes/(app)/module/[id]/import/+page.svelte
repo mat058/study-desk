@@ -69,7 +69,12 @@
 		{#if form.gekuerzt}Angezeigt werden nur die ersten {MAX_ZEILEN} Einträge.{/if}
 	</p>
 
-	<form method="POST" action="?/uebernehmen" novalidate onsubmit={() => (speichert = true)}>
+	<form
+		method="POST"
+		action="?/uebernehmen"
+		novalidate
+		onsubmit={(ereignis) => (speichert = !ereignis.defaultPrevented)}
+	>
 		{#if form.meldung}
 			<Meldung>{form.meldung}</Meldung>
 		{/if}

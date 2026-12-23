@@ -1,34 +1,35 @@
 <!--
-	«Wann?» eines Termins (D49): Genaues Datum | Nur Monat | Noch offen, mit den passenden Feldern.
+	«Wann?» eines Termins (D49, D51): Datum | Nur Monat, mit den passenden Feldern. Alles leer heisst
+	«Termin offen», Pflicht ist nichts davon.
 	Gemeinsam für das Termin-Formular und die Import-Vorschau; dort hängt `suffix` die Zeilennummer an
 	die Feldnamen (terminArt-0, datum-0 …), damit jede Zeile ihre eigene Radio-Gruppe hat.
 	Erst mit JavaScript (mitJs) werden die nicht gewählten Felder ausgeblendet und gesperrt: Gesperrte
 	schickt der Browser nicht, das Getippte bleibt aber stehen. Ohne JavaScript sind alle sichtbar und
 	der Server richtet sich nach «terminArt» (pruefeAbgabe).
+	Ein halb getipptes Datum schickt der Browser als leer. Damit daraus nicht still «Termin offen» wird,
+	hält das Formular an und meldet es beim Feld (nur mit JavaScript erkennbar, D51).
 	Kein <input type="month">: Safari und Firefox haben auf dem Desktop keine Auswahl dafür.
 -->
 <script>
+	import { tick } from 'svelte';
 	import Feld from '#lib/components/Feld.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import SegmentAuswahl from '#lib/components/SegmentAuswahl.svelte';
-	import { MONATE, terminArt, heuteZuerich } from '#lib/datum.js';
-	import { zeitNachTypwechsel } from '#lib/abgaben.js';
+	import { MONATE, terminArt, zeitFuersFeld, heuteZuerich } from '#lib/datum.js';
 
-	// art und zeit gehören der Seite (bind:), weil sie vom Typ abhängen bzw. dort angezeigt werden
-	let {
-		suffix = '',
-		werte = {},
-		fehler = {},
-		typ,
-		art = $bindable(),
-		zeit = $bindable()
-	} = $props();
+	// aktiv: false bei nicht angekreuzten Import-Zeilen, die nichts anhalten sollen.
+	// onunvollstaendig: damit die Import-Zeile aufklappt, bevor der Fokus auf das Feld springt
+	let { suffix = '', werte = {}, fehler = {}, aktiv = true, onunvollstaendig } = $props();
 
 	const ARTEN = [
-		{ wert: 'datum', label: 'Genaues Datum' },
-		{ wert: 'monat', label: 'Nur Monat' },
-		{ wert: 'offen', label: 'Noch offen' }
+		{ wert: 'datum', label: 'Datum' },
+		{ wert: 'monat', label: 'Nur Monat' }
 	];
+
+	// Ein gespeicherter offener Termin öffnet mit «Datum» und leerem Feld
+	// svelte-ignore state_referenced_locally
+	let art = $state(werte.terminArt === 'monat' ? 'monat' : 'datum');
+	let halb = $state({ datum: false, zeit: false });
 
 	let mitJs = $state(false);
 	$effect(() => {
@@ -57,21 +58,35 @@
 		return [{ wert: '', label: 'Jahr wählen' }, ...jahre.map((wert) => ({ wert, label: wert }))];
 	}
 
-	function artGeaendert(ereignis) {
-		art = ereignis.currentTarget.value;
-		// Zurück beim genauen Datum wieder die übliche Standardzeit (ausser bei Prüfungen)
-		if (art === 'datum') zeit = zeitNachTypwechsel(typ, zeit);
+	// Hängt sich an das umgebende Formular. «capture», damit dieser Handler vor dem der Seite läuft und
+	// die Seite an `defaultPrevented` sieht, dass nicht gesendet wird.
+	function haltBeiHalberEingabe(element) {
+		const formular = element.closest('form');
+		function beimSenden(ereignis) {
+			// badInput: etwas ist getippt, ergibt aber keinen gültigen Wert
+			const unvollstaendig = (typ) => {
+				const feld = element.querySelector(`input[type="${typ}"]`);
+				return aktiv && !feld.disabled && feld.validity.badInput;
+			};
+			halb = { datum: unvollstaendig('date'), zeit: unvollstaendig('time') };
+			if (!halb.datum && !halb.zeit) return;
+			ereignis.preventDefault();
+			onunvollstaendig?.();
+			tick().then(() => formular.querySelector('[aria-invalid="true"]')?.focus());
+		}
+		formular.addEventListener('submit', beimSenden, true);
+		return () => formular.removeEventListener('submit', beimSenden, true);
 	}
 </script>
 
-<div class="termin">
+<div class="termin" {@attach haltBeiHalberEingabe}>
 	<SegmentAuswahl
 		name="terminArt{suffix}"
 		legende="Wann?"
 		optionen={ARTEN}
 		wert={art}
 		fehler={fehler.terminArt}
-		onchange={artGeaendert}
+		onchange={(ereignis) => (art = ereignis.currentTarget.value)}
 	/>
 
 	<div class="zeile" hidden={mitJs && art !== 'datum'}>
@@ -79,19 +94,19 @@
 			name="datum{suffix}"
 			label="Datum"
 			type="date"
-			required
 			disabled={mitJs && art !== 'datum'}
 			wert={terminArt(werte.datum) === 'datum' ? werte.datum : ''}
-			fehler={fehler.datum}
+			fehler={halb.datum ? 'Datum ist unvollständig. Ergänzen oder ganz leeren.' : fehler.datum}
+			oninput={() => (halb.datum = false)}
 		/>
 		<Feld
 			name="zeit{suffix}"
-			label="Uhrzeit (freiwillig)"
+			label="Uhrzeit"
 			type="time"
 			disabled={mitJs && art !== 'datum'}
-			wert={zeit}
-			fehler={fehler.zeit}
-			oninput={(ereignis) => (zeit = ereignis.currentTarget.value)}
+			wert={zeitFuersFeld(werte.typ, werte.zeit)}
+			fehler={halb.zeit ? 'Uhrzeit ist unvollständig. Ergänzen oder ganz leeren.' : fehler.zeit}
+			oninput={() => (halb.zeit = false)}
 		/>
 	</div>
 

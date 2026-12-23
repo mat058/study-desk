@@ -12,7 +12,6 @@
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import { TYPEN, PRIORITAETEN, STATI } from '#lib/konstanten.js';
-	import { zeitNachTypwechsel } from '#lib/abgaben.js';
 
 	// werte: { moduleId, titel, typ, terminArt, datum, monat, jahr, zeit, prioritaet, status, notiz,
 	//          ort, gewichtung }
@@ -25,20 +24,6 @@
 		knopfText = 'Speichern',
 		action = undefined
 	} = $props();
-
-	// Typ, Terminart und Uhrzeit merkt sich das Formular: Bei «Prüfung» ist die Uhrzeit nicht mit 23:59
-	// vorbelegt (Issue #81, D49). Der Server prüft trotzdem (pruefeAbgabe), auch ohne JavaScript.
-	// svelte-ignore state_referenced_locally
-	let art = $state(werte.terminArt);
-	// svelte-ignore state_referenced_locally
-	let typ = $state(werte.typ);
-	// svelte-ignore state_referenced_locally
-	let zeit = $state(werte.zeit ?? '');
-
-	function typGeaendert(ereignis) {
-		typ = ereignis.currentTarget.value;
-		zeit = zeitNachTypwechsel(typ, zeit);
-	}
 
 	// svelte-ignore state_referenced_locally
 	const weitereOffen = Boolean(
@@ -65,9 +50,8 @@
 		name="typ"
 		legende="Typ"
 		optionen={TYPEN}
-		wert={typ}
+		wert={werte.typ}
 		fehler={fehler.typ}
-		onchange={typGeaendert}
 		raster
 	/>
 
@@ -89,7 +73,7 @@
 		fehler={fehler.moduleId}
 	/>
 
-	<TerminFelder {werte} {fehler} {typ} bind:art bind:zeit />
+	<TerminFelder {werte} {fehler} />
 
 	<div class="zeile">
 		<SegmentAuswahl

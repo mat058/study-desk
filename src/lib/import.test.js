@@ -100,7 +100,7 @@ describe('bereinigeVorschlaege', () => {
 		['unbekannter Typ', { typ: 'party' }, { typ: 'abgabe' }],
 		['unmögliches Datum', { datum: '2027-02-30' }, { datum: '' }],
 		['falsches Datumsformat', { datum: '10.01.2027' }, { datum: '' }],
-		['falsche Uhrzeit', { zeit: '25:00' }, { zeit: '23:59' }]
+		['falsche Uhrzeit', { zeit: '25:00' }, { zeit: '' }]
 	])('%s: Feld ersetzt und Zeile unsicher', (_name, eingabe, erwartet) => {
 		expect(bereinigeVorschlaege([eintrag(eingabe)])[0]).toMatchObject({
 			...erwartet,
@@ -108,9 +108,8 @@ describe('bereinigeVorschlaege', () => {
 		});
 	});
 
-	it('setzt ohne Uhrzeit 23:59 ein, aber nie bei Prüfungen (D46)', () => {
-		expect(bereinigeVorschlaege([eintrag({ zeit: '' })])[0].zeit).toBe('23:59');
-		expect(bereinigeVorschlaege([eintrag({ zeit: '', typ: 'pruefung' })])[0].zeit).toBe('');
+	it('schreibt ohne Uhrzeit nichts ins Feld, 23:59 kommt erst beim Speichern (D51)', () => {
+		expect(bereinigeVorschlaege([eintrag({ zeit: '' })])[0].zeit).toBe('');
 	});
 
 	it('kürzt lange Texte und lässt Einträge ohne Titel weg', () => {
@@ -281,15 +280,22 @@ describe('leseZeilen und pruefeZeilen', () => {
 		expect(ergebnis.abgaben[0]).toMatchObject({ datum: '', zeit: '' });
 	});
 
-	it('meldet ein leeres «Genaues Datum» bei seiner Zeile und behält alle Eingaben', () => {
+	it('meldet einen halben Monat bei seiner Zeile und behält alle Eingaben', () => {
 		const zeilen = [
 			{ uebernehmen: true, ...zeile() },
-			{ uebernehmen: true, ...zeile({ titel: 'Test' }), terminArt: 'datum', datum: '' }
+			{
+				uebernehmen: true,
+				...zeile({ titel: 'Test' }),
+				terminArt: 'monat',
+				datum: '',
+				monat: '05',
+				jahr: ''
+			}
 		];
 		const ergebnis = pruefeZeilen(zeilen, MODUL);
 		expect(ergebnis.ok).toBe(false);
 		expect(ergebnis.zeilen[0].fehler).toEqual({});
-		expect(ergebnis.zeilen[1].fehler.datum).toBe('Bitte ein Datum eingeben.');
+		expect(ergebnis.zeilen[1].fehler.monat).toBe('Bitte Monat und Jahr wählen.');
 		expect(ergebnis.zeilen[1]).toMatchObject(zeilen[1]);
 	});
 });
@@ -439,16 +445,12 @@ describe('Duplikate nur bei genauem Datum in der Liste', () => {
 		]);
 	});
 
-	it('wertet ein leer gelassenes Datum nicht als Duplikat, damit der Fehler beim Feld erscheint', () => {
+	it('wertet ein leeres Datum als offen, einen halben Monat nicht (Fehler beim Feld)', () => {
 		const gespeichert = [{ titel: 'Quick Check', datum: '2027-03-10' }];
-		const [leer, offen] = ['datum', 'offen'].map((art) => ({
-			titel: 'Quick Check',
-			datum: '',
-			terminArt: art,
-			uebernehmen: true,
-			duplikat: false
-		}));
-		const ergebnis = waehleNeueDuplikateAb([leer, offen], gespeichert);
-		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([true, false]);
+		const leer = { titel: 'Quick Check', datum: '', uebernehmen: true, duplikat: false };
+		const offen = { ...leer, terminArt: 'datum', monat: '', jahr: '' };
+		const halb = { ...leer, terminArt: 'monat', monat: '05', jahr: '' };
+		const ergebnis = waehleNeueDuplikateAb([offen, halb], gespeichert);
+		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([false, true]);
 	});
 });
