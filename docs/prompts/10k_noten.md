@@ -1,6 +1,6 @@
 # 10k – Seite «Noten»: Gesamtschnitt über alle Semester
 
-**Datum:** 2026-12-23 · **Phase:** Prototype (Erweiterung) · **Issue:** US-31 (Nummer im Board nachsehen, sonst neu anlegen) · **Vorgänger:** 10j B, 10j C und 10g Teil B gemergt · **Entscheid:** nächste freie Nummer (voraussichtlich D54)
+**Datum:** 2026-12-23 · **Phase:** Prototype (Erweiterung) · **Issue:** US-31 (Nummer im Board nachsehen, sonst neu anlegen) · **Vorgänger:** 10j B, 10j C und 10g Teil B gemergt · **Entscheid:** nächste freie Nummer (voraussichtlich D55)
 
 > Kommt vor dem Kalender (Entscheid Matteo, 23.12.). 10i darf parallel in einem Worktree laufen, Noten wird zuerst gemergt.
 

@@ -217,7 +217,7 @@ Leitlinie: **Must** = Mindestumfang (Teil A, 60 P.), muss bis zum Usability-Test
 | Collection | Felder (Auswahl) | Stories |
 |---|---|---|
 | `users` | email, passwordHash, createdAt, dashboardWidgets (Liste sichtbarer Widgets), icsToken | US-01–03, 25, 27 |
-| `modules` | userId, name, kuerzel, semester («HS26»), ects, dozierende, farbe, archived, assessments[] (Leistungsnachweise: name, gewichtung %, note) | US-04–08, 17, 28–32 |
+| `modules` | userId, name, kuerzel, semester («HS26»), ects, dozierende, farbe, archived, assessments[] (Leistungsnachweise: name, gewichtung %, note; gebaut als `leistungsnachweise[]` ohne Note, D54) | US-04–08, 17, 28–32 |
 | `deadlines` | userId, moduleId, titel, typ, datum, prioritaet, status, notiz, bestaetigt, aenderungen[] (altesDatum, neuesDatum, grund, am) | US-09–16, 18–19, 21–24, 26 |
 | `studySessions` | userId, moduleId, start, ende/dauerMin, notiz | US-33–35 |
 

@@ -75,15 +75,15 @@ Aus dem Semesterprogramm 3DA kam nur die Projektabgabe ins Modul. Prüfung und P
 - «Bearbeiten» bekommt ebenfalls «Aus PDF ausfüllen» für bestehende Module: Es füllt **nur leere Felder**, eigene Eingaben werden nie überschrieben.
 
 **Akzeptanzkriterien**
-- [ ] 3DA mit beiden PDFs: Name, Kürzel, HS26, 6 ECTS, Dozierende, 60 % Prüfung (60 Min., open book) und 40 % Projekt ausgefüllt; Prüfung nur **einmal** in der Terminliste
-- [ ] 3ITPM: 70 / 20 / 10 % und Pass/Fail mit 0 %; 3Pt: 50 / 50 % und Übungen Pass/Fail
-- [ ] Nur Modulbeschreibung, nur Semesterprogramm und ganz ohne PDF funktionieren
-- [ ] Kürzel schon vergeben: Fehler beim Feld, Termine und Angaben bleiben
-- [ ] Nichts erfunden: Was im PDF fehlt, bleibt leer
-- [ ] Eigene Notizen und geänderte Felder bleiben nach einem weiteren Import erhalten
-- [ ] Alte Module ohne die neuen Felder öffnen und speichern ohne Fehler
+- [x] 3DA mit beiden PDFs: Name, Kürzel, HS26, 6 ECTS, Dozierende, 60 % Prüfung (60 Min., open book) und 40 % Projekt ausgefüllt; Prüfung nur **einmal** in der Terminliste
+- [x] 3ITPM: 70 / 20 / 10 % und Pass/Fail mit 0 %; 3Pt: 50 / 50 % und Übungen Pass/Fail
+- [x] Nur Modulbeschreibung, nur Semesterprogramm und ganz ohne PDF funktionieren
+- [x] Kürzel schon vergeben: Fehler beim Feld, Termine und Angaben bleiben
+- [x] Nichts erfunden: Was im PDF fehlt, bleibt leer
+- [x] Eigene Notizen und geänderte Felder bleiben nach einem weiteren Import erhalten
+- [x] Alte Module ohne die neuen Felder öffnen und speichern ohne Fehler
 - [ ] Dauer mit beiden PDFs auf der Netlify-Preview gemessen, unter 30 s
-- [ ] 375 px und Tastatur bedienbar
+- [x] 375 px und Tastatur bedienbar
 
 ---
 
@@ -105,4 +105,9 @@ README 4.1.3 erweitern (gleiche Erweiterung, kein neues Kapitel), 3.4.1/3.4.2 (D
 4. «Termin offen»-Badge auch bei erledigten Abgaben ohne Datum.
 5. Innerhalb einer Liste gelten Einträge ohne Datum nie als doppelt; gleiche Titel bekommen die Woche angehängt (neues KI-Feld `woche`, Nachmessung).
 
-**Teil B:** offen.
+**Teil B (23.12., D54 statt D48):** wie im Rezept, mit drei freigegebenen Abweichungen:
+1. «Bearbeiten» übernimmt keine Termine, dafür gibt es den Import mit Duplikatschutz.
+2. Nach dem Anlegen geht es immer in den Modul-Space, auch ohne PDF.
+3. Der Entscheid heisst D54.
+
+Offen: Dauer auf der Netlify-Preview. Einschränkung «nichts erfunden»: siehe [Messung](../extensions/2026-12-23_pdf-import-messung.md).
