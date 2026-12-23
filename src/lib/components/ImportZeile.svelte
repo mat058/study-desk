@@ -55,10 +55,10 @@
 	let etikett = $derived.by(() => {
 		if (hatFehler) return { text: 'Fehler', variante: 'ueberfaellig' };
 		const kurz = [
-			[zeile.gruende.includes('Schon im Modul vorhanden'), 'Schon vorhanden'],
+			[zeile.duplikat, 'Schon vorhanden'],
 			[zeile.vielleicht, 'Vielleicht vorhanden'],
-			[zeile.gruende.includes('Doppelt in dieser Liste'), 'Doppelt'],
-			[zeile.gruende.includes('Datum liegt in der Vergangenheit'), 'Vergangen'],
+			[zeile.doppelt, 'Doppelt'],
+			[zeile.vergangen, 'Vergangen'],
 			[uhrzeitOffen, 'Uhrzeit offen'],
 			[zeile.unsicher, 'Unsicher']
 		].find(([trifft]) => trifft);

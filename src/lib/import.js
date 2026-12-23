@@ -177,97 +177,100 @@ function bereinigeEintrag(eintrag) {
 // `abwaehlen` steht bei sicheren und möglichen Duplikaten und vergangenen Terminen, alles andere ist
 // vorausgewählt. `vielleicht` = gleicher Typ und passender Termin, aber anderer Titel.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
-	const aehnliche = findeAehnliche(zeilen, vorhandene);
-	const inListe = new Set();
+	const treffer = ordneGespeicherteZu(zeilen, vorhandene);
+	const wiederholt = findeWiederholte(zeilen);
 	return zeilen.map((zeile, i) => {
 		const gruende = [];
-		const duplikat = istGespeichert(zeile, vorhandene);
-		const aehnlich = duplikat ? undefined : aehnliche.get(i);
-		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem genauem Datum: Ohne Tag können es
-		// verschiedene Termine sein (z. B. mehrere Quick Checks)
-		const schluessel = terminSchluessel(zeile);
-		const doppelt = !duplikat && terminArt(zeile.datum) === 'datum' && inListe.has(schluessel);
+		const duplikat = treffer.get(i)?.sicher === true;
+		const aehnlich = duplikat ? undefined : treffer.get(i)?.abgabe;
+		const doppelt = !duplikat && wiederholt.has(i);
 		// Bei «Nur Monat» erst, wenn der Monat vorbei ist
 		const vergangen = zeile.datum !== '' && fristDatum(zeile.datum) < heute;
-		inListe.add(schluessel);
 		if (duplikat) gruende.push('Schon im Modul vorhanden');
 		if (aehnlich) gruende.push(`Vielleicht schon vorhanden: «${aehnlich.titel}»`);
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
 		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push('Datum liegt in der Vergangenheit');
-		// Nur ein Hinweis: Auch ohne Uhrzeit lässt sich die Zeile speichern
-		if (zeile.terminArt === 'datum' && zeile.datum !== '' && zeile.zeit === '') {
-			gruende.push('Uhrzeit offen');
-		}
+		// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
+		const ohneUhrzeit = zeile.typ === 'pruefung' && zeile.terminArt === 'datum';
+		if (ohneUhrzeit && zeile.datum !== '' && zeile.zeit === '') gruende.push('Uhrzeit offen');
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
 		const vielleicht = Boolean(aehnlich);
 		const abwaehlen = duplikat || vielleicht || doppelt || vergangen;
-		return { ...zeile, duplikat, vielleicht, abwaehlen, gruende };
+		return { ...zeile, duplikat, vielleicht, doppelt, vergangen, abwaehlen, gruende };
 	});
 }
 
-// Ordnet Zeilen ohne gleichen Titel einem ähnlichen gespeicherten Termin zu (Map Zeilennummer → Termin).
-// Jeder gespeicherte Termin deckt höchstens eine Zeile ab, sonst würde eine einzige Übung ohne Datum
-// alle Übungen eines Semesterplans abwählen. Die sicheren Treffer werden zuerst vergeben, dann die mit
-// gleichem genauem Datum, zuletzt die, bei denen einer Seite der Tag fehlt.
-function findeAehnliche(zeilen, vorhandene) {
-	const frei = new Set(vorhandene);
-	const vergeben = new Set();
-	const treffer = new Map();
+// Nummern der Zeilen, die eine frühere Zeile wiederholen. Nur gleicher Titel MIT gleichem genauem
+// Datum zählt: Ohne Tag können es verschiedene Termine sein (z. B. mehrere Quick Checks).
+function findeWiederholte(zeilen) {
+	const gesehen = new Set();
+	const wiederholt = new Set();
+	zeilen.forEach((zeile, i) => {
+		const schluessel = terminSchluessel(zeile);
+		if (terminArt(zeile.datum) === 'datum' && gesehen.has(schluessel)) wiederholt.add(i);
+		gesehen.add(schluessel);
+	});
+	return wiederholt;
+}
 
-	function ordneZu(passt, merken) {
+// Ordnet Zeilen einem gespeicherten Termin zu: Map Zeilennummer → { abgabe, sicher }.
+// sicher = gleicher Titel; sonst nur gleicher Typ und passender Termin («Vielleicht»).
+// Jeder gespeicherte Termin deckt höchstens eine Zeile ab, sonst würde eine einzige Übung ohne Datum
+// alle Übungen eines Semesterplans abwählen. Die Stufen laufen der Reihe nach, die genaueste zuerst.
+function ordneGespeicherteZu(zeilen, vorhandene) {
+	const genau = (datum) => terminArt(datum) === 'datum';
+	const gleicherTitel = (zeile, abgabe) =>
+		vergleichsTitel(zeile.titel) === vergleichsTitel(abgabe.titel);
+	const stufen = [
+		{
+			sicher: true,
+			passt: (zeile, abgabe) => gleicherTitel(zeile, abgabe) && zeile.datum === abgabe.datum
+		},
+		{
+			sicher: true,
+			passt: (zeile, abgabe) =>
+				gleicherTitel(zeile, abgabe) && gleicherTermin(abgabe.datum, zeile.datum)
+		},
+		{
+			sicher: false,
+			passt: (zeile, abgabe) =>
+				zeile.typ === abgabe.typ && genau(zeile.datum) && zeile.datum === abgabe.datum
+		},
+		{
+			sicher: false,
+			passt: (zeile, abgabe) =>
+				zeile.typ === abgabe.typ &&
+				!(genau(zeile.datum) && genau(abgabe.datum)) &&
+				gleicherTermin(abgabe.datum, zeile.datum)
+		}
+	];
+
+	const wiederholt = findeWiederholte(zeilen);
+	const frei = new Set(vorhandene);
+	const treffer = new Map();
+	for (const { sicher, passt } of stufen) {
 		zeilen.forEach((zeile, i) => {
-			if (vergeben.has(i) || istHalberMonat(zeile)) return;
+			// Ein halber Monat ist ein Eingabefehler; eine wiederholte Zeile soll keiner anderen
+			// den ähnlichen Termin wegnehmen
+			if (treffer.has(i) || istHalberMonat(zeile) || (!sicher && wiederholt.has(i))) return;
 			const abgabe = [...frei].find((kandidat) => passt(zeile, kandidat));
 			if (!abgabe) return;
 			frei.delete(abgabe);
-			vergeben.add(i);
-			if (merken) treffer.set(i, abgabe);
+			treffer.set(i, { abgabe, sicher });
 		});
 	}
-
-	const genau = (datum) => terminArt(datum) === 'datum';
-	ordneZu(
-		(zeile, abgabe) =>
-			vergleichsTitel(zeile.titel) === vergleichsTitel(abgabe.titel) &&
-			gleicherTermin(abgabe.datum, zeile.datum),
-		false
-	);
-	ordneZu(
-		(zeile, abgabe) =>
-			zeile.typ === abgabe.typ && genau(zeile.datum) && zeile.datum === abgabe.datum,
-		true
-	);
-	ordneZu(
-		(zeile, abgabe) =>
-			zeile.typ === abgabe.typ &&
-			!(genau(zeile.datum) && genau(abgabe.datum)) &&
-			gleicherTermin(abgabe.datum, zeile.datum),
-		true
-	);
 	return treffer;
 }
 
 // Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
 // «Übernehmen»). War das Duplikat schon in der Vorschau markiert, hat es der User bewusst angekreuzt.
 export function waehleNeueDuplikateAb(zeilen, vorhandene) {
-	return zeilen.map((zeile) => {
-		const neu = zeile.uebernehmen && !zeile.duplikat && istGespeichert(zeile, vorhandene);
+	const treffer = ordneGespeicherteZu(zeilen, vorhandene);
+	return zeilen.map((zeile, i) => {
+		const neu = zeile.uebernehmen && !zeile.duplikat && treffer.get(i)?.sicher === true;
 		return neu ? { ...zeile, uebernehmen: false } : zeile;
 	});
-}
-
-// Gegenüber gespeicherten Terminen: gleicher Titel und gleicher Termin, eine der beiden Seiten hat
-// noch keinen (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein), oder
-// eine Seite kennt nur den Monat und die andere ein Datum in diesem Monat
-function istGespeichert(zeile, vorhandene) {
-	// Sonst würde die Zeile abgewählt, statt den Fehler beim Feld zu zeigen
-	if (istHalberMonat(zeile)) return false;
-	const { titel, datum } = zeile;
-	const name = vergleichsTitel(titel);
-	return vorhandene.some(
-		(abgabe) => vergleichsTitel(abgabe.titel) === name && gleicherTermin(abgabe.datum, datum)
-	);
 }
 
 // «Nur Monat» mit nur Monat oder nur Jahr: unvollständig, kein offener Termin
@@ -275,6 +278,8 @@ function istHalberMonat({ terminArt: art, datum, monat, jahr }) {
 	return art === 'monat' && datum === '' && Boolean(monat || jahr);
 }
 
+// Passen zwei Daten zusammen? Ja, wenn sie gleich sind, eines fehlt (sonst käme eine Prüfung nach dem
+// Nachtragen des Datums ein zweites Mal hinein) oder eines nur den passenden Monat kennt.
 function gleicherTermin(a, b) {
 	if (a === b || a === '' || b === '') return true;
 	if (terminArt(a) === 'monat') return b.startsWith(a);

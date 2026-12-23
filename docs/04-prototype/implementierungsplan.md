@@ -132,7 +132,7 @@ src/
 | `users` | `_id`, `email` (eindeutig, klein geschrieben), `name`, `passwordHash`, `createdAt` | Index unique auf `email` |
 | `sessions` | `_id` (zufällige ID), `userId`, `expiresAt` | TTL-Index auf `expiresAt` |
 | `modules` | `_id`, `userId`, `name`, `kuerzel`, `semester`, `ects`, `dozierende`, `farbe`, `archived`, `createdAt` | `assessments[]` (Noten) erst mit der Noten-Erweiterung |
-| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum` (`'YYYY-MM-DD'`, leer = Termin offen, D48), `zeit` (`'HH:MM'`, Standard `23:59`, leer bei Termin offen), `ort`, `bewertung` (leer/note/passfail), `gewichtung` (0–100 oder leer), `note` (1.0–6.0 oder leer), `bestanden` (leer/ja/nein), `hinweis` (aus dem PDF, D51), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
+| `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ`, `datum` (`'YYYY-MM-DD'`, `'YYYY-MM'` = nur Monat, leer = Termin offen, D48/D49), `zeit` (`'HH:MM'`, Standard `23:59`; leer bei Termin offen, nur Monat und Prüfung ohne Uhrzeit), `ort`, `bewertung` (leer/note/passfail), `gewichtung` (0–100 oder leer), `note` (1.0–6.0 oder leer), `bestanden` (leer/ja/nein), `hinweis` (aus dem PDF, D51), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
 
 **Technische Regeln aus der Plan-Prüfung (29.11.):**
 - Kein `await client.connect()` auf oberster Ebene in `db.js`: Der Treiber verbindet beim ersten Zugriff selbst. So bricht der Build nicht ab, und ein Atlas-Ausfall legt nicht die ganze App lahm. Indizes einmal beim ersten Zugriff anlegen.

@@ -132,7 +132,7 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 - [ ] Geprüft mit vier ZHAW-Semesterprogrammen (3Pt, 3DA, 3ITPM, 3PMo; D47)
 
 **US-19** – Als **Julian** möchte ich **die erkannten Daten vor dem Speichern in einer Vorschau prüfen, korrigieren und abwählen**, damit **keine falschen Einträge entstehen**.
-- [ ] Vorschau als Tabelle mit Checkbox pro Eintrag, Felder editierbar
+- [ ] Vorschau als Liste mit Checkbox pro Eintrag, Felder editierbar (aufklappbar, D51)
 - [ ] Erst «Übernehmen» speichert; Meldung «X Einträge importiert»
 
 **US-20** – Als **Leonie** möchte ich **eine verständliche Meldung bei einem nicht unterstützten PDF**, damit **ich weiss, dass ich manuell erfassen muss**.

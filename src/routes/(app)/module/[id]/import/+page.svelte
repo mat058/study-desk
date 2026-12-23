@@ -106,7 +106,7 @@
 				hidden={laedt}
 				onsubmit={() => (laedt = true)}
 			>
-				<PdfAblage onauswahl={gewaehlt} onfehler={abgewiesen} />
+				<PdfAblage onauswahl={gewaehlt} onfehler={abgewiesen} beschreibung="datenschutz" />
 			</form>
 			<!-- Steht immer da, damit Screenreader den Start vorlesen -->
 			<p class="nur-screenreader" role="status">{laedt ? 'Termine werden gesucht …' : ''}</p>
@@ -114,7 +114,7 @@
 	</div>
 
 	{#if data.verfuegbar}
-		<p class="unterzeile">
+		<p class="unterzeile" id="datenschutz">
 			Wird zur Erkennung an Claude gesendet, nicht gespeichert · noch {data.uebrig}
 			{data.uebrig === 1 ? 'Import' : 'Importe'}
 		</p>

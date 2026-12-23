@@ -274,6 +274,27 @@ describe('Vielleicht schon vorhanden (D51)', () => {
 		]);
 	});
 
+	it('gilt auch für gleichen Titel: eine gespeicherte «Übung» deckt nur eine Zeile ab', () => {
+		const zeilen = ['2027-03-01', '2027-03-08', '2027-03-15'].map((datum) => neu('Übung', datum));
+		const ergebnis = vorschau(zeilen, [gespeichert('Übung', '')]);
+		expect(ergebnis.map((z) => z.duplikat)).toEqual([true, false, false]);
+		// «Übernehmen» zählt gleich und wählt die übrigen nicht doch noch ab
+		const abgeschickt = waehleNeueDuplikateAb(ergebnis, [gespeichert('Übung', '')]);
+		expect(abgeschickt.map((z) => z.uebernehmen)).toEqual([false, true, true]);
+	});
+
+	it('gleicher Titel: das genaue Datum geht dem offenen Eintrag vor', () => {
+		const vorhandene = [gespeichert('Übung', ''), gespeichert('Übung', '2027-03-08')];
+		const zeilen = [neu('Übung', '2027-03-08'), neu('Übung', '2027-03-15')];
+		expect(vorschau(zeilen, vorhandene).map((z) => z.duplikat)).toEqual([true, true]);
+	});
+
+	it('eine doppelte Zeile der Liste nimmt keiner anderen den Treffer weg', () => {
+		const vorhandene = [gespeichert('A', '2027-03-08'), gespeichert('C', '2027-03-08')];
+		const zeilen = ['A', 'A', 'B'].map((titel) => neu(titel, '2027-03-08'));
+		expect(vorschau(zeilen, vorhandene).map((z) => z.uebernehmen)).toEqual([false, false, false]);
+	});
+
 	it('«Alle auswählen» lässt auch «Vielleicht» aus', () => {
 		expect(angekreuztNachSammelKnopf({ vielleicht: true }, true, false)).toBe(false);
 	});

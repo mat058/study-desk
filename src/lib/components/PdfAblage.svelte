@@ -10,7 +10,8 @@
 
 	// onauswahl(dateiname): gültige Datei, das Formular wird gleich gesendet
 	// onfehler(grund): abgelehnt, nichts wird gesendet
-	let { onauswahl, onfehler } = $props();
+	// beschreibung: ID des Texts, der sagt, was mit der Datei passiert
+	let { onauswahl, onfehler, beschreibung } = $props();
 
 	let mitJs = $state(false);
 	$effect(() => {
@@ -45,6 +46,12 @@
 	}
 </script>
 
+<!-- Neben die Fläche gezogen, würde der Browser das PDF öffnen und die Seite verlassen -->
+<svelte:window
+	ondragover={(ereignis) => ereignis.preventDefault()}
+	ondrop={(ereignis) => ereignis.preventDefault()}
+/>
+
 <!-- Ziehen ist ein Zusatz: Mit Tastatur und Screenreader bedient man das Dateifeld darin -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
@@ -66,6 +73,7 @@
 			type="file"
 			accept="application/pdf,.pdf"
 			required
+			aria-describedby={beschreibung}
 			class:unsichtbar={mitJs}
 			onchange={mitJs ? uebernimm : undefined}
 		/>
