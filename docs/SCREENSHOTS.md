@@ -148,6 +148,13 @@
 - [x] Modul-Space: «Infos zum Modul» (10g B; fiktive PDFs) → `docs/04-prototype/screenshots/2026-12-23_10g_07-infos-zum-modul.jpg` (4.1.3)
 - [x] «Aus PDF ausfüllen» auf **375 px** (10g B) → `docs/04-prototype/screenshots/2026-12-23_10g_08-neues-modul-375px.jpg` (4.1.3)
 - [x] «Infos zum Modul» auf **375 px** (10g B) → `docs/04-prototype/screenshots/2026-12-23_10g_09-infos-375px.jpg` (4.1.3)
+- [x] Kompakte PDF-Felder, leer (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_10-pdf-kompakt-leer.jpg` (4.1.3)
+- [x] PDF-Felder mit gewählten Dateien (grün, Häkchen, ×) (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_11-pdf-kompakt-gewaehlt.jpg` (4.1.3)
+- [x] Nach «PDFs lesen» (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_12-nach-dem-lesen.jpg` (4.1.3)
+- [x] PDF-Felder auf **375 px** (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_13-pdf-kompakt-375px.jpg` (4.1.3)
+- [x] PDF-Felder ohne JavaScript, 375 px (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_14-ohne-js-375px.jpg` (4.1.3)
+- [x] «Modul bearbeiten» mittig, 800 px (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_15-bearbeiten-mittig.jpg` (4.1.3)
+- [x] Import-Seite mittig, grosse Fläche unverändert (10g B Design, #41; fiktive Daten) → `docs/04-prototype/screenshots/2026-12-24_10g_16-import-mittig.jpg` (4.1.3)
 - [x] Review-Subagent `pr-reviewer` zu 10g Teil B, Befunde und Umgang → `docs/extensions/2026-12-23_pr-reviewer-10g-b.md` (4.2.2)
 - [ ] Matteo: Dauer mit beiden PDFs auf der Netlify-Preview notieren (10g B) → `docs/extensions/2026-12-23_pdf-import-messung.md`
 - [ ] Status-Auswahl und Zahnrad auf 375 px in den DevTools ansehen (10j B, Matteo)

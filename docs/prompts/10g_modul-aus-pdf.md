@@ -111,3 +111,5 @@ README 4.1.3 erweitern (gleiche Erweiterung, kein neues Kapitel), 3.4.1/3.4.2 (D
 3. Der Entscheid heisst D54.
 
 Offen: Dauer auf der Netlify-Preview. Einschränkung «nichts erfunden»: siehe [Messung](../extensions/2026-12-23_pdf-import-messung.md).
+
+**Design-Nachtrag (24.12., nach Test auf der Preview):** Statt Kasten eine kompakte Zeile mit zwei Feldern, Formularseiten mittig mit höchstens 800 px, Kürzel, Semester und ECTS in einer Reihe (Nachtrag zu D54).
