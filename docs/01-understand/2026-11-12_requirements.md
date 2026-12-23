@@ -32,6 +32,8 @@ Priorität ist **vorläufig** – definitiv wird sie pro User Story in Abschnitt
 - Lernzeit: Timer, manuelle Sessions, Statistik/Grafik
 
 ### 1.2 Erkenntnisse PDF-Formate (Machbarkeit E4)
+_Stand 12.11. (Annahme: Erkennung per Code); seit dem 23.12. liest KI die PDFs, siehe D47._
+
 - **Modulbeschreibungen** (3Pt, 3DA): einheitlich (ZHAW-Moduldatenbank) – ECTS und Tabelle «Leistungsnachweise … Gewichtung xx.xx %» gut per Code lesbar
 - **Semesterprogramme**: 3Pt («Woche 9 / 09.11. – 15.11.») und 3DA («Week 1 / (15.09. - 18.09.)») ähnlich; **3PMo weicht ab** («KW / 15.09.2026 – 16:00», pro Lektion eine Zeile) → mind. 2 Parser-Muster nötig
 - Pflicht-Abgaben stehen teils nur im Fliesstext (z. B. 3DA: «60 % MEP, 40 % Projekt») → Vorschau mit manueller Korrektur ist Pflicht
@@ -194,7 +196,7 @@ Leitlinie: **Must** = Mindestumfang (Teil A, 60 P.), muss bis zum Usability-Test
 
 | Must | Should | Could (Erweiterungen) | Won't (bewusst nicht) |
 |---|---|---|---|
-| US-01, US-02, US-03 (Login) | US-07, US-08 (Archiv/History) | US-15, US-16 (Änderungsprotokoll, bestätigt) | KI-Erkennung von PDFs (bewusster Entscheid: nur Code) |
+| US-01, US-02, US-03 (Login) | US-07, US-08 (Archiv/History) | US-15, US-16 (Änderungsprotokoll, bestätigt) | PDF-Import ohne Vorschau und Prüfung (D47; bis 23.12. auch: jede KI-Erkennung) |
 | US-04, US-05, US-06 (Module + Space) | US-13 (Filter/Sortierung) | US-17–US-20 (PDF-Import) | Direkte Moodle-Anbindung (keine offene Schnittstelle) |
 | US-09–US-12 (Abgaben CRUD + Status) | US-14 (Notizen) | US-24 (Belastungswarnung) | Teilen/Gruppen-Funktionen |
 | US-21 (Dashboard nächste Deadlines) | US-22, US-23 (Überfällig, Fortschritt) | US-27 (.ics-Export) | Push-/Mail-Benachrichtigungen |
