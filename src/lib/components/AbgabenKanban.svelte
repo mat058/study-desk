@@ -11,6 +11,7 @@
 	import { deserialize } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import Badge from '#lib/components/Badge.svelte';
+	import BearbeitenLink from '#lib/components/BearbeitenLink.svelte';
 	import StatusButton from '#lib/components/StatusButton.svelte';
 	import TypMarke from '#lib/components/TypMarke.svelte';
 	import Termin from '#lib/components/Termin.svelte';
@@ -140,18 +141,13 @@
 			</a>
 			<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
 		</div>
-		<!-- Titel führt zum Bearbeiten; der Name enthält den sichtbaren Titel (wie «Bearbeiten» in der Liste) -->
-		<a
-			class="titel"
-			href="/abgaben/{abgabe._id}"
-			draggable="false"
-			aria-label="«{abgabe.titel}» bearbeiten">{abgabe.titel}</a
-		>
+		<span class="titel">{abgabe.titel}</span>
 		<p class="details">
 			<Termin {abgabe} />
 			<span class="typ">· <TypMarke typ={abgabe.typ} /></span>
 		</p>
 		<div class="fuss">
+			<BearbeitenLink {abgabe} href="/abgaben/{abgabe._id}" />
 			<StatusButton {abgabe} {filter} />
 		</div>
 	</li>
@@ -289,10 +285,6 @@
 		gap: var(--abstand-2);
 	}
 
-	.fuss {
-		justify-content: flex-end;
-	}
-
 	.modul-link {
 		border-radius: var(--radius-klein);
 	}
@@ -302,14 +294,8 @@
 	}
 
 	.titel {
-		color: var(--farbe-text);
 		font-weight: 500;
-		text-decoration: none;
-	}
-
-	.titel:hover {
-		color: var(--farbe-akzent);
-		text-decoration: underline;
+		overflow-wrap: anywhere;
 	}
 
 	.details {

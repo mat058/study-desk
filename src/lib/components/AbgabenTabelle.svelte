@@ -8,6 +8,7 @@
 -->
 <script>
 	import Badge from '#lib/components/Badge.svelte';
+	import BearbeitenLink from '#lib/components/BearbeitenLink.svelte';
 	import StatusButton from '#lib/components/StatusButton.svelte';
 	import TypMarke from '#lib/components/TypMarke.svelte';
 	import Termin from '#lib/components/Termin.svelte';
@@ -71,11 +72,8 @@
 						<StatusButton {abgabe} {filter} {zurueck} />
 					</td>
 					<td class="aktion">
-						<!-- Aus dem Modul-Space (zurueck gesetzt) führt «Bearbeiten» danach wieder dorthin -->
-						<a
-							href="/abgaben/{abgabe._id}{zurueck ? '?von=modul' : ''}"
-							aria-label="«{abgabe.titel}» bearbeiten">Bearbeiten</a
-						>
+						<!-- Aus dem Modul-Space (zurueck gesetzt) führt das Bearbeiten danach wieder dorthin -->
+						<BearbeitenLink {abgabe} href="/abgaben/{abgabe._id}{zurueck ? '?von=modul' : ''}" />
 					</td>
 				</tr>
 			{/each}
@@ -146,16 +144,6 @@
 		white-space: nowrap;
 	}
 
-	.aktion a {
-		color: var(--farbe-akzent);
-		font-weight: 500;
-		text-decoration: none;
-	}
-
-	.aktion a:hover {
-		text-decoration: underline;
-	}
-
 	/* Erledigte Zeilen ausgegraut (US-12); Kontrast bleibt lesbar, darum Textfarbe statt Transparenz */
 	tr.erledigt .titel,
 	tr.erledigt .typ,
@@ -190,7 +178,7 @@
 			clip-path: inset(50%);
 		}
 
-		/* Karte: Titel / Modul + Typ / Deadline / Prio + Status + Bearbeiten */
+		/* Karte: Titel / Modul + Typ / Deadline / Prio + Status + Zahnrad */
 		tr {
 			display: grid;
 			grid-template-columns: auto auto 1fr;
