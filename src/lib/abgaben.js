@@ -3,7 +3,12 @@
 // (Zeitzone Europe/Zurich, D30).
 
 import { STATI, TYPEN, PRIORITAETEN, STANDARD_ZEIT } from '#lib/konstanten.js';
-import { istUeberfaellig, heuteZuerich, formatiereDatumKurz } from '#lib/datum.js';
+import {
+	istUeberfaellig,
+	heuteZuerich,
+	formatiereDatumKurz,
+	vergleicheNachFrist
+} from '#lib/datum.js';
 
 // Reihenfolge beim Klick auf den Status-Button (US-12): Offen → In Arbeit → Erledigt → Offen.
 // Ein unbekannter Status (sollte nie vorkommen) beginnt wieder bei «offen».
@@ -33,11 +38,13 @@ export function zielStatus(status, richtung) {
 
 // Wie steht eine Abgabe zeitlich? Für Farbe und Badge in der Liste.
 //   'erledigt'     – Status erledigt (dann spielt das Datum keine Rolle mehr)
+//   'ohne-termin'  – Termin noch offen (kein Datum): nie überfällig
 //   'ueberfaellig' – Frist (Datum + Zeit) vorbei
 //   'heute'        – Frist heute, noch nicht vorbei
 //   'offen'        – Frist später
 export function deadlineZustand(abgabe, jetzt = new Date()) {
 	if (abgabe.status === 'erledigt') return 'erledigt';
+	if (abgabe.datum === '') return 'ohne-termin';
 	if (istUeberfaellig(abgabe.datum, abgabe.zeit, jetzt)) return 'ueberfaellig';
 	if (abgabe.datum === heuteZuerich(jetzt)) return 'heute';
 	return 'offen';
@@ -128,28 +135,20 @@ export function filtereAbgaben(
 // behalten ihre Reihenfolge. Gibt eine Kopie zurück, die Eingabe bleibt unverändert.
 const PRIO_RANG = { hoch: 0, mittel: 1, tief: 2 };
 
-function nachFrist(a, b) {
-	// «2026-12-10 23:59»: Datum und Zeit sind fest formatiert (datum.js), darum reicht der Textvergleich
-	const fristA = `${a.datum} ${a.zeit ?? ''}`;
-	const fristB = `${b.datum} ${b.zeit ?? ''}`;
-	if (fristA === fristB) return 0;
-	return fristA < fristB ? -1 : 1;
-}
-
 export function sortiereAbgaben(zeilen, sort) {
 	const kopie = [...zeilen];
 	const art = waehleSortierung(sort);
 	if (art === 'prioritaet') {
 		// Unbekannte Priorität (sollte nie vorkommen) ans Ende
 		const rang = (zeile) => PRIO_RANG[zeile.prioritaet] ?? 3;
-		return kopie.sort((a, b) => rang(a) - rang(b) || nachFrist(a, b));
+		return kopie.sort((a, b) => rang(a) - rang(b) || vergleicheNachFrist(a, b));
 	}
 	if (art === 'modul') {
 		return kopie.sort(
-			(a, b) => a.modul.kuerzel.localeCompare(b.modul.kuerzel, 'de-CH') || nachFrist(a, b)
+			(a, b) => a.modul.kuerzel.localeCompare(b.modul.kuerzel, 'de-CH') || vergleicheNachFrist(a, b)
 		);
 	}
-	return kopie.sort(nachFrist);
+	return kopie.sort(vergleicheNachFrist);
 }
 
 // Kopfzeile (Mockup-Befund 4): «12 Einträge» oder «7 von 12 Einträgen»

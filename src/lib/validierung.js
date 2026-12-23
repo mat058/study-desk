@@ -80,29 +80,17 @@ export function pruefeModul(daten) {
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
 
-export function pruefeAbgabe(daten) {
-	const fehler = {};
-	const werte = {
-		moduleId: text(daten.moduleId),
-		titel: text(daten.titel),
-		// Leere optionale Felder bekommen den Standardwert (US-09); die Uhrzeit weiter unten, weil sie vom Typ abhängt
-		typ: text(daten.typ) || STANDARD_TYP,
-		datum: text(daten.datum),
-		zeit: text(daten.zeit),
-		prioritaet: text(daten.prioritaet) || STANDARD_PRIORITAET,
-		status: text(daten.status) || STANDARD_STATUS,
-		notiz: text(daten.notiz)
-	};
-
-	// Ob das Modul wirklich dem User gehört, prüft db.js
-	if (werte.moduleId === '') {
-		fehler.moduleId = 'Bitte ein Modul wählen.';
-	}
-
-	pflichttext(fehler, 'titel', werte.titel, 'einen Titel', 120);
-
-	if (!WERTE.typ.includes(werte.typ)) {
-		fehler.typ = 'Bitte einen gültigen Typ wählen.';
+// Datum und Uhrzeit. Ein leeres Datum ist nur mit dem Häkchen «Termin noch offen» erlaubt, damit
+// niemand aus Versehen ohne Frist speichert. Ergänzt `fehler` und kann `werte.zeit` ändern.
+function pruefeFrist(fehler, werte) {
+	if (werte.terminOffen) {
+		if (werte.datum !== '') {
+			fehler.datum = 'Bitte entweder ein Datum eingeben oder «Termin noch offen» ankreuzen.';
+		} else {
+			// Ohne Datum gibt es keine Uhrzeit, auch bei Prüfungen
+			werte.zeit = '';
+		}
+		return;
 	}
 
 	if (werte.datum === '') {
@@ -123,6 +111,36 @@ export function pruefeAbgabe(daten) {
 	} else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(werte.zeit)) {
 		fehler.zeit = 'Bitte eine Uhrzeit im Format HH:MM eingeben.';
 	}
+}
+
+export function pruefeAbgabe(daten) {
+	const fehler = {};
+	const werte = {
+		moduleId: text(daten.moduleId),
+		titel: text(daten.titel),
+		// Leere optionale Felder bekommen den Standardwert (US-09); die Uhrzeit weiter unten, weil sie vom Typ abhängt
+		typ: text(daten.typ) || STANDARD_TYP,
+		datum: text(daten.datum),
+		zeit: text(daten.zeit),
+		// Checkbox «Termin noch offen»; wird nicht gespeichert, gespeichert werden leeres Datum und Zeit
+		terminOffen: daten.terminOffen === 'on',
+		prioritaet: text(daten.prioritaet) || STANDARD_PRIORITAET,
+		status: text(daten.status) || STANDARD_STATUS,
+		notiz: text(daten.notiz)
+	};
+
+	// Ob das Modul wirklich dem User gehört, prüft db.js
+	if (werte.moduleId === '') {
+		fehler.moduleId = 'Bitte ein Modul wählen.';
+	}
+
+	pflichttext(fehler, 'titel', werte.titel, 'einen Titel', 120);
+
+	if (!WERTE.typ.includes(werte.typ)) {
+		fehler.typ = 'Bitte einen gültigen Typ wählen.';
+	}
+
+	pruefeFrist(fehler, werte);
 
 	if (!WERTE.prioritaet.includes(werte.prioritaet)) {
 		fehler.prioritaet = 'Bitte eine gültige Priorität wählen.';

@@ -6,7 +6,13 @@
 	import Button from '#lib/components/Button.svelte';
 	import ImportZeile from '#lib/components/ImportZeile.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
-	import { IMPORT_MELDUNGEN, LIMIT_KONTO, MAX_PDF_BYTES, MAX_ZEILEN } from '#lib/import.js';
+	import {
+		IMPORT_MELDUNGEN,
+		LIMIT_KONTO,
+		MAX_PDF_BYTES,
+		MAX_ZEILEN,
+		angekreuztNachSammelKnopf
+	} from '#lib/import.js';
 
 	// form: Antwort der Actions – { zeilen, meldung } für die Vorschau oder { grund } bei einem Fehler
 	let { data, form } = $props();
@@ -16,6 +22,19 @@
 	let zuGross = $state(false);
 	// Mit einer neuen Datei gilt die Meldung zur alten nicht mehr
 	let neueDatei = $state(false);
+	// «Alle / Keine auswählen» brauchen JavaScript, darum erscheinen die Knöpfe erst damit
+	let mitJs = $state(false);
+	$effect(() => {
+		mitJs = true;
+	});
+	let liste;
+
+	function waehleAlle(angekreuzt) {
+		// Die Kästchen stehen in derselben Reihenfolge wie die Zeilen
+		liste.querySelectorAll('input[name^="uebernehmen-"]').forEach((kasten, nummer) => {
+			kasten.checked = angekreuztNachSammelKnopf(form.zeilen[nummer], angekreuzt, kasten.checked);
+		});
+	}
 
 	let modulSeite = $derived(`/module/${data.modul._id}`);
 	let grund = $derived.by(() => {
@@ -55,7 +74,13 @@
 			<Meldung>{form.meldung}</Meldung>
 		{/if}
 		<input type="hidden" name="anzahl" value={form.zeilen.length} />
-		<ul>
+		{#if mitJs}
+			<div class="auswahl">
+				<button type="button" onclick={() => waehleAlle(true)}>Alle auswählen</button>
+				<button type="button" onclick={() => waehleAlle(false)}>Keine auswählen</button>
+			</div>
+		{/if}
+		<ul bind:this={liste}>
 			{#each form.zeilen as zeile, nummer (nummer)}
 				<li><ImportZeile {zeile} {nummer} /></li>
 			{/each}
@@ -129,6 +154,34 @@
 		margin-bottom: var(--abstand-4);
 		color: var(--farbe-text-gedaempft);
 		text-decoration: none;
+	}
+
+	.auswahl {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--abstand-2);
+		margin-bottom: var(--abstand-3);
+	}
+
+	.auswahl button {
+		min-height: 36px;
+		padding: var(--abstand-1) var(--abstand-3);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.auswahl button:hover {
+		background: var(--farbe-flaeche);
+	}
+
+	@media (max-width: 479px) {
+		.auswahl button {
+			min-height: 44px;
+		}
 	}
 
 	.einleitung {

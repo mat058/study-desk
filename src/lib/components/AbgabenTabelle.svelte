@@ -54,13 +54,17 @@
 					{/if}
 					<td class="typ">{abgabe.typLabel}</td>
 					<td class="deadline">
-						<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
-							{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
-						</span>
-						{#if abgabe.zustand === 'ueberfaellig'}
-							<Badge variante="ueberfaellig">Überfällig</Badge>
-						{:else if abgabe.zustand === 'heute'}
-							<Badge variante="heute">Heute</Badge>
+						{#if abgabe.datum === ''}
+							<Badge variante="ohne-termin">Termin offen</Badge>
+						{:else}
+							<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
+								{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
+							</span>
+							{#if abgabe.zustand === 'ueberfaellig'}
+								<Badge variante="ueberfaellig">Überfällig</Badge>
+							{:else if abgabe.zustand === 'heute'}
+								<Badge variante="heute">Heute</Badge>
+							{/if}
 						{/if}
 					</td>
 					<td class="prio">

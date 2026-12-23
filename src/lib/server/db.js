@@ -2,6 +2,7 @@ import { MongoClient, ObjectId } from 'mongodb';
 import { DB_URI, DB_NAME } from '$app/env/private';
 import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
+import { vergleicheNachFrist } from '#lib/datum.js';
 
 // Der einzige Ort mit Datenbankzugriff (siehe CLAUDE.md).
 // Regeln, die für ALLE Funktionen gelten:
@@ -300,7 +301,8 @@ async function deleteModule(userId, id) {
 // Abgaben (Collection «deadlines»)
 // ---------------------------------------------------------------------------
 
-// Abgaben des Users, nach Datum und Uhrzeit sortiert.
+// Abgaben des Users, nach Datum und Uhrzeit sortiert, ohne Termin am Ende.
+// Sortiert wird in JavaScript, weil MongoDB den leeren Text vor jedes Datum stellt.
 // Optionaler Filter: { moduleId, status }
 async function getDeadlines(userId, filter = {}) {
 	pruefeUserId(userId);
@@ -308,8 +310,8 @@ async function getDeadlines(userId, filter = {}) {
 	if (filter.moduleId) abfrage.moduleId = String(filter.moduleId);
 	if (filter.status) abfrage.status = String(filter.status);
 	const sammlung = await deadlines();
-	const liste = await sammlung.find(abfrage).sort({ datum: 1, zeit: 1 }).toArray();
-	return liste.map(alsText);
+	const liste = await sammlung.find(abfrage).toArray();
+	return liste.sort(vergleicheNachFrist).map(alsText);
 }
 
 // Eine Abgabe oder null (ungültige oder fremde ID)

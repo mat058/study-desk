@@ -79,7 +79,8 @@ describe('kennzahlen', () => {
 			ersteUeberfaellige: null,
 			dieseWoche: 0,
 			erledigt: 0,
-			gesamt: 0
+			gesamt: 0,
+			ohneTermin: 0
 		});
 	});
 });
@@ -286,5 +287,35 @@ describe('modulKennzahlen', () => {
 			erledigt: 0,
 			gesamt: 0
 		});
+	});
+});
+
+describe('Termin offen', () => {
+	const offen = abgabe('o', '', 'offen', 'm1', '');
+
+	it('ist weder überfällig noch kommend oder «diese Woche», zählt aber zu gesamt', () => {
+		const zahlen = kennzahlen([offen], JETZT);
+		expect(zahlen).toMatchObject({ ueberfaellig: 0, dieseWoche: 0, gesamt: 1, ohneTermin: 1 });
+		expect(naechsteAbgaben([offen], JETZT)).toEqual([]);
+		expect(ueberfaelligeAbgaben([offen], JETZT)).toEqual([]);
+	});
+
+	it('zählt erledigte nicht als «ohne Termin»', () => {
+		expect(kennzahlen([abgabe('e', '', 'erledigt', 'm1', '')], JETZT).ohneTermin).toBe(0);
+	});
+
+	it('zählt im Modul zu «offen»', () => {
+		expect(modulKennzahlen([offen], JETZT)).toMatchObject({ offen: 1, ueberfaellig: 0 });
+	});
+
+	it('setzt «nächste» nie auf einen leeren Text', () => {
+		const zaehler = abgabenProModul([offen], JETZT).m1;
+		expect(zaehler).toMatchObject({ offen: 1, naechste: null });
+		expect(modulZeile(zaehler).text).toBe('1 offen');
+	});
+
+	it('nimmt als «nächste» das Datum, auch wenn daneben ein offener Termin steht', () => {
+		const zaehler = abgabenProModul([offen, abgabe('d', '2026-12-05')], JETZT).m1;
+		expect(zaehler.naechste).toBe('2026-12-05');
 	});
 });

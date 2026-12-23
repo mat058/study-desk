@@ -9,7 +9,8 @@ import {
 	datumPlusTage,
 	tageBis,
 	formatiereDatum,
-	istEchtesDatum
+	istEchtesDatum,
+	vergleicheNachFrist
 } from './datum.js';
 
 // Alle Zeitpunkte sind UTC (Z). Zürich ist im Winter UTC+1, im Sommer UTC+2.
@@ -167,5 +168,19 @@ describe('formatiereTagLang', () => {
 describe('formatiereTagMonat', () => {
 	it('nur Tag und Monat', () => {
 		expect(formatiereTagMonat('2026-11-22')).toBe('22.11.');
+	});
+});
+
+describe('vergleicheNachFrist', () => {
+	const frist = (datum, zeit = '23:59') => ({ datum, zeit });
+
+	it('ordnet nach Datum und Uhrzeit, ohne Termin ans Ende', () => {
+		const liste = [frist('', ''), frist('2026-12-10', '10:00'), frist('2026-12-10', '08:00')];
+		expect(liste.sort(vergleicheNachFrist).map((a) => a.zeit)).toEqual(['08:00', '10:00', '']);
+	});
+
+	it('gleiche Fristen und zweimal ohne Termin sind gleich', () => {
+		expect(vergleicheNachFrist(frist('', ''), frist('', ''))).toBe(0);
+		expect(vergleicheNachFrist(frist('2026-12-10'), frist('2026-12-10'))).toBe(0);
 	});
 });

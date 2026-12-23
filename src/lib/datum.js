@@ -53,6 +53,19 @@ export function istUeberfaellig(datum, zeit = STANDARD_ZEIT, jetzt = new Date())
 	return `${datum} ${zeit}` < `${heute.datum} ${heute.zeit}`;
 }
 
+// Sortierung nach Frist (Datum und Uhrzeit), früheste zuerst. Ohne Termin ('') steht ans Ende,
+// sonst käme ein leerer Text beim Vergleich vor jedem Datum.
+export function vergleicheNachFrist(a, b) {
+	if (a.datum === '' && b.datum === '') return 0;
+	if (a.datum === '') return 1;
+	if (b.datum === '') return -1;
+	// «2026-12-10 23:59»: fest formatiert, darum reicht der Textvergleich
+	const fristA = `${a.datum} ${a.zeit ?? ''}`;
+	const fristB = `${b.datum} ${b.zeit ?? ''}`;
+	if (fristA === fristB) return 0;
+	return fristA < fristB ? -1 : 1;
+}
+
 // Anzahl Kalendertage von heute (Zürich) bis zum Datum: 0 = heute, 1 = morgen, -1 = gestern.
 // Erwartet ein gültiges Datum 'YYYY-MM-DD' (z. B. aus validierung.js); sonst kommt NaN zurück.
 export function tageBis(datum, jetzt = new Date()) {

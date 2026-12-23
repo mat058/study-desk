@@ -48,6 +48,7 @@ Regeln:
 
 Felder:
 - titel: kurz und eindeutig, höchstens 100 Zeichen
+- woche: Nummer der Semesterwoche, bei der der Eintrag im Dokument steht (nur die Zahl), sonst leer
 - typ: abgabe, pruefung, uebung oder praesentation
 - datum: JJJJ-MM-TT oder leer
 - zeit: HH:MM (bei Abgaben die Frist, bei Prüfungen der Beginn) oder leer
@@ -69,6 +70,7 @@ const SCHEMA = {
 				type: 'object',
 				properties: {
 					titel: text,
+					woche: text,
 					typ: { type: 'string', enum: WERTE.typ },
 					datum: text,
 					zeit: text,
@@ -76,7 +78,7 @@ const SCHEMA = {
 					hinweis: text,
 					fundstelle: text
 				},
-				required: ['titel', 'typ', 'datum', 'zeit', 'unsicher', 'hinweis', 'fundstelle'],
+				required: ['titel', 'woche', 'typ', 'datum', 'zeit', 'unsicher', 'hinweis', 'fundstelle'],
 				additionalProperties: false
 			}
 		}

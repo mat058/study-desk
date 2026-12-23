@@ -284,6 +284,19 @@ describe('db.js', () => {
 			expect(liste.map((a) => a.titel)).toEqual(['A', 'B', 'C']);
 		});
 
+		it('getDeadlines stellt Abgaben ohne Termin ans Ende', async () => {
+			const modul = await neuesModul('anna');
+			await db.createDeadline(
+				'anna',
+				abgabeDaten(modul._id, { titel: 'offen', datum: '', zeit: '' })
+			);
+			await db.createDeadline('anna', abgabeDaten(modul._id, { titel: 'datiert' }));
+
+			const liste = await db.getDeadlines('anna');
+			expect(liste.map((a) => a.titel)).toEqual(['datiert', 'offen']);
+			expect(liste[1]).toMatchObject({ datum: '', zeit: '' });
+		});
+
 		it('getDeadlines filtert nach Status und Modul', async () => {
 			const m1 = await neuesModul('anna');
 			const m2 = await neuesModul('anna', { kuerzel: 'DB' });
