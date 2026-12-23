@@ -2,7 +2,8 @@
 // `abgaben` ist die Liste, wie sie db.getDeadlines liefert; alle Datumsfragen laufen über datum.js
 // (Zeitzone Europe/Zurich, D30).
 
-import { STATI, TYPEN, PRIORITAETEN, istEreignis } from '#lib/konstanten.js';
+import { STATI, TYPEN, PRIORITAETEN, istEreignis, istBewertbar } from '#lib/konstanten.js';
+import { bewertungVon } from '#lib/validierung.js';
 import {
 	istUeberfaellig,
 	heuteZuerich,
@@ -283,6 +284,30 @@ export function abgabeGeloescht(titel) {
 	return `Termin «${titel}» gelöscht.`;
 }
 
+// '5.00' → '5.0', '5.50' → '5.5', '5.25' bleibt
+function formatiereNote(note) {
+	const zweiStellen = Number(note).toFixed(2);
+	return zweiStellen.endsWith('0') ? zweiStellen.slice(0, -1) : zweiStellen;
+}
+
+// Kurzer Text zur Bewertung für die Zeile im Modul-Space (D53): «60 % · 5.5», «Bestanden» oder ''
+export function bewertungText(abgabe) {
+	if (!istBewertbar(abgabe.typ)) return '';
+	const art = bewertungVon(abgabe);
+	if (art === 'passfail') {
+		if (abgabe.bestanden === 'ja') return 'Bestanden';
+		if (abgabe.bestanden === 'nein') return 'Nicht bestanden';
+		return 'Pass/Fail';
+	}
+	if (art !== 'note') return '';
+
+	const teile = [];
+	// 0 % ist eine Angabe, darum der Vergleich mit '' statt einer Wahrheitsprüfung
+	if ((abgabe.gewichtung ?? '') !== '') teile.push(`${abgabe.gewichtung} %`);
+	if ((abgabe.note ?? '') !== '') teile.push(formatiereNote(abgabe.note));
+	return teile.join(' · ');
+}
+
 // Eine Zeile für die Liste: nur die Felder, die die Seite braucht (keine userId an den Browser),
 // dazu Labels, kurzes Datum, Zustand und das Modul (Kürzel, Farbe).
 // modulNachId: Map von Modul-ID zu Modul. Fehlt das Modul (sollte nach D30 nie passieren), steht «?».
@@ -296,6 +321,7 @@ export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 		// Ältere Einträge haben Ort und Gewichtung noch nicht
 		ort: abgabe.ort ?? '',
 		gewichtung: abgabe.gewichtung ?? '',
+		bewertungText: bewertungText(abgabe),
 		typ: abgabe.typ,
 		datum: abgabe.datum,
 		zeit: abgabe.zeit,

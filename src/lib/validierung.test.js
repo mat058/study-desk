@@ -3,6 +3,7 @@ import {
 	pruefeModul,
 	pruefeAbgabe,
 	pruefeBewertung,
+	pruefeAngaben,
 	bewertungVon,
 	pruefeRegistrierung,
 	pruefeLogin
@@ -554,5 +555,65 @@ describe('Präsenzpflicht hat keine Bewertung (D52)', () => {
 
 	it('gilt nicht für andere Typen', () => {
 		expect(pruefeAbgabe({ ...daten, typ: 'pruefung', bestanden: '' }).werte.gewichtung).toBe(20);
+	});
+});
+
+describe('pruefeAngaben (Termin-Details im Modul, D53)', () => {
+	const eingabe = { bewertung: 'note', gewichtung: '60', note: '5,5', notiz: ' Formelsammlung ' };
+
+	it('gibt genau die fünf änderbaren Felder zurück', () => {
+		const { ok, werte } = pruefeAngaben(eingabe, 'pruefung');
+		expect(ok).toBe(true);
+		expect(werte).toEqual({
+			bewertung: 'note',
+			gewichtung: 60,
+			note: 5.5,
+			bestanden: '',
+			notiz: 'Formelsammlung'
+		});
+	});
+
+	it('lässt Titel, Datum, Status, Typ, Modul und Hinweis aus der Anfrage weg', () => {
+		const fremd = {
+			...eingabe,
+			titel: 'Neu',
+			datum: '2027-01-01',
+			status: 'erledigt',
+			typ: 'praesenz',
+			moduleId: 'x',
+			hinweis: 'überschrieben',
+			ort: 'anders'
+		};
+		const { werte } = pruefeAngaben(fremd, 'pruefung');
+		expect(Object.keys(werte).sort()).toEqual(
+			['bestanden', 'bewertung', 'gewichtung', 'note', 'notiz'].sort()
+		);
+		// Der Typ kommt vom gespeicherten Termin, nicht aus der Anfrage
+		expect(werte.note).toBe(5.5);
+	});
+
+	it('lehnt eine Note ohne Gewichtung ab und behält die Eingabe', () => {
+		const { ok, fehler, werte } = pruefeAngaben({ bewertung: 'note', note: '5' }, 'abgabe');
+		expect(ok).toBe(false);
+		expect(fehler.note).toBe('Zuerst Gewichtung eingeben.');
+		expect(werte.note).toBe('5');
+	});
+
+	it('leert bei der Präsenzpflicht die Bewertung, die Notiz bleibt', () => {
+		const { ok, werte } = pruefeAngaben(eingabe, 'praesenz');
+		expect(ok).toBe(true);
+		expect(werte).toEqual({
+			bewertung: '',
+			gewichtung: '',
+			note: '',
+			bestanden: '',
+			notiz: 'Formelsammlung'
+		});
+	});
+
+	it('begrenzt die Notiz auf 2000 Zeichen', () => {
+		const { fehler } = pruefeAngaben({ notiz: 'a'.repeat(2001) }, 'abgabe');
+		expect(fehler.notiz).toBe('Maximal 2000 Zeichen erlaubt.');
+		expect(pruefeAngaben({ notiz: 'a'.repeat(2000) }, 'abgabe').ok).toBe(true);
 	});
 });
