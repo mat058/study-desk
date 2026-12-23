@@ -530,3 +530,29 @@ describe('pruefeBewertung (D51)', () => {
 		expect(ergebnis.werte).not.toHaveProperty('hinweis');
 	});
 });
+
+describe('Präsenzpflicht hat keine Bewertung (D52)', () => {
+	const daten = {
+		moduleId: 'm1',
+		titel: 'Exkursion',
+		typ: 'praesenz',
+		bewertung: 'note',
+		gewichtung: '20',
+		note: '5.5',
+		bestanden: 'ja'
+	};
+
+	it('leert alle Bewertungsfelder ohne Fehlermeldung', () => {
+		const { ok, werte } = pruefeAbgabe(daten);
+		expect(ok).toBe(true);
+		expect(werte).toMatchObject({ bewertung: '', gewichtung: '', note: '', bestanden: '' });
+	});
+
+	it('meldet auch bei ungültigen Werten nichts', () => {
+		expect(pruefeAbgabe({ ...daten, gewichtung: '999', note: 'x' }).ok).toBe(true);
+	});
+
+	it('gilt nicht für andere Typen', () => {
+		expect(pruefeAbgabe({ ...daten, typ: 'pruefung', bestanden: '' }).werte.gewichtung).toBe(20);
+	});
+});

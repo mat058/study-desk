@@ -10,12 +10,23 @@ export const TYPEN = [
 	{ wert: 'pruefung', label: 'Prüfung', icon: 'graduation-cap', ereignis: true },
 	{ wert: 'praesentation', label: 'Präsentation', icon: 'presentation', ereignis: true },
 	{ wert: 'uebung', label: 'Übung', icon: 'pencil' },
-	{ wert: 'praesenz', label: 'Präsenzpflicht', icon: 'user-check', ereignis: true }
+	{
+		wert: 'praesenz',
+		label: 'Präsenzpflicht',
+		icon: 'user-check',
+		ereignis: true,
+		ohneBewertung: true
+	}
 ];
 
 // Unbekannte Typen (sollte nie vorkommen) gelten als Aufgabe
 export function istEreignis(typ) {
 	return TYPEN.some((eintrag) => eintrag.wert === typ && eintrag.ereignis === true);
+}
+
+// Gibt es bei diesem Typ eine Note oder Pass/Fail? (Bei der Präsenzpflicht nicht.)
+export function istBewertbar(typ) {
+	return !TYPEN.some((eintrag) => eintrag.wert === typ && eintrag.ohneBewertung === true);
 }
 
 export const STATI = [

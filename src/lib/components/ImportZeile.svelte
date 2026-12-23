@@ -11,7 +11,7 @@
 	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { TYPEN } from '#lib/konstanten.js';
+	import { TYPEN, istBewertbar } from '#lib/konstanten.js';
 	import { formatiereDatum, zeitFuersFeld } from '#lib/datum.js';
 	import { OHNE_DATUM } from '#lib/import.js';
 
@@ -35,7 +35,14 @@
 		const datum = formatiereDatum(stand.datum);
 		return stand.zeit ? `${datum}, ${stand.zeit}` : datum;
 	});
+	// Ausgeblendet wird erst mit JavaScript: Ohne liesse sich sonst nach einem Typwechsel nichts eintragen
+	let mitJs = $state(false);
+	$effect(() => {
+		mitJs = true;
+	});
+
 	let gewicht = $derived.by(() => {
+		if (!istBewertbar(stand.typ)) return '';
 		if (stand.bewertung === 'passfail') return 'Pass/Fail';
 		return stand.bewertung === 'note' && stand.gewichtung !== '' ? `${stand.gewichtung} %` : '';
 	});
@@ -115,7 +122,9 @@
 				onunvollstaendig={() => (offen = true)}
 			/>
 			<Feld name="ort-{nummer}" label="Ort" wert={zeile.ort} fehler={fehler.ort} />
-			<BewertungFelder suffix="-{nummer}" werte={zeile} {fehler} />
+			<div hidden={mitJs && !istBewertbar(stand.typ)}>
+				<BewertungFelder suffix="-{nummer}" werte={zeile} {fehler} />
+			</div>
 
 			{#if zeile.hinweis}
 				<p class="info">Hinweis: {zeile.hinweis}</p>

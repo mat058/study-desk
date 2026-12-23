@@ -27,7 +27,7 @@ import {
 	statiFuer,
 	gueltigerStatus
 } from './abgaben.js';
-import { TYPEN, istEreignis } from './konstanten.js';
+import { TYPEN, istEreignis, istBewertbar } from './konstanten.js';
 
 // Fester Zeitpunkt: 1.12.2026, 14:00 in Zürich (13:00 UTC)
 const JETZT = new Date('2026-12-01T13:00:00Z');
@@ -865,5 +865,13 @@ describe('pruefeStatuswechsel', () => {
 		const alt = { ...pruefung, status: 'in-arbeit' };
 		expect(pruefeStatuswechsel(alt, 'offen', 'erledigt')).toEqual({ status: 'erledigt' });
 		expect(pruefeStatuswechsel(alt, 'offen', 'offen')).toEqual({ unveraendert: true });
+	});
+});
+
+describe('istBewertbar', () => {
+	it('nur die Präsenzpflicht hat keine Bewertung', () => {
+		expect(istBewertbar('praesenz')).toBe(false);
+		expect(istBewertbar('pruefung')).toBe(true);
+		expect(istBewertbar(undefined)).toBe(true);
 	});
 });
