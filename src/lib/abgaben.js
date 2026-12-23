@@ -106,11 +106,12 @@ function fuerVergleich(text) {
 		.toLocaleLowerCase('de-CH');
 }
 
-// Titel und Notiz einzeln prüfen, damit nichts über die Grenze der beiden Felder hinweg «gefunden» wird
+// Titel, Notiz und Ort einzeln prüfen, damit nichts über die Grenze der beiden Felder hinweg «gefunden» wird
 function passtZurSuche(abgabe, gesuchterText) {
 	return (
 		fuerVergleich(abgabe.titel).includes(gesuchterText) ||
-		fuerVergleich(abgabe.notiz).includes(gesuchterText)
+		fuerVergleich(abgabe.notiz).includes(gesuchterText) ||
+		fuerVergleich(abgabe.ort).includes(gesuchterText)
 	);
 }
 
@@ -283,6 +284,10 @@ export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 		_id: abgabe._id,
 		titel: abgabe.titel,
 		notiz: abgabe.notiz ?? '',
+		// Ältere Einträge haben Ort und Gewichtung noch nicht
+		ort: abgabe.ort ?? '',
+		gewichtung: abgabe.gewichtung ?? '',
+		typ: abgabe.typ,
 		datum: abgabe.datum,
 		zeit: abgabe.zeit,
 		datumKurz: formatiereDatumKurz(abgabe.datum),

@@ -820,3 +820,20 @@ describe('Termin offen', () => {
 		}
 	});
 });
+
+describe('Ort in der Suche, Typ und Ort in der Zeile', () => {
+	const abgabe = { titel: 'Prüfung', typ: 'pruefung', ort: 'Halle 7', status: 'offen', datum: '' };
+
+	it('findet auch den Ort', () => {
+		expect(filtereAbgaben([abgabe], { suche: 'halle' })).toHaveLength(1);
+	});
+
+	it('gibt Typ, Ort und Gewichtung an die Seite, auch bei alten Einträgen ohne die Felder', () => {
+		expect(bereiteZeileAuf(abgabe, new Map())).toMatchObject({
+			typ: 'pruefung',
+			ort: 'Halle 7',
+			gewichtung: ''
+		});
+		expect(bereiteZeileAuf({ ...abgabe, ort: undefined }, new Map()).ort).toBe('');
+	});
+});

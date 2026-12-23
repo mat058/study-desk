@@ -319,3 +319,25 @@ describe('Termin offen', () => {
 		expect(zaehler.naechste).toBe('2026-12-05');
 	});
 });
+
+describe('Nur Monat (D49)', () => {
+	const JETZT = new Date('2026-12-23T11:00:00Z');
+	const monat = { datum: '2026-12', zeit: '', status: 'offen', moduleId: 'm1' };
+
+	it('zählt nicht zu «Diese Woche», steht aber unter den nächsten', () => {
+		expect(kennzahlen([monat], JETZT).dieseWoche).toBe(0);
+		expect(naechsteAbgaben([monat], JETZT)).toHaveLength(1);
+		expect(modulZeile(abgabenProModul([monat], JETZT).m1).text).toBe(
+			'1 offen · nächste Dezember 2026'
+		);
+	});
+
+	it.each([
+		['2026-12', 'diesen Monat'],
+		['2027-01', 'im Januar'],
+		['2027-12', 'im Dezember 2027'],
+		['2026-11', 'seit 23 Tagen']
+	])('beschreibt %s als «%s»', (datum, text) => {
+		expect(relativerTag(datum, JETZT)).toBe(text);
+	});
+});

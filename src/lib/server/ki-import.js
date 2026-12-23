@@ -50,7 +50,10 @@ Felder:
 - titel: kurz und eindeutig, höchstens 100 Zeichen
 - woche: Nummer der Semesterwoche, bei der der Eintrag im Dokument steht (nur die Zahl), sonst leer
 - typ: abgabe, pruefung, uebung oder praesentation
-- datum: JJJJ-MM-TT oder leer
+- datum: JJJJ-MM-TT, bei bekanntem Monat ohne Tag JJJJ-MM, oder leer
+- datum, wenn das Dokument nur den Monat nennt («im Mai 2027»): JJJJ-MM. Erfinde keinen Tag.
+- ort: Raum oder Ort, falls genannt, sonst leer
+- gewichtung: Anteil an der Modulnote in Prozent (nur die Zahl), falls genannt, sonst leer
 - zeit: HH:MM (bei Abgaben die Frist, bei Prüfungen der Beginn) oder leer
 - hinweis: höchstens ein kurzer Satz, sonst leer
 - fundstelle: höchstens 12 Wörter aus dem Dokument, an denen man den Eintrag wiederfindet
@@ -74,11 +77,24 @@ const SCHEMA = {
 					typ: { type: 'string', enum: WERTE.typ },
 					datum: text,
 					zeit: text,
+					ort: text,
+					gewichtung: text,
 					unsicher: { type: 'boolean' },
 					hinweis: text,
 					fundstelle: text
 				},
-				required: ['titel', 'woche', 'typ', 'datum', 'zeit', 'unsicher', 'hinweis', 'fundstelle'],
+				required: [
+					'titel',
+					'woche',
+					'typ',
+					'datum',
+					'zeit',
+					'ort',
+					'gewichtung',
+					'unsicher',
+					'hinweis',
+					'fundstelle'
+				],
 				additionalProperties: false
 			}
 		}

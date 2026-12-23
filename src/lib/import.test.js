@@ -30,6 +30,11 @@ function eintrag(felder = {}) {
 	};
 }
 
+// Eine Zeile der Vorschau, wie sie nach der Bereinigung aussieht
+function zeile(felder = {}) {
+	return bereinigeVorschlaege([eintrag(felder)])[0];
+}
+
 // Ganzer Weg von der KI-Antwort bis zur Vorschau
 function vorschau(eintraege, vorhandene = []) {
 	return waehleVor(ergaenzeGruende(bereinigeVorschlaege(eintraege), vorhandene, HEUTE));
@@ -79,7 +84,9 @@ describe('pruefePdf', () => {
 
 describe('bereinigeVorschlaege', () => {
 	it('übernimmt einen gültigen Eintrag unverändert', () => {
-		expect(bereinigeVorschlaege([eintrag()])).toEqual([eintrag()]);
+		expect(bereinigeVorschlaege([eintrag()])).toEqual([
+			{ ...eintrag(), terminArt: 'datum', monat: '', jahr: '', ort: '', gewichtung: '' }
+		]);
 	});
 
 	it('akzeptiert einen gross geschriebenen Typ', () => {
@@ -139,7 +146,14 @@ describe('ergaenzeGruende und waehleVor', () => {
 		],
 		['unsicher', { unsicher: true }, ['Unsicher erkannt'], true],
 		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit'], false],
-		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, ['Uhrzeit fehlt'], true],
+		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, ['Uhrzeit offen'], true],
+		['nur Monat, laufender Monat', { datum: '2026-12', zeit: '' }, [], true],
+		[
+			'nur Monat, vorbei',
+			{ datum: '2026-11', zeit: '' },
+			['Datum liegt in der Vergangenheit'],
+			false
+		],
 		[
 			'Prüfung ohne Datum und Uhrzeit',
 			{ typ: 'pruefung', datum: '', zeit: '' },
@@ -191,11 +205,11 @@ describe('Duplikate', () => {
 	});
 
 	it('waehleNeueDuplikateAb erkennt auch ein fehlendes Datum', () => {
-		const zeile = { ...eintrag({ datum: '' }), uebernehmen: true, duplikat: false };
+		const offen = { ...zeile({ datum: '' }), uebernehmen: true, duplikat: false };
 		const gespeichert = [eintrag()];
-		expect(waehleNeueDuplikateAb([zeile], gespeichert)[0].uebernehmen).toBe(false);
+		expect(waehleNeueDuplikateAb([offen], gespeichert)[0].uebernehmen).toBe(false);
 		// zwei gleiche Zeilen ohne Datum, nichts gespeichert: beide bleiben angekreuzt
-		const auswahl = waehleNeueDuplikateAb([zeile, zeile], []);
+		const auswahl = waehleNeueDuplikateAb([offen, offen], []);
 		expect(auswahl.map((z) => z.uebernehmen)).toEqual([true, true]);
 	});
 
@@ -222,8 +236,10 @@ describe('leseZeilen und pruefeZeilen', () => {
 
 	it('liest die Zeilen so zurück, wie sie angezeigt wurden', () => {
 		const zeilen = [
-			{ uebernehmen: true, duplikat: true, ...eintrag() },
-			{ uebernehmen: false, duplikat: false, ...eintrag({ titel: 'Quiz', unsicher: true }) }
+			{ uebernehmen: true, duplikat: true, ...zeile() },
+			{ uebernehmen: false, duplikat: false, ...zeile({ titel: 'Quiz', unsicher: true }) },
+			{ uebernehmen: true, duplikat: false, ...zeile({ datum: '2027-05', zeit: '' }) },
+			{ uebernehmen: true, duplikat: false, ...zeile({ datum: '' }) }
 		];
 		expect(leseZeilen(formular(zeilen))).toEqual(zeilen);
 	});
@@ -244,8 +260,8 @@ describe('leseZeilen und pruefeZeilen', () => {
 	it('gibt nur angekreuzte Zeilen zum Speichern weiter', () => {
 		const ergebnis = pruefeZeilen(
 			[
-				{ uebernehmen: true, ...eintrag() },
-				{ uebernehmen: false, ...eintrag({ titel: '', datum: '' }) }
+				{ uebernehmen: true, ...zeile() },
+				{ uebernehmen: false, ...zeile(), titel: '', datum: '' }
 			],
 			MODUL
 		);
@@ -259,22 +275,66 @@ describe('leseZeilen und pruefeZeilen', () => {
 	});
 
 	it('speichert eine angekreuzte Zeile ohne Datum als «Termin offen»', () => {
-		const zeilen = [{ uebernehmen: true, ...eintrag({ typ: 'pruefung', datum: '' }) }];
+		const zeilen = [{ uebernehmen: true, ...zeile({ typ: 'pruefung', datum: '' }) }];
 		const ergebnis = pruefeZeilen(zeilen, MODUL);
 		expect(ergebnis.ok).toBe(true);
 		expect(ergebnis.abgaben[0]).toMatchObject({ datum: '', zeit: '' });
 	});
 
-	it('meldet eine Prüfung ohne Uhrzeit bei ihrer Zeile und behält alle Eingaben', () => {
+	it('meldet ein leeres «Genaues Datum» bei seiner Zeile und behält alle Eingaben', () => {
 		const zeilen = [
-			{ uebernehmen: true, ...eintrag() },
-			{ uebernehmen: true, ...eintrag({ titel: 'Test', typ: 'pruefung', zeit: '' }) }
+			{ uebernehmen: true, ...zeile() },
+			{ uebernehmen: true, ...zeile({ titel: 'Test' }), terminArt: 'datum', datum: '' }
 		];
 		const ergebnis = pruefeZeilen(zeilen, MODUL);
 		expect(ergebnis.ok).toBe(false);
 		expect(ergebnis.zeilen[0].fehler).toEqual({});
-		expect(ergebnis.zeilen[1].fehler).toHaveProperty('zeit');
+		expect(ergebnis.zeilen[1].fehler.datum).toBe('Bitte ein Datum eingeben.');
 		expect(ergebnis.zeilen[1]).toMatchObject(zeilen[1]);
+	});
+});
+
+describe('Art des Termins in der Vorschau (D49)', () => {
+	it.each([
+		['ohne Datum', '', { terminArt: 'offen', datum: '', monat: '', jahr: '' }],
+		['nur Monat', '2027-05', { terminArt: 'monat', datum: '2027-05', monat: '05', jahr: '2027' }],
+		['mit Datum', '2027-01-10', { terminArt: 'datum', datum: '2027-01-10' }]
+	])('%s startet mit der passenden Art', (_name, datum, erwartet) => {
+		expect(zeile({ datum })).toMatchObject(erwartet);
+	});
+
+	it('liest die Radio-Gruppe jeder Zeile für sich (terminArt-0, terminArt-1 …)', () => {
+		const daten = new FormData();
+		daten.set('anzahl', '2');
+		daten.set('terminArt-0', 'monat');
+		daten.set('monat-0', '05');
+		daten.set('jahr-0', '2027');
+		daten.set('datum-0', '2027-01-10'); // ohne JavaScript mitgeschickt, zählt nicht
+		daten.set('terminArt-1', 'offen');
+		daten.set('datum-1', '2027-01-10');
+		const zeilen = leseZeilen(daten);
+		expect(zeilen.map((z) => [z.terminArt, z.datum])).toEqual([
+			['monat', '2027-05'],
+			['offen', '']
+		]);
+	});
+
+	it.each([
+		['gespeichert nur Monat, neu Datum darin', '2027-05', '2027-05-20', true],
+		['gespeichert Datum, neu nur dessen Monat', '2027-05-20', '2027-05', true],
+		['anderer Monat', '2027-05', '2027-06-01', false]
+	])('Duplikat: %s', (_name, alt, neu, duplikat) => {
+		const vorhandene = [{ titel: 'Projektabgabe', datum: alt }];
+		expect(vorschau([eintrag({ datum: neu })], vorhandene)[0].duplikat).toBe(duplikat);
+	});
+
+	it('übernimmt Ort und Gewichtung und verwirft Unsinn', () => {
+		expect(zeile({ ort: ' TS 0.23 ', gewichtung: '60 %' })).toMatchObject({
+			ort: 'TS 0.23',
+			gewichtung: '60',
+			unsicher: false
+		});
+		expect(zeile({ gewichtung: '150' })).toMatchObject({ gewichtung: '', unsicher: true });
 	});
 });
 

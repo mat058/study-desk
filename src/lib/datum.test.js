@@ -10,7 +10,10 @@ import {
 	tageBis,
 	formatiereDatum,
 	istEchtesDatum,
-	vergleicheNachFrist
+	vergleicheNachFrist,
+	terminArt,
+	fristDatum,
+	istEchterMonat
 } from './datum.js';
 
 // Alle Zeitpunkte sind UTC (Z). Zürich ist im Winter UTC+1, im Sommer UTC+2.
@@ -182,5 +185,65 @@ describe('vergleicheNachFrist', () => {
 	it('gleiche Fristen und zweimal ohne Termin sind gleich', () => {
 		expect(vergleicheNachFrist(frist('', ''), frist('', ''))).toBe(0);
 		expect(vergleicheNachFrist(frist('2026-12-10'), frist('2026-12-10'))).toBe(0);
+	});
+});
+
+describe('Nur Monat (D49)', () => {
+	// 31.01.2027, 12:00 in Zürich (Winterzeit, UTC+1)
+	const AM_31 = new Date('2027-01-31T11:00:00Z');
+	const AM_1 = new Date('2027-01-31T23:30:00Z'); // in Zürich schon der 1. Februar
+
+	it('erkennt die drei Arten von Termin', () => {
+		expect(terminArt('2027-01-29')).toBe('datum');
+		expect(terminArt('2027-01')).toBe('monat');
+		expect(terminArt('')).toBe('offen');
+	});
+
+	it.each([
+		['2027-01', '2027-01-31'],
+		['2027-02', '2027-02-28'],
+		['2028-02', '2028-02-29'],
+		['2026-12', '2026-12-31'],
+		['2027-04', '2027-04-30']
+	])('Frist von %s ist der letzte Tag %s', (monat, frist) => {
+		expect(fristDatum(monat)).toBe(frist);
+	});
+
+	it('ist am 31. noch nicht überfällig, am 1. schon', () => {
+		expect(istUeberfaellig('2027-01', '', AM_31)).toBe(false);
+		expect(istUeberfaellig('2027-01', '', AM_1)).toBe(true);
+	});
+
+	it('ein Datum ohne Uhrzeit gilt bis Tagesende', () => {
+		expect(istUeberfaellig('2027-01-31', '', AM_31)).toBe(false);
+		expect(istUeberfaellig('2027-01-31', '', AM_1)).toBe(true);
+		expect(istUeberfaellig('', '', AM_1)).toBe(false);
+	});
+
+	it('sortiert nach Frist, am selben Tag Uhrzeit, ohne Uhrzeit, Monat; offen am Ende', () => {
+		const liste = [
+			{ datum: '', zeit: '' },
+			{ datum: '2027-02-01', zeit: '08:00' },
+			{ datum: '2027-01', zeit: '' },
+			{ datum: '2027-01-31', zeit: '' },
+			{ datum: '2027-01-31', zeit: '23:59' },
+			{ datum: '2027-01-15', zeit: '10:00' }
+		];
+		expect(liste.sort(vergleicheNachFrist).map((e) => `${e.datum} ${e.zeit}`)).toEqual([
+			'2027-01-15 10:00',
+			'2027-01-31 23:59',
+			'2027-01-31 ',
+			'2027-01 ',
+			'2027-02-01 08:00',
+			' '
+		]);
+	});
+
+	it('zeigt den Monat ausgeschrieben, nie NaN oder leer', () => {
+		for (const format of [formatiereDatum, formatiereDatumKurz, formatiereTagMonat]) {
+			expect(format('2027-01')).toBe('Januar 2027');
+		}
+		expect(tageBis('2027-01', AM_31)).toBe(0);
+		expect(istEchterMonat('2027-13')).toBe(false);
 	});
 });

@@ -7,7 +7,9 @@ import {
 	tageBis,
 	datumPlusTage,
 	formatiereTagMonat,
-	vergleicheNachFrist
+	vergleicheNachFrist,
+	terminArt,
+	MONATE
 } from '#lib/datum.js';
 import { deadlineZustand } from '#lib/abgaben.js';
 
@@ -39,6 +41,8 @@ export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgabe
 	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
 	const dieseWoche = abgaben.filter((abgabe) => {
 		const zustand = deadlineZustand(abgabe, jetzt);
+		// «Nur Monat» zählt nicht mit, sonst warnt die Belastung ohne bekanntes Datum
+		if (terminArt(abgabe.datum) !== 'datum') return false;
 		return (zustand === 'heute' || zustand === 'offen') && abgabe.datum <= sonntag;
 	});
 	return {
@@ -110,11 +114,21 @@ export function wochenHinweis(anzahl, naechsteDatum, jetzt = new Date()) {
 // (sonst zeigte nur die rote Farbe den Zustand, Review AP 7).
 export function relativerTag(datum, jetzt = new Date(), ueberfaellig = false) {
 	const tage = tageBis(datum, jetzt);
+	if (terminArt(datum) === 'monat' && tage >= 0) return monatText(datum, jetzt);
 	if (tage === 0) return ueberfaellig ? 'heute überfällig' : 'heute';
 	if (tage === 1) return 'morgen';
 	if (tage > 1) return `in ${tage} Tagen`;
 	if (tage === -1) return 'seit 1 Tag';
 	return `seit ${-tage} Tagen`;
+}
+
+// «diesen Monat» bzw. «im Januar»; liegt der Monat ein Jahr oder mehr voraus, mit Jahreszahl
+function monatText(datum, jetzt) {
+	const [jahr, monat] = datum.split('-').map(Number);
+	const [heuteJahr, heuteMonat] = heuteZuerich(jetzt).split('-').map(Number);
+	const abstand = (jahr - heuteJahr) * 12 + (monat - heuteMonat);
+	if (abstand === 0) return 'diesen Monat';
+	return `im ${MONATE[monat - 1]}${abstand >= 12 ? ` ${jahr}` : ''}`;
 }
 
 // Zähler pro Modul: { [moduleId]: { offen, ueberfaellig, erledigt, gesamt, naechste } }

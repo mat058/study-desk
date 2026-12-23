@@ -144,15 +144,14 @@ describe('pruefeAbgabe', () => {
 		}
 	});
 
-	it('Prüfung ohne Uhrzeit: Fehler, die Zeit bleibt leer (nicht still 23:59)', () => {
-		const ergebnis = pruefeAbgabe({ ...gueltigeAbgabe, typ: 'pruefung', zeit: '' });
-		expect(ergebnis.ok).toBe(false);
-		expect(ergebnis.fehler.zeit).toBeDefined();
-		expect(ergebnis.werte.zeit).toBe('');
-		// Auch ein ganz fehlendes Feld (kein Formular, nur Aufruf) wird nicht ergänzt
+	it('Prüfung ohne Uhrzeit: gültig, die Zeit bleibt leer (nicht still 23:59, D49)', () => {
 		const ohneFeld = { ...gueltigeAbgabe, typ: 'pruefung' };
 		delete ohneFeld.zeit;
-		expect(pruefeAbgabe(ohneFeld).fehler.zeit).toBeDefined();
+		for (const daten of [{ ...gueltigeAbgabe, typ: 'pruefung', zeit: '' }, ohneFeld]) {
+			const ergebnis = pruefeAbgabe(daten);
+			expect(ergebnis.ok).toBe(true);
+			expect(ergebnis.werte.zeit).toBe('');
+		}
 	});
 
 	it('Prüfung mit Uhrzeit ist gültig, eine ungültige Uhrzeit nicht', () => {
@@ -354,30 +353,77 @@ describe('pruefeLogin', () => {
 	});
 });
 
-describe('pruefeAbgabe: Termin offen', () => {
-	const basis = { moduleId: 'm1', titel: 'Modulprüfung', typ: 'pruefung', terminOffen: 'on' };
+describe('pruefeAbgabe: Art des Termins (D49)', () => {
+	const basis = { moduleId: 'm1', titel: 'Modulprüfung', typ: 'pruefung' };
 
-	it('erlaubt ein leeres Datum und leert die Zeit, auch bei Prüfungen', () => {
-		const ergebnis = pruefeAbgabe({ ...basis, datum: '', zeit: '23:59' });
-		expect(ergebnis.fehler).toEqual({});
-		expect(ergebnis.werte).toMatchObject({ datum: '', zeit: '', terminOffen: true });
+	it('speichert «Noch offen» ohne Datum und Uhrzeit, Getipptes wird ignoriert', () => {
+		const ergebnis = pruefeAbgabe({
+			...basis,
+			terminArt: 'offen',
+			datum: '2027-01-10',
+			zeit: '23:59'
+		});
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte).toMatchObject({ datum: '', zeit: '' });
 	});
 
-	it('verlangt entweder Datum oder Häkchen, nicht beides', () => {
-		const ergebnis = pruefeAbgabe({ ...basis, datum: '2027-01-10', zeit: '10:00' });
-		expect(ergebnis.fehler.datum).toBe(
-			'Bitte entweder ein Datum eingeben oder «Termin noch offen» ankreuzen.'
-		);
-		expect(ergebnis.werte.datum).toBe('2027-01-10');
+	it('setzt bei «Nur Monat» Monat und Jahr zusammen', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'monat', monat: '01', jahr: '2027' });
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte).toMatchObject({ datum: '2027-01', zeit: '' });
 	});
 
-	it('ohne Häkchen bleibt das Datum Pflicht', () => {
-		const ergebnis = pruefeAbgabe({ ...basis, terminOffen: undefined, datum: '' });
+	it('nimmt einen Monat ohne Feld terminArt an (Import, Seed)', () => {
+		expect(pruefeAbgabe({ ...basis, datum: '2027-01' }).werte.terminArt).toBe('monat');
+	});
+
+	it.each([
+		[{ monat: '', jahr: '2027' }],
+		[{ monat: '13', jahr: '2027' }],
+		[{ monat: '01', jahr: '' }]
+	])('verlangt Monat und Jahr (%o)', (felder) => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'monat', ...felder });
+		expect(ergebnis.fehler.monat).toBe('Bitte Monat und Jahr wählen.');
+	});
+
+	it('verlangt bei «Genaues Datum» ein Datum', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '' });
 		expect(ergebnis.fehler.datum).toBe('Bitte ein Datum eingeben.');
 	});
 
-	it('verlangt bei einer Prüfung mit nachgetragenem Datum die Uhrzeit', () => {
-		const ergebnis = pruefeAbgabe({ ...basis, terminOffen: undefined, datum: '2027-01-10' });
-		expect(ergebnis.fehler.zeit).toBeDefined();
+	it('lehnt eine unbekannte Art ab', () => {
+		expect(pruefeAbgabe({ ...basis, terminArt: 'egal' }).fehler.terminArt).toBeDefined();
+	});
+
+	it('speichert eine Prüfung ohne Uhrzeit mit leerer Zeit, nie 23:59', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, datum: '2027-01-10', zeit: '' });
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte.zeit).toBe('');
+	});
+
+	it('setzt bei anderen Typen ohne Uhrzeit weiterhin 23:59 ein (US-09)', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, typ: 'abgabe', datum: '2027-01-10', zeit: '' });
+		expect(ergebnis.werte.zeit).toBe('23:59');
+	});
+});
+
+describe('pruefeAbgabe: Ort und Gewichtung', () => {
+	it.each([
+		['', ''],
+		['0', 0],
+		['100', 100]
+	])('Gewichtung «%s» ist gültig', (eingabe, erwartet) => {
+		const ergebnis = pruefeAbgabe({ ...gueltigeAbgabe, gewichtung: eingabe });
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte.gewichtung).toBe(erwartet);
+	});
+
+	it.each(['101', '-1', '12.5', 'viel'])('lehnt Gewichtung «%s» beim Feld ab', (gewichtung) => {
+		expect(pruefeAbgabe({ ...gueltigeAbgabe, gewichtung }).fehler.gewichtung).toBeDefined();
+	});
+
+	it('begrenzt den Ort auf 100 Zeichen, fehlende Felder sind leer', () => {
+		expect(pruefeAbgabe({ ...gueltigeAbgabe, ort: 'x'.repeat(101) }).fehler.ort).toBeDefined();
+		expect(pruefeAbgabe(gueltigeAbgabe).werte).toMatchObject({ ort: '', gewichtung: '' });
 	});
 });
