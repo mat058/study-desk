@@ -36,6 +36,7 @@ export function wochenbereich(jetzt = new Date()) {
 //   erledigt / gesamt   – Fortschritt; gezählt werden die Abgaben aus `semesterAbgaben`
 //                         (die Seite gibt nur die Abgaben der Module des aktuellen Semesters mit)
 //   ohneTermin          – offen/in Arbeit ohne Datum (für den Text bei leerer Liste)
+//   vorbei              – nicht erledigte Ereignisse in der Vergangenheit (auch für diesen Text)
 export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgaben) {
 	const { sonntag } = wochenbereich(jetzt);
 	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
@@ -51,7 +52,8 @@ export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgabe
 		dieseWoche: dieseWoche.length,
 		erledigt: semesterAbgaben.filter((abgabe) => !istAktiv(abgabe)).length,
 		gesamt: semesterAbgaben.length,
-		ohneTermin: abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'ohne-termin').length
+		ohneTermin: abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'ohne-termin').length,
+		vorbei: abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'vorbei').length
 	};
 }
 
@@ -133,7 +135,7 @@ function monatText(datum, jetzt) {
 
 // Zähler pro Modul: { [moduleId]: { offen, ueberfaellig, erledigt, gesamt, naechste } }
 //   offen        – offen/in Arbeit (inklusive überfällige)
-//   naechste     – Datum der nächsten offenen, noch nicht überfälligen Abgabe mit Termin oder null
+//   naechste     – Datum der nächsten offenen Abgabe mit Termin in der Zukunft oder null
 export function abgabenProModul(abgaben, jetzt = new Date()) {
 	const ergebnis = {};
 	for (const abgabe of sortiereNachFrist(abgaben)) {
@@ -158,7 +160,7 @@ export function abgabenProModul(abgaben, jetzt = new Date()) {
 		stand.offen += 1;
 		if (zustand === 'ueberfaellig') {
 			stand.ueberfaellig += 1;
-		} else if (zustand !== 'ohne-termin' && stand.naechste === null) {
+		} else if (zustand !== 'ohne-termin' && zustand !== 'vorbei' && stand.naechste === null) {
 			stand.naechste = abgabe.datum;
 		}
 	}

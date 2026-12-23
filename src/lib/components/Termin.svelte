@@ -23,6 +23,8 @@
 	{/if}
 	{#if abgabe.zustand === 'ueberfaellig'}
 		<Badge variante="ueberfaellig">Überfällig</Badge>
+	{:else if abgabe.zustand === 'vorbei'}
+		<Badge variante="vorbei">Vorbei</Badge>
 	{:else if abgabe.zustand === 'heute'}
 		<Badge variante="heute">Heute</Badge>
 	{/if}

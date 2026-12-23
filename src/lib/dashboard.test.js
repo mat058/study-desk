@@ -80,7 +80,8 @@ describe('kennzahlen', () => {
 			dieseWoche: 0,
 			erledigt: 0,
 			gesamt: 0,
-			ohneTermin: 0
+			ohneTermin: 0,
+			vorbei: 0
 		});
 	});
 });
@@ -339,5 +340,37 @@ describe('Nur Monat (D49)', () => {
 		['2026-11', 'seit 23 Tagen']
 	])('beschreibt %s als «%s»', (datum, text) => {
 		expect(relativerTag(datum, JETZT)).toBe(text);
+	});
+});
+
+// --- 10j: «Vorbei» statt «Überfällig» bei Ereignissen (D52) ---
+
+describe('Prüfung von gestern', () => {
+	const pruefung = { ...abgabe('p', '2026-11-30'), typ: 'pruefung' };
+
+	it('ist weder überfällig noch kommend noch «diese Woche»', () => {
+		const k = kennzahlen([pruefung], JETZT);
+		expect(k).toMatchObject({
+			ueberfaellig: 0,
+			dieseWoche: 0,
+			vorbei: 1,
+			ersteUeberfaellige: null
+		});
+		expect(ueberfaelligeAbgaben([pruefung], JETZT)).toEqual([]);
+		expect(naechsteAbgaben([pruefung], JETZT)).toEqual([]);
+	});
+
+	it('zählt auf der Modulkarte zu «offen» und ist nie die «nächste»', () => {
+		const stand = abgabenProModul([pruefung], JETZT).m1;
+		expect(stand).toEqual({ offen: 1, ueberfaellig: 0, erledigt: 0, gesamt: 1, naechste: null });
+		expect(modulZeile(stand)).toMatchObject({ text: '1 offen', art: 'offen' });
+	});
+
+	it('zählt im Modul-Space zu «offen»', () => {
+		expect(modulKennzahlen([pruefung], JETZT)).toMatchObject({ offen: 1, ueberfaellig: 0 });
+	});
+
+	it('zählt erledigt nicht als «vorbei»', () => {
+		expect(kennzahlen([{ ...pruefung, status: 'erledigt' }], JETZT).vorbei).toBe(0);
 	});
 });

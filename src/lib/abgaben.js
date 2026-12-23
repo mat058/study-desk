@@ -51,13 +51,16 @@ export function gueltigerStatus(typ, status) {
 // Wie steht eine Abgabe zeitlich? Für Farbe und Badge in der Liste.
 //   'erledigt'     – Status erledigt (dann spielt das Datum keine Rolle mehr)
 //   'ohne-termin'  – Termin noch offen (kein Datum): nie überfällig
-//   'ueberfaellig' – Frist (Datum + Zeit) vorbei
+//   'ueberfaellig' – Frist (Datum + Zeit) vorbei, bei einer Aufgabe
+//   'vorbei'       – Zeitpunkt vorbei, bei einem Ereignis: nichts mehr zu tun, darum nie «überfällig» (D52)
 //   'heute'        – Frist heute, noch nicht vorbei
 //   'offen'        – Frist später
 export function deadlineZustand(abgabe, jetzt = new Date()) {
 	if (abgabe.status === 'erledigt') return 'erledigt';
 	if (abgabe.datum === '') return 'ohne-termin';
-	if (istUeberfaellig(abgabe.datum, abgabe.zeit, jetzt)) return 'ueberfaellig';
+	if (istUeberfaellig(abgabe.datum, abgabe.zeit, jetzt)) {
+		return istEreignis(abgabe.typ) ? 'vorbei' : 'ueberfaellig';
+	}
 	if (abgabe.datum === heuteZuerich(jetzt)) return 'heute';
 	return 'offen';
 }

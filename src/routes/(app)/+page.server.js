@@ -60,7 +60,8 @@ export async function load({ locals }) {
 			wochenHinweis: hinweis,
 			erledigt: zahlen.erledigt,
 			gesamt: zahlen.gesamt,
-			ohneTermin: zahlen.ohneTermin
+			ohneTermin: zahlen.ohneTermin,
+			vorbei: zahlen.vorbei
 		},
 		naechste: naechste.map(zeile),
 		// Die ältesten drei; die Seite zeigt bei mehr einen Link auf /abgaben (Anzahl: kennzahlen.ueberfaellig)

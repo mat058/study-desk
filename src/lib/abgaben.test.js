@@ -880,3 +880,19 @@ describe('statiFuer / gueltigerStatus', () => {
 		expect(gueltigerStatus('pruefung', 'quatsch')).toBe('quatsch');
 	});
 });
+
+describe('deadlineZustand bei Ereignissen', () => {
+	const pruefung = { typ: 'pruefung', status: 'offen', datum: '2026-12-01', zeit: '' };
+
+	it('ist ab der Uhrzeit «vorbei», nie «ueberfaellig»', () => {
+		expect(deadlineZustand({ ...pruefung, zeit: '10:15' }, JETZT)).toBe('vorbei');
+		expect(deadlineZustand({ ...pruefung, datum: '2026-11-30' }, JETZT)).toBe('vorbei');
+		expect(deadlineZustand({ ...pruefung, typ: 'praesenz', datum: '2026-11' }, JETZT)).toBe(
+			'vorbei'
+		);
+	});
+
+	it('ohne Uhrzeit erst ab Mitternacht', () => {
+		expect(deadlineZustand(pruefung, JETZT)).toBe('heute');
+	});
+});
