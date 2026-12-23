@@ -6,6 +6,7 @@ import {
 	bereinigeVorschlaege,
 	ergaenzeGruende,
 	waehleVor,
+	angekreuztNachSammelKnopf,
 	waehleNeueDuplikateAb,
 	leseZeilen,
 	pruefeZeilen,
@@ -335,5 +336,25 @@ describe('Woche bei gleichen Titeln', () => {
 
 	it('gibt die Woche nicht als eigenes Feld weiter', () => {
 		expect(bereinigeVorschlaege([quiz('2')])[0]).not.toHaveProperty('woche');
+	});
+});
+
+describe('Alle / Keine auswählen', () => {
+	const neu = { duplikat: false };
+	const vorhanden = { duplikat: true };
+
+	it('«Alle» kreuzt neue Einträge an', () => {
+		expect(angekreuztNachSammelKnopf(neu, true, false)).toBe(true);
+	});
+
+	it('«Alle» lässt vorhandene Einträge, wie sie sind', () => {
+		expect(angekreuztNachSammelKnopf(vorhanden, true, false)).toBe(false);
+		// Von Hand angekreuzt ist eine bewusste Wahl und bleibt
+		expect(angekreuztNachSammelKnopf(vorhanden, true, true)).toBe(true);
+	});
+
+	it('«Keine» wählt alles ab, auch vorhandene', () => {
+		expect(angekreuztNachSammelKnopf(neu, false, true)).toBe(false);
+		expect(angekreuztNachSammelKnopf(vorhanden, false, true)).toBe(false);
 	});
 });

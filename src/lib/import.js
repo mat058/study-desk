@@ -190,6 +190,13 @@ export function waehleVor(zeilen) {
 	return zeilen.map((zeile) => ({ ...zeile, uebernehmen: !zeile.abwaehlen }));
 }
 
+// Häkchen einer Zeile nach «Alle auswählen» (ankreuzen = true) oder «Keine auswählen» (false).
+// «Alle» lässt Einträge aus, die es im Modul schon gibt, sonst würden sie mit einem Klick doppelt
+// gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
+export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
+	return ankreuzen && zeile.duplikat ? bisher : ankreuzen;
+}
+
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
 export function leseZeilen(formular) {
 	const anzahl = Math.min(Number.parseInt(formular.get('anzahl'), 10) || 0, MAX_ZEILEN);

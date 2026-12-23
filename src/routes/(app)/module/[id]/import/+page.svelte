@@ -6,7 +6,13 @@
 	import Button from '#lib/components/Button.svelte';
 	import ImportZeile from '#lib/components/ImportZeile.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
-	import { IMPORT_MELDUNGEN, LIMIT_KONTO, MAX_PDF_BYTES, MAX_ZEILEN } from '#lib/import.js';
+	import {
+		IMPORT_MELDUNGEN,
+		LIMIT_KONTO,
+		MAX_PDF_BYTES,
+		MAX_ZEILEN,
+		angekreuztNachSammelKnopf
+	} from '#lib/import.js';
 
 	// form: Antwort der Actions – { zeilen, meldung } für die Vorschau oder { grund } bei einem Fehler
 	let { data, form } = $props();
@@ -24,9 +30,10 @@
 	let liste;
 
 	function waehleAlle(angekreuzt) {
-		for (const kasten of liste.querySelectorAll('input[name^="uebernehmen-"]')) {
-			kasten.checked = angekreuzt;
-		}
+		// Die Kästchen stehen in derselben Reihenfolge wie die Zeilen
+		liste.querySelectorAll('input[name^="uebernehmen-"]').forEach((kasten, nummer) => {
+			kasten.checked = angekreuztNachSammelKnopf(form.zeilen[nummer], angekreuzt, kasten.checked);
+		});
 	}
 
 	let modulSeite = $derived(`/module/${data.modul._id}`);

@@ -27,7 +27,7 @@ Aus dem Semesterprogramm 3DA kam nur die Projektabgabe ins Modul. Prüfung und P
 - Dashboard: zählt nicht zu «Überfällig», «Diese Woche» und «Nächste Abgaben», aber zu `gesamt` und im Modul zu «Offen». `naechste` pro Modul nie `''`. Kein `tageBis('')` (gibt `NaN`).
 - Anzeige: «Termin offen» als neutraler Badge mit Text in Liste, Kanban und Modul-Space.
 - Import-Vorschau: Eine angekreuzte Zeile ohne Datum wird als «Termin offen» gespeichert; der Text in der Zeile sagt das.
-- **Neue Vorauswahl** (ersetzt die Regel aus 10f): Angekreuzt ist alles ausser Duplikaten und vergangenen Terminen. Unsichere Zeilen bleiben sichtbar markiert. Dazu «Alle auswählen» und «Keine auswählen».
+- **Neue Vorauswahl** (ersetzt die Regel aus 10f): Angekreuzt ist alles ausser Duplikaten und vergangenen Terminen. Unsichere Zeilen bleiben sichtbar markiert. Dazu «Alle auswählen» (ohne die schon vorhandenen Einträge) und «Keine auswählen».
 
 **Akzeptanzkriterien**
 - [x] 3DA-Import: Projektabgabe, Prüfung und Präsentation stehen nach «Übernehmen» im Modul, zwei davon mit «Termin offen»
