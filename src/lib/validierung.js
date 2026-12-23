@@ -194,6 +194,24 @@ export function pruefeBewertung(daten) {
 	return { fehler, werte };
 }
 
+// Die eigene Notiz eines Termins; gleiche Grenze im Formular und in den Termin-Details
+function pruefeNotiz(fehler, notiz) {
+	if (notiz.length > 2000) {
+		fehler.notiz = 'Maximal 2000 Zeichen erlaubt.';
+	}
+}
+
+// Die Angaben, die man im Modul-Space direkt beim Termin ändert (D53): Bewertung und eigene Notiz.
+// `werte` enthält nur diese fünf Felder, alles andere aus der Anfrage fällt weg. `typ` ist der Typ
+// des gespeicherten Termins, nie ein Wert aus dem Formular.
+export function pruefeAngaben(daten, typ) {
+	const bewertung = pruefeBewertung({ ...daten, typ });
+	const fehler = { ...bewertung.fehler };
+	const werte = { ...bewertung.werte, notiz: text(daten.notiz) };
+	pruefeNotiz(fehler, werte.notiz);
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
 export function pruefeAbgabe(daten) {
 	const fehler = {};
 	// Ohne Feld «terminArt» (Import, Seed) ergibt sich die Art aus dem Format des Datums
@@ -243,9 +261,7 @@ export function pruefeAbgabe(daten) {
 		fehler.status = 'Bitte einen gültigen Status wählen.';
 	}
 
-	if (werte.notiz.length > 2000) {
-		fehler.notiz = 'Maximal 2000 Zeichen erlaubt.';
-	}
+	pruefeNotiz(fehler, werte.notiz);
 
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
