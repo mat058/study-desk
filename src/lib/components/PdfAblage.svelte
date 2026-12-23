@@ -2,6 +2,8 @@
 	Ablagefläche für ein PDF (D51): hineinziehen oder «Datei auswählen», dann startet das Lesen sofort.
 	Muss in einem <form> stehen. Im Kern ist es ein normales Dateifeld; ohne JavaScript sieht man genau
 	das, dazu den Knopf. Name, Grösse und Anzahl prüft der Browser sofort, den Inhalt nur der Server.
+	Mit `sofort={false}` wird nur ausgewählt; gesendet wird dann mit einem Knopf der Seite («Modul aus PDFs»
+	hat zwei solche Flächen).
 -->
 <script>
 	import Button from '#lib/components/Button.svelte';
@@ -11,7 +13,10 @@
 	// onauswahl(dateiname): gültige Datei, das Formular wird gleich gesendet
 	// onfehler(grund): abgelehnt, nichts wird gesendet
 	// beschreibung: ID des Texts, der sagt, was mit der Datei passiert
-	let { onauswahl, onfehler, beschreibung } = $props();
+	// name: Name des Dateifelds; titel: Überschrift, wenn es mehrere Flächen gibt
+	let { onauswahl, onfehler, beschreibung, name = 'pdf', titel = '', sofort = true } = $props();
+
+	let gewaehlt = $state('');
 
 	let mitJs = $state(false);
 	$effect(() => {
@@ -22,14 +27,18 @@
 	let feld;
 
 	function uebernimm() {
+		gewaehlt = '';
+		// Auswahl abgebrochen: ohne sofortiges Senden ist das kein Fehler
+		if (!sofort && feld.files.length === 0) return;
 		const { grund, datei } = pruefeDateiAngaben([...feld.files]);
 		if (grund) {
 			feld.value = '';
 			onfehler(grund);
 			return;
 		}
-		onauswahl(datei.name);
-		feld.form.requestSubmit();
+		onauswahl?.(datei.name);
+		if (sofort) feld.form.requestSubmit();
+		else gewaehlt = datei.name;
 	}
 
 	function abgelegt(ereignis) {
@@ -61,24 +70,29 @@
 	ondragleave={() => (zieht = false)}
 	ondrop={abgelegt}
 >
-	<span class="symbol"><Icon name="upload" groesse={32} /></span>
+	{#if titel}
+		<p class="titel">{titel}</p>
+	{/if}
+	<span class="symbol"><Icon name="upload" groesse={sofort ? 32 : 24} /></span>
 	{#if mitJs}
-		<p>PDF hierher ziehen</p>
+		<p class="datei" aria-live="polite">{gewaehlt || 'PDF hierher ziehen'}</p>
 	{/if}
 	<label class:knopf={mitJs}>
-		<span class={mitJs ? '' : 'nur-screenreader'}>Datei auswählen</span>
+		<span class={mitJs ? '' : 'nur-screenreader'}
+			>{#if titel}<span class="nur-screenreader">{titel}: </span>{/if}Datei auswählen</span
+		>
 		<input
 			bind:this={feld}
-			name="pdf"
+			{name}
 			type="file"
 			accept="application/pdf,.pdf"
-			required
+			required={sofort}
 			aria-describedby={beschreibung}
 			class:unsichtbar={mitJs}
 			onchange={mitJs ? uebernimm : undefined}
 		/>
 	</label>
-	{#if !mitJs}
+	{#if !mitJs && sofort}
 		<Button>PDF lesen</Button>
 	{/if}
 </div>
@@ -98,6 +112,15 @@
 	.zieht {
 		border-color: var(--farbe-akzent);
 		background: color-mix(in srgb, var(--farbe-akzent) 8%, white);
+	}
+
+	.titel {
+		font-weight: 500;
+	}
+
+	.datei {
+		max-width: 100%;
+		overflow-wrap: anywhere;
 	}
 
 	.symbol {

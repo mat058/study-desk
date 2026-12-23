@@ -1,7 +1,9 @@
 // Ablauf rund um die KI-Importe, gemeinsam für «Semesterplan importieren» und «Modul aus PDFs».
 
 import db from '#lib/server/db.js';
+import { istKiVerfuegbar, leseModulPdfs } from '#lib/server/ki-import.js';
 import { LIMIT_KONTO, LIMIT_MONAT } from '#lib/import.js';
+import { pruefeModulPdfs, bereinigeModul } from '#lib/modul-import.js';
 import { heuteZuerich } from '#lib/datum.js';
 import { aktuellesSemester } from '#lib/semester.js';
 
@@ -34,6 +36,33 @@ export async function mitImportLimit(userId, lesen) {
 		return { status: ergebnis.grund === 'nicht-verfuegbar' ? 503 : 400, grund: ergebnis.grund };
 	}
 	return { daten: ergebnis.daten, heute };
+}
+
+async function alsBase64(datei) {
+	return datei && Buffer.from(await datei.arrayBuffer()).toString('base64');
+}
+
+// «PDFs lesen» auf «Neues Modul» und «Modul bearbeiten»: Dateien prüfen, KI aufrufen, Antwort
+// bereinigen. Gespeichert wird nichts. Ergebnis: { modul, eintraege, heute } oder { status, grund }.
+export async function leseModulAusPdfs(userId, formular, semester) {
+	if (!istKiVerfuegbar()) return { status: 503, grund: 'nicht-verfuegbar' };
+	// Zuerst alles prüfen, was nichts kostet
+	const dateien = await pruefeModulPdfs(
+		formular.getAll('beschreibung'),
+		formular.getAll('programm')
+	);
+	if (dateien.grund) return { status: 400, grund: dateien.grund };
+
+	const pdfs = {
+		beschreibung: await alsBase64(dateien.beschreibung),
+		programm: await alsBase64(dateien.programm)
+	};
+	const ergebnis = await mitImportLimit(userId, () => leseModulPdfs(pdfs, semester));
+	if (ergebnis.grund) return ergebnis;
+
+	const { erkannt, modul, leistungsnachweise, eintraege } = ergebnis.daten;
+	if (!erkannt) return { status: 400, grund: 'keine-modulunterlagen' };
+	return { modul: bereinigeModul(modul, leistungsnachweise), eintraege, heute: ergebnis.heute };
 }
 
 // Modul und Termine zusammen: Scheitern die Termine, wird das eben angelegte Modul wieder gelöscht,

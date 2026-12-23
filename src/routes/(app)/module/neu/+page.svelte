@@ -1,9 +1,12 @@
-<!-- Neues Modul erfassen (Mockup M09, US-04) -->
+<!-- Neues Modul erfassen (Mockup M09, US-04), wahlweise aus PDFs ausgefüllt (US-17) -->
 <script>
 	import ModulFormular from '#lib/components/ModulFormular.svelte';
+	import { semesterOptionen } from '#lib/semester.js';
 
-	// form: Antwort der Action nach einem Fehler ({ fehler, werte })
+	// form: Antwort der Actions – { werte, zeilen, gelesen } nach dem Lesen, { fehler, … } nach einem Fehler
 	let { data, form } = $props();
+
+	let werte = $derived(form?.werte ?? data.werte);
 </script>
 
 <svelte:head>
@@ -14,20 +17,33 @@
 
 <div class="karte">
 	<ModulFormular
-		werte={form?.werte ?? data.werte}
+		{werte}
 		fehler={form?.fehler ?? {}}
-		semesterOptionen={data.semesterOptionen}
+		semesterOptionen={semesterOptionen(data.aktuell, werte.semester)}
 		abbrechenHref="/module"
+		action="?/speichern"
+		pdf={data.pdf}
+		grund={form?.grund}
+		gelesen={form?.gelesen}
+		zeilen={form?.zeilen}
+		gekuerzt={form?.gekuerzt}
+		meldung={form?.meldung}
 	/>
 </div>
 
 <style>
 	.karte {
-		max-width: 640px;
+		max-width: 680px;
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-rand);
 		border-radius: var(--radius-gross);
 		background: var(--farbe-karte);
+	}
+
+	@media (max-width: 479px) {
+		.karte {
+			padding: var(--abstand-4) var(--abstand-3);
+		}
 	}
 </style>

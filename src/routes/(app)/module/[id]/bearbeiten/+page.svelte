@@ -4,7 +4,7 @@
 	import Rueckfrage from '#lib/components/Rueckfrage.svelte';
 	import { rueckfrageText } from '#lib/module.js';
 
-	// form: Antwort der Action «speichern» nach einem Fehler ({ fehler, werte })
+	// form: Antwort der Actions – { werte, gelesen } nach «PDFs lesen», { fehler, werte } nach einem Fehler
 	let { data, form } = $props();
 </script>
 
@@ -22,7 +22,13 @@
 		semesterOptionen={data.semesterOptionen}
 		abbrechenHref="/module/{data.modul._id}"
 		action="?/speichern"
+		pdf={data.pdf}
+		grund={form?.grund}
+		gelesen={form?.gelesen}
 	/>
+	<p class="termine">
+		Termine holst du mit <a href="/module/{data.modul._id}/import">Semesterplan importieren</a>.
+	</p>
 </div>
 
 <!-- Löschen steht bewusst getrennt und rot abgesetzt unter dem Formular (Mockup-Regel 9) -->
@@ -45,6 +51,12 @@
 		border: 1px solid var(--farbe-rand);
 		border-radius: var(--radius-gross);
 		background: var(--farbe-karte);
+	}
+
+	.termine {
+		margin-top: var(--abstand-4);
+		color: var(--farbe-text-gedaempft);
+		font-size: 13px;
 	}
 
 	.gefahr {

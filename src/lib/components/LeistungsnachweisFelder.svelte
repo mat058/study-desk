@@ -1,0 +1,152 @@
+<!--
+	Die Leistungsnachweise im Modul-Formular (US-17): eine Gruppe pro Nachweis und immer eine leere
+	darunter. So geht Hinzufügen auch ohne JavaScript, und eine geleerte Gruppe wird beim Speichern
+	entfernt (pruefeModul). Die Feldnamen heissen ln-name-0, ln-form-0, …
+-->
+<script>
+	import Feld from '#lib/components/Feld.svelte';
+	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
+	import { MAX_LEISTUNGSNACHWEISE } from '#lib/konstanten.js';
+	import { BEWERTUNGEN } from '#lib/validierung.js';
+	import { summeGewichtung } from '#lib/module.js';
+
+	let { werte = [], fehler = {} } = $props();
+
+	// svelte-ignore state_referenced_locally
+	let anzahl = $state(Math.min(werte.length + 1, MAX_LEISTUNGSNACHWEISE));
+	// svelte-ignore state_referenced_locally
+	let summe = $state(summeGewichtung(werte));
+
+	// «Weiterer» braucht JavaScript, darum erscheint der Knopf erst damit
+	let mitJs = $state(false);
+	$effect(() => {
+		mitJs = true;
+	});
+
+	// Der Hinweis folgt der Eingabe
+	function rechne(ereignis) {
+		const felder = ereignis.currentTarget.querySelectorAll('[name^="ln-gewichtung-"]');
+		const zahlen = [...felder]
+			.map((feld) => feld.value.trim())
+			.filter((wert) => /^\d{1,3}$/.test(wert));
+		summe = summeGewichtung(zahlen.map((wert) => ({ gewichtung: Number(wert) })));
+	}
+</script>
+
+<fieldset class="alle" oninput={rechne}>
+	<legend>Leistungsnachweise</legend>
+
+	{#each { length: anzahl }, i (i)}
+		<fieldset class="nachweis">
+			<legend class="nur-screenreader">Leistungsnachweis {i + 1}</legend>
+			<div class="zeile">
+				<Feld
+					name="ln-name-{i}"
+					label="Bezeichnung"
+					maxlength="100"
+					placeholder={i === 0 ? 'Modulendprüfung' : undefined}
+					wert={werte[i]?.name}
+					fehler={fehler[`ln-name-${i}`]}
+				/>
+				<Feld
+					name="ln-form-{i}"
+					label="Form"
+					maxlength="100"
+					placeholder={i === 0 ? 'schriftlich, open book' : undefined}
+					wert={werte[i]?.form}
+					fehler={fehler[`ln-form-${i}`]}
+				/>
+			</div>
+			<div class="zeile drei">
+				<AuswahlFeld
+					name="ln-bewertung-{i}"
+					label="Bewertung"
+					optionen={BEWERTUNGEN}
+					wert={werte[i]?.bewertung ?? ''}
+					fehler={fehler[`ln-bewertung-${i}`]}
+				/>
+				<Feld
+					name="ln-gewichtung-{i}"
+					label="Gewicht in %"
+					inputmode="numeric"
+					wert={werte[i]?.gewichtung}
+					fehler={fehler[`ln-gewichtung-${i}`]}
+				/>
+				<Feld
+					name="ln-dauer-{i}"
+					label="Dauer in Min."
+					inputmode="numeric"
+					wert={werte[i]?.dauer}
+					fehler={fehler[`ln-dauer-${i}`]}
+				/>
+			</div>
+		</fieldset>
+	{/each}
+
+	<p class="hinweis" role="status">
+		{summe !== null && summe !== 100 ? `Die Gewichtungen ergeben ${summe} % statt 100 %.` : ''}
+	</p>
+
+	{#if mitJs && anzahl < MAX_LEISTUNGSNACHWEISE}
+		<button type="button" onclick={() => (anzahl += 1)}>+ Weiterer Leistungsnachweis</button>
+	{/if}
+</fieldset>
+
+<style>
+	fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: none;
+	}
+
+	.alle > legend {
+		margin-bottom: var(--abstand-2);
+		padding: 0;
+		font-weight: 500;
+	}
+
+	.nachweis {
+		display: flex;
+		flex-direction: column;
+		gap: var(--abstand-3);
+		padding: var(--abstand-3) 0;
+		border-top: 1px solid var(--farbe-rand);
+	}
+
+	.zeile {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--abstand-3);
+		align-items: start;
+	}
+
+	.drei {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	@media (max-width: 479px) {
+		.zeile,
+		.drei {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.hinweis {
+		color: var(--farbe-warnung);
+		font-size: 13px;
+	}
+
+	button {
+		min-height: 44px;
+		padding: var(--abstand-2) 0;
+		border: none;
+		background: none;
+		color: var(--farbe-akzent-dunkel);
+		cursor: pointer;
+	}
+
+	button:hover {
+		text-decoration: underline;
+	}
+</style>
