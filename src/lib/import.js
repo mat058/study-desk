@@ -10,7 +10,7 @@
 // bewertung, gewichtung, unsicher, hinweis }
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
 
-import { WERTE, STANDARD_TYP } from '#lib/konstanten.js';
+import { WERTE, STANDARD_TYP, istBewertbar } from '#lib/konstanten.js';
 import { istEchtesDatum, istEchterMonat, terminArt, fristDatum } from '#lib/datum.js';
 import { pruefeAbgabe, datumAusFormular, BEWERTUNGEN } from '#lib/validierung.js';
 
@@ -147,6 +147,12 @@ function bereinigeEintrag(eintrag) {
 	if (bewertung === '' && bewertungOk && gewichtung !== '') bewertung = 'note';
 	const passfailMitProzent = bewertung === 'passfail' && gewichtung !== '';
 	if (passfailMitProzent) gewichtung = '';
+	// Die Präsenzpflicht hat keine Bewertung: Liefert die KI trotzdem eine, soll man hinschauen
+	const unpassend = !istBewertbar(typ) && (bewertung !== '' || gewichtung !== '');
+	if (!istBewertbar(typ)) {
+		bewertung = '';
+		gewichtung = '';
+	}
 
 	return {
 		titel: kuerze(eintrag?.titel, MAX_TITEL),
@@ -167,7 +173,8 @@ function bereinigeEintrag(eintrag) {
 			!zeitOk ||
 			!gewichtungOk ||
 			!bewertungOk ||
-			passfailMitProzent,
+			passfailMitProzent ||
+			unpassend,
 		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS)
 	};
 }

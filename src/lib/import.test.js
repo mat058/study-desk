@@ -571,3 +571,23 @@ describe('Duplikate nur bei genauem Datum in der Liste', () => {
 		expect(ergebnis.map((z) => z.uebernehmen)).toEqual([false, true]);
 	});
 });
+
+describe('Präsenzpflicht im Import (D52)', () => {
+	const eintrag = {
+		titel: 'Exkursion',
+		typ: 'praesenz',
+		datum: '2027-03-01',
+		zeit: '',
+		unsicher: false
+	};
+
+	it('übernimmt den Typ und bleibt sicher', () => {
+		const [zeile] = bereinigeVorschlaege([eintrag]);
+		expect(zeile).toMatchObject({ typ: 'praesenz', unsicher: false });
+	});
+
+	it('leert eine gelieferte Bewertung und markiert die Zeile dann als unsicher', () => {
+		const [zeile] = bereinigeVorschlaege([{ ...eintrag, bewertung: 'note', gewichtung: '10' }]);
+		expect(zeile).toMatchObject({ bewertung: '', gewichtung: '', unsicher: true });
+	});
+});

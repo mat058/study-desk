@@ -99,7 +99,7 @@
 				Noch keine Termine – sie erscheinen hier, sobald du welche erfasst.
 			{:else if k.ohneTermin > 0}
 				Keine kommenden Termine mit Datum ({k.ohneTermin} mit offenem Datum).
-			{:else if k.ueberfaellig > 0}
+			{:else if k.ueberfaellig > 0 || k.vorbei > 0}
 				Keine kommenden Termine.
 			{:else}
 				Alles erledigt – keine offenen Termine.

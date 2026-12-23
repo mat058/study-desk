@@ -3,12 +3,31 @@
 // `wert` wird in MongoDB gespeichert, `label` sieht der User.
 
 // `icon` ist der Name in Icon.svelte: die eine Zuordnung für alle Ansichten (D49)
+// `ereignis`: findet zu einem Zeitpunkt statt (man geht hin); alles andere ist eine Aufgabe (man erledigt
+// sie bis zu einer Frist). Davon hängen die erlaubten Status und «Vorbei»/«Überfällig» ab (D52).
 export const TYPEN = [
 	{ wert: 'abgabe', label: 'Abgabe', icon: 'file-up' },
-	{ wert: 'pruefung', label: 'Prüfung', icon: 'graduation-cap' },
-	{ wert: 'praesentation', label: 'Präsentation', icon: 'presentation' },
-	{ wert: 'uebung', label: 'Übung', icon: 'pencil' }
+	{ wert: 'pruefung', label: 'Prüfung', icon: 'graduation-cap', ereignis: true },
+	{ wert: 'praesentation', label: 'Präsentation', icon: 'presentation', ereignis: true },
+	{ wert: 'uebung', label: 'Übung', icon: 'pencil' },
+	{
+		wert: 'praesenz',
+		label: 'Präsenzpflicht',
+		icon: 'user-check',
+		ereignis: true,
+		ohneBewertung: true
+	}
 ];
+
+// Unbekannte Typen (sollte nie vorkommen) gelten als Aufgabe
+export function istEreignis(typ) {
+	return TYPEN.some((eintrag) => eintrag.wert === typ && eintrag.ereignis === true);
+}
+
+// Gibt es bei diesem Typ eine Note oder Pass/Fail? (Bei der Präsenzpflicht nicht.)
+export function istBewertbar(typ) {
+	return !TYPEN.some((eintrag) => eintrag.wert === typ && eintrag.ohneBewertung === true);
+}
 
 export const STATI = [
 	{ wert: 'offen', label: 'Offen' },

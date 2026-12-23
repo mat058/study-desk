@@ -12,7 +12,8 @@
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
-	import { TYPEN, PRIORITAETEN, STATI } from '#lib/konstanten.js';
+	import { TYPEN, PRIORITAETEN, STATI, istBewertbar } from '#lib/konstanten.js';
+	import { statiFuer, gueltigerStatus } from '#lib/abgaben.js';
 
 	// werte: { moduleId, titel, typ, terminArt, datum, monat, jahr, zeit, prioritaet, status, notiz,
 	//          ort, bewertung, gewichtung, note, bestanden }
@@ -34,6 +35,17 @@
 			? modulOptionen
 			: [{ wert: '', label: 'Bitte wählen …' }, ...modulOptionen]
 	);
+
+	// Status und Bewertung hängen vom Typ ab (D52). Wie bei TerminFelder: Erst mit JavaScript wird
+	// angepasst. Ohne JavaScript ist alles sichtbar und der Server korrigiert, was nicht passt.
+	// svelte-ignore state_referenced_locally
+	let typ = $state(werte.typ);
+	// svelte-ignore state_referenced_locally
+	let status = $state(werte.status);
+	let mitJs = $state(false);
+	$effect(() => {
+		mitJs = true;
+	});
 </script>
 
 <form method="POST" {action} novalidate>
@@ -44,6 +56,7 @@
 		wert={werte.typ}
 		fehler={fehler.typ}
 		raster
+		onchange={(ereignis) => (typ = ereignis.currentTarget.value)}
 	/>
 
 	<Feld
@@ -77,15 +90,18 @@
 		<SegmentAuswahl
 			name="status"
 			legende="Status"
-			optionen={STATI}
-			wert={werte.status}
+			optionen={mitJs ? statiFuer(typ) : STATI}
+			wert={mitJs ? gueltigerStatus(typ, status) : werte.status}
 			fehler={fehler.status}
+			onchange={(ereignis) => (status = ereignis.currentTarget.value)}
 		/>
 	</div>
 
 	<Feld name="ort" label="Ort" maxlength="100" wert={werte.ort} fehler={fehler.ort} />
 
-	<BewertungFelder {werte} {fehler} mitErgebnis />
+	<div hidden={mitJs && !istBewertbar(typ)}>
+		<BewertungFelder {werte} {fehler} mitErgebnis />
+	</div>
 
 	<div class="notiz">
 		<label for="notiz">Notiz</label>

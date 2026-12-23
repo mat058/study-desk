@@ -1,8 +1,13 @@
 import adapter from '@sveltejs/adapter-netlify';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { configDefaults } from 'vitest/config';
 
 export default defineConfig({
+	test: {
+		// Unter .claude/ liegen Worktrees paralleler Sessions; deren Tests gehören nicht zu diesem Stand
+		exclude: [...configDefaults.exclude, '.claude/**']
+	},
 	plugins: [
 		sveltekit({
 			compilerOptions: {

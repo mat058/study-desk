@@ -34,10 +34,12 @@ Aufnehmen:
 - Abgaben und Anmeldungen mit Frist, Prüfungen, Tests und Quick Checks, Präsentationen der Studierenden
 - Übungen mit eigener Nummer oder eigenem Titel, je ein Eintrag pro Übung, auch wenn keine Abgabe erwähnt ist
 - auch freiwillige Leistungen, etwa etwas zum Feedback einreichen, auch wenn sie nur im Wochenplan stehen
+- Termine mit Präsenzpflicht (typ praesenz), aber nur, wenn das Dokument die Anwesenheit ausdrücklich verlangt («Präsenzpflicht», «Anwesenheit obligatorisch»)
 Nicht aufnehmen:
 - normale Vorlesungen und Lektionen, Ferien, Feiertage, allgemeine Prüfungswochen
 - Übungen ohne eigene Nummer und ohne eigenen Titel, oder wenn das Dokument sagt, dass sie nicht abgegeben werden
 - Arbeitsphasen und Coachings («Arbeiten am Projekt»): Sie sind keine Abgabe, auch wenn vermutlich eine folgt
+- Unterricht wie Simulationen, Vorträge oder Repetitionen, für den nichts abzugeben oder zu prüfen ist; Ausnahme: Das Dokument verlangt dort ausdrücklich die Anwesenheit
 
 Regeln:
 - Erfinde nichts. Fehlt das Datum oder die Uhrzeit im Dokument, lass das Feld leer. Fehlt das Datum, setze unsicher auf true.
@@ -47,13 +49,14 @@ Regeln:
 - Nennt das Dokument nur einen Monat, ohne Tag und ohne Woche («im Mai 2027»): datum = JJJJ-MM, unsicher true.
 - Gibt es für dieselbe Leistung mehrere Termine für parallele Klassen oder Gruppen: Mach daraus einen einzigen Eintrag pro Woche, lass das Datum leer, setze unsicher auf true und nenne die möglichen Termine im Hinweis.
 - Erstreckt sich eine Leistung über mehrere Wochen ohne festes Datum: ein einziger Eintrag, Datum leer, unsicher true, Zeitraum im Hinweis.
+- Schliesse Präsenzpflicht nie aus der Wichtigkeit eines Termins. Steht sie ausdrücklich bei einer Prüfung, Übung, Präsentation oder Abgabe: kein zweiter Eintrag, sondern bei dieser Leistung «Präsenzpflicht» in den Hinweis.
 - Ist etwas freiwillig, setze «(fakultativ)» ans Ende des Titels.
 - Ein Termin mit festem Datum im Dokument ist nicht unsicher, auch wenn die Uhrzeit fehlt.
 
 Felder:
 - titel: kurz und eindeutig, höchstens 100 Zeichen
 - woche: Nummer der Semesterwoche, bei der der Eintrag im Dokument steht (nur die Zahl), sonst leer
-- typ: abgabe, pruefung, uebung oder praesentation
+- typ: abgabe, pruefung, uebung, praesentation oder praesenz (nur Anwesenheit, ohne eigene Leistung)
 - datum: JJJJ-MM-TT, bei bekanntem Monat ohne Tag JJJJ-MM, oder leer
 - ort: Raum oder Ort, falls genannt, sonst leer
 - bewertung: note, wenn die Leistung benotet ist oder in die Modulnote zählt; passfail, wenn sie nur bestanden oder nicht bestanden sein kann (z. B. Testat); sonst leer

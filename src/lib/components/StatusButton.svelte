@@ -1,82 +1,112 @@
 <!--
-	Status-Button einer Abgabe (US-12), gebraucht in der Liste, im Kanban und im Modul-Space.
-	Ein eigenes kleines Formular, das per POST die Action «status» aufruft – geht ohne JavaScript.
-	Gesendet wird nur die ID und der angezeigte Status; den nächsten Status rechnet der Server.
-	Zusätzlich gibt es einen kleinen «‹ Offen»-Knopf für einen Schritt zurück (#74): zweites Formular,
-	gleiche Action, dazu das Feld «richtung» mit dem Wert «zurueck». Bei «offen» gibt es ihn nicht.
-	abgabe: Zeile aus bereiteZeileAuf (mit statusLabel, naechsterLabel und vorherigerLabel).
+	Status-Auswahl eines Termins (US-12, D52), gebraucht in der Liste, im Kanban und im Modul-Space:
+	Ein Knopf mit dem aktuellen Status öffnet ein Menü mit allen erlaubten Werten.
+	Das Menü ist ein natives popover: Der Browser öffnet und schliesst es selbst (auch mit Escape und ohne
+	JavaScript), und es liegt über allem, die Tabelle schneidet es nicht ab. Jeder Eintrag ist ein
+	Submit-Knopf, der per POST die Action «status» mit dem Feld «ziel» aufruft.
+	abgabe: Zeile aus bereiteZeileAuf (mit status, statusLabel und stati).
 	filter: aktuelle Filter; gehen als versteckte Felder mit, damit man nach dem Klick in derselben
 	        Ansicht landet. Namen und Standardwerte kommen aus filterParameter (gleich wie in der Adresse).
-	        Achtung: Das Feld «status» ist der Status-FILTER der Liste, nicht der neue Status – den rechnet
-	        der Server selbst aus dem gespeicherten Status (zielStatus: vorwärts, bei richtung=zurueck einen Schritt zurück).
+	        Achtung: Das Feld «status» ist der Status-FILTER der Liste, der neue Status heisst «ziel».
 	zurueck: optional «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
-	zeigeNaechsten: im Kanban steht der nächste Status auf dem Button («In Arbeit ›»), weil die Spalte
-	        den aktuellen schon zeigt (D43); in der Liste der aktuelle.
 -->
 <script>
 	import { filterParameter } from '#lib/abgaben.js';
 
-	let { abgabe, filter, zurueck = '', zeigeNaechsten = false } = $props();
+	let { abgabe, filter, zurueck = '' } = $props();
 
 	let felder = $derived([...filterParameter(filter)]);
+	let menueId = $derived(`status-${abgabe._id}`);
+
+	let knopf;
+	let menue;
+
+	// Ohne JavaScript steht das Menü in der Bildschirmmitte (Standard des Browsers). Mit JavaScript
+	// kommt es unter den Knopf.
+	function vorDemOeffnen(event) {
+		if (event.newState !== 'open') return;
+		const stelle = knopf.getBoundingClientRect();
+		menue.style.inset = 'auto';
+		menue.style.margin = '0';
+		menue.style.top = `${stelle.bottom + 4}px`;
+		menue.style.left = `${stelle.left}px`;
+	}
+
+	// Erst jetzt ist die Grösse bekannt: am unteren oder rechten Rand zurück ins Fenster schieben
+	function nachDemOeffnen(event) {
+		if (event.newState !== 'open') return;
+		const stelle = knopf.getBoundingClientRect();
+		const { offsetWidth: breite, offsetHeight: hoehe } = menue;
+		if (stelle.bottom + 4 + hoehe > window.innerHeight) {
+			menue.style.top = `${stelle.top - 4 - hoehe}px`;
+		}
+		const maxLinks = document.documentElement.clientWidth - breite - 8;
+		menue.style.left = `${Math.max(8, Math.min(stelle.left, maxLinks))}px`;
+		menue.querySelector('[aria-current]')?.focus();
+	}
+
+	// Das Menü hängt am Fenster, nicht an der Zeile: beim Scrollen schliessen statt stehen lassen
+	function schliessen() {
+		if (menue?.matches(':popover-open')) menue.hidePopover();
+	}
 </script>
 
-<!-- Versteckte Felder, für beide Formulare gleich; «richtung» gibt es nur beim Zurück-Knopf -->
-{#snippet versteckteFelder(richtung)}
+<svelte:window onscroll={schliessen} onresize={schliessen} />
+
+<!-- Feste Adresse, damit dieselbe Auswahl auch im Modul-Space funktioniert -->
+<form method="POST" action="/abgaben?/status">
 	<input type="hidden" name="id" value={abgabe._id} />
-	<!-- angezeigter Status: Der Server schaltet nur weiter, wenn er noch stimmt -->
+	<!-- angezeigter Status: Der Server ändert nur, wenn er noch stimmt -->
 	<input type="hidden" name="von" value={abgabe.status} />
-	{#if richtung}
-		<input type="hidden" name="richtung" value={richtung} />
-	{/if}
 	{#each felder as [name, wert] (name)}
 		<input type="hidden" {name} value={wert} />
 	{/each}
 	{#if zurueck}
 		<input type="hidden" name="zurueck" value={zurueck} />
 	{/if}
-{/snippet}
 
-<div class="knoepfe">
-	<!-- Feste Adresse, damit derselbe Button auch im Modul-Space funktioniert -->
-	{#if abgabe.vorherigerLabel}
-		<form method="POST" action="/abgaben?/status">
-			{@render versteckteFelder('zurueck')}
-			<button
-				class="zurueck-knopf"
-				aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Zurück zu {abgabe.vorherigerLabel}"
-				title="Zurück zu «{abgabe.vorherigerLabel}»"
-			>
-				<span class="pfeil" aria-hidden="true">‹</span>{abgabe.vorherigerLabel}
-			</button>
-		</form>
-	{/if}
-	<form method="POST" action="/abgaben?/status">
-		{@render versteckteFelder('')}
-		<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
-		<button
-			class="status-knopf {zeigeNaechsten ? 'naechster' : abgabe.status}"
-			aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Wechseln zu {abgabe.naechsterLabel}"
-			title="Wechseln zu «{abgabe.naechsterLabel}»"
-		>
-			{zeigeNaechsten ? abgabe.naechsterLabel : abgabe.statusLabel}<span
-				class="pfeil"
-				aria-hidden="true">›</span
-			>
-		</button>
-	</form>
-</div>
+	<!-- Der sichtbare Text steht im Namen (WCAG «Label in Name»), dazu was der Klick bewirkt -->
+	<button
+		bind:this={knopf}
+		type="button"
+		class="status-knopf {abgabe.status}"
+		popovertarget={menueId}
+		aria-label="Status von «{abgabe.titel}»: {abgabe.statusLabel}. Ändern"
+	>
+		{abgabe.statusLabel}<span class="pfeil" aria-hidden="true">▾</span>
+	</button>
+
+	<div
+		bind:this={menue}
+		id={menueId}
+		class="menue"
+		popover="auto"
+		role="group"
+		aria-label="Status von «{abgabe.titel}» ändern"
+		onbeforetoggle={vorDemOeffnen}
+		ontoggle={nachDemOeffnen}
+	>
+		{#each abgabe.stati as eintrag (eintrag.wert)}
+			{#if eintrag.wert === abgabe.status}
+				<!-- Der aktuelle Wert schliesst nur -->
+				<button
+					type="button"
+					aria-current="true"
+					popovertarget={menueId}
+					popovertargetaction="hide"
+				>
+					<span class="haken" aria-hidden="true">✓</span>{eintrag.label}
+				</button>
+			{:else}
+				<button name="ziel" value={eintrag.wert}>
+					<span class="haken" aria-hidden="true"></span>{eintrag.label}
+				</button>
+			{/if}
+		{/each}
+	</div>
+</form>
 
 <style>
-	/* Zurück-Knopf links, Vorwärts-Knopf rechts (Lesereihenfolge = Tab-Reihenfolge). Reicht der Platz
-	   nicht (Tabelle auf Tablet-Breite), rutscht der zweite Knopf darunter, statt die Tabelle zu verbreitern. */
-	.knoepfe {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--abstand-2);
-	}
-
 	form {
 		margin: 0;
 	}
@@ -108,50 +138,62 @@
 		color: var(--farbe-text-gedaempft);
 	}
 
-	/* Kanban: «Weiter»-Knopf in der Akzentfarbe wie im Mockup M05 */
-	.status-knopf.naechster {
-		border-color: var(--farbe-rand);
-		background: var(--farbe-karte);
-		color: var(--farbe-akzent);
-	}
-
-	/* Zeigt, dass der Status ein Knopf ist (Review AP 6: sah aus wie ein Badge) */
+	/* Zeigt, dass sich eine Auswahl öffnet */
 	.pfeil {
 		margin-left: var(--abstand-1);
-		font-weight: 700;
 	}
 
 	.status-knopf:hover {
 		border-color: var(--farbe-text-gedaempft);
 	}
 
-	/* Zurück: kleiner, zurückhaltender Knopf ohne Füllung, damit der Vorwärts-Knopf der Hauptknopf bleibt */
-	.zurueck-knopf {
-		padding: 2px var(--abstand-3);
+	.menue {
+		min-width: 10rem;
+		padding: var(--abstand-1);
 		border: 1px solid var(--farbe-rand);
-		border-radius: 999px;
+		border-radius: var(--radius-gross);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+	}
+
+	/* Nur im offenen Zustand: ein `display` ohne diese Bedingung würde das Menü immer zeigen */
+	.menue:popover-open {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.menue button {
+		display: flex;
+		align-items: center;
+		gap: var(--abstand-2);
+		padding: var(--abstand-2) var(--abstand-3);
+		border: none;
+		border-radius: var(--radius-klein);
 		background: transparent;
-		color: var(--farbe-text-gedaempft);
+		color: inherit;
 		font: inherit;
-		font-size: 12px;
-		white-space: nowrap;
+		text-align: left;
 		cursor: pointer;
 	}
 
-	.zurueck-knopf:hover {
-		border-color: var(--farbe-text-gedaempft);
-		color: var(--farbe-text);
+	.menue button:hover {
+		background: var(--farbe-flaeche);
 	}
 
-	.zurueck-knopf .pfeil {
-		margin-left: 0;
-		margin-right: var(--abstand-1);
+	.menue button[aria-current] {
+		font-weight: 600;
 	}
 
-	/* Handy: beide Knöpfe mindestens 44 px hoch (WCAG Zielgrösse) */
+	/* Gleiche Breite mit und ohne Häkchen, damit die Texte untereinander stehen */
+	.haken {
+		width: 1em;
+	}
+
+	/* Handy: Knopf und Einträge mindestens 44 px hoch (WCAG Zielgrösse) */
 	@media (max-width: 767px) {
 		.status-knopf,
-		.zurueck-knopf {
+		.menue button {
 			min-height: 44px;
 		}
 	}

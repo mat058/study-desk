@@ -84,7 +84,7 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 
 ### E3 – Leistungsnachweise & Deadlines verwalten
 **US-09** – Als **Julian** möchte ich **einen Termin mit Typ, Titel, Modul und Datum erfassen**, damit **ich ihn nicht mehr in Moodle suchen muss**.
-- [ ] Pflichtfelder: Titel, Modul; Typ (Abgabe / Prüfung / Präsentation / Übung) und Priorität (hoch/mittel/tief) mit Standardwert
+- [ ] Pflichtfelder: Titel, Modul; Typ (Abgabe / Prüfung / Präsentation / Übung / Präsenzpflicht, seit D52) und Priorität (hoch/mittel/tief) mit Standardwert
 - [ ] «Wann?»: Datum oder nur Monat, beides freiwillig (leer = «Termin offen»); die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen «Uhrzeit offen»)
 - [ ] Freiwillig: Ort, Bewertung (Note mit Gewichtung 0–100 % und Note 1.0–6.0, oder Pass/Fail), Notiz
 - _Geändert am 23.12.2026 (D48, D49, D51), vorher: «Pflichtfelder Titel, Modul, Deadline»_
@@ -103,6 +103,8 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 **US-12** – Als **Leonie** möchte ich **den Status einer Abgabe mit einem Klick ändern** (offen → in Arbeit → erledigt), damit **ich sehe, wo ich stehe**.
 - [ ] Status direkt in der Liste änderbar, ohne Formular zu öffnen
 - [ ] Erledigte Abgaben sind optisch abgesetzt (z. B. ausgegraut)
+
+_Nachtrag 23.12. (D52): Der Status wird aus einer kleinen Auswahl gewählt (zwei Klicks). Prüfungen, Präsentationen und Präsenzpflichten haben nur Offen und Erledigt._
 
 **US-13** – Als **Julian** möchte ich **die Deadline-Liste nach Modul, Status und Priorität filtern und sortieren**, damit **ich schnell finde, was zählt**.
 - [ ] Filter Modul / Status / Priorität, kombinierbar

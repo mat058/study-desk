@@ -92,3 +92,16 @@ Lokal, gleiches Modell und gleicher Effort, mit der endgültigen Anweisung. Alle
 - **Ein Fehler vor dem Zusatz:** Beim fiktiven Programm fehlte die freiwillige Abgabe «Mockup für Feedback einreichen» in zwei von zwei Läufen (13,2 s und 10,4 s; 6 159 Tokens ein, 2 982 und 2 524 aus). Nach einem Satz zu freiwilligen Leistungen in der Anweisung waren es wieder alle 11. Die Anweisung wurde damit erneut an einem PDF verbessert, mit dem gemessen wird.
 - **Duplikate:** Zweiter Import von 3DA: nichts vorgewählt (2 «Schon vorhanden», 1 «Vielleicht vorhanden», weil die KI den Titel anders formulierte; bei 10h war nur 1 von 3 erkannt worden). Erster Import von 3PMo und 3Pt: nichts als vorhanden abgewählt (bei 3Pt sind alle Termine vergangen und darum wie bisher abgewählt).
 - Auf der Preview von PR #100 von Matteo getestet (23.12.): Ziehen aus dem Finder, Import von 3DA, Hinweis und Termin ohne Datum OK; Dauer nicht notiert.
+
+## Nachmessung für 10j Teil B (23.12., Typ «Präsenzpflicht»)
+Lokal, gleiches Modell und gleicher Effort, über die echte Import-Action, in ein leeres Modul gelesen.
+
+| PDF | Erwartet | Gefunden | Falsch oder erfunden | Dauer | Tokens ein / aus |
+|---|---|---|---|---|---|
+| 3Pt | 13 Einträge; Präsenzpflicht (Wochen 8 und 14) nur als Hinweis | 13; Hinweis bei Übung 8 und Übung 12, kein zweiter Eintrag | 0 | 8,6 s | 7 149 / 2 335 |
+| 3ITPM (3 Läufe) | 6 Leistungen, die Besprechung LN 1 und ein Eintrag «Präsenzpflicht» (Woche 14) | in allen drei Läufen 8 Einträge, Präsenzpflicht je einmal | 0 | 10,6–11,1 s | 7 486 / 2 620–2 762 |
+| 3DA | 3 Einträge, keine Präsenzpflicht | alle 3, keine Präsenzpflicht | 0 | 8,1 s | 11 568 / 1 471 |
+
+- **Ein Fehler vor dem Zusatz:** Mit der ersten Ergänzung kam bei 3ITPM in 2 von 3 Läufen die Unterrichtsstunde «HBP Project Management Simulation» als eigener Eintrag. Mit der Anweisung von `main` passierte das in 0 von 3 Läufen. Nach dem Satz «Unterricht … für den nichts abzugeben oder zu prüfen ist» war es wieder 0 von 3; in einem Lauf steht die Simulation in Klammern im Titel von LN 3.
+- **Schwankung:** Die Besprechung LN 1 heisst je nach Lauf «Anmeldung» oder «Besprechung», mit Datum aus Woche 8 oder ohne Datum. Das war schon vor der Änderung so.
+- Die Anweisung wurde wieder an PDFs verbessert, mit denen gemessen wird. Das fiktive Programm und 3PMo wurden nicht neu gelesen. Auf der Netlify-Preview ist diese Fassung noch nicht geprüft.

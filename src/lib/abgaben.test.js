@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-	naechsterStatus,
-	vorherigerStatus,
-	zielStatus,
+	pruefeStatuswechsel,
 	deadlineZustand,
 	waehleStatusFilter,
 	waehleModulFilter,
@@ -26,61 +24,13 @@ import {
 	waehleSortierung,
 	sortiereAbgaben,
 	filterAktiv,
-	zeitNachTypwechsel
+	statiFuer,
+	gueltigerStatus
 } from './abgaben.js';
-import { TYPEN } from './konstanten.js';
+import { TYPEN, istEreignis, istBewertbar } from './konstanten.js';
 
 // Fester Zeitpunkt: 1.12.2026, 14:00 in Zürich (13:00 UTC)
 const JETZT = new Date('2026-12-01T13:00:00Z');
-
-describe('naechsterStatus', () => {
-	it('geht im Kreis: offen → in Arbeit → erledigt → offen', () => {
-		expect(naechsterStatus('offen')).toBe('in-arbeit');
-		expect(naechsterStatus('in-arbeit')).toBe('erledigt');
-		expect(naechsterStatus('erledigt')).toBe('offen');
-	});
-
-	it('beginnt bei einem unbekannten Status wieder bei «offen»', () => {
-		expect(naechsterStatus('quatsch')).toBe('offen');
-		expect(naechsterStatus(undefined)).toBe('offen');
-	});
-});
-
-describe('vorherigerStatus', () => {
-	it('geht einen Schritt zurück: erledigt → in Arbeit → offen', () => {
-		expect(vorherigerStatus('erledigt')).toBe('in-arbeit');
-		expect(vorherigerStatus('in-arbeit')).toBe('offen');
-	});
-
-	it('bleibt bei «offen» (kein Kreis rückwärts nach «erledigt»)', () => {
-		expect(vorherigerStatus('offen')).toBe('offen');
-	});
-
-	it('gibt bei einem unbekannten Status «offen» zurück', () => {
-		expect(vorherigerStatus('quatsch')).toBe('offen');
-		expect(vorherigerStatus(undefined)).toBe('offen');
-	});
-});
-
-describe('zielStatus', () => {
-	it('geht nur bei genau «zurueck» zurück', () => {
-		expect(zielStatus('in-arbeit', 'zurueck')).toBe('offen');
-		expect(zielStatus('erledigt', 'zurueck')).toBe('in-arbeit');
-	});
-
-	it('geht bei allem anderen vorwärts wie bisher (Fehlen, andere Schreibweise, Unsinn)', () => {
-		expect(zielStatus('offen', null)).toBe('in-arbeit');
-		expect(zielStatus('offen', undefined)).toBe('in-arbeit');
-		expect(zielStatus('offen', 'vorwaerts')).toBe('in-arbeit');
-		expect(zielStatus('offen', 'ZURUECK')).toBe('in-arbeit');
-		expect(zielStatus('in-arbeit', 'hack')).toBe('erledigt');
-		expect(zielStatus('erledigt', '')).toBe('offen');
-	});
-
-	it('ändert bei «zurueck» auf «offen» nichts (Ziel gleich aktuellem Status)', () => {
-		expect(zielStatus('offen', 'zurueck')).toBe('offen');
-	});
-});
 
 describe('deadlineZustand', () => {
 	it('erledigt zählt vor dem Datum', () => {
@@ -224,7 +174,7 @@ describe('bereiteZeileAuf', () => {
 			typLabel: 'Übung',
 			prioLabel: 'Hoch',
 			statusLabel: 'Offen',
-			naechsterLabel: 'In Arbeit',
+			stati: [{ wert: 'offen' }, { wert: 'in-arbeit' }, { wert: 'erledigt' }],
 			zustand: 'ueberfaellig',
 			modul: { _id: 'm1', kuerzel: 'MA', farbe: '#10b981', name: 'Mathematik' }
 		});
@@ -232,12 +182,15 @@ describe('bereiteZeileAuf', () => {
 		expect(zeile.modul.userId).toBeUndefined();
 	});
 
-	it('liefert den Zurück-Text nur, wenn es einen vorherigen Status gibt', () => {
-		expect(bereiteZeileAuf(abgabe, modulNachId, JETZT).vorherigerLabel).toBeNull();
-		const inArbeit = bereiteZeileAuf({ ...abgabe, status: 'in-arbeit' }, modulNachId, JETZT);
-		expect(inArbeit.vorherigerLabel).toBe('Offen');
-		const erledigt = bereiteZeileAuf({ ...abgabe, status: 'erledigt' }, modulNachId, JETZT);
-		expect(erledigt.vorherigerLabel).toBe('In Arbeit');
+	it('bereinigt «In Arbeit» bei einem Ereignis und bietet nur Offen und Erledigt an', () => {
+		const zeile = bereiteZeileAuf(
+			{ ...abgabe, typ: 'pruefung', status: 'in-arbeit' },
+			modulNachId,
+			JETZT
+		);
+		expect(zeile.status).toBe('offen');
+		expect(zeile.statusLabel).toBe('Offen');
+		expect(zeile.stati.map((eintrag) => eintrag.wert)).toEqual(['offen', 'erledigt']);
 	});
 
 	it('zeigt «?», wenn das Modul fehlt', () => {
@@ -779,22 +732,6 @@ describe('filterAktiv', () => {
 	});
 });
 
-describe('zeitNachTypwechsel', () => {
-	it('zu Prüfung: die vorbelegte 23:59 wird geleert', () => {
-		expect(zeitNachTypwechsel('pruefung', '23:59')).toBe('');
-	});
-
-	it('zu Prüfung: eine eingetippte Zeit bleibt', () => {
-		expect(zeitNachTypwechsel('pruefung', '14:15')).toBe('14:15');
-		expect(zeitNachTypwechsel('pruefung', '')).toBe('');
-	});
-
-	it('weg von Prüfung: leeres Feld bekommt 23:59, eingetippte Zeit bleibt', () => {
-		expect(zeitNachTypwechsel('abgabe', '')).toBe('23:59');
-		expect(zeitNachTypwechsel('uebung', '09:00')).toBe('09:00');
-	});
-});
-
 describe('Termin offen', () => {
 	const offen = { datum: '', zeit: '', status: 'offen' };
 
@@ -835,5 +772,106 @@ describe('Ort in der Suche, Typ und Ort in der Zeile', () => {
 			gewichtung: ''
 		});
 		expect(bereiteZeileAuf({ ...abgabe, ort: undefined }, new Map()).ort).toBe('');
+	});
+});
+
+// --- 10j: Ereignisse und Aufgaben (D52) ---
+
+describe('istEreignis', () => {
+	it('Prüfung, Präsentation und Präsenzpflicht sind Ereignisse', () => {
+		expect(istEreignis('pruefung')).toBe(true);
+		expect(istEreignis('praesentation')).toBe(true);
+		expect(istEreignis('praesenz')).toBe(true);
+	});
+
+	it('Abgabe, Übung und Unbekanntes sind Aufgaben', () => {
+		expect(istEreignis('abgabe')).toBe(false);
+		expect(istEreignis('uebung')).toBe(false);
+		expect(istEreignis('quatsch')).toBe(false);
+		expect(istEreignis(undefined)).toBe(false);
+	});
+
+	it('«Präsenzpflicht» ist ein wählbarer Typ', () => {
+		expect(labelFuer(TYPEN, 'praesenz')).toBe('Präsenzpflicht');
+	});
+});
+
+describe('statiFuer / gueltigerStatus', () => {
+	const werte = (typ) => statiFuer(typ).map((eintrag) => eintrag.wert);
+
+	it('Ereignisse kennen nur Offen und Erledigt, Aufgaben alle drei', () => {
+		expect(werte('pruefung')).toEqual(['offen', 'erledigt']);
+		expect(werte('praesenz')).toEqual(['offen', 'erledigt']);
+		expect(werte('abgabe')).toEqual(['offen', 'in-arbeit', 'erledigt']);
+	});
+
+	it('«In Arbeit» gilt bei einem Ereignis als «Offen»', () => {
+		expect(gueltigerStatus('pruefung', 'in-arbeit')).toBe('offen');
+		expect(gueltigerStatus('uebung', 'in-arbeit')).toBe('in-arbeit');
+	});
+
+	it('lässt alle anderen Werte stehen (auch Unsinn, den die Validierung meldet)', () => {
+		expect(gueltigerStatus('pruefung', 'erledigt')).toBe('erledigt');
+		expect(gueltigerStatus('pruefung', 'quatsch')).toBe('quatsch');
+	});
+});
+
+describe('deadlineZustand bei Ereignissen', () => {
+	const pruefung = { typ: 'pruefung', status: 'offen', datum: '2026-12-01', zeit: '' };
+
+	it('ist ab der Uhrzeit «vorbei», nie «ueberfaellig»', () => {
+		expect(deadlineZustand({ ...pruefung, zeit: '10:15' }, JETZT)).toBe('vorbei');
+		expect(deadlineZustand({ ...pruefung, datum: '2026-11-30' }, JETZT)).toBe('vorbei');
+		expect(deadlineZustand({ ...pruefung, typ: 'praesenz', datum: '2026-11' }, JETZT)).toBe(
+			'vorbei'
+		);
+	});
+
+	it('ohne Uhrzeit erst ab Mitternacht', () => {
+		expect(deadlineZustand(pruefung, JETZT)).toBe('heute');
+	});
+});
+
+describe('pruefeStatuswechsel', () => {
+	const aufgabe = { titel: 'Serie 7', typ: 'uebung', status: 'offen' };
+	const pruefung = { titel: 'SEP', typ: 'pruefung', status: 'offen' };
+
+	it('setzt jeden erlaubten Status direkt', () => {
+		expect(pruefeStatuswechsel(aufgabe, 'offen', 'erledigt')).toEqual({ status: 'erledigt' });
+		expect(pruefeStatuswechsel(aufgabe, 'offen', 'in-arbeit')).toEqual({ status: 'in-arbeit' });
+		expect(pruefeStatuswechsel(pruefung, 'offen', 'erledigt')).toEqual({ status: 'erledigt' });
+	});
+
+	it('lehnt «In Arbeit» bei einem Ereignis ab (manipulierte Anfrage)', () => {
+		expect(pruefeStatuswechsel(pruefung, 'offen', 'in-arbeit').fehler).toBeTruthy();
+	});
+
+	it('lehnt Unsinn und ein fehlendes Ziel ab', () => {
+		expect(pruefeStatuswechsel(aufgabe, 'offen', 'quatsch').fehler).toBeTruthy();
+		expect(pruefeStatuswechsel(aufgabe, 'offen', null).fehler).toBeTruthy();
+	});
+
+	it('lehnt einen veralteten Stand ab', () => {
+		const geaendert = { ...aufgabe, status: 'in-arbeit' };
+		expect(pruefeStatuswechsel(geaendert, 'offen', 'erledigt').fehler).toContain('Serie 7');
+	});
+
+	it('tut beim Doppelklick nichts und meldet nichts', () => {
+		const erledigt = { ...aufgabe, status: 'erledigt' };
+		expect(pruefeStatuswechsel(erledigt, 'offen', 'erledigt')).toEqual({ unveraendert: true });
+	});
+
+	it('vergleicht «von» mit dem bereinigten Status: alte Prüfung mit «in-arbeit» lässt sich erledigen', () => {
+		const alt = { ...pruefung, status: 'in-arbeit' };
+		expect(pruefeStatuswechsel(alt, 'offen', 'erledigt')).toEqual({ status: 'erledigt' });
+		expect(pruefeStatuswechsel(alt, 'offen', 'offen')).toEqual({ unveraendert: true });
+	});
+});
+
+describe('istBewertbar', () => {
+	it('nur die Präsenzpflicht hat keine Bewertung', () => {
+		expect(istBewertbar('praesenz')).toBe(false);
+		expect(istBewertbar('pruefung')).toBe(true);
+		expect(istBewertbar(undefined)).toBe(true);
 	});
 });

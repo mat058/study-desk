@@ -9,6 +9,7 @@ import {
 	WERTE,
 	STANDARD_TYP,
 	STANDARD_ZEIT,
+	istBewertbar,
 	STANDARD_PRIORITAET,
 	STANDARD_STATUS
 } from '#lib/konstanten.js';
@@ -153,7 +154,8 @@ export function bewertungVon({ bewertung, gewichtung }) {
 // Bewertung eines Termins (D51): alles freiwillig. Was nicht zur gewählten Art passt, wird geleert.
 export function pruefeBewertung(daten) {
 	const fehler = {};
-	const art = bewertungVon(daten);
+	// Ein Typ ohne Bewertung (Präsenzpflicht) leert alles, wie jede unpassende Angabe
+	const art = istBewertbar(text(daten.typ)) ? bewertungVon(daten) : '';
 	const benotet = art === 'note';
 	const werte = {
 		bewertung: art,

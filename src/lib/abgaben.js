@@ -2,7 +2,7 @@
 // `abgaben` ist die Liste, wie sie db.getDeadlines liefert; alle Datumsfragen laufen über datum.js
 // (Zeitzone Europe/Zurich, D30).
 
-import { STATI, TYPEN, PRIORITAETEN, STANDARD_ZEIT } from '#lib/konstanten.js';
+import { STATI, TYPEN, PRIORITAETEN, istEreignis } from '#lib/konstanten.js';
 import {
 	istUeberfaellig,
 	heuteZuerich,
@@ -10,42 +10,50 @@ import {
 	vergleicheNachFrist
 } from '#lib/datum.js';
 
-// Reihenfolge beim Klick auf den Status-Button (US-12): Offen → In Arbeit → Erledigt → Offen.
-// Ein unbekannter Status (sollte nie vorkommen) beginnt wieder bei «offen».
-export function naechsterStatus(status) {
-	const werte = STATI.map((eintrag) => eintrag.wert);
-	const stelle = werte.indexOf(status);
-	if (stelle === -1) return werte[0];
-	// Nach dem letzten Status (erledigt) wieder zum ersten: Der Rest der Division (%) macht aus 3 wieder 0
-	return werte[(stelle + 1) % werte.length];
+// Die erlaubten Status eines Typs (D52): Bei einem Ereignis gibt es kein «In Arbeit»
+export function statiFuer(typ) {
+	if (!istEreignis(typ)) return STATI;
+	return STATI.filter((eintrag) => eintrag.wert !== 'in-arbeit');
 }
 
-// Ein Schritt zurück (Issue #74): Erledigt → In Arbeit → Offen. Bei «offen» bleibt es «offen»:
-// Es gibt bewusst keinen Kreis rückwärts nach «erledigt». Ein unbekannter Status wird zu «offen».
-export function vorherigerStatus(status) {
-	const werte = STATI.map((eintrag) => eintrag.wert);
-	const stelle = werte.indexOf(status);
-	if (stelle === -1) return werte[0];
-	return werte[Math.max(stelle - 1, 0)];
+// «In Arbeit» bei einem Ereignis (alte Einträge, Typwechsel, manipulierte Anfrage) gilt als «Offen».
+// Alle anderen Werte bleiben, auch ungültige: Die meldet die Validierung.
+export function gueltigerStatus(typ, status) {
+	return status === 'in-arbeit' && istEreignis(typ) ? 'offen' : status;
 }
 
-// Zielstatus eines Klicks. `richtung` kommt aus einem versteckten Formularfeld (Benutzereingabe):
-// Nur genau «zurueck» geht zurück, alles andere (fehlt, falsch geschrieben, Unsinn) geht vorwärts
-// wie bisher. Den Status selbst schickt der Browser nie, er wird immer aus dem gespeicherten gerechnet.
-export function zielStatus(status, richtung) {
-	return richtung === 'zurueck' ? vorherigerStatus(status) : naechsterStatus(status);
+// Statuswechsel aus der Auswahl oder durch Ziehen (US-12, D52). `von` ist der angezeigte und `ziel` der
+// gewünschte Status, beides Benutzereingabe. Ergebnis:
+//   { status }       – speichern
+//   { unveraendert } – Ziel schon erreicht (z. B. Doppelklick): nichts tun, keine Meldung
+//   { fehler }       – Ziel nicht erlaubt oder Anzeige veraltet: nichts speichern, Text melden
+// Verglichen wird mit dem bereinigten Status, weil auch die Anzeige diesen zeigt (alte Ereignisse mit
+// gespeichertem «In Arbeit» stehen als «Offen» da).
+export function pruefeStatuswechsel(abgabe, von, ziel) {
+	if (!statiFuer(abgabe.typ).some((eintrag) => eintrag.wert === ziel)) {
+		return { fehler: 'Dieser Status ist bei diesem Termin nicht möglich.' };
+	}
+	const aktuell = gueltigerStatus(abgabe.typ, abgabe.status);
+	if (ziel === aktuell) return { unveraendert: true };
+	if (von !== aktuell) {
+		return { fehler: `«${abgabe.titel}» wurde inzwischen geändert – bitte nochmals versuchen.` };
+	}
+	return { status: ziel };
 }
 
 // Wie steht eine Abgabe zeitlich? Für Farbe und Badge in der Liste.
 //   'erledigt'     – Status erledigt (dann spielt das Datum keine Rolle mehr)
 //   'ohne-termin'  – Termin noch offen (kein Datum): nie überfällig
-//   'ueberfaellig' – Frist (Datum + Zeit) vorbei
+//   'ueberfaellig' – Frist (Datum + Zeit) vorbei, bei einer Aufgabe
+//   'vorbei'       – Zeitpunkt vorbei, bei einem Ereignis: nichts mehr zu tun, darum nie «überfällig» (D52)
 //   'heute'        – Frist heute, noch nicht vorbei
 //   'offen'        – Frist später
 export function deadlineZustand(abgabe, jetzt = new Date()) {
 	if (abgabe.status === 'erledigt') return 'erledigt';
 	if (abgabe.datum === '') return 'ohne-termin';
-	if (istUeberfaellig(abgabe.datum, abgabe.zeit, jetzt)) return 'ueberfaellig';
+	if (istUeberfaellig(abgabe.datum, abgabe.zeit, jetzt)) {
+		return istEreignis(abgabe.typ) ? 'vorbei' : 'ueberfaellig';
+	}
 	if (abgabe.datum === heuteZuerich(jetzt)) return 'heute';
 	return 'offen';
 }
@@ -280,6 +288,7 @@ export function abgabeGeloescht(titel) {
 // modulNachId: Map von Modul-ID zu Modul. Fehlt das Modul (sollte nach D30 nie passieren), steht «?».
 export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 	const modul = modulNachId.get(abgabe.moduleId);
+	const status = gueltigerStatus(abgabe.typ, abgabe.status);
 	return {
 		_id: abgabe._id,
 		titel: abgabe.titel,
@@ -294,14 +303,10 @@ export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 		typLabel: labelFuer(TYPEN, abgabe.typ),
 		prioritaet: abgabe.prioritaet,
 		prioLabel: labelFuer(PRIORITAETEN, abgabe.prioritaet),
-		status: abgabe.status,
-		statusLabel: labelFuer(STATI, abgabe.status),
-		naechsterLabel: labelFuer(STATI, naechsterStatus(abgabe.status)),
-		// null bei «offen»: Dort gibt es keinen Zurück-Knopf
-		vorherigerLabel:
-			vorherigerStatus(abgabe.status) === abgabe.status
-				? null
-				: labelFuer(STATI, vorherigerStatus(abgabe.status)),
+		status,
+		statusLabel: labelFuer(STATI, status),
+		// Die Werte der Status-Auswahl
+		stati: statiFuer(abgabe.typ),
 		zustand: deadlineZustand(abgabe, jetzt),
 		modul: modul
 			? { _id: modul._id, kuerzel: modul.kuerzel, farbe: modul.farbe, name: modul.name }
@@ -315,13 +320,4 @@ export function modulOptionen(module) {
 		wert: modul._id,
 		label: `${modul.kuerzel} – ${modul.name} (${modul.semester})`
 	}));
-}
-
-// Uhrzeit im Formular beim Wechsel des Typs (Issue #81): Bei «Prüfung» soll die Standardzeit 23:59 nicht
-// vorbelegt sein, weil jede Prüfung ihre eigene Uhrzeit hat. Nur die Standardzeit und ein leeres Feld
-// werden angepasst; jede andere Zeit bleibt stehen. Eine selbst eingetippte 23:59 lässt sich von der
-// Standardzeit nicht unterscheiden und wird beim Wechsel zu «Prüfung» ebenfalls geleert.
-export function zeitNachTypwechsel(neuerTyp, zeit) {
-	if (neuerTyp === 'pruefung') return zeit === STANDARD_ZEIT ? '' : zeit;
-	return zeit === '' ? STANDARD_ZEIT : zeit;
 }
