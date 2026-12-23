@@ -509,6 +509,29 @@ describe('db.js', () => {
 		});
 	});
 
+	describe('Bewertung und Hinweis (D51)', () => {
+		it('speichert beides und lässt den Hinweis beim Bearbeiten stehen', async () => {
+			const modul = await db.createModule('anna', { name: 'PT' });
+			const neu = await db.createDeadline('anna', {
+				moduleId: modul._id,
+				titel: 'Test',
+				bewertung: 'note',
+				gewichtung: 60,
+				note: 5.5,
+				bestanden: '',
+				hinweis: 'aus dem PDF'
+			});
+			const geaendert = await db.updateDeadline('anna', neu._id, { titel: 'Neu' });
+			expect(geaendert).toMatchObject({
+				titel: 'Neu',
+				bewertung: 'note',
+				gewichtung: 60,
+				note: 5.5,
+				hinweis: 'aus dem PDF'
+			});
+		});
+	});
+
 	describe('createDeadlines (PDF-Import)', () => {
 		const liste = [
 			{ titel: 'Übung 1', typ: 'uebung', datum: '2027-03-01', zeit: '12:00' },

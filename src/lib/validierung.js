@@ -132,17 +132,64 @@ function pruefeFrist(fehler, werte) {
 	}
 }
 
-// Ort und Gewichtung sind freiwillig
-function pruefeAngaben(fehler, werte) {
-	if (werte.ort.length > 100) {
-		fehler.ort = 'Maximal 100 Zeichen erlaubt.';
+export const BEWERTUNGEN = [
+	{ wert: '', label: 'Keine' },
+	{ wert: 'note', label: 'Note' },
+	{ wert: 'passfail', label: 'Pass/Fail' }
+];
+
+export const BESTANDEN = [
+	{ wert: '', label: 'Noch offen' },
+	{ wert: 'ja', label: 'Bestanden' },
+	{ wert: 'nein', label: 'Nicht bestanden' }
+];
+
+// Die Art der Bewertung eines Eintrags. Alte Einträge haben nur die Gewichtung und gelten als «note».
+export function bewertungVon({ bewertung, gewichtung }) {
+	if (typeof bewertung === 'string') return bewertung.trim();
+	return text(String(gewichtung ?? '')) === '' ? '' : 'note';
+}
+
+// Bewertung eines Termins (D51): alles freiwillig. Was nicht zur gewählten Art passt, wird geleert.
+export function pruefeBewertung(daten) {
+	const fehler = {};
+	const art = bewertungVon(daten);
+	const benotet = art === 'note';
+	const werte = {
+		bewertung: art,
+		gewichtung: benotet ? text(String(daten.gewichtung ?? '')) : '',
+		note: benotet ? text(String(daten.note ?? '')) : '',
+		bestanden: art === 'passfail' ? text(daten.bestanden) : ''
+	};
+
+	if (!BEWERTUNGEN.some((eintrag) => eintrag.wert === art)) {
+		fehler.bewertung = 'Bitte eine gültige Bewertung wählen.';
 	}
-	if (werte.gewichtung === '') return;
-	if (!/^\d{1,3}$/.test(werte.gewichtung) || Number(werte.gewichtung) > 100) {
-		fehler.gewichtung = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';
-	} else {
-		werte.gewichtung = Number(werte.gewichtung);
+	if (!BESTANDEN.some((eintrag) => eintrag.wert === werte.bestanden)) {
+		fehler.bestanden = 'Bitte «Bestanden» oder «Nicht bestanden» wählen.';
 	}
+
+	if (werte.gewichtung !== '') {
+		if (!/^\d{1,3}$/.test(werte.gewichtung) || Number(werte.gewichtung) > 100) {
+			fehler.gewichtung = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';
+		} else {
+			werte.gewichtung = Number(werte.gewichtung);
+		}
+	}
+
+	if (werte.note !== '') {
+		// Komma und Punkt, höchstens zwei Nachkommastellen, Schweizer Skala 1 bis 6
+		const zahl = Number(werte.note.replace(',', '.'));
+		if (werte.gewichtung === '') {
+			fehler.note = 'Zuerst Gewichtung eingeben.';
+		} else if (!/^\d([.,]\d{1,2})?$/.test(werte.note) || zahl < 1 || zahl > 6) {
+			fehler.note = 'Bitte eine Note von 1.0 bis 6.0 eingeben.';
+		} else {
+			werte.note = zahl;
+		}
+	}
+
+	return { fehler, werte };
 }
 
 export function pruefeAbgabe(daten) {
@@ -164,9 +211,10 @@ export function pruefeAbgabe(daten) {
 		prioritaet: text(daten.prioritaet) || STANDARD_PRIORITAET,
 		status: text(daten.status) || STANDARD_STATUS,
 		notiz: text(daten.notiz),
-		ort: text(daten.ort),
-		gewichtung: text(String(daten.gewichtung ?? ''))
+		ort: text(daten.ort)
 	};
+	const bewertung = pruefeBewertung(daten);
+	Object.assign(werte, bewertung.werte);
 
 	// Ob das Modul wirklich dem User gehört, prüft db.js
 	if (werte.moduleId === '') {
@@ -180,7 +228,10 @@ export function pruefeAbgabe(daten) {
 	}
 
 	pruefeFrist(fehler, werte);
-	pruefeAngaben(fehler, werte);
+	Object.assign(fehler, bewertung.fehler);
+	if (werte.ort.length > 100) {
+		fehler.ort = 'Maximal 100 Zeichen erlaubt.';
+	}
 
 	if (!WERTE.prioritaet.includes(werte.prioritaet)) {
 		fehler.prioritaet = 'Bitte eine gültige Priorität wählen.';
