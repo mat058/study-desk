@@ -113,7 +113,7 @@
 			<a href={data.zuruecksetzen}>Filter zurücksetzen (alle anzeigen)</a>
 		</div>
 	{:else if kanban}
-		<AbgabenKanban spalten={data.spalten} filter={data.filter} />
+		<AbgabenKanban abgaben={data.abgaben} filter={data.filter} />
 	{:else}
 		<AbgabenTabelle abgaben={data.abgaben} filter={data.filter} />
 	{/if}

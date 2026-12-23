@@ -11,7 +11,6 @@ import {
 	filterAktiv,
 	sortiereAbgaben,
 	filterAdresse,
-	gruppiereNachStatus,
 	filtereAbgaben,
 	zaehleEintraege,
 	pruefeStatuswechsel,
@@ -35,7 +34,7 @@ export async function load({ locals, url }) {
 	const sichtbar = filtereAbgaben(abgaben, filter);
 	const modulNachId = new Map(module.map((modul) => [modul._id, modul]));
 	const jetzt = new Date();
-	// Reihenfolge: erst filtern, dann sortieren, im Kanban danach nach Status gruppieren – so gilt die
+	// Reihenfolge: erst filtern, dann sortieren. Das Kanban gruppiert danach nach Status – so gilt die
 	// Sortierung innerhalb jeder Spalte
 	const zeilen = sortiereAbgaben(
 		sichtbar.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt)),
@@ -45,8 +44,6 @@ export async function load({ locals, url }) {
 
 	return {
 		abgaben: zeilen,
-		// Im Kanban zusätzlich nach Status verteilt (die gewählte Sortierung bleibt in jeder Spalte)
-		spalten: kanban ? gruppiereNachStatus(zeilen) : null,
 		filter,
 		// Umschalter Liste | Kanban: Modul, Typ, Suche und Sortierung bleiben beim Wechsel. Der
 		// Status-Filter gilt nur in der Liste – zurück aus dem Kanban gilt wieder der Standard
