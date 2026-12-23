@@ -6,6 +6,7 @@
 <script>
 	import Feld from '#lib/components/Feld.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
+	import TerminFelder from '#lib/components/TerminFelder.svelte';
 	import { TYPEN } from '#lib/konstanten.js';
 	import { zeitNachTypwechsel } from '#lib/abgaben.js';
 	import { OHNE_DATUM } from '#lib/import.js';
@@ -14,15 +15,20 @@
 
 	let fehler = $derived(zeile.fehler ?? {});
 
-	// Wie im Abgabe-Formular: Bei «Prüfung» ist die Uhrzeit Pflicht und nicht mit 23:59 vorbelegt (D46)
+	// Wie im Termin-Formular: Bei «Prüfung» ist die Uhrzeit nicht mit 23:59 vorbelegt (D46, D49)
 	// svelte-ignore state_referenced_locally
 	let typ = $state(zeile.typ);
 	// svelte-ignore state_referenced_locally
 	let zeit = $state(zeile.zeit);
-	// Der Hinweis «Termin offen» folgt dem Feld: Er verschwindet, sobald man ein Datum einträgt
+	// Die Hinweise folgen den Feldern: «Termin offen» der Auswahl «Wann?», «Uhrzeit offen» der Uhrzeit
 	// svelte-ignore state_referenced_locally
-	let datum = $state(zeile.datum);
-	let gruende = $derived(zeile.gruende.filter((grund) => grund !== OHNE_DATUM));
+	let art = $state(zeile.terminArt);
+	let gruende = $derived(
+		zeile.gruende.filter(
+			(grund) =>
+				grund !== OHNE_DATUM && !(grund === 'Uhrzeit offen' && (zeit !== '' || art !== 'datum'))
+		)
+	);
 
 	function typGeaendert(ereignis) {
 		typ = ereignis.currentTarget.value;
@@ -39,7 +45,7 @@
 		{#each gruende as grund (grund)}
 			<span class="grund">{grund}</span>
 		{/each}
-		{#if datum === ''}
+		{#if art === 'offen'}
 			<span class="grund">{OHNE_DATUM}</span>
 		{/if}
 	</label>
@@ -54,24 +60,9 @@
 			fehler={fehler.typ}
 			onchange={typGeaendert}
 		/>
-		<Feld
-			name="datum-{nummer}"
-			label="Datum"
-			type="date"
-			wert={zeile.datum}
-			fehler={fehler.datum}
-			oninput={(ereignis) => (datum = ereignis.currentTarget.value)}
-		/>
-		<Feld
-			name="zeit-{nummer}"
-			label="Uhrzeit"
-			type="time"
-			required={typ === 'pruefung' && datum !== ''}
-			wert={zeit}
-			fehler={fehler.zeit}
-			oninput={(ereignis) => (zeit = ereignis.currentTarget.value)}
-		/>
 	</div>
+
+	<TerminFelder suffix="-{nummer}" werte={zeile} {fehler} {typ} bind:art bind:zeit />
 
 	{#if zeile.hinweis}
 		<p class="info">Hinweis: {zeile.hinweis}</p>
@@ -135,8 +126,8 @@
 
 	.felder {
 		display: grid;
-		/* Feste Breiten, damit «Präsentation» und das Jahr nicht abgeschnitten werden */
-		grid-template-columns: minmax(0, 1fr) 155px 155px 120px;
+		/* Feste Breite für den Typ, damit «Präsentation» nicht abgeschnitten wird */
+		grid-template-columns: minmax(0, 1fr) 155px;
 		gap: var(--abstand-3);
 		align-items: start;
 	}
@@ -145,17 +136,6 @@
 		color: var(--farbe-text-gedaempft);
 		font-size: 13px;
 		overflow-wrap: anywhere;
-	}
-
-	/* Titel über die ganze Breite, sonst sieht man lange Titel beim Prüfen nur zur Hälfte */
-	@media (max-width: 1439px) {
-		.felder {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-
-		.felder > :global(:first-child) {
-			grid-column: 1 / -1;
-		}
 	}
 
 	@media (max-width: 479px) {

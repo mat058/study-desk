@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeAbgabe } from '#lib/validierung.js';
+import { terminArt } from '#lib/datum.js';
 import {
 	modulOptionen,
 	abgabeGespeichert,
@@ -31,7 +32,8 @@ export async function load({ locals, params, url }) {
 	if (!abgabe) error(404, 'Abgabe nicht gefunden');
 
 	const module = await db.getModules(userId);
-	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz } = abgabe;
+	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz, ort, gewichtung } =
+		abgabe;
 	return {
 		abgabe: {
 			_id,
@@ -43,7 +45,9 @@ export async function load({ locals, params, url }) {
 			prioritaet,
 			status,
 			notiz,
-			terminOffen: datum === ''
+			ort,
+			gewichtung,
+			terminArt: terminArt(datum)
 		},
 		modulOptionen: modulOptionen(module),
 		vonModul: url.searchParams.get('von') === 'modul',

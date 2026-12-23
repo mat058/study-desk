@@ -5,7 +5,7 @@
 	optionen: Liste von { wert, label }; wert: die gewählte Option.
 -->
 <script>
-	let { name, legende, optionen, wert = '', fehler = '' } = $props();
+	let { name, legende, optionen, wert = '', fehler = '', onchange = undefined } = $props();
 
 	let fehlerId = $derived(`${name}-fehler`);
 </script>
@@ -15,7 +15,7 @@
 	<div class="segmente">
 		{#each optionen as option (option.wert)}
 			<label>
-				<input type="radio" {name} value={option.wert} checked={option.wert === wert} />
+				<input type="radio" {name} value={option.wert} checked={option.wert === wert} {onchange} />
 				<span>{option.label}</span>
 			</label>
 		{/each}
@@ -27,6 +27,7 @@
 
 <style>
 	fieldset {
+		min-width: 0;
 		margin: 0;
 		padding: 0;
 		border: none;
@@ -40,6 +41,8 @@
 
 	.segmente {
 		display: inline-flex;
+		flex-wrap: wrap;
+		max-width: 100%;
 		gap: 2px;
 		padding: 3px;
 		border-radius: var(--radius-gross);

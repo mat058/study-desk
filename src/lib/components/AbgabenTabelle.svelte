@@ -9,6 +9,7 @@
 <script>
 	import Badge from '#lib/components/Badge.svelte';
 	import StatusButton from '#lib/components/StatusButton.svelte';
+	import Termin from '#lib/components/Termin.svelte';
 
 	let { abgaben, filter, zurueck = '', mitModul = true } = $props();
 </script>
@@ -54,18 +55,7 @@
 					{/if}
 					<td class="typ">{abgabe.typLabel}</td>
 					<td class="deadline">
-						{#if abgabe.datum === ''}
-							<Badge variante="ohne-termin">Termin offen</Badge>
-						{:else}
-							<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
-								{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
-							</span>
-							{#if abgabe.zustand === 'ueberfaellig'}
-								<Badge variante="ueberfaellig">Überfällig</Badge>
-							{:else if abgabe.zustand === 'heute'}
-								<Badge variante="heute">Heute</Badge>
-							{/if}
-						{/if}
+						<Termin {abgabe} />
 					</td>
 					<td class="prio">
 						<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
@@ -132,18 +122,6 @@
 
 	.typ {
 		color: var(--farbe-text-gedaempft);
-	}
-
-	/* Datum bleibt auf einer Zeile, das Badge darf darunter rutschen */
-	.datum {
-		margin-right: var(--abstand-1);
-		white-space: nowrap;
-	}
-
-	/* Überfällig: rot und fett, dazu das Badge (nicht nur über die Farbe, Mockup-Befund 5) */
-	.rot {
-		color: var(--farbe-fehler);
-		font-weight: 600;
 	}
 
 	.modul-link {
