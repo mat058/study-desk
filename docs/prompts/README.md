@@ -28,5 +28,6 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 10g | [Modul aus PDFs erstellen, Termine ohne Datum, Modulinfos](10g_modul-aus-pdf.md) | 10g | #41 |
 | 10h | [Flexible Termine und aufgeräumter Import](10h_termin-flexibel-import-design.md) | 10h | #41 |
 | 10j | [Import-Oberfläche, einfache Felder, Status und Kanban, Termin-Details](10j_import-oberflaeche-und-details.md) | 10j | #41 |
+| 10l | [Wöchentliche Übungen: gemeinsame Frist und Gruppe](10l_uebungen.md) | 10l | #41 |
 | 10k | [Noten](10k_noten.md) | 10k | US-31 |
 | 10i | [Kalender als dritte Ansicht der Termine](10i_kalender.md) | 10i | US-26 |
