@@ -119,6 +119,13 @@ README 4.1.1 (Kanban) und 4.1.3, Entscheide mit Vermerken bei D18, D44, D48, D49
 - Plan: Opus (Plan-Modus) · Umsetzung: Sonnet 5.6.
 - Auf der Preview von PR #100 von Matteo getestet (23.12.): Ziehen aus dem Finder, Import von 3DA, Hinweis und Termin ohne Datum OK; Dauer nicht notiert.
 
+**Teil C (23.12.):** umgesetzt wie oben. Abweichungen und Ergänzungen:
+- Die Notiz steht bei offenen Details nur dort, sonst wie bisher unter dem Titel; der Ort ebenso.
+- «Drei Klicks» gilt, wenn die Gewichtung schon steht; sonst fünf (D53).
+- Das Notizfeld ist jetzt die Komponente `TextFeld`, auch im Termin-Formular.
+- SvelteKit 3 ersetzt `data-sveltekit-noscroll`/`keepfocus` durch `data-sveltekit-reset="false"` (im Browsertest gefunden).
+- Plan: Opus (Plan-Modus) · Umsetzung: Sonnet 5.6.
+
 **Teil B (23.12.):** umgesetzt wie oben. Abweichungen und Ergänzungen:
 - Statusauswahl als natives `popover`-Menü auch ohne JavaScript, statt Menü und zusätzlichem Auswahlfeld.
 - Titel im Kanban ist kein Link mehr (das Zahnrad übernimmt); mit Maus sind die Spalten gleich hoch.
