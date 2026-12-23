@@ -125,6 +125,7 @@ README 4.1.1 (Kanban) und 4.1.3, Entscheide mit Vermerken bei D18, D44, D48, D49
 - Das Notizfeld ist jetzt die Komponente `TextFeld`, auch im Termin-Formular.
 - SvelteKit 3 ersetzt `data-sveltekit-noscroll`/`keepfocus` durch `data-sveltekit-reset="false"` (im Browsertest gefunden).
 - Plan: Opus (Plan-Modus) · Umsetzung: Sonnet 5.6.
+- Auf der Preview von PR #102 von Matteo getestet (23.12.): Details aufklappen, Gewichtung und Note speichern, Notiz und Handyansicht OK.
 
 **Teil B (23.12.):** umgesetzt wie oben. Abweichungen und Ergänzungen:
 - Statusauswahl als natives `popover`-Menü auch ohne JavaScript, statt Menü und zusätzlichem Auswahlfeld.

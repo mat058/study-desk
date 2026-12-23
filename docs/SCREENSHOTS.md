@@ -142,7 +142,7 @@
 - [x] Termin-Details: Note 6,1 abgelehnt, Eingaben bleiben (10j C) → `docs/04-prototype/screenshots/2026-12-23_10j_13-details-fehler.jpg` (4.1.3)
 - [x] Modul-Space: «Bestanden» und «60 % · 5.5» in der Zeile (10j C) → `docs/04-prototype/screenshots/2026-12-23_10j_14-zeile-note.jpg` (4.1.3)
 - [x] Review-Subagent `pr-reviewer` zu 10j Teil C, Befunde und Umgang → `docs/extensions/2026-12-23_pr-reviewer-10j-c.md` (4.2.2)
-- [ ] Termin-Details auf 375 px mit JavaScript in den DevTools ansehen (10j C, Matteo)
+- [x] Termin-Details: Handyansicht mit JavaScript von Matteo auf der Preview von PR #102 geprüft (10j C, 23.12.; ohne neues Bild)
 - [x] Termin-Details auf **375 px** (10j C; Server-HTML ohne JavaScript in einem 375 px breiten Rahmen) → `docs/04-prototype/screenshots/2026-12-23_10j_15-details-375px.jpg` (4.1.3)
 - [ ] Status-Auswahl und Zahnrad auf 375 px in den DevTools ansehen (10j B, Matteo)
 - [ ] **Nach 10i:** alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (die alten zeigen noch «Abgaben») (3.4.1)
