@@ -23,9 +23,19 @@ vi.mock('$app/env/private', () => ({ DB_URI: 'mongodb://fake', DB_NAME: 'test' }
 vi.mock('mongodb', async (importOriginal) => {
 	const echt = await importOriginal();
 
-	// Gleichheit wie bei MongoDB-Filtern; ObjectId und Text werden gleich behandelt
+	// Gleichheit wie bei MongoDB-Filtern; ObjectId und Text werden gleich behandelt.
+	// Dazu «kleiner als» und «grösser als» für die Import-Zähler.
 	const passt = (dokument, filter) =>
-		Object.entries(filter).every(([feld, wert]) => String(dokument[feld]) === String(wert));
+		Object.entries(filter).every(([feld, wert]) => {
+			if (wert?.$lt !== undefined) return dokument[feld] < wert.$lt;
+			if (wert?.$gt !== undefined) return dokument[feld] > wert.$gt;
+			return String(dokument[feld]) === String(wert);
+		});
+
+	const aendere = (dokument, { $set = {}, $inc = {} }) => {
+		Object.assign(dokument, $set);
+		for (const [feld, wert] of Object.entries($inc)) dokument[feld] += wert;
+	};
 
 	class FakeCollection {
 		constructor(name) {
@@ -77,8 +87,18 @@ vi.mock('mongodb', async (importOriginal) => {
 		async findOneAndUpdate(filter, aenderung) {
 			const treffer = this.liste.find((d) => passt(d, filter));
 			if (!treffer) return null;
-			Object.assign(treffer, aenderung.$set);
+			aendere(treffer, aenderung);
 			return { ...treffer };
+		}
+		async updateOne(filter, aenderung, { upsert = false } = {}) {
+			const treffer = this.liste.find((d) => passt(d, filter));
+			if (treffer) aendere(treffer, aenderung);
+			else if (upsert) this.liste.push({ ...filter, ...aenderung.$setOnInsert });
+		}
+		async insertMany(dokumente) {
+			if (dokumente.length === 0) throw new Error('Invalid BulkOperation, Batch cannot be empty');
+			for (const dokument of dokumente) await this.insertOne(dokument);
+			return { insertedCount: dokumente.length };
 		}
 		async deleteOne(filter) {
 			const index = this.liste.findIndex((d) => passt(d, filter));
@@ -473,6 +493,85 @@ describe('db.js', () => {
 
 		it('createSession verlangt eine gültige userId', async () => {
 			await expect(db.createSession('hash-1', '', ablauf)).rejects.toThrow('userId');
+		});
+	});
+
+	describe('createDeadlines (PDF-Import)', () => {
+		const liste = [
+			{ titel: 'Übung 1', typ: 'uebung', datum: '2027-03-01', zeit: '12:00' },
+			{ titel: 'Prüfung', typ: 'pruefung', datum: '2027-06-01', zeit: '08:15' }
+		];
+
+		it('legt alle Einträge im Modul an, mit Standardwerten', async () => {
+			const modul = await neuesModul('anna');
+			expect(await db.createDeadlines('anna', modul._id, liste)).toBe(2);
+			const abgaben = await db.getDeadlines('anna', { moduleId: modul._id });
+			expect(abgaben.map((a) => a.titel)).toEqual(['Übung 1', 'Prüfung']);
+			expect(abgaben[0]).toMatchObject({ userId: 'anna', status: 'offen', prioritaet: 'mittel' });
+		});
+
+		it('speichert nichts in ein fremdes oder ungültiges Modul', async () => {
+			const modul = await neuesModul('anna');
+			expect(await db.createDeadlines('ben', modul._id, liste)).toBeNull();
+			expect(await db.createDeadlines('anna', 'abc', liste)).toBeNull();
+			expect(await db.getDeadlines('anna')).toEqual([]);
+			expect(await db.getDeadlines('ben')).toEqual([]);
+		});
+
+		it('nimmt immer das geprüfte Modul, auch wenn ein Eintrag ein anderes nennt', async () => {
+			const modul = await neuesModul('anna');
+			const fremd = await neuesModul('ben');
+			await db.createDeadlines('anna', modul._id, [
+				{ ...liste[0], moduleId: fremd._id, userId: 'ben' }
+			]);
+			const [abgabe] = await db.getDeadlines('anna');
+			expect(abgabe).toMatchObject({ moduleId: modul._id, userId: 'anna' });
+		});
+
+		it('eine leere Liste ist kein Fehler', async () => {
+			const modul = await neuesModul('anna');
+			expect(await db.createDeadlines('anna', modul._id, [])).toBe(0);
+		});
+	});
+
+	describe('Import-Zähler', () => {
+		const zeitraum = { semester: 'HS26', monat: '2026-12' };
+		const grenzen = { ...zeitraum, limitKonto: 20, limitMonat: 300 };
+
+		it('erlaubt genau 20 Importe, auch bei gleichzeitigen Anfragen', async () => {
+			const ergebnisse = await Promise.all(
+				Array.from({ length: 25 }, () => db.reserviereImport('anna', grenzen))
+			);
+			expect(ergebnisse.filter((grund) => grund === null)).toHaveLength(20);
+			expect(ergebnisse.filter((grund) => grund === 'limit-konto')).toHaveLength(5);
+			expect(await db.countImporte('anna', 'HS26')).toBe(20);
+		});
+
+		it('zählt pro Konto und Semester getrennt', async () => {
+			await db.reserviereImport('anna', grenzen);
+			expect(await db.countImporte('ben', 'HS26')).toBe(0);
+			expect(await db.countImporte('anna', 'FS27')).toBe(0);
+		});
+
+		it('Monatslimit gilt über alle Konten und kostet dem Konto keinen Import', async () => {
+			const knapp = { ...grenzen, limitMonat: 1 };
+			expect(await db.reserviereImport('anna', knapp)).toBeNull();
+			expect(await db.reserviereImport('ben', knapp)).toBe('limit-monat');
+			expect(await db.countImporte('ben', 'HS26')).toBe(0);
+		});
+
+		it('gibImportZurueck gibt Konto und Monat frei, aber nie unter null', async () => {
+			const knapp = { ...grenzen, limitMonat: 1 };
+			await db.reserviereImport('anna', knapp);
+			await db.gibImportZurueck('anna', zeitraum);
+			await db.gibImportZurueck('anna', zeitraum);
+			expect(await db.countImporte('anna', 'HS26')).toBe(0);
+			expect(await db.reserviereImport('ben', knapp)).toBeNull();
+		});
+
+		it('verlangt eine userId', async () => {
+			await expect(db.reserviereImport('', grenzen)).rejects.toThrow('userId');
+			await expect(db.countImporte(undefined, 'HS26')).rejects.toThrow('userId');
 		});
 	});
 

@@ -77,23 +77,33 @@ Screenshots (nur mit dem fiktiven PDF): Upload mit Hinweis, Vorschau, Fehler in 
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Security-Check und Review:** Opus
-- **Abweichungen:** _nach der Ausführung eintragen_
-- **Commands/Skills:** _nach der Ausführung eintragen_
+- **Abweichungen:**
+  - Umsetzung mit Opus 5.6 statt Sonnet; das Modell wurde nach der Freigabe nicht umgestellt.
+  - Ein Timeout zählt zum Limit, weil er trotzdem kosten kann. Nur Fehler ohne Kosten werden zurückgezählt.
+  - Zusätzlich höchstens 60 000 Tokens pro PDF, vorher gratis gezählt.
+  - Der Durchstich enthielt gleich Login, Dateiprüfung und Zähler, mit einem frühen Draft-PR für die Preview.
+  - Kein Vergleich mit Effort `medium` oder Sonnet, weil Haiku mit `low` alles Erwartete fand.
+  - Messdatei mit Datum 23.12. statt 24.12.; Security-Check als Text statt Screenshot.
+- **Commands/Skills:** Skill `claude-api` (API-Referenz), `/security-check`, Subagent `pr-reviewer`
 
 ## Akzeptanzkriterien
-- [ ] 3DA: Projektabgabe 10.01.2027 gefunden; 3ITPM: LN 1, LN 2, LN 3 mit richtigem Datum
-- [ ] 3Pt: Übungen mit abgeleitetem Datum als unsicher markiert, fehlende Projektabgabe **nicht** erfunden
-- [ ] 3PMo: keine Vervielfachung durch parallele Kleinklassen
-- [ ] Ohne «Übernehmen» wird nichts gespeichert; abgewählte Zeilen nie
-- [ ] Prüfung ohne Uhrzeit wird abgelehnt, alle Eingaben bleiben
-- [ ] 21. Import im Semester wird vor dem API-Aufruf abgelehnt, auch bei gleichzeitigen Klicks
-- [ ] Ohne Key, bei Timeout und bei falschem PDF: klare Meldung mit Link, kein Absturz
-- [ ] Key nie im Browser, Log oder Repo; keine ZHAW-PDFs im Repo
-- [ ] Zweiter Import desselben PDFs: Duplikate markiert und nicht vorausgewählt
-- [ ] 375 px und Tastatur bedienbar; Tests, Prettier, Build und CI grün ohne Key
+- [x] 3DA: Projektabgabe 10.01.2027 gefunden; 3ITPM: LN 1, LN 2, LN 3 mit richtigem Datum
+- [x] 3Pt: Übungen mit abgeleitetem Datum als unsicher markiert, fehlende Projektabgabe **nicht** erfunden
+- [x] 3PMo: keine Vervielfachung durch parallele Kleinklassen
+- [x] Ohne «Übernehmen» wird nichts gespeichert; abgewählte Zeilen nie
+- [x] Prüfung ohne Uhrzeit wird abgelehnt, alle Eingaben bleiben
+- [x] 21. Import im Semester wird vor dem API-Aufruf abgelehnt, auch bei gleichzeitigen Klicks
+- [x] Ohne Key, bei Timeout und bei falschem PDF: klare Meldung mit Link, kein Absturz
+- [x] Key nie im Browser, Log oder Repo; keine ZHAW-PDFs im Repo
+- [x] Zweiter Import desselben PDFs: Duplikate markiert und nicht vorausgewählt
+- [x] 375 px und Tastatur bedienbar; Tests, Prettier, Build und CI grün ohne Key
 
 ## Teil 2 (eigener PR, danach): Modulbeschreibung (US-17)
 PDF auf `/module/neu` (Mockup M09) → Name, Kürzel, ECTS, Dozierende im Formular vorausgefüllt, der User speichert wie bisher. Gleicher Zähler, gleiche Meldungen. Gewichtung der Leistungsnachweise nur, falls Noten gebaut werden.
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Umgesetzt am 23.12.2026, PR #94. [Messung](../extensions/2026-12-23_pdf-import-messung.md) · [Security-Check](../extensions/2026-12-23_security-check-10f.md) · [Review](../extensions/2026-12-23_pr-reviewer-10f.md)
+
+- **Dauer lokal:** 5 bis 13 Sekunden pro Semesterprogramm.
+- **Netlify-Preview (Matteo, 23.12.):** 3DA OK, 3PMo getestet; die Dauer in Sekunden wurde nicht notiert ([Messung](../extensions/2026-12-23_pdf-import-messung.md)).
+- **`scripts/pruefe-db.js` gegen die echte Datenbank:** OK (Matteo, 23.12.). Dasselbe Verhalten ist auch über die App geprüft: 13 gleichzeitige Anfragen bei 10 freien Importen, genau 10 kamen durch.

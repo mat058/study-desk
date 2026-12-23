@@ -1,7 +1,7 @@
 <!--
 	Modul-Space (Mockup M08, US-06, US-14): Kopf mit Modulfarbe, Mini-Kennzahlen und alle Abgaben des Moduls
 	mit Status-Button und Notizen. Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
-	Bewusst nicht (Erweiterungen, keine toten Links, D33/D41): Semesterplan importieren, Archivieren,
+	Bewusst nicht (Erweiterungen, keine toten Links, D33/D41): Archivieren,
 	Notizen & To-dos am Modul, Noten mit «Einstellen» (M15).
 -->
 <script>
@@ -39,6 +39,8 @@
 		{/if}
 	</div>
 	<div class="knoepfe">
+		<a class="button zweitrangig" href="/module/{data.modul._id}/import">Semesterplan importieren</a
+		>
 		<a class="button zweitrangig" href="/module/{data.modul._id}/bearbeiten">Bearbeiten</a>
 		<a class="button" href={neueAbgabe}>+ Abgabe</a>
 	</div>

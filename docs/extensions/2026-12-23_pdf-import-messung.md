@@ -1,0 +1,43 @@
+# Messung: PDF-Import mit KI (10f, #41)
+
+Wie zuverlässig liest Claude die Semesterprogramme? Gemessen am 23.12.2026 **lokal** (Dev-Server, echte API), Modell `claude-haiku-5-5`, Effort `low`, Zeit und Tokens aus dem Server-Log. Die vier PDFs gehören der ZHAW und liegen nicht im Repository; hier steht nur eine eigene Zusammenfassung.
+
+## Ergebnis mit der endgültigen Anweisung
+
+| PDF | Erwartet | Gefunden | Falsch oder erfunden | Dauer | Tokens ein / aus |
+|---|---|---|---|---|---|
+| 3DA | Projektabgabe 10.01.2027, 23:59; Präsentation ohne festes Datum | beides, dazu die Modulprüfung ohne Datum | 0 | 5,2 s | 10 800 / 1 043 |
+| 3ITPM | Ideenbeschreibung 27.09., LN 1 15.10., LN 3 03.12., LN 2 20.12.; fakultativ 19.11. und 23.11. | alle 6, dazu die Anmeldung zur Besprechung LN 1 ohne Datum | 0 | 6,7 s | 6 718 / 1 663 |
+| 3Pt | Übungen 1–12 (Datum aus der Woche), Prüfung in Woche 8 ohne Uhrzeit | alle 13, alle als unsicher markiert | 0; die im PDF fehlende Projektabgabe wurde nicht erfunden | 9,4 s | 6 381 / 2 561 |
+| 3PMo | ein Eintrag pro Woche trotz sechs Kleinklassen-Terminen | 13 Einträge (Wochen 1–13), Datum leer, mögliche Termine im Hinweis | 0 | 13,2 s | 11 128 / 3 458 |
+| Fiktives Programm FS27 (eigenes PDF) | 10 Leistungen | alle 10, in drei Läufen (Zahlen der ersten zwei) | 0 | 9,5 s / 9,1 s | 5 692 / 2 605 und 2 439 |
+| Wochenmenü (kein Semesterprogramm) | Ablehnung | abgelehnt, in 11 Läufen | – | rund 1 s | 3 243 / 25 |
+
+## Was die Messung geändert hat
+
+Der erste Lauf fand alle Pflichttermine von 3DA und 3ITPM, zeigte aber drei Lücken:
+
+1. **3Pt:** Die zwölf Übungen fehlten, weil im PDF nichts von einer Abgabe steht.
+2. **3Pt:** «Arbeiten am Einzelprojekt» kam als Abgabe ohne Datum.
+3. **3ITPM:** Die fakultative Anmeldung vom 23.11. fehlte.
+
+Danach wurde die Anweisung (`ANWEISUNG` in `src/lib/server/ki-import.js`) genauer: Übungen mit eigener Nummer kommen je einzeln, Anmeldefristen zählen mit, Arbeitsphasen sind keine Abgabe. Beim zweiten Lauf waren alle drei Lücken weg. 3PMo lief nur mit der neuen Fassung.
+
+## Kosten
+
+Bei $0.10 (Eingabe) und $0.50 (Ausgabe) pro Million Tokens kostet der teuerste gemessene Import (3PMo) rund 0,3 US-Cent. Alle Läufe zusammen kosteten rund 2 US-Cent. Der schlimmste Fall ist begrenzt: 300 Importe pro Monat mit je höchstens 60 000 Tokens Eingabe und 16 000 Tokens Ausgabe ergeben rund $4.20.
+
+## Grenzen
+
+- Pro PDF nur ein oder zwei Läufe. Die Ergebnisse können bei gleichem PDF leicht abweichen: Titel lauteten im zweiten Lauf teils anders («Quick Check» / «Quick Check Datenbanken»). Duplikate werden nur bei gleichem Titel und Datum erkannt.
+- Die Anweisung wurde an denselben PDFs verbessert, mit denen gemessen wurde. Die einzige unabhängige Probe ist das fiktive Programm, und das stammt vom gleichen Autor (Claude).
+- Kein Vergleich mit Effort `medium` oder mit Sonnet: Haiku fand mit `low` schon alles Erwartete, mehr Aufwand hätte nur Zeit und Geld gekostet.
+- Auf Netlify wurde nicht mit Zeitmessung getestet, siehe den nächsten Abschnitt.
+
+## Test auf der Netlify-Preview (Matteo, 23.12.)
+| PDF | Ergebnis | Dauer |
+|---|---|---|
+| 3DA | OK | nicht notiert |
+| 3PMo (längster Lauf lokal, 13,2 s) | getestet | nicht notiert |
+
+Der Import lief innerhalb des Zeitlimits durch. Wie viel Reserve zu den 45 s bleibt, ist ohne Zahl nicht bekannt.

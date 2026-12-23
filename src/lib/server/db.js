@@ -71,6 +71,11 @@ async function sessions() {
 	return db.collection('sessions');
 }
 
+async function importe() {
+	const db = await holeDb();
+	return db.collection('importe');
+}
+
 // ---------------------------------------------------------------------------
 // Hilfsfunktionen
 // ---------------------------------------------------------------------------
@@ -316,12 +321,10 @@ async function getDeadline(userId, id) {
 	return alsText(await sammlung.findOne({ _id: oid, userId }));
 }
 
-// Legt eine Abgabe an und gibt sie zurück; null, wenn das Modul nicht dem User gehört.
-async function createDeadline(userId, daten) {
-	pruefeUserId(userId);
-	if (!(await modulGehoertUser(userId, daten.moduleId))) return null;
+// Baut das Dokument einer neuen Abgabe: Standardwerte, erlaubte Felder, Besitzer und Zeitstempel
+function neueAbgabe(userId, daten) {
 	const jetzt = new Date();
-	const dokument = {
+	return {
 		zeit: STANDARD_ZEIT,
 		prioritaet: STANDARD_PRIORITAET,
 		status: STANDARD_STATUS,
@@ -331,9 +334,31 @@ async function createDeadline(userId, daten) {
 		createdAt: jetzt,
 		updatedAt: jetzt
 	};
+}
+
+// Legt eine Abgabe an und gibt sie zurück; null, wenn das Modul nicht dem User gehört.
+async function createDeadline(userId, daten) {
+	pruefeUserId(userId);
+	if (!(await modulGehoertUser(userId, daten.moduleId))) return null;
+	const dokument = neueAbgabe(userId, daten);
 	const sammlung = await deadlines();
 	const ergebnis = await sammlung.insertOne(dokument);
 	return alsText({ ...dokument, _id: ergebnis.insertedId });
+}
+
+// Legt mehrere Abgaben im selben Modul an (PDF-Import) und gibt die Anzahl zurück;
+// null, wenn das Modul nicht dem User gehört. Die moduleId gilt für alle, auch wenn in der Liste
+// eine andere steht: So kommt keine Abgabe in ein ungeprüftes Modul.
+async function createDeadlines(userId, moduleId, liste) {
+	pruefeUserId(userId);
+	if (!(await modulGehoertUser(userId, moduleId))) return null;
+	// insertMany mit leerer Liste wäre für MongoDB ein Fehler
+	if (liste.length === 0) return 0;
+	const sammlung = await deadlines();
+	const ergebnis = await sammlung.insertMany(
+		liste.map((daten) => neueAbgabe(userId, { ...daten, moduleId }))
+	);
+	return ergebnis.insertedCount;
 }
 
 // Ändert eine Abgabe (auch nur einzelne Felder, z. B. { status: 'erledigt' }).
@@ -365,6 +390,77 @@ async function deleteDeadline(userId, id) {
 	return ergebnis.deletedCount === 1;
 }
 
+// ---------------------------------------------------------------------------
+// Zähler für den PDF-Import (Collection «importe», D47)
+// ---------------------------------------------------------------------------
+
+// Pro Konto und Semester gibt es ein Dokument mit `anzahl`, dazu eines pro Monat über alle Konten.
+// Das Monatsdokument ist die einzige Ausnahme von «jede Abfrage filtert nach userId»: Es gehört
+// niemandem und enthält nur eine Zahl.
+function kontoZaehlerId(userId, semester) {
+	return `konto:${userId}:${semester}`;
+}
+
+function monatsZaehlerId(monat) {
+	return `monat:${monat}`;
+}
+
+// Zählt um eins hoch, aber nur unter dem Limit; true, wenn es geklappt hat.
+// Prüfen und Hochzählen passieren in EINEM Befehl (findOneAndUpdate). Mit «zuerst lesen, dann
+// schreiben» könnten zwei gleichzeitige Klicks beide «19 von 20» lesen und das Limit umgehen.
+async function zaehleHoch(id, felder, limit) {
+	const sammlung = await importe();
+	try {
+		// Beim ersten Mal den Zähler anlegen; gibt es ihn schon, ändert sich nichts
+		await sammlung.updateOne(
+			{ _id: id },
+			{ $setOnInsert: { ...felder, anzahl: 0 } },
+			{ upsert: true }
+		);
+	} catch (fehler) {
+		// 11000: Eine gleichzeitige Anfrage hat den Zähler eben angelegt – das ist in Ordnung
+		if (fehler?.code !== 11000) throw fehler;
+	}
+	const treffer = await sammlung.findOneAndUpdate(
+		{ _id: id, anzahl: { $lt: limit } },
+		{ $inc: { anzahl: 1 } }
+	);
+	return treffer !== null;
+}
+
+async function zaehleZurueck(id) {
+	const sammlung = await importe();
+	await sammlung.updateOne({ _id: id, anzahl: { $gt: 0 } }, { $inc: { anzahl: -1 } });
+}
+
+// Reserviert einen Import, BEVOR die KI aufgerufen wird. Gibt null zurück, wenn es geklappt hat,
+// sonst den Grund: 'limit-konto' oder 'limit-monat'.
+async function reserviereImport(userId, { semester, monat, limitKonto, limitMonat }) {
+	pruefeUserId(userId);
+	const kontoId = kontoZaehlerId(userId, semester);
+	if (!(await zaehleHoch(kontoId, { userId, semester }, limitKonto))) return 'limit-konto';
+	if (!(await zaehleHoch(monatsZaehlerId(monat), { monat }, limitMonat))) {
+		await zaehleZurueck(kontoId);
+		return 'limit-monat';
+	}
+	return null;
+}
+
+// Macht eine Reservierung rückgängig, wenn der Versuch nichts gekostet hat
+async function gibImportZurueck(userId, { semester, monat }) {
+	pruefeUserId(userId);
+	await zaehleZurueck(kontoZaehlerId(userId, semester));
+	await zaehleZurueck(monatsZaehlerId(monat));
+}
+
+// Wie viele Importe hat der User in diesem Semester schon gebraucht?
+async function countImporte(userId, semester) {
+	pruefeUserId(userId);
+	const sammlung = await importe();
+	const zaehler = await sammlung.findOne({ _id: kontoZaehlerId(userId, semester), userId });
+	return zaehler?.anzahl ?? 0;
+}
+
 export default {
 	createUser,
 	getUserByEmail,
@@ -381,6 +477,10 @@ export default {
 	getDeadlines,
 	getDeadline,
 	createDeadline,
+	createDeadlines,
 	updateDeadline,
-	deleteDeadline
+	deleteDeadline,
+	reserviereImport,
+	gibImportZurueck,
+	countImporte
 };
