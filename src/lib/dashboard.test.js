@@ -259,7 +259,7 @@ describe('abgabenProModul / modulZeile', () => {
 			anteil: 1 / 3
 		});
 		expect(modulZeile(zaehler.re)).toEqual({ text: 'alles erledigt', art: 'erledigt', anteil: 1 });
-		expect(modulZeile(undefined)).toEqual({ text: 'noch keine Abgaben', art: 'leer', anteil: 0 });
+		expect(modulZeile(undefined)).toEqual({ text: 'noch keine Termine', art: 'leer', anteil: 0 });
 	});
 });
 

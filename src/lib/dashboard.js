@@ -182,7 +182,7 @@ export function modulKennzahlen(abgaben, jetzt = new Date()) {
 // art: 'leer' | 'warnung' | 'offen' | 'erledigt' (für die Farbe); anteil: erledigt / gesamt (0–1)
 export function modulZeile(zaehler) {
 	if (!zaehler || zaehler.gesamt === 0) {
-		return { text: 'noch keine Abgaben', art: 'leer', anteil: 0 };
+		return { text: 'noch keine Termine', art: 'leer', anteil: 0 };
 	}
 	const anteil = zaehler.erledigt / zaehler.gesamt;
 	if (zaehler.ueberfaellig > 0) {

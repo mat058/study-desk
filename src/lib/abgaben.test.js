@@ -192,8 +192,8 @@ describe('Texte', () => {
 	});
 
 	it('Toast-Texte nennen den Titel', () => {
-		expect(abgabeGespeichert('Serie 7')).toBe('Abgabe «Serie 7» gespeichert.');
-		expect(abgabeGeloescht('Serie 7')).toBe('Abgabe «Serie 7» gelöscht.');
+		expect(abgabeGespeichert('Serie 7')).toBe('Termin «Serie 7» gespeichert.');
+		expect(abgabeGeloescht('Serie 7')).toBe('Termin «Serie 7» gelöscht.');
 	});
 });
 

@@ -45,12 +45,12 @@ export function sichereFarbe(farbe) {
 }
 
 function abgabenText(anzahl) {
-	return anzahl === 1 ? '1 Abgabe' : `${anzahl} Abgaben`;
+	return anzahl === 1 ? '1 Termin' : `${anzahl} Termine`;
 }
 
 // Text in der Rückfrage vor dem Löschen (D30: die Anzahl wird genannt)
 export function rueckfrageText(anzahl) {
-	if (anzahl === 0) return 'Dieses Modul hat noch keine Abgaben.';
+	if (anzahl === 0) return 'Dieses Modul hat noch keine Termine.';
 	return `${abgabenText(anzahl)} ${anzahl === 1 ? 'wird' : 'werden'} mit gelöscht.`;
 }
 

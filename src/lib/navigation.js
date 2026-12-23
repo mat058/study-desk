@@ -5,7 +5,7 @@
 // `icon` ist der Name in Icon.svelte.
 export const NAV_EINTRAEGE = [
 	{ titel: 'Dashboard', pfad: '/', icon: 'dashboard' },
-	{ titel: 'Abgaben', pfad: '/abgaben', icon: 'abgaben' },
+	{ titel: 'Termine', pfad: '/abgaben', icon: 'abgaben' },
 	{ titel: 'Module', pfad: '/module', icon: 'module' }
 ];
 

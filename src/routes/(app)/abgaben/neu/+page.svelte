@@ -8,10 +8,10 @@
 </script>
 
 <svelte:head>
-	<title>Neue Abgabe · StudyDesk</title>
+	<title>Neuer Termin · StudyDesk</title>
 </svelte:head>
 
-<h1>Neue Abgabe</h1>
+<h1>Neuer Termin</h1>
 
 {#if data.hatModule}
 	<div class="karte">
@@ -26,7 +26,7 @@
 	<div class="hinweis">
 		<LeerZustand
 			titel="Zuerst ein Modul anlegen"
-			text="Jede Abgabe gehört zu einem Modul. Lege zuerst ein Modul an, dann kannst du Abgaben erfassen."
+			text="Jeder Termin gehört zu einem Modul. Lege zuerst ein Modul an, dann kannst du Termine erfassen."
 		>
 			{#snippet aktion()}
 				<a class="button" href="/module/neu">+ Modul anlegen</a>

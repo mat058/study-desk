@@ -27,7 +27,7 @@ const MAX_HINWEIS = 200;
 const MAX_ORT = 100; // wie pruefeAbgabe
 export const OHNE_DATUM = 'Ohne Datum: wird als «Termin offen» gespeichert';
 
-// Meldung pro Grund (US-20). Die Seite zeigt dazu immer den Link «Abgabe von Hand erfassen».
+// Meldung pro Grund (US-20). Die Seite zeigt dazu immer den Link «Termin von Hand erfassen».
 export const IMPORT_MELDUNGEN = {
 	'keine-datei': 'Bitte ein PDF auswählen.',
 	'mehrere-dateien': 'Bitte nur ein PDF auf einmal hochladen.',
@@ -37,7 +37,7 @@ export const IMPORT_MELDUNGEN = {
 		'Dieses PDF konnte nicht gelesen werden. Vielleicht ist es beschädigt oder mit einem Passwort geschützt.',
 	'zu-lang': 'Das PDF ist zu lang. Ein Semesterprogramm hat normalerweise nur wenige Seiten.',
 	'kein-semesterprogramm': 'In diesem PDF wurde kein Semesterprogramm erkannt.',
-	'keine-termine': 'In diesem Semesterprogramm wurden keine Abgaben oder Prüfungen gefunden.',
+	'keine-termine': 'In diesem Semesterprogramm wurden keine Termine gefunden.',
 	'limit-konto': `Du hast alle ${LIMIT_KONTO} Importe dieses Semesters gebraucht.`,
 	'limit-monat':
 		'Diesen Monat sind keine Importe mehr möglich. Ab dem nächsten Monat geht es wieder.',

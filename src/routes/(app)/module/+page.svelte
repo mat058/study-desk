@@ -55,7 +55,7 @@
 {:else}
 	<LeerZustand
 		titel="Noch keine Module"
-		text="Lege dein erstes Modul an, dann kannst du dazu Abgaben erfassen."
+		text="Lege dein erstes Modul an, dann kannst du dazu Termine erfassen."
 	>
 		{#snippet aktion()}
 			<a class="button" href="/module/neu">+ Modul hinzufügen</a>

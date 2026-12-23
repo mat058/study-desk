@@ -249,7 +249,7 @@ export function labelFuer(liste, wert) {
 }
 
 // Fehlertext (roter Toast), wenn eine Abgabe beim Speichern oder Löschen nicht mehr existiert
-export const ABGABE_NICHT_GEFUNDEN = 'Abgabe nicht gefunden – vielleicht wurde sie schon gelöscht.';
+export const ABGABE_NICHT_GEFUNDEN = 'Termin nicht gefunden – vielleicht wurde er schon gelöscht.';
 
 // Feedback beim Statuswechsel: Ein Toast nur dann, wenn die Zeile wegen des Filters aus der Liste
 // verschwindet (sonst sieht man die Änderung direkt in der Zeile). Gibt den Text oder null zurück.
@@ -268,11 +268,11 @@ export function statusMeldung(titel, neuerStatus, filter) {
 }
 
 export function abgabeGespeichert(titel) {
-	return `Abgabe «${titel}» gespeichert.`;
+	return `Termin «${titel}» gespeichert.`;
 }
 
 export function abgabeGeloescht(titel) {
-	return `Abgabe «${titel}» gelöscht.`;
+	return `Termin «${titel}» gelöscht.`;
 }
 
 // Eine Zeile für die Liste: nur die Felder, die die Seite braucht (keine userId an den Browser),

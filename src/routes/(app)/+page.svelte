@@ -42,7 +42,7 @@
 	</div>
 	<div class="knoepfe">
 		<a class="button zweitrangig" href="/module/neu">+ Modul</a>
-		<a class="button" href="/abgaben/neu">+ Abgabe</a>
+		<a class="button" href="/abgaben/neu">+ Termin</a>
 	</div>
 </header>
 
@@ -55,7 +55,7 @@
 	/>
 	<KpiKarte
 		titel="Diese Woche"
-		wert="{k.dieseWoche} {k.dieseWoche === 1 ? 'Abgabe' : 'Abgaben'}"
+		wert="{k.dieseWoche} {k.dieseWoche === 1 ? 'Termin' : 'Termine'}"
 		zusatz={k.wochenZeitraum}
 		untertitel={k.wochenHinweis.text}
 		warnung={k.wochenHinweis.warnung}
@@ -63,7 +63,7 @@
 	<KpiKarte
 		titel="Fortschritt"
 		wert="{k.erledigt} / {k.gesamt}"
-		untertitel="Abgaben erledigt"
+		untertitel="Termine erledigt"
 		anteil={k.gesamt > 0 ? k.erledigt / k.gesamt : 0}
 	/>
 	<!-- Notenschnitt kommt mit der Erweiterung «Noten»; bis dahin ein Platzhalter ohne Link (D40) -->
@@ -73,15 +73,17 @@
 {#if istLeer}
 	<section class="willkommen">
 		<h2>Willkommen bei StudyDesk, {vorname(data.user.name)} <span aria-hidden="true">👋</span></h2>
-		<p>Lege zuerst deine Module an, dann erfasst du dazu Abgaben, Prüfungen und Übungen.</p>
+		<p>
+			Lege zuerst deine Module an, dann erfasst du dazu Termine wie Abgaben, Prüfungen und Übungen.
+		</p>
 	</section>
 {/if}
 
 <section class="karte">
 	<div class="kopf">
-		<h2>Nächste Abgaben</h2>
+		<h2>Nächste Termine</h2>
 		{#if data.hatAbgaben}
-			<a href="/abgaben">Alle Abgaben</a>
+			<a href="/abgaben">Alle Termine</a>
 		{/if}
 	</div>
 	{#if data.naechste.length > 0}
@@ -93,13 +95,13 @@
 	{:else}
 		<p class="leer">
 			{#if !data.hatAbgaben}
-				Noch keine Abgaben – sie erscheinen hier, sobald du welche erfasst.
+				Noch keine Termine – sie erscheinen hier, sobald du welche erfasst.
 			{:else if k.ohneTermin > 0}
-				Keine kommenden Abgaben mit Termin ({k.ohneTermin} ohne Termin).
+				Keine kommenden Termine mit Datum ({k.ohneTermin} mit offenem Datum).
 			{:else if k.ueberfaellig > 0}
-				Keine kommenden Abgaben.
+				Keine kommenden Termine.
 			{:else}
-				Alles erledigt – keine offenen Abgaben.
+				Alles erledigt – keine offenen Termine.
 			{/if}
 		</p>
 	{/if}

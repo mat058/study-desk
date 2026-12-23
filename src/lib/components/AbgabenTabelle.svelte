@@ -24,7 +24,7 @@
 					<th scope="col">Modul</th>
 				{/if}
 				<th scope="col">Typ</th>
-				<th scope="col">Deadline</th>
+				<th scope="col">Datum</th>
 				<th scope="col">Prio</th>
 				<th scope="col">Status</th>
 				<th scope="col"><span class="nur-screenreader">Aktion</span></th>

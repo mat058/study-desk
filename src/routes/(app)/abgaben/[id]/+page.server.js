@@ -29,7 +29,7 @@ export async function load({ locals, params, url }) {
 	const userId = locals.user.id;
 	// Fremde oder ungültige ID ergibt null → 404 (US-03)
 	const abgabe = await db.getDeadline(userId, params.id);
-	if (!abgabe) error(404, 'Abgabe nicht gefunden');
+	if (!abgabe) error(404, 'Termin nicht gefunden');
 
 	const module = await db.getModules(userId);
 	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz, ort, gewichtung } =
