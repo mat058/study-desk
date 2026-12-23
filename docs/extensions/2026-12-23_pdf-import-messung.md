@@ -77,3 +77,18 @@ Lokal, gleiches Modell und gleicher Effort. Die Anweisung wurde um `JJJJ-MM`, `o
 - **3Pt ohne Nacharbeit:** Alle 13 Termine sind vergangen. «Alle auswählen» und «Übernehmen» speicherten 13 Einträge ohne Korrektur, auch die Prüfung ohne Uhrzeit.
 - **Grenze der Duplikat-Erkennung:** Beim zweiten Import von 3DA wurde nur 1 von 3, bei 3Pt 12 von 13 als vorhanden erkannt, weil die KI die Titel anders formulierte.
 - Auf der Netlify-Preview ist diese Fassung noch nicht geprüft.
+
+## Nachmessung für 10j Teil A (23.12., Feld `bewertung`, ohne `fundstelle`)
+Lokal, gleiches Modell und gleicher Effort, mit der endgültigen Anweisung. Alle in ein leeres Modul gelesen.
+
+| PDF | Erwartet | Gefunden | Falsch oder erfunden | Dauer | Tokens ein / aus |
+|---|---|---|---|---|---|
+| 3DA | 3 Einträge mit Gewichtung | alle 3 | 0 | 5,6 s | 11 249 / 1 136 |
+| 3ITPM | wie bei 10f | alle 7 | 0 | 7,9 s | 7 167 / 1 983 |
+| 3Pt | Übungen 1–12, Prüfung ohne Uhrzeit | alle 13 | 0 | 9,4 s | 6 830 / 2 516 |
+| 3PMo | 13 Einträge ohne Datum | alle 13 | 0 | 14,7 s | 11 577 / 3 903 |
+| Fiktives Programm FS27 (10h-Fassung) | 11 Leistungen | alle 11 | 0 | 12,0 s | 6 210 / 2 815 |
+
+- **Ein Fehler vor dem Zusatz:** Beim fiktiven Programm fehlte die freiwillige Abgabe «Mockup für Feedback einreichen» in zwei von zwei Läufen (13,2 s und 10,4 s; 6 159 Tokens ein, 2 982 und 2 524 aus). Nach einem Satz zu freiwilligen Leistungen in der Anweisung waren es wieder alle 11. Die Anweisung wurde damit erneut an einem PDF verbessert, mit dem gemessen wird.
+- **Duplikate:** Zweiter Import von 3DA: nichts vorgewählt (2 «Schon vorhanden», 1 «Vielleicht vorhanden», weil die KI den Titel anders formulierte; bei 10h war nur 1 von 3 erkannt worden). Erster Import von 3PMo und 3Pt: nichts als vorhanden abgewählt (bei 3Pt sind alle Termine vergangen und darum wie bisher abgewählt).
+- Auf der Netlify-Preview ist diese Fassung noch nicht geprüft.

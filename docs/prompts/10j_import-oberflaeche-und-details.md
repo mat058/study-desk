@@ -111,4 +111,9 @@ README 4.1.1 (Kanban) und 4.1.3, Entscheide mit Vermerken bei D18, D44, D48, D49
 - **Plan und Review:** Opus · **Umsetzung:** Sonnet
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+**Teil A (23.12.):** umgesetzt wie oben. Abweichungen und Ergänzungen:
+- Duplikate eins zu eins statt «jeder gegen jeden»; «Alle» lässt auch «Vielleicht schon vorhanden» aus.
+- Ein halb getipptes Datum hält das Formular an (nur mit JavaScript erkennbar).
+- «Abbrechen» steht als Textlink links unten; das Feld «Typ» bleibt in der aufgeklappten Zeile.
+- Die KI-Anweisung bekam zusätzlich einen Satz zu freiwilligen Leistungen: Beim Nachmessen fehlte beim fiktiven Programm eine davon in zwei von zwei Läufen.
+- Plan: Opus (Plan-Modus) · Umsetzung: Sonnet 5.6.

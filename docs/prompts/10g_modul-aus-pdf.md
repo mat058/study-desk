@@ -55,6 +55,8 @@ Aus dem Semesterprogramm 3DA kam nur die Projektabgabe ins Modul. Prüfung und P
 - Kürzel: Die KI schlägt aus «w.BA.XX.3ITPM-WIN.XX» den Kern vor («ITPM»), höchstens 10 Zeichen. Semester aus «Gültig ab 2026.HS» bzw. dem Programm, sonst das laufende.
 - Dozierende: Modulverantwortung und Stellvertretung bzw. Dozierende aus dem Programm.
 
+> **Stand nach 10j Teil A (D51):** Für Bewertung und Gewichtung eines Termins gibt es `pruefeBewertung` (`validierung.js`) und `BewertungFelder.svelte`; die Oberfläche baut auf `PdfAblage.svelte`, `Ladebalken.svelte` und `ImportListe.svelte` auf. `bewertung` heisst gespeichert `note` oder `passfail`, für Leistungsnachweise ebenso verwenden.
+
 **Neue Felder am Modul** (alle freiwillig, alte Module bleiben gültig)
 
 | Feld | Inhalt | Grenze |
