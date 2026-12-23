@@ -56,7 +56,9 @@ export function istUeberfaellig(datum, zeit = STANDARD_ZEIT, jetzt = new Date())
 // Sortierung nach Frist (Datum und Uhrzeit), früheste zuerst. Ohne Termin ('') steht ans Ende,
 // sonst käme ein leerer Text beim Vergleich vor jedem Datum.
 export function vergleicheNachFrist(a, b) {
-	if (a.datum === '' || b.datum === '') return (a.datum === '') - (b.datum === '');
+	if (a.datum === '' && b.datum === '') return 0;
+	if (a.datum === '') return 1;
+	if (b.datum === '') return -1;
 	// «2026-12-10 23:59»: fest formatiert, darum reicht der Textvergleich
 	const fristA = `${a.datum} ${a.zeit ?? ''}`;
 	const fristB = `${b.datum} ${b.zeit ?? ''}`;

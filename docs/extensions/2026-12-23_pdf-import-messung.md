@@ -29,7 +29,7 @@ Bei $0.10 (Eingabe) und $0.50 (Ausgabe) pro Million Tokens kostet der teuerste g
 
 ## Grenzen
 
-- Pro PDF nur ein oder zwei Läufe. Die Ergebnisse können bei gleichem PDF leicht abweichen: Titel lauteten im zweiten Lauf teils anders («Quick Check» / «Quick Check Datenbanken»). Duplikate werden nur bei gleichem Titel und Datum erkannt.
+- Pro PDF nur ein oder zwei Läufe. Die Ergebnisse können bei gleichem PDF leicht abweichen: Titel lauteten im zweiten Lauf teils anders («Quick Check» / «Quick Check Datenbanken»). Duplikate wurden damals nur bei gleichem Titel und Datum erkannt (seit 10g anders, D48).
 - Die Anweisung wurde an denselben PDFs verbessert, mit denen gemessen wurde. Die einzige unabhängige Probe ist das fiktive Programm, und das stammt vom gleichen Autor (Claude).
 - Kein Vergleich mit Effort `medium` oder mit Sonnet: Haiku fand mit `low` schon alles Erwartete, mehr Aufwand hätte nur Zeit und Geld gekostet.
 - Auf Netlify wurde nicht mit Zeitmessung getestet, siehe den nächsten Abschnitt.

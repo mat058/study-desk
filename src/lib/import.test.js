@@ -325,6 +325,14 @@ describe('Woche bei gleichen Titeln', () => {
 		expect(erster.endsWith(' (Woche 12)')).toBe(true);
 	});
 
+	it('hängt bei gleichem Titel und Datum nichts an, damit «Doppelt» erkannt wird', () => {
+		const bericht = (woche) => eintrag({ titel: 'Bericht', woche });
+		const zeilen = vorschau([bericht('3'), bericht('14')]);
+		expect(zeilen.map((zeile) => zeile.titel)).toEqual(['Bericht', 'Bericht']);
+		expect(zeilen.map((zeile) => zeile.uebernehmen)).toEqual([true, false]);
+		expect(zeilen[1].gruende).toEqual(['Doppelt in dieser Liste']);
+	});
+
 	it('gibt die Woche nicht als eigenes Feld weiter', () => {
 		expect(bereinigeVorschlaege([quiz('2')])[0]).not.toHaveProperty('woche');
 	});

@@ -30,11 +30,11 @@ Aus dem Semesterprogramm 3DA kam nur die Projektabgabe ins Modul. Prüfung und P
 - **Neue Vorauswahl** (ersetzt die Regel aus 10f): Angekreuzt ist alles ausser Duplikaten und vergangenen Terminen. Unsichere Zeilen bleiben sichtbar markiert. Dazu «Alle auswählen» und «Keine auswählen».
 
 **Akzeptanzkriterien**
-- [ ] 3DA-Import: Projektabgabe, Prüfung und Präsentation stehen nach «Übernehmen» im Modul, zwei davon mit «Termin offen»
-- [ ] Termin offen ist nirgends überfällig und zeigt nirgends `NaN`, leere Klammern oder «Invalid Date»
-- [ ] Datum später nachtragen geht über «Bearbeiten»; bei einer Prüfung wird dann die Uhrzeit verlangt
-- [ ] Ohne Häkchen bleibt das Datum Pflicht
-- [ ] Bestehende Tests grün, neue Tests für Zustand, Sortierung, Dashboard, Validierung, Import
+- [x] 3DA-Import: Projektabgabe, Prüfung und Präsentation stehen nach «Übernehmen» im Modul, zwei davon mit «Termin offen»
+- [x] Termin offen ist nirgends überfällig und zeigt nirgends `NaN`, leere Klammern oder «Invalid Date»
+- [x] Datum später nachtragen geht über «Bearbeiten»; bei einer Prüfung wird dann die Uhrzeit verlangt
+- [x] Ohne Häkchen bleibt das Datum Pflicht
+- [x] Bestehende Tests grün, neue Tests für Zustand, Sortierung, Dashboard, Validierung, Import
 
 ---
 

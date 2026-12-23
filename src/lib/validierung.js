@@ -81,7 +81,7 @@ export function pruefeModul(daten) {
 }
 
 // Datum und Uhrzeit. Ein leeres Datum ist nur mit dem Häkchen «Termin noch offen» erlaubt, damit
-// niemand aus Versehen ohne Frist speichert.
+// niemand aus Versehen ohne Frist speichert. Ergänzt `fehler` und kann `werte.zeit` ändern.
 function pruefeFrist(fehler, werte) {
 	if (werte.terminOffen) {
 		if (werte.datum !== '') {

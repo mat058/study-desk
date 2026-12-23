@@ -74,20 +74,30 @@ export function bereinigeVorschlaege(eintraege) {
 }
 
 // Kommt ein Titel mehrmals vor, hängt «(Woche 2)» an, damit man die Einträge auseinanderhalten kann.
-// `woche` braucht es nur hier und wird nicht weitergegeben.
+// Nicht bei gleichem Titel UND Datum: Das ist vermutlich zweimal derselbe Termin, und ergaenzeGruende
+// soll ihn als «Doppelt» erkennen. `woche` braucht es nur hier und wird nicht weitergegeben.
 function haengeWocheAn(zeilen) {
-	const anzahl = new Map();
-	for (const { titel } of zeilen) {
-		const name = vergleichsTitel(titel);
-		anzahl.set(name, (anzahl.get(name) ?? 0) + 1);
-	}
+	const anzahl = zaehle(zeilen.map((zeile) => vergleichsTitel(zeile.titel)));
+	const gleicheTermine = zaehle(zeilen.map(terminSchluessel));
 	return zeilen.map(({ woche, ...zeile }) => {
 		const mehrfach = anzahl.get(vergleichsTitel(zeile.titel)) > 1;
 		const stehtSchon = new RegExp(`\\bWoche ${woche}\\b`, 'i').test(zeile.titel);
-		if (!mehrfach || woche === '' || stehtSchon) return zeile;
+		const gleicherTermin = zeile.datum !== '' && gleicheTermine.get(terminSchluessel(zeile)) > 1;
+		if (!mehrfach || gleicherTermin || woche === '' || stehtSchon) return zeile;
 		const zusatz = ` (Woche ${woche})`;
 		return { ...zeile, titel: `${zeile.titel.slice(0, MAX_TITEL - zusatz.length)}${zusatz}` };
 	});
+}
+
+// Wie oft kommt jeder Wert vor?
+function zaehle(werte) {
+	const anzahl = new Map();
+	for (const wert of werte) anzahl.set(wert, (anzahl.get(wert) ?? 0) + 1);
+	return anzahl;
+}
+
+function terminSchluessel({ datum, titel }) {
+	return `${datum} ${vergleichsTitel(titel)}`;
 }
 
 // Nummer der Woche von 1 bis 53, sonst leer
@@ -129,14 +139,13 @@ function bereinigeEintrag(eintrag) {
 // `vorhandene` sind die Abgaben, die im Modul schon gespeichert sind; `heute` ist 'YYYY-MM-DD'.
 // `abwaehlen` steht bei Duplikaten und vergangenen Terminen, alles andere ist vorausgewählt.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
-	const gespeichert = sucheGespeicherte(vorhandene);
 	const inListe = new Set();
 	return zeilen.map((zeile) => {
 		const gruende = [];
-		const duplikat = gespeichert(zeile);
+		const duplikat = istGespeichert(zeile, vorhandene);
 		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem Datum: Ohne Datum können es
 		// verschiedene Termine sein (z. B. mehrere Quick Checks)
-		const schluessel = `${zeile.datum} ${vergleichsTitel(zeile.titel)}`;
+		const schluessel = terminSchluessel(zeile);
 		const doppelt = !duplikat && zeile.datum !== '' && inListe.has(schluessel);
 		const vergangen = zeile.datum !== '' && zeile.datum < heute;
 		inListe.add(schluessel);
@@ -155,25 +164,21 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 // Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
 // «Übernehmen»). War das Duplikat schon in der Vorschau markiert, hat es der User bewusst angekreuzt.
 export function waehleNeueDuplikateAb(zeilen, vorhandene) {
-	const gespeichert = sucheGespeicherte(vorhandene);
 	return zeilen.map((zeile) => {
-		const neu = zeile.uebernehmen && !zeile.duplikat && gespeichert(zeile);
+		const neu = zeile.uebernehmen && !zeile.duplikat && istGespeichert(zeile, vorhandene);
 		return neu ? { ...zeile, uebernehmen: false } : zeile;
 	});
 }
 
 // Gegenüber gespeicherten Abgaben: gleicher Titel und gleiches Datum, oder eine der beiden Seiten hat
 // noch keinen Termin (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein)
-function sucheGespeicherte(vorhandene) {
-	const daten = new Map();
-	for (const { titel, datum } of vorhandene) {
-		const name = vergleichsTitel(titel);
-		daten.set(name, [...(daten.get(name) ?? []), datum]);
-	}
-	return ({ titel, datum }) => {
-		const gleiche = daten.get(vergleichsTitel(titel)) ?? [];
-		return gleiche.some((anderes) => anderes === datum || anderes === '' || datum === '');
-	};
+function istGespeichert({ titel, datum }, vorhandene) {
+	const name = vergleichsTitel(titel);
+	return vorhandene.some(
+		(abgabe) =>
+			vergleichsTitel(abgabe.titel) === name &&
+			(abgabe.datum === datum || abgabe.datum === '' || datum === '')
+	);
 }
 
 // Titel ohne Ränder und Gross-/Kleinschreibung; «ü» aus zwei Zeichen zählt wie «ü»
