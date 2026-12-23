@@ -32,4 +32,12 @@ Bei $0.10 (Eingabe) und $0.50 (Ausgabe) pro Million Tokens kostet der teuerste g
 - Pro PDF nur ein oder zwei Läufe. Die Ergebnisse können bei gleichem PDF leicht abweichen: Titel lauteten im zweiten Lauf teils anders («Quick Check» / «Quick Check Datenbanken»). Duplikate werden nur bei gleichem Titel und Datum erkannt.
 - Die Anweisung wurde an denselben PDFs verbessert, mit denen gemessen wurde. Die einzige unabhängige Probe ist das fiktive Programm, und das stammt vom gleichen Autor (Claude).
 - Kein Vergleich mit Effort `medium` oder mit Sonnet: Haiku fand mit `low` schon alles Erwartete, mehr Aufwand hätte nur Zeit und Geld gekostet.
-- Die Dauer auf Netlify ist hier nicht gemessen, siehe [Rezept 10f](../prompts/10f_pdf-import-ki.md), «Ergebnis».
+- Auf Netlify wurde nicht mit Zeitmessung getestet, siehe den nächsten Abschnitt.
+
+## Test auf der Netlify-Preview (Matteo, 23.12.)
+| PDF | Ergebnis | Dauer |
+|---|---|---|
+| 3DA | OK | nicht notiert |
+| 3PMo (längster Lauf lokal, 13,2 s) | getestet | nicht notiert |
+
+Der Import lief innerhalb des Zeitlimits durch. Wie viel Reserve zu den 45 s bleibt, ist ohne Zahl nicht bekannt.

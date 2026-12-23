@@ -105,5 +105,5 @@ PDF auf `/module/neu` (Mockup M09) → Name, Kürzel, ECTS, Dozierende im Formul
 Umgesetzt am 23.12.2026, PR #94. [Messung](../extensions/2026-12-23_pdf-import-messung.md) · [Security-Check](../extensions/2026-12-23_security-check-10f.md) · [Review](../extensions/2026-12-23_pr-reviewer-10f.md)
 
 - **Dauer lokal:** 5 bis 13 Sekunden pro Semesterprogramm.
-- **Dauer auf Netlify:** _offen, Test durch Matteo auf der Preview_
-- **`scripts/pruefe-db.js` gegen die echte Datenbank:** _offen, startet Matteo_. Dasselbe Verhalten ist über die App geprüft: 13 gleichzeitige Anfragen bei 10 freien Importen, genau 10 kamen durch.
+- **Netlify-Preview (Matteo, 23.12.):** 3DA OK, 3PMo getestet; die Dauer in Sekunden wurde nicht notiert ([Messung](../extensions/2026-12-23_pdf-import-messung.md)).
+- **`scripts/pruefe-db.js` gegen die echte Datenbank:** OK (Matteo, 23.12.). Dasselbe Verhalten ist auch über die App geprüft: 13 gleichzeitige Anfragen bei 10 freien Importen, genau 10 kamen durch.
