@@ -36,6 +36,12 @@
 				<tr class:erledigt={abgabe.zustand === 'erledigt'}>
 					<td class="titel">
 						{abgabe.titel}
+						{#if abgabe.ort}
+							<span class="notiz">{abgabe.ort}</span>
+						{/if}
+						{#if !mitModul && abgabe.gewichtung !== ''}
+							<span class="notiz">Gewichtung {abgabe.gewichtung} %</span>
+						{/if}
 						{#if abgabe.notiz}
 							<span class="notiz">{abgabe.notiz}</span>
 						{/if}
@@ -113,12 +119,14 @@
 		font-weight: 500;
 	}
 
-	/* Notiz der Abgabe als zweite Zeile unter dem Titel (US-14) */
+	/* Ort, Gewichtung und Notiz als eigene Zeilen unter dem Titel (US-14) */
+	/* overflow-wrap: ein langes Wort darf die Tabelle nicht aufdrücken */
 	.notiz {
 		display: block;
 		color: var(--farbe-text-gedaempft);
 		font-size: 12px;
 		font-weight: 400;
+		overflow-wrap: anywhere;
 	}
 
 	.typ {

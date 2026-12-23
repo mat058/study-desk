@@ -14,7 +14,8 @@
 	import { TYPEN, PRIORITAETEN, STATI } from '#lib/konstanten.js';
 	import { zeitNachTypwechsel } from '#lib/abgaben.js';
 
-	// werte: { moduleId, titel, typ, terminArt, datum, monat, jahr, zeit, prioritaet, status, notiz }
+	// werte: { moduleId, titel, typ, terminArt, datum, monat, jahr, zeit, prioritaet, status, notiz,
+	//          ort, gewichtung }
 	// modulOptionen: [{ wert: modulId, label: 'PT – Prototyping (HS26)' }]
 	let {
 		werte = {},
@@ -38,6 +39,16 @@
 		typ = ereignis.currentTarget.value;
 		zeit = zeitNachTypwechsel(typ, zeit);
 	}
+
+	// svelte-ignore state_referenced_locally
+	const weitereOffen = Boolean(
+		werte.ort ||
+		(werte.gewichtung ?? '') !== '' ||
+		werte.notiz ||
+		fehler.ort ||
+		fehler.gewichtung ||
+		fehler.notiz
+	);
 
 	// Ohne gewähltes Modul steht «Bitte wählen …» oben, damit nicht versehentlich das erste Modul gespeichert wird
 	// Auch wenn die gespeicherte moduleId nicht (mehr) in der Liste steht (Modul gelöscht, manipuliert),
@@ -97,21 +108,38 @@
 		/>
 	</div>
 
-	<div class="notiz">
-		<label for="notiz">Notiz</label>
-		<textarea
-			id="notiz"
-			name="notiz"
-			rows="3"
-			maxlength="2000"
-			placeholder="z. B. Use-Case-Diagramm + 2 ausformulierte Use Cases"
-			aria-invalid={fehler.notiz ? 'true' : undefined}
-			aria-describedby={fehler.notiz ? 'notiz-fehler' : undefined}>{werte.notiz ?? ''}</textarea
-		>
-		{#if fehler.notiz}
-			<p class="fehler" id="notiz-fehler">{fehler.notiz}</p>
-		{/if}
-	</div>
+	<!-- Zugeklappt, damit das Formular kurz bleibt; mit Inhalt oder Fehler offen. Ohne JavaScript bedienbar. -->
+	<details open={weitereOffen}>
+		<summary>Weitere Angaben</summary>
+		<div class="weitere">
+			<div class="zeile">
+				<Feld name="ort" label="Ort" maxlength="100" wert={werte.ort} fehler={fehler.ort} />
+				<Feld
+					name="gewichtung"
+					label="Gewichtung in %"
+					inputmode="numeric"
+					wert={werte.gewichtung}
+					fehler={fehler.gewichtung}
+				/>
+			</div>
+
+			<div class="notiz">
+				<label for="notiz">Notiz</label>
+				<textarea
+					id="notiz"
+					name="notiz"
+					rows="3"
+					maxlength="2000"
+					placeholder="z. B. Use-Case-Diagramm + 2 ausformulierte Use Cases"
+					aria-invalid={fehler.notiz ? 'true' : undefined}
+					aria-describedby={fehler.notiz ? 'notiz-fehler' : undefined}>{werte.notiz ?? ''}</textarea
+				>
+				{#if fehler.notiz}
+					<p class="fehler" id="notiz-fehler">{fehler.notiz}</p>
+				{/if}
+			</div>
+		</div>
+	</details>
 
 	{#if fehler.formular}
 		<Meldung>{fehler.formular}</Meldung>
@@ -141,6 +169,20 @@
 		.zeile {
 			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+
+	summary {
+		min-height: 44px;
+		align-content: center;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.weitere {
+		display: flex;
+		flex-direction: column;
+		gap: var(--abstand-4);
+		padding-top: var(--abstand-2);
 	}
 
 	.notiz {
