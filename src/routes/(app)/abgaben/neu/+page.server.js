@@ -8,7 +8,7 @@ import {
 	STANDARD_PRIORITAET,
 	STANDARD_STATUS
 } from '#lib/konstanten.js';
-import { modulOptionen, abgabeGespeichert } from '#lib/abgaben.js';
+import { modulOptionen, abgabeGespeichert, gueltigerStatus } from '#lib/abgaben.js';
 
 // Formular «Neue Abgabe» (Mockup M06, US-09)
 export async function load({ locals, url }) {
@@ -42,6 +42,8 @@ export const actions = {
 		const daten = Object.fromEntries(await request.formData());
 
 		const { ok, fehler, werte } = pruefeAbgabe(daten);
+		// Ereignisse kennen kein «In Arbeit» (D52)
+		werte.status = gueltigerStatus(werte.typ, werte.status);
 		if (!ok) return fail(400, { fehler, werte });
 
 		// db.js prüft, dass das Modul dem User gehört; sonst kommt null zurück

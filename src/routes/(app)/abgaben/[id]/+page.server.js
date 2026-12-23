@@ -7,6 +7,7 @@ import {
 	modulOptionen,
 	abgabeGespeichert,
 	abgabeGeloescht,
+	gueltigerStatus,
 	ABGABE_NICHT_GEFUNDEN
 } from '#lib/abgaben.js';
 
@@ -43,7 +44,7 @@ export async function load({ locals, params, url }) {
 			datum,
 			zeit,
 			prioritaet,
-			status,
+			status: gueltigerStatus(typ, status),
 			notiz,
 			ort,
 			gewichtung,
@@ -62,6 +63,8 @@ export const actions = {
 
 		const daten = Object.fromEntries(await request.formData());
 		const { ok, fehler, werte } = pruefeAbgabe(daten);
+		// Ereignisse kennen kein «In Arbeit» (D52): deckt Typwechsel und manipulierte Anfragen ab
+		werte.status = gueltigerStatus(werte.typ, werte.status);
 		if (!ok) return fail(400, { fehler, werte });
 
 		// null heisst hier: das gewählte Modul gehört nicht dem User (die Abgabe gibt es ja)

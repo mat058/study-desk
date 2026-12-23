@@ -2,7 +2,7 @@
 // `abgaben` ist die Liste, wie sie db.getDeadlines liefert; alle Datumsfragen laufen über datum.js
 // (Zeitzone Europe/Zurich, D30).
 
-import { STATI, TYPEN, PRIORITAETEN, STANDARD_ZEIT } from '#lib/konstanten.js';
+import { STATI, TYPEN, PRIORITAETEN, STANDARD_ZEIT, istEreignis } from '#lib/konstanten.js';
 import {
 	istUeberfaellig,
 	heuteZuerich,
@@ -34,6 +34,18 @@ export function vorherigerStatus(status) {
 // wie bisher. Den Status selbst schickt der Browser nie, er wird immer aus dem gespeicherten gerechnet.
 export function zielStatus(status, richtung) {
 	return richtung === 'zurueck' ? vorherigerStatus(status) : naechsterStatus(status);
+}
+
+// Die erlaubten Status eines Typs (D52): Bei einem Ereignis gibt es kein «In Arbeit»
+export function statiFuer(typ) {
+	if (!istEreignis(typ)) return STATI;
+	return STATI.filter((eintrag) => eintrag.wert !== 'in-arbeit');
+}
+
+// «In Arbeit» bei einem Ereignis (alte Einträge, Typwechsel, manipulierte Anfrage) gilt als «Offen».
+// Alle anderen Werte bleiben, auch ungültige: Die meldet die Validierung.
+export function gueltigerStatus(typ, status) {
+	return status === 'in-arbeit' && istEreignis(typ) ? 'offen' : status;
 }
 
 // Wie steht eine Abgabe zeitlich? Für Farbe und Badge in der Liste.

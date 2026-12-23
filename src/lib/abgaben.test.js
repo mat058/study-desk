@@ -26,9 +26,11 @@ import {
 	waehleSortierung,
 	sortiereAbgaben,
 	filterAktiv,
-	zeitNachTypwechsel
+	zeitNachTypwechsel,
+	statiFuer,
+	gueltigerStatus
 } from './abgaben.js';
-import { TYPEN } from './konstanten.js';
+import { TYPEN, istEreignis } from './konstanten.js';
 
 // Fester Zeitpunkt: 1.12.2026, 14:00 in Zürich (13:00 UTC)
 const JETZT = new Date('2026-12-01T13:00:00Z');
@@ -835,5 +837,46 @@ describe('Ort in der Suche, Typ und Ort in der Zeile', () => {
 			gewichtung: ''
 		});
 		expect(bereiteZeileAuf({ ...abgabe, ort: undefined }, new Map()).ort).toBe('');
+	});
+});
+
+// --- 10j: Ereignisse und Aufgaben (D52) ---
+
+describe('istEreignis', () => {
+	it('Prüfung, Präsentation und Präsenzpflicht sind Ereignisse', () => {
+		expect(istEreignis('pruefung')).toBe(true);
+		expect(istEreignis('praesentation')).toBe(true);
+		expect(istEreignis('praesenz')).toBe(true);
+	});
+
+	it('Abgabe, Übung und Unbekanntes sind Aufgaben', () => {
+		expect(istEreignis('abgabe')).toBe(false);
+		expect(istEreignis('uebung')).toBe(false);
+		expect(istEreignis('quatsch')).toBe(false);
+		expect(istEreignis(undefined)).toBe(false);
+	});
+
+	it('«Präsenzpflicht» ist ein wählbarer Typ', () => {
+		expect(labelFuer(TYPEN, 'praesenz')).toBe('Präsenzpflicht');
+	});
+});
+
+describe('statiFuer / gueltigerStatus', () => {
+	const werte = (typ) => statiFuer(typ).map((eintrag) => eintrag.wert);
+
+	it('Ereignisse kennen nur Offen und Erledigt, Aufgaben alle drei', () => {
+		expect(werte('pruefung')).toEqual(['offen', 'erledigt']);
+		expect(werte('praesenz')).toEqual(['offen', 'erledigt']);
+		expect(werte('abgabe')).toEqual(['offen', 'in-arbeit', 'erledigt']);
+	});
+
+	it('«In Arbeit» gilt bei einem Ereignis als «Offen»', () => {
+		expect(gueltigerStatus('pruefung', 'in-arbeit')).toBe('offen');
+		expect(gueltigerStatus('uebung', 'in-arbeit')).toBe('in-arbeit');
+	});
+
+	it('lässt alle anderen Werte stehen (auch Unsinn, den die Validierung meldet)', () => {
+		expect(gueltigerStatus('pruefung', 'erledigt')).toBe('erledigt');
+		expect(gueltigerStatus('pruefung', 'quatsch')).toBe('quatsch');
 	});
 });
