@@ -94,6 +94,8 @@
 		<p class="leer">
 			{#if !data.hatAbgaben}
 				Noch keine Abgaben – sie erscheinen hier, sobald du welche erfasst.
+			{:else if k.ohneTermin > 0}
+				Keine kommenden Abgaben mit Termin ({k.ohneTermin} ohne Termin).
 			{:else if k.ueberfaellig > 0}
 				Keine kommenden Abgaben.
 			{:else}

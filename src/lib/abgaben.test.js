@@ -794,3 +794,29 @@ describe('zeitNachTypwechsel', () => {
 		expect(zeitNachTypwechsel('uebung', '09:00')).toBe('09:00');
 	});
 });
+
+describe('Termin offen', () => {
+	const offen = { datum: '', zeit: '', status: 'offen' };
+
+	it('hat den eigenen Zustand «ohne-termin», auch wenn die Zeit längst vorbei wäre', () => {
+		expect(deadlineZustand(offen)).toBe('ohne-termin');
+	});
+
+	it('bleibt nach «erledigt» erledigt', () => {
+		expect(deadlineZustand({ ...offen, status: 'erledigt' })).toBe('erledigt');
+	});
+
+	it('steht in jeder Sortierung nach den Abgaben mit Datum', () => {
+		const zeile = (id, datum, zeit) => ({
+			_id: id,
+			datum,
+			zeit,
+			prioritaet: 'mittel',
+			modul: { kuerzel: 'A' }
+		});
+		const liste = [zeile('ohne', '', ''), zeile('mit', '2027-01-10', '23:59')];
+		for (const sort of ['datum', 'prioritaet', 'modul']) {
+			expect(sortiereAbgaben(liste, sort).map((z) => z._id)).toEqual(['mit', 'ohne']);
+		}
+	});
+});

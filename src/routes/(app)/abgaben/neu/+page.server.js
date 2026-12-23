@@ -29,6 +29,7 @@ export async function load({ locals, url }) {
 			typ: STANDARD_TYP,
 			datum: '',
 			zeit: STANDARD_ZEIT,
+			terminOffen: false,
 			prioritaet: STANDARD_PRIORITAET,
 			status: STANDARD_STATUS,
 			notiz: ''

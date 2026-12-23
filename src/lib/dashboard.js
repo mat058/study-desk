@@ -2,7 +2,13 @@
 // Die Seite holt nur Module und Abgaben (zwei Datenbank-Aufrufe), alles Weitere rechnet dieser Code.
 // Datumsfragen laufen über datum.js in Zürcher Zeit (D30): Netlify rechnet in UTC.
 
-import { heuteZuerich, tageBis, datumPlusTage, formatiereTagMonat } from '#lib/datum.js';
+import {
+	heuteZuerich,
+	tageBis,
+	datumPlusTage,
+	formatiereTagMonat,
+	vergleicheNachFrist
+} from '#lib/datum.js';
 import { deadlineZustand } from '#lib/abgaben.js';
 
 // Ist die Abgabe noch zu tun? (offen oder in Arbeit)
@@ -27,6 +33,7 @@ export function wochenbereich(jetzt = new Date()) {
 //   dieseWoche          – offen/in Arbeit, noch nicht überfällig, Frist bis Sonntag
 //   erledigt / gesamt   – Fortschritt; gezählt werden die Abgaben aus `semesterAbgaben`
 //                         (die Seite gibt nur die Abgaben der Module des aktuellen Semesters mit)
+//   ohneTermin          – offen/in Arbeit ohne Datum (für den Text bei leerer Liste)
 export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgaben) {
 	const { sonntag } = wochenbereich(jetzt);
 	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
@@ -39,7 +46,8 @@ export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgabe
 		ersteUeberfaellige: ueberfaellige[0] ?? null,
 		dieseWoche: dieseWoche.length,
 		erledigt: semesterAbgaben.filter((abgabe) => !istAktiv(abgabe)).length,
-		gesamt: semesterAbgaben.length
+		gesamt: semesterAbgaben.length,
+		ohneTermin: abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'ohne-termin').length
 	};
 }
 
@@ -52,7 +60,7 @@ export const UEBERFAELLIG_ANZAHL = 3;
 
 // Nach Datum und Uhrzeit, früheste zuerst (eine Kopie, die Eingabe bleibt unverändert)
 function sortiereNachFrist(abgaben) {
-	return [...abgaben].sort((a, b) => `${a.datum} ${a.zeit}`.localeCompare(`${b.datum} ${b.zeit}`));
+	return [...abgaben].sort(vergleicheNachFrist);
 }
 
 // Die nächsten n kommenden Abgaben: offen oder in Arbeit, Frist (Datum + Zeit) noch nicht vorbei.
@@ -111,7 +119,7 @@ export function relativerTag(datum, jetzt = new Date(), ueberfaellig = false) {
 
 // Zähler pro Modul: { [moduleId]: { offen, ueberfaellig, erledigt, gesamt, naechste } }
 //   offen        – offen/in Arbeit (inklusive überfällige)
-//   naechste     – Datum der nächsten offenen, noch nicht überfälligen Abgabe oder null
+//   naechste     – Datum der nächsten offenen, noch nicht überfälligen Abgabe mit Termin oder null
 export function abgabenProModul(abgaben, jetzt = new Date()) {
 	const ergebnis = {};
 	for (const abgabe of sortiereNachFrist(abgaben)) {
@@ -136,7 +144,7 @@ export function abgabenProModul(abgaben, jetzt = new Date()) {
 		stand.offen += 1;
 		if (zustand === 'ueberfaellig') {
 			stand.ueberfaellig += 1;
-		} else if (stand.naechste === null) {
+		} else if (zustand !== 'ohne-termin' && stand.naechste === null) {
 			stand.naechste = abgabe.datum;
 		}
 	}

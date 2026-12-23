@@ -24,6 +24,23 @@
 		action = undefined
 	} = $props();
 
+	// «Termin noch offen»: Datum und Uhrzeit verschwinden. Erst mit JavaScript (mitJs), sonst blieben die
+	// Felder ohne JavaScript für immer weg; der Server entscheidet ohnehin (pruefeAbgabe). Die Felder
+	// werden nur ausgeblendet und gesperrt: Gesperrte schickt der Browser nicht, das Getippte bleibt aber.
+	// svelte-ignore state_referenced_locally
+	let terminOffen = $state(werte.terminOffen ?? false);
+	let mitJs = $state(false);
+	$effect(() => {
+		mitJs = true;
+	});
+	let ohneTermin = $derived(mitJs && terminOffen);
+
+	function terminGeaendert(ereignis) {
+		terminOffen = ereignis.currentTarget.checked;
+		// Beim Abwählen wieder die übliche Standardzeit (ausser bei Prüfungen)
+		if (!terminOffen) zeit = zeitNachTypwechsel(typ, zeit);
+	}
+
 	// Typ und Uhrzeit merkt sich das Formular selbst: Bei «Prüfung» ist die Uhrzeit Pflicht und nicht
 	// mit 23:59 vorbelegt (Issue #81). Der Server prüft trotzdem (pruefeAbgabe), auch ohne JavaScript.
 	// svelte-ignore state_referenced_locally
@@ -75,12 +92,19 @@
 		/>
 	</div>
 
-	<div class="zeile zeile-deadline">
+	<label class="termin-offen">
+		<input type="checkbox" name="terminOffen" checked={terminOffen} onchange={terminGeaendert} />
+		<span>Termin noch offen</span>
+	</label>
+
+	<!-- Fehler beim Datum muss man auch sehen, wenn die Felder ausgeblendet sind -->
+	<div class="zeile zeile-deadline" hidden={ohneTermin && !fehler.datum}>
 		<Feld
 			name="datum"
 			label="Deadline (Datum)"
 			type="date"
 			required
+			disabled={ohneTermin}
 			wert={werte.datum}
 			fehler={fehler.datum}
 		/>
@@ -89,6 +113,7 @@
 			label="Uhrzeit"
 			type="time"
 			required={typ === 'pruefung'}
+			disabled={ohneTermin}
 			wert={zeit}
 			fehler={fehler.zeit}
 			oninput={(ereignis) => (zeit = ereignis.currentTarget.value)}
@@ -154,6 +179,27 @@
 
 	.zeile-deadline {
 		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+
+	/* display: grid würde das Attribut hidden überstimmen */
+	.zeile[hidden] {
+		display: none;
+	}
+
+	.termin-offen {
+		display: flex;
+		align-items: center;
+		gap: var(--abstand-2);
+		min-height: 44px;
+		margin-bottom: calc(var(--abstand-2) * -1);
+		cursor: pointer;
+	}
+
+	.termin-offen input {
+		width: 18px;
+		height: 18px;
+		margin: 0;
+		accent-color: var(--farbe-akzent);
 	}
 
 	@media (max-width: 767px) {

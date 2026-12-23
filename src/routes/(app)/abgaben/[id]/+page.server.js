@@ -33,7 +33,18 @@ export async function load({ locals, params, url }) {
 	const module = await db.getModules(userId);
 	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz } = abgabe;
 	return {
-		abgabe: { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz },
+		abgabe: {
+			_id,
+			moduleId,
+			titel,
+			typ,
+			datum,
+			zeit,
+			prioritaet,
+			status,
+			notiz,
+			terminOffen: datum === ''
+		},
 		modulOptionen: modulOptionen(module),
 		vonModul: url.searchParams.get('von') === 'modul',
 		abbrechenHref: ziel(url, moduleId)

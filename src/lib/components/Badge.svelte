@@ -1,6 +1,6 @@
 <!--
 	Kleines Etikett (Mockup M04): Modul-Kürzel, Priorität, «Überfällig».
-	variante: 'modul' | 'hoch' | 'mittel' | 'tief' | 'ueberfaellig' | 'heute'
+	variante: 'modul' | 'hoch' | 'mittel' | 'tief' | 'ueberfaellig' | 'heute' | 'ohne-termin'
 	style:--badge-farbe setzt eine CSS-Variable nur für dieses Element; {@render children()} zeigt den Text,
 	der zwischen <Badge> und </Badge> steht.
 	farbe: nur bei 'modul' – Rand und heller Hintergrund in der Modulfarbe. Der Text bleibt dunkel,
@@ -53,6 +53,14 @@
 	}
 
 	.tief {
+		background: var(--farbe-neutral-bg);
+		color: var(--farbe-text);
+	}
+
+	/* «Termin offen»: neutral, gestrichelt, weil noch etwas fehlt */
+	.ohne-termin {
+		border-color: var(--farbe-rand);
+		border-style: dashed;
 		background: var(--farbe-neutral-bg);
 		color: var(--farbe-text);
 	}

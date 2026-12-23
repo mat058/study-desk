@@ -353,3 +353,31 @@ describe('pruefeLogin', () => {
 		expect(pruefeLogin({ email: `${'a'.repeat(249)}@b.ch`, passwort: 'x' }).ok).toBe(true);
 	});
 });
+
+describe('pruefeAbgabe: Termin offen', () => {
+	const basis = { moduleId: 'm1', titel: 'Modulprüfung', typ: 'pruefung', terminOffen: 'on' };
+
+	it('erlaubt ein leeres Datum und leert die Zeit, auch bei Prüfungen', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, datum: '', zeit: '23:59' });
+		expect(ergebnis.fehler).toEqual({});
+		expect(ergebnis.werte).toMatchObject({ datum: '', zeit: '', terminOffen: true });
+	});
+
+	it('verlangt entweder Datum oder Häkchen, nicht beides', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, datum: '2027-01-10', zeit: '10:00' });
+		expect(ergebnis.fehler.datum).toBe(
+			'Bitte entweder ein Datum eingeben oder «Termin noch offen» ankreuzen.'
+		);
+		expect(ergebnis.werte.datum).toBe('2027-01-10');
+	});
+
+	it('ohne Häkchen bleibt das Datum Pflicht', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminOffen: undefined, datum: '' });
+		expect(ergebnis.fehler.datum).toBe('Bitte ein Datum eingeben.');
+	});
+
+	it('verlangt bei einer Prüfung mit nachgetragenem Datum die Uhrzeit', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminOffen: undefined, datum: '2027-01-10' });
+		expect(ergebnis.fehler.zeit).toBeDefined();
+	});
+});
