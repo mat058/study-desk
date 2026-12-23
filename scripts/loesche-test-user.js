@@ -1,4 +1,4 @@
-// Löscht Test-Konten (users) samt ihren Sessions aus MongoDB Atlas.
+// Löscht Test-Konten (users) samt ihren Sessions und Import-Zählern aus MongoDB Atlas.
 //
 // Ausführen (im Projektordner):
 //   node --env-file=.env scripts/loesche-test-user.js ap3-test@example.com ap3-test2@example.com
@@ -44,6 +44,7 @@ try {
 		const sessions = await db
 			.collection('sessions')
 			.deleteMany({ $or: [{ userId: user._id }, { userId: String(user._id) }] });
+		await db.collection('importe').deleteMany({ userId: String(user._id) });
 		const users = await db.collection('users').deleteOne({ _id: user._id });
 		console.log(
 			`✓ ${email}: ${users.deletedCount} User, ${sessions.deletedCount} Session(s) gelöscht`

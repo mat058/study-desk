@@ -119,6 +119,21 @@ async function main() {
 			erwarte((await db.getModule(USER, modul._id))?.name === 'Geändert', 'Modul wurde verändert');
 		});
 
+		// Die Unit-Tests prüfen das nur mit einer Fake-Datenbank; hier zählt die echte MongoDB
+		await schritt('Import-Limit hält bei 25 gleichzeitigen Anfragen', async () => {
+			const zeitraum = { semester: 'HS26', monat: USER }; // eigener «Monat», der echte Zähler bleibt unberührt
+			const ergebnisse = await Promise.all(
+				Array.from({ length: 25 }, () =>
+					db.reserviereImport(USER, { ...zeitraum, limitKonto: 20, limitMonat: 300 })
+				)
+			);
+			const erlaubt = ergebnisse.filter((grund) => grund === null).length;
+			// Zähler wieder auf 0 (die leeren Zähler-Dokumente bleiben stehen)
+			for (let i = 0; i < erlaubt; i++) await db.gibImportZurueck(USER, zeitraum);
+			erwarte(erlaubt === 20, `${erlaubt} statt 20 Importe erlaubt`);
+			erwarte((await db.countImporte(USER, 'HS26')) === 0, 'Zähler nicht zurückgesetzt');
+		});
+
 		await schritt('Ungültige ID ergibt null', async () => {
 			erwarte((await db.getModule(USER, 'keine-id')) === null, 'ungültige ID ergibt nicht null');
 		});
