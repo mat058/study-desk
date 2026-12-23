@@ -1,0 +1,205 @@
+import { describe, it, expect } from 'vitest';
+import {
+	MAX_PDF_BYTES,
+	MAX_ZEILEN,
+	pruefePdf,
+	bereinigeVorschlaege,
+	ergaenzeGruende,
+	waehleVor,
+	leseZeilen,
+	pruefeZeilen,
+	importMeldung
+} from './import.js';
+
+const HEUTE = '2026-12-24';
+const MODUL = '674a1b2c3d4e5f6a7b8c9d0e';
+
+// Ein Eintrag, wie ihn die KI liefert; einzelne Felder lassen sich überschreiben
+function eintrag(felder = {}) {
+	return {
+		titel: 'Projektabgabe',
+		typ: 'abgabe',
+		datum: '2027-01-10',
+		zeit: '23:59',
+		unsicher: false,
+		hinweis: '',
+		fundstelle: 'Woche 17',
+		...felder
+	};
+}
+
+// Ganzer Weg von der KI-Antwort bis zur Vorschau
+function vorschau(eintraege, vorhandene = []) {
+	return waehleVor(ergaenzeGruende(bereinigeVorschlaege(eintraege), vorhandene, HEUTE));
+}
+
+function pdf(inhalt = '%PDF-1.7 …', name = 'plan.pdf', type = 'application/pdf') {
+	return new File([inhalt], name, { type });
+}
+
+describe('pruefePdf', () => {
+	it('nimmt ein PDF an, auch mit grosser Endung', async () => {
+		expect(await pruefePdf([pdf()])).toBeNull();
+		expect(await pruefePdf([pdf('%PDF-1.4', 'PLAN.PDF')])).toBeNull();
+	});
+
+	it('lehnt keine Datei, leeres Feld, Text und mehrere Dateien ab', async () => {
+		expect(await pruefePdf([])).toBe('keine-datei');
+		expect(await pruefePdf([pdf('', '', 'application/octet-stream')])).toBe('keine-datei');
+		expect(await pruefePdf(['kein File'])).toBe('keine-datei');
+		expect(await pruefePdf([pdf(), pdf()])).toBe('mehrere-dateien');
+	});
+
+	it('prüft Endung, MIME-Typ und Anfang des Inhalts einzeln', async () => {
+		expect(await pruefePdf([pdf('%PDF-1.7', 'plan.docx')])).toBe('kein-pdf');
+		expect(await pruefePdf([pdf('%PDF-1.7', 'plan.pdf', 'text/plain')])).toBe('kein-pdf');
+		expect(await pruefePdf([pdf('<html>')])).toBe('kein-pdf');
+		expect(await pruefePdf([pdf('')])).toBe('kein-pdf');
+	});
+
+	it('erlaubt genau 4 MB, ein Byte mehr nicht', async () => {
+		const gefuellt = (laenge) => pdf('%PDF-'.padEnd(laenge, 'x'));
+		expect(await pruefePdf([gefuellt(MAX_PDF_BYTES)])).toBeNull();
+		expect(await pruefePdf([gefuellt(MAX_PDF_BYTES + 1)])).toBe('zu-gross');
+	});
+});
+
+describe('bereinigeVorschlaege', () => {
+	it('übernimmt einen gültigen Eintrag unverändert', () => {
+		expect(bereinigeVorschlaege([eintrag()])).toEqual([eintrag()]);
+	});
+
+	it('akzeptiert einen gross geschriebenen Typ', () => {
+		expect(bereinigeVorschlaege([eintrag({ typ: 'Abgabe' })])[0]).toMatchObject({
+			typ: 'abgabe',
+			unsicher: false
+		});
+	});
+
+	it.each([
+		['unbekannter Typ', { typ: 'party' }, { typ: 'abgabe' }],
+		['unmögliches Datum', { datum: '2027-02-30' }, { datum: '' }],
+		['falsches Datumsformat', { datum: '10.01.2027' }, { datum: '' }],
+		['falsche Uhrzeit', { zeit: '25:00' }, { zeit: '23:59' }]
+	])('%s: Feld ersetzt und Zeile unsicher', (_name, eingabe, erwartet) => {
+		expect(bereinigeVorschlaege([eintrag(eingabe)])[0]).toMatchObject({
+			...erwartet,
+			unsicher: true
+		});
+	});
+
+	it('setzt ohne Uhrzeit 23:59 ein, aber nie bei Prüfungen (D46)', () => {
+		expect(bereinigeVorschlaege([eintrag({ zeit: '' })])[0].zeit).toBe('23:59');
+		expect(bereinigeVorschlaege([eintrag({ zeit: '', typ: 'pruefung' })])[0].zeit).toBe('');
+	});
+
+	it('kürzt lange Texte und lässt Einträge ohne Titel weg', () => {
+		const [zeile] = bereinigeVorschlaege([
+			eintrag({ titel: 'x'.repeat(500), hinweis: 'y'.repeat(500) })
+		]);
+		expect(zeile.titel).toHaveLength(120);
+		expect(zeile.hinweis).toHaveLength(200);
+		expect(bereinigeVorschlaege([eintrag({ titel: '  ' }), null, 'text'])).toEqual([]);
+	});
+
+	it('begrenzt die Anzahl Zeilen und verträgt eine Antwort ohne Liste', () => {
+		expect(bereinigeVorschlaege(Array(100).fill(eintrag()))).toHaveLength(MAX_ZEILEN);
+		expect(bereinigeVorschlaege(undefined)).toEqual([]);
+	});
+});
+
+describe('ergaenzeGruende und waehleVor', () => {
+	it('wählt einen unauffälligen Eintrag vor', () => {
+		expect(vorschau([eintrag()])[0]).toMatchObject({ uebernehmen: true, gruende: [] });
+	});
+
+	it('zählt heute noch nicht als vergangen', () => {
+		expect(vorschau([eintrag({ datum: HEUTE })])[0].uebernehmen).toBe(true);
+	});
+
+	it.each([
+		['ohne Datum', { datum: '', unsicher: true }, ['Datum fehlt', 'Unsicher erkannt']],
+		['unsicher', { unsicher: true }, ['Unsicher erkannt']],
+		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit']],
+		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, ['Uhrzeit fehlt']]
+	])('%s: nicht vorgewählt, Grund als Text', (_name, felder, gruende) => {
+		expect(vorschau([eintrag(felder)])[0]).toMatchObject({ uebernehmen: false, gruende });
+	});
+
+	it('erkennt Duplikate ohne Gross-/Kleinschreibung, aber nur am gleichen Datum', () => {
+		const vorhandene = [{ titel: 'PROJEKTABGABE ', datum: '2027-01-10' }];
+		expect(vorschau([eintrag()], vorhandene)[0]).toMatchObject({
+			uebernehmen: false,
+			gruende: ['Schon im Modul vorhanden']
+		});
+		expect(vorschau([eintrag({ datum: '2027-01-11' })], vorhandene)[0].uebernehmen).toBe(true);
+	});
+});
+
+describe('leseZeilen und pruefeZeilen', () => {
+	// Baut das Formular so, wie es der Browser schickt: Ohne Häkchen fehlt das Feld ganz
+	function formular(zeilen) {
+		const daten = new FormData();
+		daten.set('anzahl', String(zeilen.length));
+		zeilen.forEach(({ uebernehmen, ...felder }, i) => {
+			if (uebernehmen) daten.set(`uebernehmen-${i}`, 'on');
+			for (const [name, wert] of Object.entries(felder)) daten.set(`${name}-${i}`, String(wert));
+		});
+		return daten;
+	}
+
+	it('liest die Zeilen so zurück, wie sie angezeigt wurden', () => {
+		const zeilen = [
+			{ uebernehmen: true, ...eintrag() },
+			{ uebernehmen: false, ...eintrag({ titel: 'Quiz', unsicher: true }) }
+		];
+		expect(leseZeilen(formular(zeilen))).toEqual(zeilen);
+	});
+
+	it('verträgt fehlende und manipulierte Anzahl', () => {
+		expect(leseZeilen(new FormData())).toEqual([]);
+		for (const [anzahl, laenge] of [
+			['-5', 0],
+			['abc', 0],
+			['999999', MAX_ZEILEN]
+		]) {
+			const daten = new FormData();
+			daten.set('anzahl', anzahl);
+			expect(leseZeilen(daten)).toHaveLength(laenge);
+		}
+	});
+
+	it('gibt nur angekreuzte Zeilen zum Speichern weiter', () => {
+		const ergebnis = pruefeZeilen(
+			[
+				{ uebernehmen: true, ...eintrag() },
+				{ uebernehmen: false, ...eintrag({ titel: '', datum: '' }) }
+			],
+			MODUL
+		);
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.abgaben).toHaveLength(1);
+		expect(ergebnis.abgaben[0]).toMatchObject({
+			moduleId: MODUL,
+			titel: 'Projektabgabe',
+			status: 'offen'
+		});
+	});
+
+	it('meldet eine Prüfung ohne Uhrzeit bei ihrer Zeile und behält alle Eingaben', () => {
+		const zeilen = [
+			{ uebernehmen: true, ...eintrag() },
+			{ uebernehmen: true, ...eintrag({ titel: 'Test', typ: 'pruefung', zeit: '' }) }
+		];
+		const ergebnis = pruefeZeilen(zeilen, MODUL);
+		expect(ergebnis.ok).toBe(false);
+		expect(ergebnis.zeilen[0].fehler).toEqual({});
+		expect(ergebnis.zeilen[1].fehler).toHaveProperty('zeit');
+		expect(ergebnis.zeilen[1]).toMatchObject(zeilen[1]);
+	});
+});
+
+it('importMeldung kennt Einzahl und Mehrzahl', () => {
+	expect(importMeldung(1)).toBe('1 Eintrag importiert');
+	expect(importMeldung(7)).toBe('7 Einträge importiert');
+});
