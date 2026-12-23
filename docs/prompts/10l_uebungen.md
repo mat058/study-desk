@@ -20,6 +20,10 @@ Bei 3Pt findet die KI 12 Übungen und setzt als Datum den Sonntag der Woche. Abg
 - Modul-Space: «Übungen · 8 von 12 erledigt · nächste 22.12.», bei Überfälligen auch deren Zahl. Zu, ausser ein Termin darin ist mit `?termin=<id>` geöffnet oder der Anker zeigt darauf. Prüfungen, Abgaben und der Rest stehen weiterhin einzeln darüber.
 - Seite «Termine», Kanban und Dashboard bleiben unverändert.
 
+**Pass/Fail bei Übungen** (Matteo, 24.12.)
+- «Erledigt» genügt. Bei Übungen entfällt das Feld «Ergebnis» in den Termin-Details und im Formular, der Status sagt alles. Schon gespeicherte Ergebnisse bleiben erhalten. Bei Prüfungen, Abgaben und Präsentationen bleibt das Feld freiwillig.
+- «Datum aus der Woche abgeleitet» ist kein Hinweis aus dem PDF: nicht mehr als Hinweis speichern, nur in der Vorschau beim Datum zeigen.
+
 **Semesterbeginn:** keine Eingabe und keine Websuche. Alle vier Semesterprogramme nennen Daten zu den Wochen bzw. Terminen. Steht in einem PDF nur «Woche 5» ohne Datum, bleibt der Termin wie bisher offen.
 
 **Nicht dabei:** Frist für schon gespeicherte Übungen gemeinsam ändern, wiederkehrende Termine von Hand anlegen.
@@ -32,6 +36,7 @@ Branch `feat/uebungen`. Plan im Plan-Modus und auf Freigabe warten. 3Pt, 3DA und
 - [ ] Mehrmals umstellen und zurück auf Sonntag ergibt wieder die ursprünglichen Daten
 - [ ] Übung mit festem Datum im PDF verschiebt sich nicht
 - [ ] Zweiter Import nach dem Verschieben wählt keine Übung doppelt vor
+- [ ] Übung mit Pass/Fail: kein Feld «Ergebnis», «Erledigt» genügt; bei einer Prüfung ist das Feld da
 - [ ] Modul-Space: Gruppe ohne Maus und ohne JavaScript bedienbar, Status und Details darin funktionieren
 - [ ] README 4.1.3, Entscheid, Messung, Screenshots nur mit fiktivem PDF, KI-Log
 
