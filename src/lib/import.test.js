@@ -25,7 +25,6 @@ function eintrag(felder = {}) {
 		zeit: '23:59',
 		unsicher: false,
 		hinweis: '',
-		fundstelle: 'Woche 17',
 		...felder
 	};
 }
@@ -85,7 +84,15 @@ describe('pruefePdf', () => {
 describe('bereinigeVorschlaege', () => {
 	it('übernimmt einen gültigen Eintrag unverändert', () => {
 		expect(bereinigeVorschlaege([eintrag()])).toEqual([
-			{ ...eintrag(), terminArt: 'datum', monat: '', jahr: '', ort: '', gewichtung: '' }
+			{
+				...eintrag(),
+				terminArt: 'datum',
+				monat: '',
+				jahr: '',
+				ort: '',
+				bewertung: '',
+				gewichtung: ''
+			}
 		]);
 	});
 
@@ -117,7 +124,7 @@ describe('bereinigeVorschlaege', () => {
 			eintrag({ titel: 'x'.repeat(500), hinweis: 'y'.repeat(500) })
 		]);
 		expect(zeile.titel).toHaveLength(120);
-		expect(zeile.hinweis).toHaveLength(200);
+		expect(zeile.hinweis).toHaveLength(300);
 		expect(bereinigeVorschlaege([eintrag({ titel: '  ' }), null, 'text'])).toEqual([]);
 	});
 
@@ -341,6 +348,30 @@ describe('Art des Termins in der Vorschau (D49)', () => {
 			unsicher: false
 		});
 		expect(zeile({ gewichtung: '150' })).toMatchObject({ gewichtung: '', unsicher: true });
+	});
+});
+
+describe('Bewertung und Hinweis in der Vorschau (D51)', () => {
+	it.each([
+		['Note genannt', { bewertung: 'Note' }, { bewertung: 'note', unsicher: false }],
+		['nur Gewichtung', { gewichtung: '40' }, { bewertung: 'note', gewichtung: '40' }],
+		['Pass/Fail', { bewertung: 'passfail' }, { bewertung: 'passfail' }],
+		[
+			'Pass/Fail mit Prozent',
+			{ bewertung: 'passfail', gewichtung: '40' },
+			{ bewertung: 'passfail', gewichtung: '', unsicher: true }
+		],
+		['unbekannt', { bewertung: 'sterne' }, { bewertung: '', unsicher: true }]
+	])('%s', (_name, felder, erwartet) => {
+		expect(zeile(felder)).toMatchObject(erwartet);
+	});
+
+	it('gibt Bewertung und Hinweis zum Speichern weiter', () => {
+		const zeilen = [{ uebernehmen: true, ...zeile({ bewertung: 'passfail', hinweis: 'Testat' }) }];
+		expect(pruefeZeilen(zeilen, MODUL).abgaben[0]).toMatchObject({
+			bewertung: 'passfail',
+			hinweis: 'Testat'
+		});
 	});
 });
 

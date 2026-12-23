@@ -7,6 +7,7 @@
 	import Feld from '#lib/components/Feld.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import TerminFelder from '#lib/components/TerminFelder.svelte';
+	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
 	import { TYPEN } from '#lib/konstanten.js';
 	import { zeitFuersFeld } from '#lib/datum.js';
 	import { OHNE_DATUM } from '#lib/import.js';
@@ -37,11 +38,6 @@
 		if (name.startsWith('uebernehmen-')) return;
 		stand[name.slice(0, -`-${nummer}`.length)] = value;
 	}
-
-	// Was die KI gefunden hat, sieht man auch zugeklappt
-	let angaben = $derived(
-		[zeile.ort, zeile.gewichtung === '' ? '' : `${zeile.gewichtung} %`].filter(Boolean).join(', ')
-	);
 </script>
 
 <fieldset oninput={eingabe}>
@@ -74,32 +70,18 @@
 
 	<TerminFelder suffix="-{nummer}" werte={zeile} {fehler} />
 
-	<details open={Boolean(fehler.ort || fehler.gewichtung)}>
-		<summary>Ort und Gewichtung{angaben ? `: ${angaben}` : ''}</summary>
-		<div class="felder angaben">
-			<Feld name="ort-{nummer}" label="Ort" wert={zeile.ort} fehler={fehler.ort} />
-			<Feld
-				name="gewichtung-{nummer}"
-				label="Gewichtung in %"
-				inputmode="numeric"
-				wert={zeile.gewichtung}
-				fehler={fehler.gewichtung}
-			/>
-		</div>
-	</details>
+	<div class="felder angaben">
+		<Feld name="ort-{nummer}" label="Ort" wert={zeile.ort} fehler={fehler.ort} />
+		<BewertungFelder suffix="-{nummer}" werte={zeile} {fehler} />
+	</div>
 
 	{#if zeile.hinweis}
 		<p class="info">Hinweis: {zeile.hinweis}</p>
 	{/if}
-	{#if zeile.fundstelle}
-		<p class="info">Im PDF: «{zeile.fundstelle}»</p>
-	{/if}
-
 	<!-- Damit nach einem Fehler alles wieder gleich angezeigt werden kann -->
 	<input type="hidden" name="unsicher-{nummer}" value={zeile.unsicher} />
 	<input type="hidden" name="duplikat-{nummer}" value={zeile.duplikat} />
 	<input type="hidden" name="hinweis-{nummer}" value={zeile.hinweis} />
-	<input type="hidden" name="fundstelle-{nummer}" value={zeile.fundstelle} />
 </fieldset>
 
 <style>
@@ -156,18 +138,6 @@
 		align-items: start;
 	}
 
-	summary {
-		min-height: 36px;
-		align-content: center;
-		font-size: 13px;
-		cursor: pointer;
-		overflow-wrap: anywhere;
-	}
-
-	.angaben {
-		padding-top: var(--abstand-2);
-	}
-
 	.info {
 		color: var(--farbe-text-gedaempft);
 		font-size: 13px;
@@ -179,7 +149,6 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		summary,
 		.ankreuzen {
 			min-height: 44px;
 		}

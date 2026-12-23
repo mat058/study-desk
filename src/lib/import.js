@@ -7,12 +7,12 @@
 // Gleiche Titel bekommen die Woche angehängt («Quick Check (Woche 2)»), damit man sie unterscheidet.
 //
 // Eine Zeile der Vorschau: { uebernehmen, titel, typ, terminArt, datum, monat, jahr, zeit, ort,
-// gewichtung, unsicher, hinweis, fundstelle }
+// bewertung, gewichtung, unsicher, hinweis }
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
 
 import { WERTE, STANDARD_TYP } from '#lib/konstanten.js';
 import { istEchtesDatum, istEchterMonat, terminArt, fristDatum } from '#lib/datum.js';
-import { pruefeAbgabe, datumAusFormular } from '#lib/validierung.js';
+import { pruefeAbgabe, datumAusFormular, BEWERTUNGEN } from '#lib/validierung.js';
 
 // 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
 export const LIMIT_KONTO = 20;
@@ -23,7 +23,7 @@ export const MAX_PDF_BYTES = 4 * 1024 * 1024;
 export const MAX_ZEILEN = 60;
 
 const MAX_TITEL = 120; // wie pruefeAbgabe
-const MAX_HINWEIS = 200;
+const MAX_HINWEIS = 300;
 const MAX_ORT = 100; // wie pruefeAbgabe
 export const OHNE_DATUM = 'Ohne Datum: wird als «Termin offen» gespeichert';
 
@@ -131,6 +131,15 @@ function bereinigeEintrag(eintrag) {
 	const gewichtungOk =
 		gewichtungRoh === '' || (/^\d{1,3}$/.test(gewichtungRoh) && Number(gewichtungRoh) <= 100);
 
+	// Eine Gewichtung heisst Note; bei Pass/Fail gibt es keine Prozente
+	const bewertungRoh = kuerze(eintrag?.bewertung, 20).toLowerCase();
+	const bewertungOk = BEWERTUNGEN.some((option) => option.wert === bewertungRoh);
+	let bewertung = bewertungOk ? bewertungRoh : '';
+	let gewichtung = gewichtungOk ? gewichtungRoh : '';
+	if (bewertung === '' && bewertungOk && gewichtung !== '') bewertung = 'note';
+	const passfailMitProzent = bewertung === 'passfail' && gewichtung !== '';
+	if (passfailMitProzent) gewichtung = '';
+
 	return {
 		titel: kuerze(eintrag?.titel, MAX_TITEL),
 		woche: leseWoche(eintrag?.woche),
@@ -141,10 +150,17 @@ function bereinigeEintrag(eintrag) {
 		jahr: art === 'monat' ? datum.slice(0, 4) : '',
 		zeit,
 		ort: kuerze(eintrag?.ort, MAX_ORT),
-		gewichtung: gewichtungOk ? gewichtungRoh : '',
-		unsicher: eintrag?.unsicher !== false || !typOk || !datumOk || !zeitOk || !gewichtungOk,
-		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS),
-		fundstelle: kuerze(eintrag?.fundstelle, MAX_HINWEIS)
+		bewertung,
+		gewichtung,
+		unsicher:
+			eintrag?.unsicher !== false ||
+			!typOk ||
+			!datumOk ||
+			!zeitOk ||
+			!gewichtungOk ||
+			!bewertungOk ||
+			passfailMitProzent,
+		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS)
 	};
 }
 
@@ -247,11 +263,11 @@ export function leseZeilen(formular) {
 			datum: datumAusFormular(eingabe),
 			zeit: feld('zeit'),
 			ort: feld('ort', 500),
+			bewertung: feld('bewertung'),
 			gewichtung: feld('gewichtung'),
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
 			duplikat: formular.get(`duplikat-${i}`) === 'true',
-			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
-			fundstelle: kuerze(formular.get(`fundstelle-${i}`), MAX_HINWEIS)
+			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS)
 		});
 	}
 	return zeilen;
@@ -265,7 +281,8 @@ export function pruefeZeilen(zeilen, moduleId) {
 	const abgaben = [];
 	const geprueft = zeilen.map((zeile) => {
 		if (!zeile.uebernehmen) return { ...zeile, fehler: {} };
-		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, gewichtung } = zeile;
+		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, hinweis } = zeile;
+		const { bewertung, gewichtung } = zeile;
 		const { ok, fehler, werte } = pruefeAbgabe({
 			moduleId,
 			titel,
@@ -277,9 +294,12 @@ export function pruefeZeilen(zeilen, moduleId) {
 			jahr: jahr || undefined,
 			zeit,
 			ort,
+			bewertung,
 			gewichtung
 		});
-		if (ok) abgaben.push(werte);
+		// Den Hinweis kennt nur der Import: pruefeAbgabe lässt ihn weg, damit «Termin bearbeiten»
+		// ihn nicht überschreiben kann
+		if (ok) abgaben.push({ ...werte, hinweis: hinweis ?? '' });
 		return { ...zeile, fehler };
 	});
 	const ok = geprueft.every((zeile) => Object.keys(zeile.fehler).length === 0);

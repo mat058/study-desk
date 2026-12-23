@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { ANTHROPIC_API_KEY } from '$app/env/private';
 import { WERTE } from '#lib/konstanten.js';
+import { BEWERTUNGEN } from '#lib/validierung.js';
 
 // Der einzige Ort mit Zugriff auf die KI (D47): schickt ein Semesterprogramm (PDF) an Claude
 // und bekommt eine Liste von Terminen zurück. Gespeichert wird hier nichts.
@@ -54,10 +55,10 @@ Felder:
 - typ: abgabe, pruefung, uebung oder praesentation
 - datum: JJJJ-MM-TT, bei bekanntem Monat ohne Tag JJJJ-MM, oder leer
 - ort: Raum oder Ort, falls genannt, sonst leer
+- bewertung: note, wenn die Leistung benotet ist oder in die Modulnote zählt; passfail, wenn sie nur bestanden oder nicht bestanden sein kann (z. B. Testat); sonst leer
 - gewichtung: Anteil an der Modulnote in Prozent (nur die Zahl), falls genannt, sonst leer
 - zeit: HH:MM (bei Abgaben die Frist, bei Prüfungen der Beginn) oder leer
 - hinweis: höchstens ein kurzer Satz, sonst leer
-- fundstelle: höchstens 12 Wörter aus dem Dokument, an denen man den Eintrag wiederfindet
 
 istSemesterprogramm ist nur true, wenn das Dokument den Ablauf oder die Termine eines Moduls beschreibt. Sonst false und eine leere Liste.`;
 
@@ -79,10 +80,10 @@ const SCHEMA = {
 					datum: text,
 					zeit: text,
 					ort: text,
+					bewertung: { type: 'string', enum: BEWERTUNGEN.map((option) => option.wert) },
 					gewichtung: text,
 					unsicher: { type: 'boolean' },
-					hinweis: text,
-					fundstelle: text
+					hinweis: text
 				},
 				required: [
 					'titel',
@@ -91,10 +92,10 @@ const SCHEMA = {
 					'datum',
 					'zeit',
 					'ort',
+					'bewertung',
 					'gewichtung',
 					'unsicher',
-					'hinweis',
-					'fundstelle'
+					'hinweis'
 				],
 				additionalProperties: false
 			}
