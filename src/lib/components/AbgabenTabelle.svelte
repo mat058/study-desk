@@ -5,6 +5,8 @@
 	filter: { status, modulId, ansicht } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
 	zurueck: optional, z. B. «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
 	mitModul: Modul-Spalte zeigen (im Modul-Space nicht nötig). Das Badge führt zum Modul-Space (US-06).
+	details, offenId: nur im Modul-Space (D53). Dann ist der Titel ein Link, der unter der Zeile die
+	Details auf- und zuklappt («?termin=<id>», geht ohne JavaScript). zurueck muss dann gesetzt sein.
 -->
 <script>
 	import Badge from '#lib/components/Badge.svelte';
@@ -13,7 +15,14 @@
 	import TypMarke from '#lib/components/TypMarke.svelte';
 	import Termin from '#lib/components/Termin.svelte';
 
-	let { abgaben, filter, zurueck = '', mitModul = true } = $props();
+	let {
+		abgaben,
+		filter,
+		zurueck = '',
+		mitModul = true,
+		details = undefined,
+		offenId = ''
+	} = $props();
 </script>
 
 <!-- Rahmen mit waagrechtem Scrollen als Sicherheitsnetz, falls eine Zeile doch zu breit wird -->
@@ -34,16 +43,34 @@
 		</thead>
 		<tbody>
 			{#each abgaben as abgabe (abgabe._id)}
-				<tr class:erledigt={abgabe.zustand === 'erledigt'}>
+				{@const offen = abgabe._id === offenId}
+				<tr id="termin-{abgabe._id}" class:offen class:erledigt={abgabe.zustand === 'erledigt'}>
 					<td class="titel">
-						{abgabe.titel}
-						{#if abgabe.ort}
+						{#if details}
+							<!-- Mit JavaScript bleiben Scrollposition und Fokus beim Auf- und Zuklappen -->
+							<a
+								class="titel-link"
+								href={offen
+									? `${zurueck}#termin-${abgabe._id}`
+									: `?termin=${abgabe._id}#termin-${abgabe._id}`}
+								aria-expanded={offen}
+								data-sveltekit-reset="false"
+								data-sveltekit-replacestate
+							>
+								<span class="pfeil" aria-hidden="true">{offen ? '▾' : '▸'}</span>
+								<span>{abgabe.titel}</span>
+							</a>
+						{:else}
+							{abgabe.titel}
+						{/if}
+						<!-- Ort und Notiz stehen bei offenen Details schon dort -->
+						{#if abgabe.ort && !offen}
 							<span class="notiz">{abgabe.ort}</span>
 						{/if}
-						{#if !mitModul && abgabe.gewichtung !== ''}
-							<span class="notiz">Gewichtung {abgabe.gewichtung} %</span>
+						{#if !mitModul && abgabe.bewertungText}
+							<span class="notiz">{abgabe.bewertungText}</span>
 						{/if}
-						{#if abgabe.notiz}
+						{#if abgabe.notiz && !offen}
 							<span class="notiz">{abgabe.notiz}</span>
 						{/if}
 					</td>
@@ -76,6 +103,11 @@
 						<BearbeitenLink {abgabe} href="/abgaben/{abgabe._id}{zurueck ? '?von=modul' : ''}" />
 					</td>
 				</tr>
+				{#if details && offen}
+					<tr class="details-zeile">
+						<td colspan={mitModul ? 7 : 6}>{@render details()}</td>
+					</tr>
+				{/if}
 			{/each}
 		</tbody>
 	</table>
@@ -117,7 +149,30 @@
 		font-weight: 500;
 	}
 
-	/* Ort, Gewichtung und Notiz als eigene Zeilen unter dem Titel (US-14) */
+	/* Titel als Knopf zum Aufklappen: sieht aus wie Text, der Pfeil zeigt, dass mehr kommt */
+	.titel-link {
+		display: flex;
+		align-items: baseline;
+		gap: var(--abstand-2);
+		color: inherit;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+	}
+
+	.titel-link:hover {
+		text-decoration: underline;
+	}
+
+	.pfeil {
+		color: var(--farbe-text-gedaempft);
+	}
+
+	/* Die offene Zeile und ihre Details gehören zusammen: keine Linie dazwischen */
+	tr.offen td {
+		border-bottom: none;
+	}
+
+	/* Ort, Bewertung und Notiz als eigene Zeilen unter dem Titel (US-14) */
 	/* overflow-wrap: ein langes Wort darf die Tabelle nicht aufdrücken */
 	.notiz {
 		display: block;
@@ -189,6 +244,27 @@
 			border: 1px solid var(--farbe-rand);
 			border-radius: var(--radius-gross);
 			background: var(--farbe-karte);
+			/* Die Kopfzeile der App bleibt oben stehen und würde die angesprungene Karte verdecken */
+			scroll-margin-top: 80px;
+		}
+
+		/* Offene Karte: Die Details hängen ohne Lücke darunter */
+		tr.offen {
+			margin-bottom: 0;
+			border-bottom: none;
+			border-radius: var(--radius-gross) var(--radius-gross) 0 0;
+		}
+
+		tr.details-zeile {
+			display: block;
+			border-top: none;
+			border-radius: 0 0 var(--radius-gross) var(--radius-gross);
+		}
+
+		/* 44 px Trefffläche (WCAG Zielgrösse) */
+		.titel-link {
+			align-items: center;
+			min-height: 44px;
 		}
 
 		td {

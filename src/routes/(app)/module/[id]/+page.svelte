@@ -1,16 +1,17 @@
 <!--
 	Modul-Space (Mockup M08, US-06, US-14): Kopf mit Modulfarbe, Mini-Kennzahlen und alle Abgaben des Moduls
-	mit Status-Button und Notizen. Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
+	mit Status-Button und Notizen. Ein Klick auf den Titel klappt die Details auf (D53). Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
 	Bewusst nicht (Erweiterungen, keine toten Links, D33/D41): Archivieren,
-	Notizen & To-dos am Modul, Noten mit «Einstellen» (M15).
+	Notizen & To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
 <script>
 	import { sichereFarbe } from '#lib/module.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
+	import TerminDetails from '#lib/components/TerminDetails.svelte';
 
-	let { data } = $props();
+	let { data, form } = $props();
 
 	// «PT · 6 ECTS · HS26» (alles Pflichtfelder)
 	let unterzeile = $derived(
@@ -63,7 +64,23 @@
 <section>
 	<h2>Termine</h2>
 	{#if data.abgaben.length > 0}
-		<AbgabenTabelle abgaben={data.abgaben} {filter} zurueck={hierher} mitModul={false} />
+		{#snippet details()}
+			<!-- Nach einem Fehler gelten die Eingaben aus der Action, sonst der gespeicherte Stand -->
+			<TerminDetails
+				abgabe={data.offen}
+				werte={form?.id === data.offen._id ? form.werte : undefined}
+				fehler={form?.id === data.offen._id ? form.fehler : undefined}
+				schliessenHref="{hierher}#termin-{data.offen._id}"
+			/>
+		{/snippet}
+		<AbgabenTabelle
+			abgaben={data.abgaben}
+			{filter}
+			zurueck={hierher}
+			mitModul={false}
+			offenId={data.offen?._id}
+			{details}
+		/>
 	{:else}
 		<LeerZustand
 			titel="Noch keine Termine in diesem Modul"

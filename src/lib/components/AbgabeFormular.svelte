@@ -6,6 +6,7 @@
 -->
 <script>
 	import Feld from '#lib/components/Feld.svelte';
+	import TextFeld from '#lib/components/TextFeld.svelte';
 	import TerminFelder from '#lib/components/TerminFelder.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import SegmentAuswahl from '#lib/components/SegmentAuswahl.svelte';
@@ -103,21 +104,14 @@
 		<BewertungFelder {werte} {fehler} mitErgebnis />
 	</div>
 
-	<div class="notiz">
-		<label for="notiz">Notiz</label>
-		<textarea
-			id="notiz"
-			name="notiz"
-			rows="3"
-			maxlength="2000"
-			placeholder="z. B. Use-Case-Diagramm + 2 ausformulierte Use Cases"
-			aria-invalid={fehler.notiz ? 'true' : undefined}
-			aria-describedby={fehler.notiz ? 'notiz-fehler' : undefined}>{werte.notiz ?? ''}</textarea
-		>
-		{#if fehler.notiz}
-			<p class="fehler" id="notiz-fehler">{fehler.notiz}</p>
-		{/if}
-	</div>
+	<TextFeld
+		name="notiz"
+		label="Notiz"
+		maxlength="2000"
+		placeholder="z. B. Use-Case-Diagramm + 2 ausformulierte Use Cases"
+		wert={werte.notiz}
+		fehler={fehler.notiz}
+	/>
 
 	{#if fehler.formular}
 		<Meldung>{fehler.formular}</Meldung>
@@ -147,41 +141,6 @@
 		.zeile {
 			grid-template-columns: minmax(0, 1fr);
 		}
-	}
-
-	.notiz {
-		display: flex;
-		flex-direction: column;
-		gap: var(--abstand-1);
-	}
-
-	.notiz label {
-		font-weight: 500;
-	}
-
-	textarea {
-		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
-		background: var(--farbe-karte);
-		color: var(--farbe-text);
-		font: inherit;
-		resize: vertical;
-	}
-
-	textarea::placeholder {
-		color: var(--farbe-text-gedaempft);
-		opacity: 0.7;
-	}
-
-	textarea[aria-invalid='true'] {
-		border-color: var(--farbe-fehler);
-	}
-
-	.fehler {
-		margin: 0;
-		color: var(--farbe-fehler);
-		font-size: 12px;
 	}
 
 	.knoepfe {
