@@ -1,9 +1,9 @@
 <!-- Primär-Button im Stil des Mockups (Akzentgrün, volle Breite auf Wunsch). -->
 <script>
-	let { type = 'submit', breit = false, children } = $props();
+	let { type = 'submit', breit = false, disabled = false, children } = $props();
 </script>
 
-<button {type} class:breit>
+<button {type} {disabled} class:breit>
 	{@render children()}
 </button>
 
@@ -20,6 +20,11 @@
 
 	button:hover {
 		background: var(--farbe-akzent-dunkel);
+	}
+
+	button:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
 	}
 
 	.breit {
