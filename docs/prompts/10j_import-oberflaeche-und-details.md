@@ -118,3 +118,9 @@ README 4.1.1 (Kanban) und 4.1.3, Entscheide mit Vermerken bei D18, D44, D48, D49
 - Die KI-Anweisung bekam zusätzlich einen Satz zu freiwilligen Leistungen: Beim Nachmessen fehlte beim fiktiven Programm eine davon in zwei von zwei Läufen.
 - Plan: Opus (Plan-Modus) · Umsetzung: Sonnet 5.6.
 - Auf der Preview von PR #100 von Matteo getestet (23.12.): Ziehen aus dem Finder, Import von 3DA, Hinweis und Termin ohne Datum OK; Dauer nicht notiert.
+
+**Teil B (23.12.):** umgesetzt wie oben. Abweichungen und Ergänzungen:
+- Statusauswahl als natives `popover`-Menü auch ohne JavaScript, statt Menü und zusätzlichem Auswahlfeld.
+- Titel im Kanban ist kein Link mehr (das Zahnrad übernimmt); mit Maus sind die Spalten gleich hoch.
+- `.claude/**` ist aus den Vitest-Tests ausgeschlossen, `zeitNachTypwechsel` entfernt.
+- Plan: Opus (Plan-Modus) · Umsetzung: Sonnet 5.6.

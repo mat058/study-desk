@@ -104,6 +104,8 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 - [ ] Status direkt in der Liste änderbar, ohne Formular zu öffnen
 - [ ] Erledigte Abgaben sind optisch abgesetzt (z. B. ausgegraut)
 
+_Nachtrag 23.12. (D52): Der Status wird aus einer kleinen Auswahl gewählt (zwei Klicks). Prüfungen, Präsentationen und Präsenzpflichten haben nur Offen und Erledigt._
+
 **US-13** – Als **Julian** möchte ich **die Deadline-Liste nach Modul, Status und Priorität filtern und sortieren**, damit **ich schnell finde, was zählt**.
 - [ ] Filter Modul / Status / Priorität, kombinierbar
 - [ ] Sortierung nach Datum (Standard) oder Priorität
