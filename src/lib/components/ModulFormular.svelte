@@ -73,6 +73,11 @@
 		}
 	}
 
+	// Nach einer Ablehnung steht der Fokus beim ersten fehlerhaften Feld
+	function fokussiereFehler(element) {
+		element.querySelector('[aria-invalid="true"]')?.focus();
+	}
+
 	// Kommt man mit «Zurück» wieder auf die Seite, soll nichts mehr laden oder gesperrt sein
 	function zuruecksetzen() {
 		laedt = speichert = false;
@@ -101,14 +106,22 @@
 	enctype={pdf ? 'multipart/form-data' : undefined}
 	onsubmit={abschicken}
 	hidden={laedt}
+	{@attach fokussiereFehler}
 >
+	<!-- Ganz oben, damit man es auch auf dem Handy sieht (dort füllt der PDF-Kasten den Bildschirm) -->
+	{#if meldung}
+		<Meldung>{meldung}</Meldung>
+	{/if}
 	{#if pdf}
 		<!-- Enter löst den ersten Knopf im Formular aus: Das soll Speichern sein, nicht Lesen -->
-		<button class="nur-screenreader" tabindex="-1" aria-hidden="true">Speichern</button>
+		<button class="nur-screenreader" tabindex="-1" aria-hidden="true" disabled={speichert}>
+			Speichern
+		</button>
 		<ModulPdfKasten
 			{pdf}
 			grund={abgelehnt || grund}
 			{gelesen}
+			ersetztTermine={zeilen.length > 0}
 			onauswahl={() => (abgelehnt = '')}
 			onfehler={(warum) => (abgelehnt = warum)}
 		/>
@@ -217,9 +230,6 @@
 		</section>
 	{/if}
 
-	{#if meldung}
-		<Meldung>{meldung}</Meldung>
-	{/if}
 	{#if fehler.formular}
 		<Meldung>{fehler.formular}</Meldung>
 	{/if}

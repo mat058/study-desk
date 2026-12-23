@@ -75,13 +75,15 @@ export const actions = {
 
 		const daten = Object.fromEntries(await request.formData());
 		const { ok, fehler, werte } = pruefeModul(daten);
-		if (!ok) return fail(400, { fehler, werte });
+		const meldung = 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.';
+		if (!ok) return fail(400, { fehler, werte, meldung });
 
 		// Eigene ID ausnehmen: Das Modul darf sein eigenes Kürzel behalten
 		if (!istKuerzelFrei(bestehende, werte.kuerzel, werte.semester, params.id)) {
 			return fail(400, {
 				fehler: { kuerzel: `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.` },
-				werte
+				werte,
+				meldung
 			});
 		}
 

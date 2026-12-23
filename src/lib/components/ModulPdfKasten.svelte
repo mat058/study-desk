@@ -9,8 +9,8 @@
 	import { MODUL_MELDUNGEN } from '#lib/modul-import.js';
 
 	// pdf: { verfuegbar, uebrig } vom Server; grund: Schlüssel in MODUL_MELDUNGEN;
-	// gelesen: Die Felder wurden eben ausgefüllt
-	let { pdf, grund = '', gelesen = false, onfehler, onauswahl } = $props();
+	// gelesen: Die Felder wurden eben ausgefüllt; ersetztTermine: Es steht schon eine Terminliste da
+	let { pdf, grund = '', gelesen = false, ersetztTermine = false, onfehler, onauswahl } = $props();
 
 	let gesperrt = $derived(!pdf.verfuegbar || pdf.uebrig === 0);
 	let anzeige = $derived(
@@ -25,7 +25,9 @@
 		<Meldung>{MODUL_MELDUNGEN[anzeige]}</Meldung>
 	{/if}
 	<p class="status" role="status">
-		{gelesen ? 'Felder ausgefüllt. Bitte prüfen, noch ist nichts gespeichert.' : ''}
+		{gelesen
+			? 'PDFs gelesen. Leere Felder sind ausgefüllt, bitte prüfen. Noch nichts gespeichert.'
+			: ''}
 	</p>
 
 	{#if !gesperrt}
@@ -48,10 +50,14 @@
 			/>
 		</div>
 		<p class="hinweis" id="pdf-hinweis">
-			Eine Datei genügt. Die PDFs werden zur Erkennung an Claude gesendet, nicht gespeichert · noch
+			Eine Datei genügt, am besten beide zusammen. Die PDFs werden zur Erkennung an Claude gesendet,
+			nicht gespeichert · noch
 			{pdf.uebrig}
 			{pdf.uebrig === 1 ? 'Import' : 'Importe'}
 		</p>
+		{#if ersetztTermine}
+			<p class="hinweis">Erneutes Lesen ersetzt die Terminliste.</p>
+		{/if}
 		<div class="knopf">
 			<Button formaction="?/lesen">PDFs lesen</Button>
 		</div>

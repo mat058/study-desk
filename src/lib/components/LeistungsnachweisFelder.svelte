@@ -23,7 +23,8 @@
 		mitJs = true;
 	});
 
-	// Der Hinweis folgt der Eingabe
+	// Der Hinweis folgt der Eingabe. Gelesen wird aus dem Formular statt mit bind:value, weil die
+	// Felder unkontrolliert bleiben wie im übrigen Formular (Feld.svelte).
 	function rechne(ereignis) {
 		const felder = ereignis.currentTarget.querySelectorAll('[name^="ln-gewichtung-"]');
 		const zahlen = [...felder]

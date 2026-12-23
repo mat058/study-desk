@@ -18,6 +18,7 @@
 	<!-- Vorausgefüllt mit dem gespeicherten Modul; nach einem Fehler mit dem, was der User eingegeben hat -->
 	<ModulFormular
 		werte={form?.werte ?? data.modul}
+		meldung={form?.meldung}
 		fehler={form?.fehler ?? {}}
 		semesterOptionen={data.semesterOptionen}
 		abbrechenHref="/module/{data.modul._id}"

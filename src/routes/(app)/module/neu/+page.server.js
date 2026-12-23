@@ -39,9 +39,11 @@ export const actions = {
 	lesen: async ({ request, locals }) => {
 		const formular = await request.formData();
 		// Was schon im Formular steht, bleibt: auch nach einem Fehler
-		const eingaben = pruefeModul(Object.fromEntries(formular)).werte;
+		const { fehler, werte: eingaben } = pruefeModul(Object.fromEntries(formular));
 		const bisherige = ergaenzeGruende(leseZeilen(formular), [], heuteZuerich());
-		const semester = aktuellesSemester(heuteZuerich());
+		const aktuell = aktuellesSemester(heuteZuerich());
+		// Für Programme ohne Jahreszahl: das gewählte Semester. Nur geprüft, der Wert geht in den Prompt.
+		const semester = fehler.semester ? aktuell : eingaben.semester;
 
 		const ergebnis = await leseModulAusPdfs(locals.user.id, formular, semester);
 		if (ergebnis.grund) {
@@ -55,7 +57,7 @@ export const actions = {
 		const zeilen = bereinigeVorschlaege(ergebnis.eintraege);
 		return {
 			gelesen: true,
-			werte: fuelleLeere(eingaben, ergebnis.modul, { neu: true }),
+			werte: fuelleLeere(eingaben, ergebnis.modul, { vorbelegung: aktuell }),
 			zeilen:
 				zeilen.length > 0 ? waehleVor(ergaenzeGruende(zeilen, [], ergebnis.heute)) : bisherige,
 			gekuerzt: (ergebnis.eintraege?.length ?? 0) > MAX_ZEILEN

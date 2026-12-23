@@ -141,9 +141,13 @@ describe('fuelleLeere', () => {
 	});
 
 	it('beim neuen Modul gewinnt das Semester aus dem PDF über die Vorbelegung', () => {
-		expect(fuelleLeere({ semester: 'HS26' }, ausPdf, { neu: true }).semester).toBe('FS27');
-		expect(fuelleLeere({ semester: 'HS26' }, { semester: '' }, { neu: true }).semester).toBe(
-			'HS26'
-		);
+		const neu = { vorbelegung: 'HS26' };
+		expect(fuelleLeere({ semester: 'HS26' }, ausPdf, neu).semester).toBe('FS27');
+		expect(fuelleLeere({ semester: 'HS26' }, { semester: '' }, neu).semester).toBe('HS26');
+	});
+
+	it('ein selbst gewähltes Semester bleibt', () => {
+		const werte = fuelleLeere({ semester: 'HS27' }, ausPdf, { vorbelegung: 'HS26' });
+		expect(werte.semester).toBe('HS27');
 	});
 });

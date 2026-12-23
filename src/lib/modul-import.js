@@ -87,14 +87,15 @@ export function bereinigeModul(modul, leistungsnachweise) {
 }
 
 // Setzt Werte aus dem PDF nur in leere Felder. Eigene Notizen füllt die KI nie, die Liste der
-// Leistungsnachweise nur, wenn noch keine da ist. Beim neuen Modul (`neu`) ist das Semester bloss
-// vorbelegt, darum gewinnt dort das PDF.
-export function fuelleLeere(eingaben, ausPdf, { neu = false } = {}) {
+// Leistungsnachweise nur, wenn noch keine da ist. Beim neuen Modul ist das Semester vorbelegt
+// (`vorbelegung`): Steht noch diese Vorgabe drin, gewinnt das PDF, eine eigene Wahl bleibt.
+export function fuelleLeere(eingaben, ausPdf, { vorbelegung } = {}) {
 	const werte = { ...eingaben };
 	for (const [feld, wert] of Object.entries(ausPdf)) {
 		if (feld === 'notizen' || wert === '') continue;
 		const leer = feld === 'leistungsnachweise' ? !werte[feld]?.length : (werte[feld] ?? '') === '';
-		if (leer || (neu && feld === 'semester')) werte[feld] = wert;
+		const nurVorgabe = feld === 'semester' && werte.semester === vorbelegung;
+		if (leer || nurVorgabe) werte[feld] = wert;
 	}
 	return werte;
 }

@@ -150,8 +150,9 @@
 		border-top: 1px solid var(--farbe-rand);
 	}
 
-	/* Auf dem Handy untereinander: die Spaltennamen stehen dann vor jedem Wert. Die Kopfzeile bleibt
-	   für Screenreader erhalten. */
+	/* Auf dem Handy untereinander: die Spaltennamen stehen dann vor jedem Wert. Sie gehören so auch
+	   zum vorgelesenen Text, falls ein Screenreader die Tabelle wegen display: block nicht mehr als
+	   Tabelle erkennt. */
 	@media (max-width: 599px) {
 		thead {
 			position: absolute;
