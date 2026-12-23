@@ -40,7 +40,7 @@
 			<span class="typ">· <TypMarke typ={abgabe.typ} /></span>
 		</p>
 		<div class="fuss">
-			<StatusButton {abgabe} {filter} zeigeNaechsten />
+			<StatusButton {abgabe} {filter} />
 		</div>
 	</li>
 {/snippet}

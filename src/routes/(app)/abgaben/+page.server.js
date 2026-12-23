@@ -14,7 +14,7 @@ import {
 	gruppiereNachStatus,
 	filtereAbgaben,
 	zaehleEintraege,
-	zielStatus,
+	pruefeStatuswechsel,
 	statusMeldung,
 	ruecksprungZiel,
 	bereiteZeileAuf,
@@ -94,11 +94,10 @@ function nichtGefunden(cookies) {
 }
 
 export const actions = {
-	// Status-Button einer Zeile (US-12). Das Formular schickt die ID und den angezeigten Status («von»),
-	// aber nicht den neuen Status: Den rechnet der Server selbst aus dem gespeicherten Status. So kann
-	// niemand über das Formular einen beliebigen Wert einschleusen. Stimmt «von» nicht mehr mit dem
-	// gespeicherten Status überein (Doppelklick, veralteter zweiter Tab), ändert sich nichts.
-	// «richtung» (#74): nur der Wert «zurueck» schaltet einen Schritt zurück, alles andere vorwärts.
+	// Status-Auswahl einer Zeile und Ziehen im Kanban (US-12, D52). Das Formular schickt die ID, den
+	// angezeigten Status («von») und den gewünschten («ziel»). Beides prüft pruefeStatuswechsel gegen den
+	// gespeicherten Termin: nur erlaubte Werte, und nichts, wenn die Anzeige veraltet ist. Das Feld
+	// «status» ist der Status-FILTER der Liste, nicht der neue Status.
 	status: async ({ request, cookies, locals }) => {
 		const daten = await request.formData();
 		const userId = locals.user.id;
@@ -111,15 +110,15 @@ export const actions = {
 		const module = await db.getModules(userId);
 		const filter = leseFilter(daten, module);
 
-		const neuerStatus = zielStatus(abgabe.status, daten.get('richtung'));
-		// Ist das Ziel der aktuelle Status (zurück bei «offen», nur per Hand möglich), gibt es nichts zu speichern
-		if (daten.get('von') === abgabe.status && neuerStatus !== abgabe.status) {
-			const geaendert = await db.updateDeadline(userId, abgabe._id, { status: neuerStatus });
+		const wechsel = pruefeStatuswechsel(abgabe, daten.get('von'), daten.get('ziel'));
+		if (wechsel.fehler) setzeFlash(cookies, 'fehler', wechsel.fehler);
+		if (wechsel.status) {
+			const geaendert = await db.updateDeadline(userId, abgabe._id, { status: wechsel.status });
 			if (!geaendert) nichtGefunden(cookies);
 
 			// Toast nur, wenn die Zeile wegen des Filters aus der Liste verschwindet; sonst sieht man
 			// die Änderung direkt in der Zeile (kein Toast bei jedem Klick).
-			const meldung = statusMeldung(abgabe.titel, neuerStatus, filter);
+			const meldung = statusMeldung(abgabe.titel, wechsel.status, filter);
 			if (meldung) setzeFlash(cookies, 'erfolg', meldung);
 		}
 
