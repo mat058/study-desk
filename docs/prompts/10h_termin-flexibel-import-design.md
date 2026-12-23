@@ -122,7 +122,11 @@ README 3.4 und 4.1.3 (Vorher/Nachher), D49, Vermerk bei D46 und D48, Anforderung
 
 ## Modell und Werkzeuge
 - **Plan und Review:** Opus · **Umsetzung:** Sonnet
-- **Abweichungen:** _nach der Ausführung eintragen_
+- **Abweichungen:** Teil A: Plan **und** Umsetzung mit Sonnet 5.6, Plan im Chat mit Opus 5.6 gegengelesen; Review mit Opus
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+**Teil A (23.12.):** umgesetzt wie oben, mit diesen Ergänzungen von Matteo:
+- Import-Zeilen ohne Datum starten mit «Noch offen», mit Monat bei «Nur Monat»; «Genaues Datum» ohne Datum ergibt einen Fehler beim Feld; Radio-Namen pro Zeile eindeutig.
+- Nachmessung lokal statt durch Matteo ([Tabelle](../extensions/2026-12-23_pdf-import-messung.md)).
+- Neue Screenshots nur für 10h; README 3.4 wird nach 10i gesammelt erneuert.
+- Beim Prüfen gefunden und behoben: still vorgewähltes Jahr, Umbruch der Segmente auf dem Handy, Wochen-Regel der KI-Anweisung.
