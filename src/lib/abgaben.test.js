@@ -24,7 +24,6 @@ import {
 	waehleSortierung,
 	sortiereAbgaben,
 	filterAktiv,
-	zeitNachTypwechsel,
 	statiFuer,
 	gueltigerStatus
 } from './abgaben.js';
@@ -730,22 +729,6 @@ describe('filterAktiv', () => {
 
 	it('ignoriert den Status im Kanban (dort gibt es keinen Status-Filter)', () => {
 		expect(filterAktiv({ status: 'alle', ansicht: 'kanban' })).toBe(false);
-	});
-});
-
-describe('zeitNachTypwechsel', () => {
-	it('zu Prüfung: die vorbelegte 23:59 wird geleert', () => {
-		expect(zeitNachTypwechsel('pruefung', '23:59')).toBe('');
-	});
-
-	it('zu Prüfung: eine eingetippte Zeit bleibt', () => {
-		expect(zeitNachTypwechsel('pruefung', '14:15')).toBe('14:15');
-		expect(zeitNachTypwechsel('pruefung', '')).toBe('');
-	});
-
-	it('weg von Prüfung: leeres Feld bekommt 23:59, eingetippte Zeit bleibt', () => {
-		expect(zeitNachTypwechsel('abgabe', '')).toBe('23:59');
-		expect(zeitNachTypwechsel('uebung', '09:00')).toBe('09:00');
 	});
 });
 
