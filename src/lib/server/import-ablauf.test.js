@@ -119,4 +119,12 @@ describe('speichereModulMitTerminen', () => {
 		await expect(speichereModulMitTerminen('anna', {}, [1])).rejects.toThrow();
 		expect(db.deleteModule).toHaveBeenCalledWith('anna', 'm1');
 	});
+
+	it('scheitert auch das Löschen, bleibt der erste Fehler sichtbar', async () => {
+		db.createDeadlines.mockRejectedValue(new Error('weg'));
+		db.deleteModule.mockRejectedValue(new Error('immer noch weg'));
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(speichereModulMitTerminen('anna', {}, [1])).rejects.toThrow(/^weg$/);
+		expect(console.error).toHaveBeenCalled();
+	});
 });

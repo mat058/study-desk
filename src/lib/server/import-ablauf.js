@@ -74,7 +74,12 @@ export async function speichereModulMitTerminen(userId, werte, abgaben) {
 		if (anzahl === null) throw new Error('Das neue Modul wurde nicht gefunden');
 		return { modul, anzahl };
 	} catch (fehler) {
-		await db.deleteModule(userId, modul._id);
+		// Fällt die Datenbank aus, scheitert auch das Löschen. Der erste Fehler ist der wichtige.
+		try {
+			await db.deleteModule(userId, modul._id);
+		} catch (loeschFehler) {
+			console.error('Modul ohne Termine blieb stehen:', loeschFehler.name);
+		}
 		throw fehler;
 	}
 }
