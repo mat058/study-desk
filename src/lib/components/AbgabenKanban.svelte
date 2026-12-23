@@ -104,7 +104,7 @@
 			ersetze(abgabe);
 			fehlermeldung = {
 				art: 'fehler',
-				text: `Status von «${abgabe.titel}» wurde nicht gespeichert. Bitte Seite neu laden.`
+				text: `Status von «${abgabe.titel}» konnte nicht bestätigt werden. Bitte Seite neu laden.`
 			};
 		} finally {
 			speichert.delete(abgabe._id);

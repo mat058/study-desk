@@ -137,5 +137,6 @@
 - [x] Kanban mit «Vorbei», Präsenzpflicht und Zahnrad (10j B) → `docs/04-prototype/screenshots/2026-12-23_10j_09-kanban-vorbei.jpg` (4.1.1)
 - [x] Formular mit Typ «Präsenzpflicht»: nur Offen und Erledigt, keine Bewertung (10j B) → `docs/04-prototype/screenshots/2026-12-23_10j_10-praesenz-formular.jpg` (4.1.1)
 - [x] Status-Auswahl in der schmalen Ansicht (757 px, 10j B) → `docs/04-prototype/screenshots/2026-12-23_10j_11-status-auswahl-schmal.jpg` (4.1.1)
+- [x] Review-Subagent `pr-reviewer` zu 10j Teil B, Befunde und Umgang → `docs/extensions/2026-12-23_pr-reviewer-10j-b.md` (4.2.2)
 - [ ] Status-Auswahl und Zahnrad auf 375 px in den DevTools ansehen (10j B, Matteo)
 - [ ] **Nach 10i:** alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (die alten zeigen noch «Abgaben») (3.4.1)
