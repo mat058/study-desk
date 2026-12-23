@@ -7,10 +7,12 @@ import { aktuellesSemester } from '#lib/semester.js';
 import {
 	LIMIT_KONTO,
 	LIMIT_MONAT,
+	MAX_ZEILEN,
 	pruefePdf,
 	bereinigeVorschlaege,
 	ergaenzeGruende,
 	waehleVor,
+	waehleNeueDuplikateAb,
 	leseZeilen,
 	pruefeZeilen,
 	importMeldung
@@ -52,9 +54,10 @@ export const actions = {
 		if (!istKiVerfuegbar()) return fail(503, { grund: 'nicht-verfuegbar' });
 
 		// Zuerst alles prüfen, was nichts kostet
-		const dateien = (await request.formData()).getAll('pdf');
-		const ablehnung = await pruefePdf(dateien);
-		if (ablehnung) return fail(400, { grund: ablehnung });
+		const { grund, datei } = await pruefePdf((await request.formData()).getAll('pdf'));
+		if (grund) return fail(400, { grund });
+		// Vor dem Import laden: Fällt die Datenbank aus, geht so kein Import verloren
+		const vorhandene = await db.getDeadlines(userId, { moduleId: modul._id });
 
 		// Vor dem Aufruf der KI hochzählen, sonst umgehen zwei gleichzeitige Klicks das Limit
 		const heute = heuteZuerich();
@@ -65,35 +68,40 @@ export const actions = {
 		});
 		if (limit) return fail(429, { grund: limit });
 
-		const pdf = Buffer.from(await dateien[0].arrayBuffer()).toString('base64');
+		const pdf = Buffer.from(await datei.arrayBuffer()).toString('base64');
 		const ergebnis = await leseSemesterprogramm(pdf, modul.semester);
 		if (!ergebnis.ok) {
 			if (ergebnis.zurueckzaehlen) await db.gibImportZurueck(userId, zeitraum(heute));
-			return fail(ergebnis.grund === 'zu-lang' ? 400 : 503, { grund: ergebnis.grund });
+			return fail(ergebnis.grund === 'nicht-verfuegbar' ? 503 : 400, { grund: ergebnis.grund });
 		}
 		if (!ergebnis.daten.istSemesterprogramm) return fail(400, { grund: 'kein-semesterprogramm' });
 
 		const zeilen = bereinigeVorschlaege(ergebnis.daten.eintraege);
 		if (zeilen.length === 0) return fail(400, { grund: 'keine-termine' });
 
-		const vorhandene = await db.getDeadlines(userId, { moduleId: modul._id });
-		return { zeilen: waehleVor(ergaenzeGruende(zeilen, vorhandene, heute)) };
+		return {
+			zeilen: waehleVor(ergaenzeGruende(zeilen, vorhandene, heute)),
+			gekuerzt: ergebnis.daten.eintraege.length > MAX_ZEILEN
+		};
 	},
 
 	uebernehmen: async ({ request, cookies, locals, params }) => {
 		const userId = locals.user.id;
 		const modul = await holeModul(userId, params.id);
 
-		const { ok, abgaben, zeilen } = pruefeZeilen(leseZeilen(await request.formData()), modul._id);
-		// Alles oder nichts: Bei einem Fehler wird keine Zeile gespeichert, alle Eingaben bleiben
-		if (!ok || abgaben.length === 0) {
-			const vorhandene = await db.getDeadlines(userId, { moduleId: modul._id });
-			return fail(400, {
-				zeilen: ergaenzeGruende(zeilen, vorhandene, heuteZuerich()),
-				meldung: ok
-					? 'Bitte mindestens einen Eintrag ankreuzen.'
-					: 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.'
-			});
+		const eingabe = leseZeilen(await request.formData());
+		const vorhandene = await db.getDeadlines(userId, { moduleId: modul._id });
+		const auswahl = waehleNeueDuplikateAb(eingabe, vorhandene);
+		const { ok, abgaben, zeilen } = pruefeZeilen(auswahl, modul._id);
+
+		// Alles oder nichts: Bei einem Problem wird keine Zeile gespeichert, alle Eingaben bleiben
+		let meldung = '';
+		if (!ok) meldung = 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.';
+		else if (auswahl.some((zeile, i) => zeile.uebernehmen !== eingabe[i].uebernehmen))
+			meldung = 'Nichts gespeichert: Einträge, die es im Modul schon gibt, sind jetzt abgewählt.';
+		else if (abgaben.length === 0) meldung = 'Bitte mindestens einen Eintrag ankreuzen.';
+		if (meldung) {
+			return fail(400, { zeilen: ergaenzeGruende(zeilen, vorhandene, heuteZuerich()), meldung });
 		}
 
 		const anzahl = await db.createDeadlines(userId, modul._id, abgaben);

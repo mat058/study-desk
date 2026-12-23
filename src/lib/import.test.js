@@ -6,6 +6,7 @@ import {
 	bereinigeVorschlaege,
 	ergaenzeGruende,
 	waehleVor,
+	waehleNeueDuplikateAb,
 	leseZeilen,
 	pruefeZeilen,
 	importMeldung
@@ -39,28 +40,39 @@ function pdf(inhalt = '%PDF-1.7 …', name = 'plan.pdf', type = 'application/pdf
 
 describe('pruefePdf', () => {
 	it('nimmt ein PDF an, auch mit grosser Endung', async () => {
-		expect(await pruefePdf([pdf()])).toBeNull();
-		expect(await pruefePdf([pdf('%PDF-1.4', 'PLAN.PDF')])).toBeNull();
+		expect(await pruefePdf([pdf()])).toEqual({ datei: expect.any(File) });
+		expect(await pruefePdf([pdf('%PDF-1.4', 'PLAN.PDF')])).toEqual({ datei: expect.any(File) });
 	});
 
 	it('lehnt keine Datei, leeres Feld, Text und mehrere Dateien ab', async () => {
-		expect(await pruefePdf([])).toBe('keine-datei');
-		expect(await pruefePdf([pdf('', '', 'application/octet-stream')])).toBe('keine-datei');
-		expect(await pruefePdf(['kein File'])).toBe('keine-datei');
-		expect(await pruefePdf([pdf(), pdf()])).toBe('mehrere-dateien');
+		expect(await pruefePdf([])).toEqual({ grund: 'keine-datei' });
+		expect(await pruefePdf([pdf('', '', 'application/octet-stream')])).toEqual({
+			grund: 'keine-datei'
+		});
+		expect(await pruefePdf(['kein File'])).toEqual({ grund: 'keine-datei' });
+		expect(await pruefePdf([pdf(), pdf()])).toEqual({ grund: 'mehrere-dateien' });
 	});
 
 	it('prüft Endung, MIME-Typ und Anfang des Inhalts einzeln', async () => {
-		expect(await pruefePdf([pdf('%PDF-1.7', 'plan.docx')])).toBe('kein-pdf');
-		expect(await pruefePdf([pdf('%PDF-1.7', 'plan.pdf', 'text/plain')])).toBe('kein-pdf');
-		expect(await pruefePdf([pdf('<html>')])).toBe('kein-pdf');
-		expect(await pruefePdf([pdf('')])).toBe('kein-pdf');
+		expect(await pruefePdf([pdf('%PDF-1.7', 'plan.docx')])).toEqual({ grund: 'kein-pdf' });
+		expect(await pruefePdf([pdf('%PDF-1.7', 'plan.pdf', 'text/plain')])).toEqual({
+			grund: 'kein-pdf'
+		});
+		expect(await pruefePdf([pdf('<html>')])).toEqual({ grund: 'kein-pdf' });
+		expect(await pruefePdf([pdf('')])).toEqual({ grund: 'kein-pdf' });
+	});
+
+	it('gibt genau die geprüfte Datei zurück, auch wenn Ungültiges davor steht', async () => {
+		const echt = pdf();
+		const ohneName = pdf('<html>', '');
+		expect((await pruefePdf(['Text', echt])).datei).toBe(echt);
+		expect((await pruefePdf([ohneName, echt])).datei).toBe(echt);
 	});
 
 	it('erlaubt genau 4 MB, ein Byte mehr nicht', async () => {
 		const gefuellt = (laenge) => pdf('%PDF-'.padEnd(laenge, 'x'));
-		expect(await pruefePdf([gefuellt(MAX_PDF_BYTES)])).toBeNull();
-		expect(await pruefePdf([gefuellt(MAX_PDF_BYTES + 1)])).toBe('zu-gross');
+		expect(await pruefePdf([gefuellt(MAX_PDF_BYTES)])).toEqual({ datei: expect.any(File) });
+		expect(await pruefePdf([gefuellt(MAX_PDF_BYTES + 1)])).toEqual({ grund: 'zu-gross' });
 	});
 });
 
@@ -136,6 +148,27 @@ describe('ergaenzeGruende und waehleVor', () => {
 	});
 });
 
+describe('Duplikate', () => {
+	it('markiert den zweiten gleichen Eintrag derselben Liste', () => {
+		const zeilen = vorschau([eintrag(), eintrag({ titel: 'PROJEKTABGABE' })]);
+		expect(zeilen.map((zeile) => zeile.uebernehmen)).toEqual([true, false]);
+		expect(zeilen[1].gruende).toEqual(['Doppelt in dieser Liste']);
+	});
+
+	it('erkennt «ü» auch aus zwei Zeichen', () => {
+		const [zeile] = vorschau([eintrag({ titel: 'U\u0308bung' })], [eintrag({ titel: 'Übung' })]);
+		expect(zeile.duplikat).toBe(true);
+	});
+
+	it('wählt nur ab, was erst seit der Vorschau gespeichert ist', () => {
+		const neu = { ...eintrag(), uebernehmen: true, duplikat: false };
+		const bewusst = { ...neu, duplikat: true };
+		const anders = { ...neu, titel: 'Anderes' };
+		const auswahl = waehleNeueDuplikateAb([neu, bewusst, anders], [eintrag()]);
+		expect(auswahl.map((zeile) => zeile.uebernehmen)).toEqual([false, true, true]);
+	});
+});
+
 describe('leseZeilen und pruefeZeilen', () => {
 	// Baut das Formular so, wie es der Browser schickt: Ohne Häkchen fehlt das Feld ganz
 	function formular(zeilen) {
@@ -150,8 +183,8 @@ describe('leseZeilen und pruefeZeilen', () => {
 
 	it('liest die Zeilen so zurück, wie sie angezeigt wurden', () => {
 		const zeilen = [
-			{ uebernehmen: true, ...eintrag() },
-			{ uebernehmen: false, ...eintrag({ titel: 'Quiz', unsicher: true }) }
+			{ uebernehmen: true, duplikat: true, ...eintrag() },
+			{ uebernehmen: false, duplikat: false, ...eintrag({ titel: 'Quiz', unsicher: true }) }
 		];
 		expect(leseZeilen(formular(zeilen))).toEqual(zeilen);
 	});

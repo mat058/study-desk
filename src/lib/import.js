@@ -28,6 +28,8 @@ export const IMPORT_MELDUNGEN = {
 	'mehrere-dateien': 'Bitte nur ein PDF auf einmal hochladen.',
 	'kein-pdf': 'Diese Datei ist kein PDF.',
 	'zu-gross': 'Das PDF ist zu gross. Erlaubt sind höchstens 4 MB.',
+	'nicht-lesbar':
+		'Dieses PDF konnte nicht gelesen werden. Vielleicht ist es beschädigt oder mit einem Passwort geschützt.',
 	'zu-lang': 'Das PDF ist zu lang. Ein Semesterprogramm hat normalerweise nur wenige Seiten.',
 	'kein-semesterprogramm': 'In diesem PDF wurde kein Semesterprogramm erkannt.',
 	'keine-termine': 'In diesem Semesterprogramm wurden keine Abgaben oder Prüfungen gefunden.',
@@ -37,22 +39,23 @@ export const IMPORT_MELDUNGEN = {
 	'nicht-verfuegbar': 'Der Import ist gerade nicht verfügbar. Bitte versuche es später nochmals.'
 };
 
-// Prüft die hochgeladenen Dateien und gibt den Grund für die Ablehnung zurück, sonst null.
+// Prüft die hochgeladenen Dateien. Gibt { grund } bei einer Ablehnung zurück, sonst { datei }:
+// Weiterverwendet wird nur diese Datei, damit nie eine ungeprüfte an die KI geht.
 // Name und MIME-Typ kommen vom Browser und lassen sich fälschen, darum zählt auch der Anfang
 // des Inhalts: Jedes PDF beginnt mit «%PDF-».
 export async function pruefePdf(dateien) {
 	// Ein leeres Dateifeld schickt eine Datei ohne Namen und Inhalt; Texte statt Dateien zählen nicht
 	const echte = dateien.filter((datei) => datei instanceof File && datei.name !== '');
-	if (echte.length === 0) return 'keine-datei';
-	if (echte.length > 1) return 'mehrere-dateien';
+	if (echte.length === 0) return { grund: 'keine-datei' };
+	if (echte.length > 1) return { grund: 'mehrere-dateien' };
 
 	const [datei] = echte;
-	if (datei.size > MAX_PDF_BYTES) return 'zu-gross';
+	if (datei.size > MAX_PDF_BYTES) return { grund: 'zu-gross' };
 	if (!datei.name.toLowerCase().endsWith('.pdf') || datei.type !== 'application/pdf') {
-		return 'kein-pdf';
+		return { grund: 'kein-pdf' };
 	}
 	const anfang = await datei.slice(0, 5).text();
-	return anfang === '%PDF-' ? null : 'kein-pdf';
+	return anfang === '%PDF-' ? { datei } : { grund: 'kein-pdf' };
 }
 
 function kuerze(wert, maxLaenge) {
@@ -99,21 +102,36 @@ function bereinigeEintrag(eintrag) {
 // Schreibt zu jeder Zeile, warum man sie genauer ansehen soll (leer = nichts auffällig).
 // `vorhandene` sind die Abgaben, die im Modul schon gespeichert sind; `heute` ist 'YYYY-MM-DD'.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
-	const schluessel = new Set(vorhandene.map(duplikatSchluessel));
+	const gespeichert = new Set(vorhandene.map(duplikatSchluessel));
+	const inListe = new Set();
 	return zeilen.map((zeile) => {
 		const gruende = [];
-		if (schluessel.has(duplikatSchluessel(zeile))) gruende.push('Schon im Modul vorhanden');
+		const schluessel = duplikatSchluessel(zeile);
+		const duplikat = gespeichert.has(schluessel);
+		if (duplikat) gruende.push('Schon im Modul vorhanden');
+		else if (inListe.has(schluessel)) gruende.push('Doppelt in dieser Liste');
+		inListe.add(schluessel);
 		if (zeile.datum === '') gruende.push('Datum fehlt');
 		else if (zeile.datum < heute) gruende.push('Datum liegt in der Vergangenheit');
 		if (zeile.typ === 'pruefung' && zeile.zeit === '') gruende.push('Uhrzeit fehlt');
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
-		return { ...zeile, gruende };
+		return { ...zeile, duplikat, gruende };
+	});
+}
+
+// Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
+// «Übernehmen»). War das Duplikat schon in der Vorschau markiert, hat es der User bewusst angekreuzt.
+export function waehleNeueDuplikateAb(zeilen, vorhandene) {
+	const gespeichert = new Set(vorhandene.map(duplikatSchluessel));
+	return zeilen.map((zeile) => {
+		const neu = zeile.uebernehmen && !zeile.duplikat && gespeichert.has(duplikatSchluessel(zeile));
+		return neu ? { ...zeile, uebernehmen: false } : zeile;
 	});
 }
 
 // Gleiches Datum und gleicher Titel (ohne Gross-/Kleinschreibung) gelten als dieselbe Abgabe
 function duplikatSchluessel({ datum, titel }) {
-	return `${datum} ${titel.trim().toLocaleLowerCase('de-CH')}`;
+	return `${datum} ${titel.normalize('NFC').trim().toLocaleLowerCase('de-CH')}`;
 }
 
 // Angekreuzt ist am Anfang nur, was keinen Grund zum Nachschauen hat
@@ -134,6 +152,7 @@ export function leseZeilen(formular) {
 			datum: kuerze(formular.get(`datum-${i}`), 20),
 			zeit: kuerze(formular.get(`zeit-${i}`), 20),
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
+			duplikat: formular.get(`duplikat-${i}`) === 'true',
 			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
 			fundstelle: kuerze(formular.get(`fundstelle-${i}`), MAX_HINWEIS)
 		});

@@ -74,6 +74,7 @@
 
 	<!-- Damit nach einem Fehler alles wieder gleich angezeigt werden kann -->
 	<input type="hidden" name="unsicher-{nummer}" value={zeile.unsicher} />
+	<input type="hidden" name="duplikat-{nummer}" value={zeile.duplikat} />
 	<input type="hidden" name="hinweis-{nummer}" value={zeile.hinweis} />
 	<input type="hidden" name="fundstelle-{nummer}" value={zeile.fundstelle} />
 </fieldset>

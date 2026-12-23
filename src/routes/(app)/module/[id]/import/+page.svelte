@@ -6,18 +6,21 @@
 	import Button from '#lib/components/Button.svelte';
 	import ImportZeile from '#lib/components/ImportZeile.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
-	import { IMPORT_MELDUNGEN, LIMIT_KONTO, MAX_PDF_BYTES } from '#lib/import.js';
+	import { IMPORT_MELDUNGEN, LIMIT_KONTO, MAX_PDF_BYTES, MAX_ZEILEN } from '#lib/import.js';
 
 	// form: Antwort der Actions – { zeilen, meldung } für die Vorschau oder { grund } bei einem Fehler
 	let { data, form } = $props();
 
 	let laedt = $state(false);
+	let speichert = $state(false);
 	let zuGross = $state(false);
+	// Mit einer neuen Datei gilt die Meldung zur alten nicht mehr
+	let neueDatei = $state(false);
 
 	let modulSeite = $derived(`/module/${data.modul._id}`);
 	let grund = $derived.by(() => {
 		if (zuGross) return 'zu-gross';
-		if (form?.grund) return form.grund;
+		if (form?.grund && !neueDatei) return form.grund;
 		if (!data.verfuegbar) return 'nicht-verfuegbar';
 		return data.uebrig === 0 ? 'limit-konto' : '';
 	});
@@ -25,6 +28,7 @@
 	// Netlify lehnt Anfragen über rund 4,5 MB selbst ab, bevor die Action läuft. Darum hier schon prüfen.
 	function dateiGewaehlt(ereignis) {
 		zuGross = (ereignis.currentTarget.files[0]?.size ?? 0) > MAX_PDF_BYTES;
+		neueDatei = true;
 	}
 </script>
 
@@ -32,8 +36,8 @@
 	<title>Semesterplan importieren · StudyDesk</title>
 </svelte:head>
 
-<!-- Kommt man mit «Zurück» wieder auf die Seite, soll der Knopf nicht gesperrt bleiben -->
-<svelte:window onpageshow={() => (laedt = false)} />
+<!-- Kommt man mit «Zurück» wieder auf die Seite, sollen die Knöpfe nicht gesperrt bleiben -->
+<svelte:window onpageshow={() => (laedt = speichert = false)} />
 
 <a class="zurueck" href={modulSeite}>← {data.modul.name}</a>
 <h1>Semesterplan importieren</h1>
@@ -42,10 +46,11 @@
 	<p class="einleitung">
 		{form.zeilen.length === 1 ? '1 Eintrag' : `${form.zeilen.length} Einträge`} für {data.modul
 			.name} gefunden. Die KI kann sich irren: Vergleiche die Angaben mit dem PDF. Gespeichert wird nur,
-		was angekreuzt ist.
+		was angekreuzt ist. Lade die Seite nicht neu, sonst wird das PDF nochmals gelesen.
+		{#if form.gekuerzt}Angezeigt werden nur die ersten {MAX_ZEILEN} Einträge.{/if}
 	</p>
 
-	<form method="POST" action="?/uebernehmen" novalidate>
+	<form method="POST" action="?/uebernehmen" novalidate onsubmit={() => (speichert = true)}>
 		{#if form.meldung}
 			<Meldung>{form.meldung}</Meldung>
 		{/if}
@@ -58,7 +63,8 @@
 		<div class="knoepfe">
 			<a class="zweitrangig" href="{modulSeite}/import">Anderes PDF</a>
 			<a class="zweitrangig" href={modulSeite}>Abbrechen</a>
-			<Button>Übernehmen</Button>
+			<!-- Gesperrt nach dem ersten Klick, sonst speichert ein Doppelklick alles doppelt -->
+			<Button disabled={speichert}>Übernehmen</Button>
 		</div>
 	</form>
 {:else}
@@ -111,7 +117,9 @@
 			</form>
 		{/if}
 
-		<p class="hinweis">Noch {data.uebrig} von {LIMIT_KONTO} Importen in diesem Semester.</p>
+		{#if data.verfuegbar}
+			<p class="hinweis">Noch {data.uebrig} von {LIMIT_KONTO} Importen in diesem Semester.</p>
+		{/if}
 	</div>
 {/if}
 

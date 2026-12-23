@@ -78,6 +78,16 @@ describe('leseSemesterprogramm', () => {
 		expect(api.create).not.toHaveBeenCalled();
 	});
 
+	it('defektes PDF: eigene Meldung, wird nicht gelesen', async () => {
+		api.countTokens.mockRejectedValue(new Anthropic.APIError(400, {}, 'x', new Headers()));
+		expect(await leseSemesterprogramm('UERG', 'HS26')).toEqual({
+			ok: false,
+			grund: 'nicht-lesbar',
+			zurueckzaehlen: true
+		});
+		expect(api.create).not.toHaveBeenCalled();
+	});
+
 	it.each(['max_tokens', 'refusal'])('wertet eine Antwort mit %s nicht aus', async (grund) => {
 		api.create.mockResolvedValue(antwort({ stop_reason: grund }));
 		expect(await leseSemesterprogramm('UERG', 'HS26')).toEqual({

@@ -121,7 +121,11 @@ export async function leseSemesterprogramm(pdfBase64, semester) {
 
 	try {
 		// Zählen ist gratis und verhindert teure Anfragen
-		const { input_tokens: laenge } = await client.messages.countTokens(anfrage, optionen);
+		const laenge = await zaehleTokens(client, anfrage, optionen);
+		if (laenge === null) {
+			protokolliere(start, 'nicht lesbar');
+			return gescheitert('nicht-lesbar', true);
+		}
 		if (laenge > MAX_EINGABE_TOKENS) {
 			protokolliere(start, `zu lang (${laenge} Tokens)`);
 			return gescheitert('zu-lang', true);
@@ -147,7 +151,18 @@ export async function leseSemesterprogramm(pdfBase64, semester) {
 	}
 }
 
-// Antwortet die API mit einem Fehler oder ist sie nicht erreichbar, wird nichts verrechnet.
+// Status 400 beim Zählen heisst: Die API kann das PDF nicht öffnen (beschädigt, Passwort). Ergibt null.
+// Beim Lesen wäre 400 nicht eindeutig, dort steht es auch für fehlendes Guthaben.
+async function zaehleTokens(client, anfrage, optionen) {
+	try {
+		return (await client.messages.countTokens(anfrage, optionen)).input_tokens;
+	} catch (fehler) {
+		if (fehler?.status === 400) return null;
+		throw fehler;
+	}
+}
+
+// Antwortet die API mit einem Fehler oder ist sie nicht erreichbar, wird in der Regel nichts verrechnet.
 // Beim Zeitlimit läuft die Anfrage vielleicht weiter und kostet: Sie zählt darum zum Limit,
 // sonst liesse es sich mit langsamen PDFs umgehen.
 function hatNichtsGekostet(fehler) {
