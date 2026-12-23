@@ -11,7 +11,7 @@
 	<title>{data.abgabe.titel} bearbeiten · StudyDesk</title>
 </svelte:head>
 
-<h1>Abgabe bearbeiten</h1>
+<h1>Termin bearbeiten</h1>
 
 <div class="karte">
 	<!-- Vorausgefüllt mit der gespeicherten Abgabe; nach einem Fehler mit dem, was der User eingegeben hat -->
@@ -26,11 +26,11 @@
 
 <!-- Löschen getrennt und rot abgesetzt unter dem Formular (wie bei den Modulen, Mockup-Regel 9) -->
 <section class="gefahr">
-	<h2>Abgabe löschen</h2>
-	<p>Die Abgabe wird endgültig entfernt.</p>
+	<h2>Termin löschen</h2>
+	<p>Der Termin wird endgültig entfernt.</p>
 	<Rueckfrage
-		triggerText="Abgabe löschen"
-		titel="Abgabe «{data.abgabe.titel}» endgültig löschen?"
+		triggerText="Termin löschen"
+		titel="Termin «{data.abgabe.titel}» endgültig löschen?"
 		text="Das kann nicht rückgängig gemacht werden."
 		aktion={data.vonModul ? '?/loeschen&von=modul' : '?/loeschen'}
 	/>

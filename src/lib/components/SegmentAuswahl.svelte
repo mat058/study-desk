@@ -5,17 +5,25 @@
 	optionen: Liste von { wert, label }; wert: die gewählte Option.
 -->
 <script>
-	let { name, legende, optionen, wert = '', fehler = '' } = $props();
+	let {
+		name,
+		legende,
+		optionen,
+		wert = '',
+		fehler = '',
+		onchange = undefined,
+		raster = false
+	} = $props();
 
 	let fehlerId = $derived(`${name}-fehler`);
 </script>
 
 <fieldset aria-describedby={fehler ? fehlerId : undefined}>
 	<legend>{legende}</legend>
-	<div class="segmente">
+	<div class="segmente" class:raster>
 		{#each optionen as option (option.wert)}
 			<label>
-				<input type="radio" {name} value={option.wert} checked={option.wert === wert} />
+				<input type="radio" {name} value={option.wert} checked={option.wert === wert} {onchange} />
 				<span>{option.label}</span>
 			</label>
 		{/each}
@@ -27,6 +35,7 @@
 
 <style>
 	fieldset {
+		min-width: 0;
 		margin: 0;
 		padding: 0;
 		border: none;
@@ -40,10 +49,21 @@
 
 	.segmente {
 		display: inline-flex;
+		flex-wrap: wrap;
+		max-width: 100%;
 		gap: 2px;
 		padding: 3px;
 		border-radius: var(--radius-gross);
 		background: var(--farbe-neutral-bg);
+	}
+
+	/* raster: auf dem Handy zwei Spalten statt gequetscht oder unregelmässig umbrochen */
+	@media (max-width: 479px) {
+		.segmente.raster {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			text-align: center;
+		}
 	}
 
 	label {
@@ -79,6 +99,19 @@
 	input:focus-visible + span {
 		outline: 2px solid var(--farbe-akzent);
 		outline-offset: 2px;
+	}
+
+	/* Handy: drei Optionen bleiben in einer Zeile, ein langer Text bricht im Segment um */
+	@media (max-width: 479px) {
+		.segmente:not(.raster) {
+			flex-wrap: nowrap;
+		}
+
+		.segmente:not(.raster) span {
+			height: 100%;
+			padding-inline: var(--abstand-2);
+			text-align: center;
+		}
 	}
 
 	.fehler {

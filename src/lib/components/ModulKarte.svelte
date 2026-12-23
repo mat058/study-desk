@@ -13,7 +13,7 @@
 	let {
 		modul,
 		mitSemester = false,
-		zeile = { text: 'noch keine Abgaben', art: 'leer', anteil: 0 },
+		zeile = { text: 'noch keine Termine', art: 'leer', anteil: 0 },
 		ebene = 2
 	} = $props();
 

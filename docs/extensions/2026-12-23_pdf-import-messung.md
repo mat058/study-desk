@@ -63,3 +63,17 @@ Anlass: Gleiche Titel bekommen die Woche angehängt, dafür liefert die KI ein n
 | 3DA | OK, alle drei Einträge (Projektabgabe, Präsentation und Modulprüfung) | nicht notiert |
 
 Damit lief die Anweisung mit dem Feld `woche` auch auf Netlify. 3PMo wurde dort mit der neuen Fassung nicht geprüft.
+
+## Nachmessung für 10h (23.12., Monat, Ort und Gewichtung)
+Lokal, gleiches Modell und gleicher Effort. Die Anweisung wurde um `JJJJ-MM`, `ort` und `gewichtung` ergänzt.
+
+| PDF | Erwartet | Gefunden | Falsch oder erfunden | Dauer | Tokens ein / aus |
+|---|---|---|---|---|---|
+| 3DA | wie bei 10g, neu mit Gewichtung | alle 3 mit Gewichtung, Präsentation mit Ort | 0 | 5,9 s | 11 140 / 1 219 |
+| 3Pt | Übungen 1–12, Prüfung ohne Uhrzeit | alle 13 | 0 | 10,1 s | 6 721 / 2 783 |
+| Fiktives Programm FS27 (neue Fassung) | 11 Leistungen, davon eine «im Mai 2027» | alle 11; Monat, Ort und Gewichtung richtig | 0 | 11,7 s | 6 101 / 3 129 |
+
+- **Ein Fehler im ersten Lauf:** Die neue Monats-Regel verdrängte beim fiktiven Programm die Wochen-Regel, drei Übungen kamen ohne Datum (12,0 s, 6 035 / 3 153). Nach der Trennung der beiden Regeln stimmte es. 3DA und 3Pt wurden danach nochmals gelesen.
+- **3Pt ohne Nacharbeit:** Alle 13 Termine sind vergangen. «Alle auswählen» und «Übernehmen» speicherten 13 Einträge ohne Korrektur, auch die Prüfung ohne Uhrzeit.
+- **Grenze der Duplikat-Erkennung:** Beim zweiten Import von 3DA wurde nur 1 von 3, bei 3Pt 12 von 13 als vorhanden erkannt, weil die KI die Titel anders formulierte.
+- Auf der Netlify-Preview ist diese Fassung noch nicht geprüft.

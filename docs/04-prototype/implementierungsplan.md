@@ -166,11 +166,17 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10c | Verbesserung aus dem Kurztest: Dashboard trennt kommende und überfällige Abgaben (P1, P2) | #77 | «Nächste Abgaben» nur kommende, Block «Überfällig», Wochenkarte mit Zeitraum und nächster Frist | README 3.4, 3.5, D45 | erledigt (21.12., PR #86 gemergt); Verbesserung des Mindestumfangs, keine Erweiterung nach Kap. 4 |
 | 10e | Verbesserung aus dem Kurztest: Uhrzeit bei Prüfungen nicht mit 23:59 vorbelegen (P5) | #81 | Prüfung: Zeit leer und Pflicht, nie still 23:59; andere Typen weiterhin 23:59; Typwechsel im Formular | README 3.4, 3.5, D46 | erledigt (22.12., PR #89); Server prüft in `pruefeAbgabe`, Formular leert bzw. setzt die Zeit (`zeitNachTypwechsel`); dazu Grid-Fix für lange Modulnamen auf dem Handy; Verbesserung des Mindestumfangs, keine Erweiterung nach Kap. 4 |
 | 10f | Erweiterung PDF-Import mit KI, Teil 1 Semesterprogramm (US-18 bis US-20, D47) | #41 | Upload, Vorschau, erst «Übernehmen» speichert; Limit 20 pro Konto und Semester | README 4.1.3, 8 Screenshots, Messung, Security-Check | erledigt (23.12., PR #94; Netlify-Preview und `pruefe-db.js` von Matteo getestet); Teil 2 Modulbeschreibung (US-17) danach |
-| 10g | Erweiterung Teil A «Termin offen» (D48); Teil B «Modul aus PDFs» (US-17) folgt | #41 | Prüfung und Präsentation ohne Datum speicherbar, nie überfällig; neue Vorauswahl im Import | README 4.1.3, 5 Screenshots, Nachmessung | Teil A umgesetzt (23.12., PR offen); Teil B offen |
+| 10g | Erweiterung Teil A «Termin offen» (D48); Teil B «Modul aus PDFs» (US-17) folgt | #41 | Prüfung und Präsentation ohne Datum speicherbar, nie überfällig; neue Vorauswahl im Import | README 4.1.3, 5 Screenshots, Nachmessung | Teil A umgesetzt (23.12., PR #96 gemergt); Teil B nach 10h |
+| 10h A | Flexible Termine (Uhrzeit freiwillig, nur Monat), Oberbegriff «Termine», Typ mit Icon, Ort, Gewichtung (D49) | #41 | Akzeptanzkriterien im Rezept 10h | README 4.1.3, Screenshots 10h | umgesetzt (23.12., PR offen) |
+| 10h B | Import-Oberfläche: Schritte, Ablagefläche, Ladebalken, kompakte Liste | #41 | Akzeptanzkriterien im Rezept 10h | Vorher/Nachher | offen |
+| 10g B | «Modul aus PDFs» (US-17) | #41 | Rezept 10g Teil B | README 4.1.3 | offen |
+| 10i | Kalender als dritte Ansicht (D50) – **letzte neue Funktion** | US-26 | Rezept 10i | README 4.1.4; danach alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (alte zeigen noch «Abgaben») | offen |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
 Toast kommt vor den Modulen, damit jedes Formular von Anfang an Feedback hat (D30). Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört. Das Seed-Skript entsteht mit den Modulen, weil ab dann Testdaten zum Entwickeln nötig sind.
+
+Reihenfolge ab 23.12.2026: **10h A → 10h B → 10g Teil B → 10i Kalender**, danach keine neuen Funktionen mehr (nur noch Verbesserungen, Tests, Doku, Video).
 
 ## 8 Qualität (für die 15 Punkte «technische Qualität»)
 
@@ -199,6 +205,8 @@ Toast kommt vor den Modulen, damit jedes Formular von Anfang an Feedback hat (D3
 - Rate-Limit für den Login (Schutz gegen Durchprobieren von Passwörtern): Could, nach dem Mindestumfang (#55, Befund `/security-check`).
 
 ## 11 Erweiterungen (Fahrplan, Entscheid D27)
+
+**Stand 23.12.2026:** Es folgen nur noch 10h A, 10h B, 10g Teil B und 10i (Kalender); danach keine neuen Funktionen.
 
 Gewählt am 29.11.2026. Reihenfolge nach Punkten pro Aufwand; jede Erweiterung wird nach dem Schema von README Kap. 4 dokumentiert (Beschreibung & Nutzen, Abgrenzung, Umsetzung, Nachweise, Bezug zur Evaluation). **Start erst, wenn der Mindestumfang (AP 0–9) stabil läuft.**
 

@@ -6,6 +6,7 @@
 -->
 <script>
 	import Feld from '#lib/components/Feld.svelte';
+	import TerminFelder from '#lib/components/TerminFelder.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import SegmentAuswahl from '#lib/components/SegmentAuswahl.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -13,7 +14,8 @@
 	import { TYPEN, PRIORITAETEN, STATI } from '#lib/konstanten.js';
 	import { zeitNachTypwechsel } from '#lib/abgaben.js';
 
-	// werte: { moduleId, titel, typ, datum, zeit, prioritaet, status, notiz }
+	// werte: { moduleId, titel, typ, terminArt, datum, monat, jahr, zeit, prioritaet, status, notiz,
+	//          ort, gewichtung }
 	// modulOptionen: [{ wert: modulId, label: 'PT – Prototyping (HS26)' }]
 	let {
 		werte = {},
@@ -24,25 +26,10 @@
 		action = undefined
 	} = $props();
 
-	// «Termin noch offen»: Datum und Uhrzeit verschwinden. Erst mit JavaScript (mitJs), sonst blieben die
-	// Felder ohne JavaScript für immer weg; der Server entscheidet ohnehin (pruefeAbgabe). Die Felder
-	// werden nur ausgeblendet und gesperrt: Gesperrte schickt der Browser nicht, das Getippte bleibt aber.
+	// Typ, Terminart und Uhrzeit merkt sich das Formular: Bei «Prüfung» ist die Uhrzeit nicht mit 23:59
+	// vorbelegt (Issue #81, D49). Der Server prüft trotzdem (pruefeAbgabe), auch ohne JavaScript.
 	// svelte-ignore state_referenced_locally
-	let terminOffen = $state(werte.terminOffen ?? false);
-	let mitJs = $state(false);
-	$effect(() => {
-		mitJs = true;
-	});
-	let ohneTermin = $derived(mitJs && terminOffen);
-
-	function terminGeaendert(ereignis) {
-		terminOffen = ereignis.currentTarget.checked;
-		// Beim Abwählen wieder die übliche Standardzeit (ausser bei Prüfungen)
-		if (!terminOffen) zeit = zeitNachTypwechsel(typ, zeit);
-	}
-
-	// Typ und Uhrzeit merkt sich das Formular selbst: Bei «Prüfung» ist die Uhrzeit Pflicht und nicht
-	// mit 23:59 vorbelegt (Issue #81). Der Server prüft trotzdem (pruefeAbgabe), auch ohne JavaScript.
+	let art = $state(werte.terminArt);
 	// svelte-ignore state_referenced_locally
 	let typ = $state(werte.typ);
 	// svelte-ignore state_referenced_locally
@@ -52,6 +39,16 @@
 		typ = ereignis.currentTarget.value;
 		zeit = zeitNachTypwechsel(typ, zeit);
 	}
+
+	// svelte-ignore state_referenced_locally
+	const weitereOffen = Boolean(
+		werte.ort ||
+		(werte.gewichtung ?? '') !== '' ||
+		werte.notiz ||
+		fehler.ort ||
+		fehler.gewichtung ||
+		fehler.notiz
+	);
 
 	// Ohne gewähltes Modul steht «Bitte wählen …» oben, damit nicht versehentlich das erste Modul gespeichert wird
 	// Auch wenn die gespeicherte moduleId nicht (mehr) in der Liste steht (Modul gelöscht, manipuliert),
@@ -64,6 +61,16 @@
 </script>
 
 <form method="POST" {action} novalidate>
+	<SegmentAuswahl
+		name="typ"
+		legende="Typ"
+		optionen={TYPEN}
+		wert={typ}
+		fehler={fehler.typ}
+		onchange={typGeaendert}
+		raster
+	/>
+
 	<Feld
 		name="titel"
 		label="Titel"
@@ -73,52 +80,16 @@
 		fehler={fehler.titel}
 	/>
 
-	<div class="zeile">
-		<AuswahlFeld
-			name="moduleId"
-			label="Modul"
-			required
-			optionen={optionenMitLeer}
-			wert={werte.moduleId ?? ''}
-			fehler={fehler.moduleId}
-		/>
-		<AuswahlFeld
-			name="typ"
-			label="Typ"
-			optionen={TYPEN}
-			wert={werte.typ}
-			fehler={fehler.typ}
-			onchange={typGeaendert}
-		/>
-	</div>
+	<AuswahlFeld
+		name="moduleId"
+		label="Modul"
+		required
+		optionen={optionenMitLeer}
+		wert={werte.moduleId ?? ''}
+		fehler={fehler.moduleId}
+	/>
 
-	<label class="termin-offen">
-		<input type="checkbox" name="terminOffen" checked={terminOffen} onchange={terminGeaendert} />
-		<span>Termin noch offen</span>
-	</label>
-
-	<!-- Fehler beim Datum muss man auch sehen, wenn die Felder ausgeblendet sind -->
-	<div class="zeile zeile-deadline" hidden={ohneTermin && !fehler.datum}>
-		<Feld
-			name="datum"
-			label="Deadline (Datum)"
-			type="date"
-			required
-			disabled={ohneTermin}
-			wert={werte.datum}
-			fehler={fehler.datum}
-		/>
-		<Feld
-			name="zeit"
-			label="Uhrzeit"
-			type="time"
-			required={typ === 'pruefung'}
-			disabled={ohneTermin}
-			wert={zeit}
-			fehler={fehler.zeit}
-			oninput={(ereignis) => (zeit = ereignis.currentTarget.value)}
-		/>
-	</div>
+	<TerminFelder {werte} {fehler} {typ} bind:art bind:zeit />
 
 	<div class="zeile">
 		<SegmentAuswahl
@@ -137,21 +108,38 @@
 		/>
 	</div>
 
-	<div class="notiz">
-		<label for="notiz">Notiz</label>
-		<textarea
-			id="notiz"
-			name="notiz"
-			rows="3"
-			maxlength="2000"
-			placeholder="z. B. Use-Case-Diagramm + 2 ausformulierte Use Cases"
-			aria-invalid={fehler.notiz ? 'true' : undefined}
-			aria-describedby={fehler.notiz ? 'notiz-fehler' : undefined}>{werte.notiz ?? ''}</textarea
-		>
-		{#if fehler.notiz}
-			<p class="fehler" id="notiz-fehler">{fehler.notiz}</p>
-		{/if}
-	</div>
+	<!-- Zugeklappt, damit das Formular kurz bleibt; mit Inhalt oder Fehler offen. Ohne JavaScript bedienbar. -->
+	<details open={weitereOffen}>
+		<summary>Weitere Angaben</summary>
+		<div class="weitere">
+			<div class="zeile">
+				<Feld name="ort" label="Ort" maxlength="100" wert={werte.ort} fehler={fehler.ort} />
+				<Feld
+					name="gewichtung"
+					label="Gewichtung in %"
+					inputmode="numeric"
+					wert={werte.gewichtung}
+					fehler={fehler.gewichtung}
+				/>
+			</div>
+
+			<div class="notiz">
+				<label for="notiz">Notiz</label>
+				<textarea
+					id="notiz"
+					name="notiz"
+					rows="3"
+					maxlength="2000"
+					placeholder="z. B. Use-Case-Diagramm + 2 ausformulierte Use Cases"
+					aria-invalid={fehler.notiz ? 'true' : undefined}
+					aria-describedby={fehler.notiz ? 'notiz-fehler' : undefined}>{werte.notiz ?? ''}</textarea
+				>
+				{#if fehler.notiz}
+					<p class="fehler" id="notiz-fehler">{fehler.notiz}</p>
+				{/if}
+			</div>
+		</div>
+	</details>
 
 	{#if fehler.formular}
 		<Meldung>{fehler.formular}</Meldung>
@@ -177,36 +165,24 @@
 		align-items: start;
 	}
 
-	.zeile-deadline {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	@media (max-width: 767px) {
+		.zeile {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
-	/* display: grid würde das Attribut hidden überstimmen */
-	.zeile[hidden] {
-		display: none;
-	}
-
-	.termin-offen {
-		display: flex;
-		align-items: center;
-		gap: var(--abstand-2);
+	summary {
 		min-height: 44px;
-		margin-bottom: calc(var(--abstand-2) * -1);
+		align-content: center;
+		font-weight: 500;
 		cursor: pointer;
 	}
 
-	.termin-offen input {
-		width: 18px;
-		height: 18px;
-		margin: 0;
-		accent-color: var(--farbe-akzent);
-	}
-
-	@media (max-width: 767px) {
-		.zeile,
-		.zeile-deadline {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.weitere {
+		display: flex;
+		flex-direction: column;
+		gap: var(--abstand-4);
+		padding-top: var(--abstand-2);
 	}
 
 	.notiz {

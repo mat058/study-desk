@@ -95,15 +95,15 @@
 {:else}
 	<div class="karte">
 		<p>
-			Lade das Semesterprogramm von {data.modul.name} als PDF hoch. StudyDesk sucht darin Abgaben, Prüfungen,
-			Übungen und Präsentationen. Danach prüfst du die Liste, bevor etwas gespeichert wird.
+			Lade das Semesterprogramm von {data.modul.name} als PDF hoch. StudyDesk sucht darin Termine: Abgaben,
+			Prüfungen, Übungen und Präsentationen. Danach prüfst du die Liste, bevor etwas gespeichert wird.
 		</p>
 
 		{#if grund}
 			<div>
 				<Meldung>{IMPORT_MELDUNGEN[grund]}</Meldung>
 				<p class="ausweg">
-					<a href="/abgaben/neu?modul={data.modul._id}">Abgabe von Hand erfassen</a>
+					<a href="/abgaben/neu?modul={data.modul._id}">Termin von Hand erfassen</a>
 				</p>
 			</div>
 		{/if}

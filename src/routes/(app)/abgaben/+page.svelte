@@ -12,12 +12,12 @@
 </script>
 
 <svelte:head>
-	<title>Abgaben · StudyDesk</title>
+	<title>Termine · StudyDesk</title>
 </svelte:head>
 
 <header>
 	<div>
-		<h1>Abgaben</h1>
+		<h1>Termine</h1>
 		{#if data.hatAbgaben}
 			<p class="unterzeile">{data.kopfzeile}</p>
 		{/if}
@@ -35,24 +35,24 @@
 				{/each}
 			</nav>
 		{/if}
-		<a class="button" href="/abgaben/neu">+ Abgabe</a>
+		<a class="button" href="/abgaben/neu">+ Termin</a>
 	</div>
 </header>
 
 {#if !data.hatAbgaben}
 	{#if data.hatModule}
 		<LeerZustand
-			titel="Noch keine Abgaben"
-			text="Erfasse deine erste Abgabe, Prüfung oder Übung – sie erscheint dann hier und auf dem Dashboard."
+			titel="Noch keine Termine"
+			text="Erfasse deinen ersten Termin, etwa eine Abgabe oder Prüfung – er erscheint dann hier und auf dem Dashboard."
 		>
 			{#snippet aktion()}
-				<a class="button" href="/abgaben/neu">+ Abgabe</a>
+				<a class="button" href="/abgaben/neu">+ Termin</a>
 			{/snippet}
 		</LeerZustand>
 	{:else}
 		<LeerZustand
-			titel="Noch keine Abgaben"
-			text="Abgaben gehören immer zu einem Modul. Lege zuerst ein Modul an."
+			titel="Noch keine Termine"
+			text="Termine gehören immer zu einem Modul. Lege zuerst ein Modul an."
 		>
 			{#snippet aktion()}
 				<a class="button" href="/module/neu">Zuerst ein Modul anlegen</a>

@@ -42,7 +42,7 @@
 		<a class="button zweitrangig" href="/module/{data.modul._id}/import">Semesterplan importieren</a
 		>
 		<a class="button zweitrangig" href="/module/{data.modul._id}/bearbeiten">Bearbeiten</a>
-		<a class="button" href={neueAbgabe}>+ Abgabe</a>
+		<a class="button" href={neueAbgabe}>+ Termin</a>
 	</div>
 </header>
 
@@ -61,16 +61,16 @@
 </div>
 
 <section>
-	<h2>Abgaben</h2>
+	<h2>Termine</h2>
 	{#if data.abgaben.length > 0}
 		<AbgabenTabelle abgaben={data.abgaben} {filter} zurueck={hierher} mitModul={false} />
 	{:else}
 		<LeerZustand
-			titel="Noch keine Abgaben in diesem Modul"
-			text="Erfasse die erste Abgabe – das Modul ist im Formular schon gewählt."
+			titel="Noch keine Termine in diesem Modul"
+			text="Erfasse den ersten Termin – das Modul ist im Formular schon gewählt."
 		>
 			{#snippet aktion()}
-				<a class="button" href={neueAbgabe}>+ Abgabe</a>
+				<a class="button" href={neueAbgabe}>+ Termin</a>
 			{/snippet}
 		</LeerZustand>
 	{/if}

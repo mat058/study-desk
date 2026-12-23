@@ -41,6 +41,8 @@ Regeln:
 - Erfinde nichts. Fehlt das Datum oder die Uhrzeit im Dokument, lass das Feld leer. Fehlt das Datum, setze unsicher auf true.
 - Erwähnt das Dokument eine Leistung nicht, nimm sie nicht auf.
 - Steht nur eine Woche oder ein Zeitraum da: Nimm den letzten Tag als Datum, setze unsicher auf true und schreibe als Hinweis «Datum aus der Woche abgeleitet».
+- Steht die Leistung in der Zeile einer Woche mit Daten, gilt diese Regel, auch wenn bei der Leistung selbst kein Datum steht.
+- Nennt das Dokument nur einen Monat, ohne Tag und ohne Woche («im Mai 2027»): datum = JJJJ-MM, unsicher true.
 - Gibt es für dieselbe Leistung mehrere Termine für parallele Klassen oder Gruppen: Mach daraus einen einzigen Eintrag pro Woche, lass das Datum leer, setze unsicher auf true und nenne die möglichen Termine im Hinweis.
 - Erstreckt sich eine Leistung über mehrere Wochen ohne festes Datum: ein einziger Eintrag, Datum leer, unsicher true, Zeitraum im Hinweis.
 - Ist etwas freiwillig, setze «(fakultativ)» ans Ende des Titels.
@@ -50,7 +52,9 @@ Felder:
 - titel: kurz und eindeutig, höchstens 100 Zeichen
 - woche: Nummer der Semesterwoche, bei der der Eintrag im Dokument steht (nur die Zahl), sonst leer
 - typ: abgabe, pruefung, uebung oder praesentation
-- datum: JJJJ-MM-TT oder leer
+- datum: JJJJ-MM-TT, bei bekanntem Monat ohne Tag JJJJ-MM, oder leer
+- ort: Raum oder Ort, falls genannt, sonst leer
+- gewichtung: Anteil an der Modulnote in Prozent (nur die Zahl), falls genannt, sonst leer
 - zeit: HH:MM (bei Abgaben die Frist, bei Prüfungen der Beginn) oder leer
 - hinweis: höchstens ein kurzer Satz, sonst leer
 - fundstelle: höchstens 12 Wörter aus dem Dokument, an denen man den Eintrag wiederfindet
@@ -74,11 +78,24 @@ const SCHEMA = {
 					typ: { type: 'string', enum: WERTE.typ },
 					datum: text,
 					zeit: text,
+					ort: text,
+					gewichtung: text,
 					unsicher: { type: 'boolean' },
 					hinweis: text,
 					fundstelle: text
 				},
-				required: ['titel', 'woche', 'typ', 'datum', 'zeit', 'unsicher', 'hinweis', 'fundstelle'],
+				required: [
+					'titel',
+					'woche',
+					'typ',
+					'datum',
+					'zeit',
+					'ort',
+					'gewichtung',
+					'unsicher',
+					'hinweis',
+					'fundstelle'
+				],
 				additionalProperties: false
 			}
 		}

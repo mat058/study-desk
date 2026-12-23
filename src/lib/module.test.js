@@ -97,15 +97,15 @@ describe('sichereFarbe', () => {
 
 describe('Texte', () => {
 	it('rueckfrageText nennt die Anzahl in Einzahl und Mehrzahl', () => {
-		expect(rueckfrageText(0)).toBe('Dieses Modul hat noch keine Abgaben.');
-		expect(rueckfrageText(1)).toBe('1 Abgabe wird mit gelöscht.');
-		expect(rueckfrageText(3)).toBe('3 Abgaben werden mit gelöscht.');
+		expect(rueckfrageText(0)).toBe('Dieses Modul hat noch keine Termine.');
+		expect(rueckfrageText(1)).toBe('1 Termin wird mit gelöscht.');
+		expect(rueckfrageText(3)).toBe('3 Termine werden mit gelöscht.');
 	});
 
 	it('speichernMeldung und loeschMeldung', () => {
 		expect(speichernMeldung('PT')).toBe('Modul «PT» gespeichert.');
 		expect(loeschMeldung('PT', 0)).toBe('Modul «PT» gelöscht.');
-		expect(loeschMeldung('PT', 1)).toBe('Modul «PT» gelöscht, 1 Abgabe mitgelöscht.');
-		expect(loeschMeldung('PT', 3)).toBe('Modul «PT» gelöscht, 3 Abgaben mitgelöscht.');
+		expect(loeschMeldung('PT', 1)).toBe('Modul «PT» gelöscht, 1 Termin mitgelöscht.');
+		expect(loeschMeldung('PT', 3)).toBe('Modul «PT» gelöscht, 3 Termine mitgelöscht.');
 	});
 });

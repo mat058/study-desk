@@ -192,8 +192,8 @@ describe('Texte', () => {
 	});
 
 	it('Toast-Texte nennen den Titel', () => {
-		expect(abgabeGespeichert('Serie 7')).toBe('Abgabe «Serie 7» gespeichert.');
-		expect(abgabeGeloescht('Serie 7')).toBe('Abgabe «Serie 7» gelöscht.');
+		expect(abgabeGespeichert('Serie 7')).toBe('Termin «Serie 7» gespeichert.');
+		expect(abgabeGeloescht('Serie 7')).toBe('Termin «Serie 7» gelöscht.');
 	});
 });
 
@@ -818,5 +818,22 @@ describe('Termin offen', () => {
 		for (const sort of ['datum', 'prioritaet', 'modul']) {
 			expect(sortiereAbgaben(liste, sort).map((z) => z._id)).toEqual(['mit', 'ohne']);
 		}
+	});
+});
+
+describe('Ort in der Suche, Typ und Ort in der Zeile', () => {
+	const abgabe = { titel: 'Prüfung', typ: 'pruefung', ort: 'Halle 7', status: 'offen', datum: '' };
+
+	it('findet auch den Ort', () => {
+		expect(filtereAbgaben([abgabe], { suche: 'halle' })).toHaveLength(1);
+	});
+
+	it('gibt Typ, Ort und Gewichtung an die Seite, auch bei alten Einträgen ohne die Felder', () => {
+		expect(bereiteZeileAuf(abgabe, new Map())).toMatchObject({
+			typ: 'pruefung',
+			ort: 'Halle 7',
+			gewichtung: ''
+		});
+		expect(bereiteZeileAuf({ ...abgabe, ort: undefined }, new Map()).ort).toBe('');
 	});
 });

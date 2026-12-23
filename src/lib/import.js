@@ -6,12 +6,13 @@
 //
 // Gleiche Titel bekommen die Woche angehängt («Quick Check (Woche 2)»), damit man sie unterscheidet.
 //
-// Eine Zeile der Vorschau: { uebernehmen, titel, typ, datum, zeit, unsicher, hinweis, fundstelle }
+// Eine Zeile der Vorschau: { uebernehmen, titel, typ, terminArt, datum, monat, jahr, zeit, ort,
+// gewichtung, unsicher, hinweis, fundstelle }
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
 
 import { WERTE, STANDARD_TYP, STANDARD_ZEIT } from '#lib/konstanten.js';
-import { istEchtesDatum } from '#lib/datum.js';
-import { pruefeAbgabe } from '#lib/validierung.js';
+import { istEchtesDatum, istEchterMonat, terminArt, fristDatum } from '#lib/datum.js';
+import { pruefeAbgabe, datumAusFormular } from '#lib/validierung.js';
 
 // 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
 export const LIMIT_KONTO = 20;
@@ -23,9 +24,10 @@ export const MAX_ZEILEN = 60;
 
 const MAX_TITEL = 120; // wie pruefeAbgabe
 const MAX_HINWEIS = 200;
+const MAX_ORT = 100; // wie pruefeAbgabe
 export const OHNE_DATUM = 'Ohne Datum: wird als «Termin offen» gespeichert';
 
-// Meldung pro Grund (US-20). Die Seite zeigt dazu immer den Link «Abgabe von Hand erfassen».
+// Meldung pro Grund (US-20). Die Seite zeigt dazu immer den Link «Termin von Hand erfassen».
 export const IMPORT_MELDUNGEN = {
 	'keine-datei': 'Bitte ein PDF auswählen.',
 	'mehrere-dateien': 'Bitte nur ein PDF auf einmal hochladen.',
@@ -35,7 +37,7 @@ export const IMPORT_MELDUNGEN = {
 		'Dieses PDF konnte nicht gelesen werden. Vielleicht ist es beschädigt oder mit einem Passwort geschützt.',
 	'zu-lang': 'Das PDF ist zu lang. Ein Semesterprogramm hat normalerweise nur wenige Seiten.',
 	'kein-semesterprogramm': 'In diesem PDF wurde kein Semesterprogramm erkannt.',
-	'keine-termine': 'In diesem Semesterprogramm wurden keine Abgaben oder Prüfungen gefunden.',
+	'keine-termine': 'In diesem Semesterprogramm wurden keine Termine gefunden.',
 	'limit-konto': `Du hast alle ${LIMIT_KONTO} Importe dieses Semesters gebraucht.`,
 	'limit-monat':
 		'Diesen Monat sind keine Importe mehr möglich. Ab dem nächsten Monat geht es wieder.',
@@ -82,7 +84,8 @@ function haengeWocheAn(zeilen) {
 	return zeilen.map(({ woche, ...zeile }) => {
 		const mehrfach = anzahl.get(vergleichsTitel(zeile.titel)) > 1;
 		const stehtSchon = new RegExp(`\\bWoche ${woche}\\b`, 'i').test(zeile.titel);
-		const gleicherTermin = zeile.datum !== '' && gleicheTermine.get(terminSchluessel(zeile)) > 1;
+		const gleicherTermin =
+			terminArt(zeile.datum) === 'datum' && gleicheTermine.get(terminSchluessel(zeile)) > 1;
 		if (!mehrfach || gleicherTermin || woche === '' || stehtSchon) return zeile;
 		const zusatz = ` (Woche ${woche})`;
 		return { ...zeile, titel: `${zeile.titel.slice(0, MAX_TITEL - zusatz.length)}${zusatz}` };
@@ -114,22 +117,34 @@ function bereinigeEintrag(eintrag) {
 	const zeitRoh = kuerze(eintrag?.zeit, 20);
 
 	const typOk = WERTE.typ.includes(typRoh);
-	const datumOk = datumRoh === '' || istEchtesDatum(datumRoh);
+	const datumOk = datumRoh === '' || istEchtesDatum(datumRoh) || istEchterMonat(datumRoh);
 	const zeitOk = zeitRoh === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(zeitRoh);
 
 	const typ = typOk ? typRoh : STANDARD_TYP;
-	let zeit = zeitOk ? zeitRoh : '';
+	const datum = datumOk ? datumRoh : '';
+	const art = terminArt(datum);
+	let zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
 	// 23:59 schon in der Vorschau zeigen, statt es erst beim Speichern still einzusetzen.
-	// Bei Prüfungen bleibt das Feld leer: Dort ist die Uhrzeit Pflicht (D46).
-	if (zeit === '' && typ !== 'pruefung') zeit = STANDARD_ZEIT;
+	// Bei Prüfungen bleibt das Feld leer: nie still 23:59 (D46).
+	if (zeit === '' && typ !== 'pruefung' && art !== 'monat') zeit = STANDARD_ZEIT;
+
+	// «60 %» → '60'; alles andere als 0 bis 100 wird geleert
+	const gewichtungRoh = kuerze(eintrag?.gewichtung, 10).replace(/\s*%$/, '');
+	const gewichtungOk =
+		gewichtungRoh === '' || (/^\d{1,3}$/.test(gewichtungRoh) && Number(gewichtungRoh) <= 100);
 
 	return {
 		titel: kuerze(eintrag?.titel, MAX_TITEL),
 		woche: leseWoche(eintrag?.woche),
 		typ,
-		datum: datumOk ? datumRoh : '',
+		terminArt: art,
+		datum,
+		monat: art === 'monat' ? datum.slice(5) : '',
+		jahr: art === 'monat' ? datum.slice(0, 4) : '',
 		zeit,
-		unsicher: eintrag?.unsicher !== false || !typOk || !datumOk || !zeitOk,
+		ort: kuerze(eintrag?.ort, MAX_ORT),
+		gewichtung: gewichtungOk ? gewichtungRoh : '',
+		unsicher: eintrag?.unsicher !== false || !typOk || !datumOk || !zeitOk || !gewichtungOk,
 		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS),
 		fundstelle: kuerze(eintrag?.fundstelle, MAX_HINWEIS)
 	};
@@ -143,18 +158,20 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 	return zeilen.map((zeile) => {
 		const gruende = [];
 		const duplikat = istGespeichert(zeile, vorhandene);
-		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem Datum: Ohne Datum können es
+		// Innerhalb der Liste zählt nur gleicher Titel MIT gleichem genauem Datum: Ohne Tag können es
 		// verschiedene Termine sein (z. B. mehrere Quick Checks)
 		const schluessel = terminSchluessel(zeile);
-		const doppelt = !duplikat && zeile.datum !== '' && inListe.has(schluessel);
-		const vergangen = zeile.datum !== '' && zeile.datum < heute;
+		const doppelt = !duplikat && terminArt(zeile.datum) === 'datum' && inListe.has(schluessel);
+		// Bei «Nur Monat» erst, wenn der Monat vorbei ist
+		const vergangen = zeile.datum !== '' && fristDatum(zeile.datum) < heute;
 		inListe.add(schluessel);
 		if (duplikat) gruende.push('Schon im Modul vorhanden');
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
-		if (zeile.datum === '') gruende.push(OHNE_DATUM);
+		if (zeile.terminArt === 'offen') gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push('Datum liegt in der Vergangenheit');
-		if (zeile.datum !== '' && zeile.typ === 'pruefung' && zeile.zeit === '') {
-			gruende.push('Uhrzeit fehlt');
+		// Nur ein Hinweis: Auch ohne Uhrzeit lässt sich die Zeile speichern
+		if (zeile.terminArt === 'datum' && zeile.datum !== '' && zeile.zeit === '') {
+			gruende.push('Uhrzeit offen');
 		}
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
 		return { ...zeile, duplikat, abwaehlen: duplikat || doppelt || vergangen, gruende };
@@ -170,15 +187,23 @@ export function waehleNeueDuplikateAb(zeilen, vorhandene) {
 	});
 }
 
-// Gegenüber gespeicherten Abgaben: gleicher Titel und gleiches Datum, oder eine der beiden Seiten hat
-// noch keinen Termin (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein)
-function istGespeichert({ titel, datum }, vorhandene) {
+// Gegenüber gespeicherten Terminen: gleicher Titel und gleicher Termin, eine der beiden Seiten hat
+// noch keinen (sonst käme eine Prüfung nach dem Nachtragen des Datums ein zweites Mal hinein), oder
+// eine Seite kennt nur den Monat und die andere ein Datum in diesem Monat
+function istGespeichert({ titel, datum, terminArt: art }, vorhandene) {
+	// «Genaues Datum» oder «Nur Monat» gewählt, aber leer: unvollständig, kein offener Termin.
+	// Sonst würde die Zeile abgewählt, statt den Fehler beim Feld zu zeigen.
+	if (datum === '' && art !== undefined && art !== 'offen') return false;
 	const name = vergleichsTitel(titel);
 	return vorhandene.some(
-		(abgabe) =>
-			vergleichsTitel(abgabe.titel) === name &&
-			(abgabe.datum === datum || abgabe.datum === '' || datum === '')
+		(abgabe) => vergleichsTitel(abgabe.titel) === name && gleicherTermin(abgabe.datum, datum)
 	);
+}
+
+function gleicherTermin(a, b) {
+	if (a === b || a === '' || b === '') return true;
+	if (terminArt(a) === 'monat') return b.startsWith(a);
+	return terminArt(b) === 'monat' && a.startsWith(b);
 }
 
 // Titel ohne Ränder und Gross-/Kleinschreibung; «ü» aus zwei Zeichen zählt wie «ü»
@@ -202,13 +227,24 @@ export function leseZeilen(formular) {
 	const anzahl = Math.min(Number.parseInt(formular.get('anzahl'), 10) || 0, MAX_ZEILEN);
 	const zeilen = [];
 	for (let i = 0; i < anzahl; i++) {
+		const feld = (name, max = 20) => kuerze(formular.get(`${name}-${i}`), max);
+		const eingabe = {
+			terminArt: feld('terminArt'),
+			datum: feld('datum'),
+			monat: feld('monat'),
+			jahr: feld('jahr')
+		};
 		zeilen.push({
 			uebernehmen: formular.get(`uebernehmen-${i}`) === 'on',
 			// Länger als erlaubt, damit pruefeAbgabe «Maximal 120 Zeichen» melden kann
 			titel: kuerze(formular.get(`titel-${i}`), 500),
-			typ: kuerze(formular.get(`typ-${i}`), 20),
-			datum: kuerze(formular.get(`datum-${i}`), 20),
-			zeit: kuerze(formular.get(`zeit-${i}`), 20),
+			typ: feld('typ'),
+			...eingabe,
+			// Nur die gewählte Art zählt (auch für Duplikate und «vergangen»)
+			datum: datumAusFormular(eingabe),
+			zeit: feld('zeit'),
+			ort: feld('ort', 500),
+			gewichtung: feld('gewichtung'),
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
 			duplikat: formular.get(`duplikat-${i}`) === 'true',
 			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
@@ -226,16 +262,19 @@ export function pruefeZeilen(zeilen, moduleId) {
 	const abgaben = [];
 	const geprueft = zeilen.map((zeile) => {
 		if (!zeile.uebernehmen) return { ...zeile, fehler: {} };
-		const { titel, typ, datum, zeit } = zeile;
-		// Eine angekreuzte Zeile ohne Datum wird bewusst als «Termin offen» gespeichert
-		const terminOffen = datum === '' ? 'on' : undefined;
+		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, gewichtung } = zeile;
 		const { ok, fehler, werte } = pruefeAbgabe({
 			moduleId,
 			titel,
 			typ,
+			terminArt: art,
 			datum,
+			// Leere Dropdowns bei «Nur Monat»: datum ist dann '' und ergibt den Fehler beim Feld
+			monat: monat || undefined,
+			jahr: jahr || undefined,
 			zeit,
-			terminOffen
+			ort,
+			gewichtung
 		});
 		if (ok) abgaben.push(werte);
 		return { ...zeile, fehler };

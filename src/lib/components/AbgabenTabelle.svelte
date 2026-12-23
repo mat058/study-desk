@@ -9,6 +9,8 @@
 <script>
 	import Badge from '#lib/components/Badge.svelte';
 	import StatusButton from '#lib/components/StatusButton.svelte';
+	import TypMarke from '#lib/components/TypMarke.svelte';
+	import Termin from '#lib/components/Termin.svelte';
 
 	let { abgaben, filter, zurueck = '', mitModul = true } = $props();
 </script>
@@ -23,7 +25,7 @@
 					<th scope="col">Modul</th>
 				{/if}
 				<th scope="col">Typ</th>
-				<th scope="col">Deadline</th>
+				<th scope="col">Datum</th>
 				<th scope="col">Prio</th>
 				<th scope="col">Status</th>
 				<th scope="col"><span class="nur-screenreader">Aktion</span></th>
@@ -34,6 +36,12 @@
 				<tr class:erledigt={abgabe.zustand === 'erledigt'}>
 					<td class="titel">
 						{abgabe.titel}
+						{#if abgabe.ort}
+							<span class="notiz">{abgabe.ort}</span>
+						{/if}
+						{#if !mitModul && abgabe.gewichtung !== ''}
+							<span class="notiz">Gewichtung {abgabe.gewichtung} %</span>
+						{/if}
 						{#if abgabe.notiz}
 							<span class="notiz">{abgabe.notiz}</span>
 						{/if}
@@ -52,20 +60,9 @@
 							</a>
 						</td>
 					{/if}
-					<td class="typ">{abgabe.typLabel}</td>
+					<td class="typ"><TypMarke typ={abgabe.typ} /></td>
 					<td class="deadline">
-						{#if abgabe.datum === ''}
-							<Badge variante="ohne-termin">Termin offen</Badge>
-						{:else}
-							<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
-								{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
-							</span>
-							{#if abgabe.zustand === 'ueberfaellig'}
-								<Badge variante="ueberfaellig">Überfällig</Badge>
-							{:else if abgabe.zustand === 'heute'}
-								<Badge variante="heute">Heute</Badge>
-							{/if}
-						{/if}
+						<Termin {abgabe} />
 					</td>
 					<td class="prio">
 						<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
@@ -122,28 +119,18 @@
 		font-weight: 500;
 	}
 
-	/* Notiz der Abgabe als zweite Zeile unter dem Titel (US-14) */
+	/* Ort, Gewichtung und Notiz als eigene Zeilen unter dem Titel (US-14) */
+	/* overflow-wrap: ein langes Wort darf die Tabelle nicht aufdrücken */
 	.notiz {
 		display: block;
 		color: var(--farbe-text-gedaempft);
 		font-size: 12px;
 		font-weight: 400;
+		overflow-wrap: anywhere;
 	}
 
 	.typ {
 		color: var(--farbe-text-gedaempft);
-	}
-
-	/* Datum bleibt auf einer Zeile, das Badge darf darunter rutschen */
-	.datum {
-		margin-right: var(--abstand-1);
-		white-space: nowrap;
-	}
-
-	/* Überfällig: rot und fett, dazu das Badge (nicht nur über die Farbe, Mockup-Befund 5) */
-	.rot {
-		color: var(--farbe-fehler);
-		font-weight: 600;
 	}
 
 	.modul-link {

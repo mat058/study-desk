@@ -26,3 +26,5 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 10e | [Prüfung: Uhrzeit nicht mit 23:59 vorbelegen](10e_pruefung-uhrzeit.md) | 10e | #81 |
 | 10f | [Semesterprogramm als PDF importieren (KI liest, Mensch prüft)](10f_pdf-import-ki.md) | 10f | #41 |
 | 10g | [Modul aus PDFs erstellen, Termine ohne Datum, Modulinfos](10g_modul-aus-pdf.md) | 10g | #41 |
+| 10h | [Flexible Termine und aufgeräumter Import](10h_termin-flexibel-import-design.md) | 10h | #41 |
+| 10i | [Kalender als dritte Ansicht der Termine](10i_kalender.md) | 10i | US-26 |

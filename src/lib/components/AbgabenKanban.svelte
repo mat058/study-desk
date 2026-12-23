@@ -8,6 +8,8 @@
 <script>
 	import Badge from '#lib/components/Badge.svelte';
 	import StatusButton from '#lib/components/StatusButton.svelte';
+	import TypMarke from '#lib/components/TypMarke.svelte';
+	import Termin from '#lib/components/Termin.svelte';
 	import { STATI } from '#lib/konstanten.js';
 	import { ERLEDIGT_SICHTBAR, teileSpalte } from '#lib/abgaben.js';
 
@@ -34,19 +36,8 @@
 			>{abgabe.titel}</a
 		>
 		<p class="details">
-			{#if abgabe.datum === ''}
-				<Badge variante="ohne-termin">Termin offen</Badge>
-			{:else}
-				<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
-					{abgabe.datumKurz}{#if abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
-				</span>
-				{#if abgabe.zustand === 'ueberfaellig'}
-					<Badge variante="ueberfaellig">Überfällig</Badge>
-				{:else if abgabe.zustand === 'heute'}
-					<Badge variante="heute">Heute</Badge>
-				{/if}
-			{/if}
-			<span class="typ">· {abgabe.typLabel}</span>
+			<Termin {abgabe} />
+			<span class="typ">· <TypMarke typ={abgabe.typ} /></span>
 		</p>
 		<div class="fuss">
 			<StatusButton {abgabe} {filter} zeigeNaechsten />
@@ -193,12 +184,6 @@
 		margin: 0;
 		color: var(--farbe-text-gedaempft);
 		font-size: 13px;
-	}
-
-	/* Überfällig: rot und fett, dazu das Badge (nicht nur über die Farbe, Mockup-Befund 5) */
-	.rot {
-		color: var(--farbe-fehler);
-		font-weight: 600;
 	}
 
 	details {

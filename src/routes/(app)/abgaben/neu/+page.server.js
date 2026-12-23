@@ -27,9 +27,9 @@ export async function load({ locals, url }) {
 			moduleId: vorauswahl,
 			titel: '',
 			typ: STANDARD_TYP,
+			terminArt: 'datum',
 			datum: '',
 			zeit: STANDARD_ZEIT,
-			terminOffen: false,
 			prioritaet: STANDARD_PRIORITAET,
 			status: STANDARD_STATUS,
 			notiz: ''

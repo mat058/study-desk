@@ -2,13 +2,48 @@
 // Alles wird in der Zeitzone Europe/Zurich gerechnet, nicht in der Zeit des Servers:
 // Netlify läuft in UTC, ohne diese Umrechnung wäre «überfällig» am Abend falsch (D30).
 //
-// Formate: datum = 'YYYY-MM-DD', zeit = 'HH:MM'. Beide lassen sich als Text
-// vergleichen ('2026-12-13' < '2026-12-14'), weil die grösste Einheit vorne steht.
+// Formate: datum = 'YYYY-MM-DD' (genaues Datum), 'YYYY-MM' (nur der Monat bekannt) oder ''
+// (Termin offen); zeit = 'HH:MM' oder '' (D49). Datum und Zeit lassen sich als Text vergleichen
+// ('2026-12-13' < '2026-12-14'), weil die grösste Einheit vorne steht.
 
 import { STANDARD_ZEIT } from '#lib/konstanten.js';
 
 const ZEITZONE = 'Europe/Zurich';
 const MS_PRO_TAG = 24 * 60 * 60 * 1000;
+
+export const MONATE = [
+	'Januar',
+	'Februar',
+	'März',
+	'April',
+	'Mai',
+	'Juni',
+	'Juli',
+	'August',
+	'September',
+	'Oktober',
+	'November',
+	'Dezember'
+];
+
+// Ist der Text ein Monat im Format 'YYYY-MM'?
+export function istEchterMonat(text) {
+	return typeof text === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
+}
+
+// Die eine Stelle, die über die Art eines Termins entscheidet: 'datum' | 'monat' | 'offen'
+export function terminArt(datum) {
+	if (!datum) return 'offen';
+	return istEchterMonat(datum) ? 'monat' : 'datum';
+}
+
+// Der Tag, an dem die Frist abläuft: bei «Nur Monat» der letzte Tag des Monats.
+// Tag 0 des Folgemonats ist in Date der letzte Tag dieses Monats (Schaltjahre inklusive).
+export function fristDatum(datum) {
+	if (terminArt(datum) !== 'monat') return datum;
+	const [jahr, monat] = datum.split('-').map(Number);
+	return `${datum}-${new Date(Date.UTC(jahr, monat, 0)).getUTCDate()}`;
+}
 
 // Die Locale 'en-CA' (Kanada) ist Absicht: Sie schreibt Datum und Zeit mit festen
 // Ziffern (2-stellig, 24-Stunden-Zeit). Verwendet werden aber nur die Einzelteile
@@ -46,34 +81,49 @@ export function jetztZuerich(jetzt = new Date()) {
 	return { datum: `${t.year}-${t.month}-${t.day}`, zeit: `${t.hour}:${t.minute}` };
 }
 
-// Ist die Frist vorbei? Eine Abgabe vom 13.12. um 23:59 ist am 13.12. um 22:00 noch
-// nicht überfällig, ab 14.12. um 00:00 schon. `jetzt` gibt es nur für die Tests.
-export function istUeberfaellig(datum, zeit = STANDARD_ZEIT, jetzt = new Date()) {
+// Ist die Frist vorbei? Ein Termin vom 13.12. um 23:59 ist am 13.12. um 22:00 noch
+// nicht überfällig, ab 14.12. um 00:00 schon. Ohne Uhrzeit gilt er bis Tagesende, «Nur Monat»
+// bis Monatsende, «Termin offen» ist nie überfällig. `jetzt` gibt es nur für die Tests.
+export function istUeberfaellig(datum, zeit, jetzt = new Date()) {
+	if (terminArt(datum) === 'offen') return false;
 	const heute = jetztZuerich(jetzt);
-	return `${datum} ${zeit}` < `${heute.datum} ${heute.zeit}`;
+	return `${fristDatum(datum)} ${zeit || STANDARD_ZEIT}` < `${heute.datum} ${heute.zeit}`;
 }
 
-// Sortierung nach Frist (Datum und Uhrzeit), früheste zuerst. Ohne Termin ('') steht ans Ende,
+// Sortierschlüssel eines Termins: Frist, am selben Tag zuerst mit Uhrzeit, dann ohne
+// Uhrzeit (gilt bis Tagesende), dann «Nur Monat». Fest formatiert, darum reicht Textvergleich.
+function sortierSchluessel({ datum, zeit }) {
+	const nurMonat = terminArt(datum) === 'monat' ? 1 : 0;
+	return `${fristDatum(datum)} ${nurMonat} ${zeit || '24:00'}`;
+}
+
+// Sortierung nach Frist, früheste zuerst. Ohne Termin ('') steht ans Ende,
 // sonst käme ein leerer Text beim Vergleich vor jedem Datum.
 export function vergleicheNachFrist(a, b) {
 	if (a.datum === '' && b.datum === '') return 0;
 	if (a.datum === '') return 1;
 	if (b.datum === '') return -1;
-	// «2026-12-10 23:59»: fest formatiert, darum reicht der Textvergleich
-	const fristA = `${a.datum} ${a.zeit ?? ''}`;
-	const fristB = `${b.datum} ${b.zeit ?? ''}`;
+	const fristA = sortierSchluessel(a);
+	const fristB = sortierSchluessel(b);
 	if (fristA === fristB) return 0;
 	return fristA < fristB ? -1 : 1;
 }
 
-// Anzahl Kalendertage von heute (Zürich) bis zum Datum: 0 = heute, 1 = morgen, -1 = gestern.
-// Erwartet ein gültiges Datum 'YYYY-MM-DD' (z. B. aus validierung.js); sonst kommt NaN zurück.
+// Anzahl Kalendertage von heute (Zürich) bis zur Frist: 0 = heute, 1 = morgen, -1 = gestern.
+// Erwartet ein gültiges Datum oder einen Monat; sonst kommt NaN zurück.
 export function tageBis(datum, jetzt = new Date()) {
-	return Math.round((tageszahl(datum) - tageszahl(heuteZuerich(jetzt))) / MS_PRO_TAG);
+	return Math.round((tageszahl(fristDatum(datum)) - tageszahl(heuteZuerich(jetzt))) / MS_PRO_TAG);
 }
 
-// '2026-12-13' → '13.12.2026'; bei ungültigem Format ein leerer Text
+// '2027-01' → 'Januar 2027'
+function formatiereMonat(datum) {
+	const [jahr, monat] = datum.split('-');
+	return `${MONATE[Number(monat) - 1]} ${jahr}`;
+}
+
+// '2026-12-13' → '13.12.2026', '2027-01' → 'Januar 2027'; bei ungültigem Format ein leerer Text
 export function formatiereDatum(datum) {
+	if (istEchterMonat(datum)) return formatiereMonat(datum);
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return '';
 	const [jahr, monat, tag] = datum.split('-');
 	return `${tag}.${monat}.${jahr}`;
@@ -93,6 +143,7 @@ export function formatiereTagLang(jetzt = new Date()) {
 
 // '2026-11-18' → '18.11.26' (kurz für Tabellen, wie im Mockup M04); bei ungültigem Format ''
 export function formatiereDatumKurz(datum) {
+	if (istEchterMonat(datum)) return formatiereMonat(datum);
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return '';
 	const [jahr, monat, tag] = datum.split('-');
 	return `${tag}.${monat}.${jahr.slice(2)}`;
@@ -100,6 +151,7 @@ export function formatiereDatumKurz(datum) {
 
 // '2026-11-22' → '22.11.' (Tag und Monat, z. B. «nächste 22.11.» auf der Modulkarte)
 export function formatiereTagMonat(datum) {
+	if (istEchterMonat(datum)) return formatiereMonat(datum);
 	return formatiereDatumKurz(datum).slice(0, 6);
 }
 

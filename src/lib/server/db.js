@@ -124,7 +124,9 @@ const ABGABE_FELDER = [
 	'zeit',
 	'prioritaet',
 	'status',
-	'notiz'
+	'notiz',
+	'ort',
+	'gewichtung'
 ];
 
 // Gehört das Modul diesem User? (Schutz davor, eine Abgabe an ein fremdes Modul zu hängen)

@@ -51,7 +51,7 @@ Aus dem Semesterprogramm 3DA kam nur die Projektabgabe ins Modul. Prüfung und P
 - **Ein** Aufruf mit beiden PDFs zusammen: So kann das Modell Doppeltes zusammenlegen (die Prüfung steht in beiden) und die Gewichtung aus der Modulbeschreibung zuordnen. Zählt als ein Import. Limits aus 10f bleiben (20 pro Semester, 300 pro Monat).
 - `ki-import.js` erweitern, nicht kopieren: gemeinsamer Aufruf, zwei Schemas. Schutz aus 10f gilt weiter (Token-Zählung, 45 s, Key nur auf dem Server, PDF als fremder Inhalt).
 - Beide Dateien zusammen höchstens 4 MB. Jede Datei einzeln mit `pruefePdf` prüfen.
-- Leistungsnachweise ohne Termin im Semesterprogramm (z. B. Modulendprüfung) kommen als Eintrag mit «Termin offen» in die Liste. **Pass/Fail** und **0 %** mitnehmen.
+- Leistungsnachweise ohne Termin im Semesterprogramm (z. B. Modulendprüfung) kommen als Eintrag mit «Termin offen» in die Liste. **Pass/Fail** und **0 %** mitnehmen. (Seit 10h gibt es dafür «Wann?» mit `TerminFelder.svelte`; die Uhrzeit ist freiwillig, D49.)
 - Kürzel: Die KI schlägt aus «w.BA.XX.3ITPM-WIN.XX» den Kern vor («ITPM»), höchstens 10 Zeichen. Semester aus «Gültig ab 2026.HS» bzw. dem Programm, sonst das laufende.
 - Dozierende: Modulverantwortung und Stellvertretung bzw. Dozierende aus dem Programm.
 

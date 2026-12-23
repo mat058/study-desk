@@ -12,7 +12,7 @@ import {
 	STANDARD_PRIORITAET,
 	STANDARD_STATUS
 } from '#lib/konstanten.js';
-import { istEchtesDatum } from '#lib/datum.js';
+import { istEchtesDatum, istEchterMonat, terminArt } from '#lib/datum.js';
 
 // Formularwerte sind Text (oder fehlen). Alles andere zählt als leer.
 function text(wert) {
@@ -80,15 +80,31 @@ export function pruefeModul(daten) {
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
 
-// Datum und Uhrzeit. Ein leeres Datum ist nur mit dem Häkchen «Termin noch offen» erlaubt, damit
-// niemand aus Versehen ohne Frist speichert. Ergänzt `fehler` und kann `werte.zeit` ändern.
+// Die drei Arten von Termin im Formular (Feld «Wann?», D49)
+const TERMIN_ARTEN = ['datum', 'monat', 'offen'];
+
+// Welches Datum meint das Formular? Nur die gewählte Art zählt: Ohne JavaScript schickt der Browser
+// alle Felder mit. «Nur Monat» kommt aus zwei Dropdowns (monat '01'…'12', jahr) oder, beim Import,
+// schon als 'YYYY-MM' in `datum`.
+export function datumAusFormular({ terminArt: art, datum, monat, jahr }) {
+	if (art === 'offen') return '';
+	if (art !== 'monat') return text(datum);
+	if (monat === undefined && jahr === undefined) return text(datum);
+	return text(monat) && text(jahr) ? `${text(jahr)}-${text(monat)}` : '';
+}
+
+// Datum und Uhrzeit je nach Art. Ergänzt `fehler` und setzt `werte.datum` und `werte.zeit`.
 function pruefeFrist(fehler, werte) {
-	if (werte.terminOffen) {
-		if (werte.datum !== '') {
-			fehler.datum = 'Bitte entweder ein Datum eingeben oder «Termin noch offen» ankreuzen.';
-		} else {
-			// Ohne Datum gibt es keine Uhrzeit, auch bei Prüfungen
-			werte.zeit = '';
+	if (!TERMIN_ARTEN.includes(werte.terminArt)) {
+		fehler.terminArt = 'Bitte wählen, wann der Termin ist.';
+		return;
+	}
+
+	if (werte.terminArt !== 'datum') {
+		// Ohne Tag gibt es keine Uhrzeit
+		werte.zeit = '';
+		if (werte.terminArt === 'monat' && !istEchterMonat(werte.datum)) {
+			fehler.monat = 'Bitte Monat und Jahr wählen.';
 		}
 		return;
 	}
@@ -99,34 +115,52 @@ function pruefeFrist(fehler, werte) {
 		fehler.datum = 'Bitte ein gültiges Datum eingeben.';
 	}
 
-	// Ohne Uhrzeit gilt 23:59 – ausser bei Prüfungen: Dort hat jede Prüfung ihre eigene Uhrzeit,
-	// ein leeres Feld darf nicht still zu 23:59 werden (Issue #81).
+	// Ohne Uhrzeit gilt 23:59 (US-09) – ausser bei Prüfungen: Dort hat jede ihre eigene Uhrzeit,
+	// ein leeres Feld bleibt leer («Uhrzeit offen») und wird nie still zu 23:59 (D46, D49).
 	if (werte.zeit === '' && werte.typ !== 'pruefung') {
 		werte.zeit = STANDARD_ZEIT;
 	}
 
 	// Uhrzeit HH:MM von 00:00 bis 23:59
-	if (werte.zeit === '') {
-		fehler.zeit = 'Bitte die Uhrzeit der Prüfung eingeben.';
-	} else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(werte.zeit)) {
+	if (werte.zeit !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(werte.zeit)) {
 		fehler.zeit = 'Bitte eine Uhrzeit im Format HH:MM eingeben.';
+	}
+}
+
+// Ort und Gewichtung sind freiwillig
+function pruefeAngaben(fehler, werte) {
+	if (werte.ort.length > 100) {
+		fehler.ort = 'Maximal 100 Zeichen erlaubt.';
+	}
+	if (werte.gewichtung === '') return;
+	if (!/^\d{1,3}$/.test(werte.gewichtung) || Number(werte.gewichtung) > 100) {
+		fehler.gewichtung = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';
+	} else {
+		werte.gewichtung = Number(werte.gewichtung);
 	}
 }
 
 export function pruefeAbgabe(daten) {
 	const fehler = {};
+	// Ohne Feld «terminArt» (Import, Seed) ergibt sich die Art aus dem Format des Datums
+	const art =
+		text(daten.terminArt) || (terminArt(text(daten.datum)) === 'monat' ? 'monat' : 'datum');
 	const werte = {
 		moduleId: text(daten.moduleId),
 		titel: text(daten.titel),
 		// Leere optionale Felder bekommen den Standardwert (US-09); die Uhrzeit weiter unten, weil sie vom Typ abhängt
 		typ: text(daten.typ) || STANDARD_TYP,
-		datum: text(daten.datum),
+		terminArt: art,
+		datum: datumAusFormular({ ...daten, terminArt: art }),
+		// monat und jahr füllen nach einem Fehler das Formular wieder; gespeichert wird nur `datum`
+		monat: text(daten.monat),
+		jahr: text(daten.jahr),
 		zeit: text(daten.zeit),
-		// Checkbox «Termin noch offen»; wird nicht gespeichert, gespeichert werden leeres Datum und Zeit
-		terminOffen: daten.terminOffen === 'on',
 		prioritaet: text(daten.prioritaet) || STANDARD_PRIORITAET,
 		status: text(daten.status) || STANDARD_STATUS,
-		notiz: text(daten.notiz)
+		notiz: text(daten.notiz),
+		ort: text(daten.ort),
+		gewichtung: text(String(daten.gewichtung ?? ''))
 	};
 
 	// Ob das Modul wirklich dem User gehört, prüft db.js
@@ -141,6 +175,7 @@ export function pruefeAbgabe(daten) {
 	}
 
 	pruefeFrist(fehler, werte);
+	pruefeAngaben(fehler, werte);
 
 	if (!WERTE.prioritaet.includes(werte.prioritaet)) {
 		fehler.prioritaet = 'Bitte eine gültige Priorität wählen.';
