@@ -58,6 +58,8 @@ describe('leseSemesterprogramm', () => {
 		expect(eintrag.required).toContain('woche');
 		expect(eintrag.properties.bewertung.enum).toEqual(['', 'note', 'passfail']);
 		expect(eintrag.required).toContain('bewertung');
+		expect(eintrag.properties.typ.enum).toContain('praesenz');
+		expect(anfrage.system).toContain('ausdrücklich verlangt');
 		expect(eintrag.properties).not.toHaveProperty('fundstelle');
 		expect(optionen.signal).toBeInstanceOf(AbortSignal);
 	});
