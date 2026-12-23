@@ -54,4 +54,12 @@ Anlass: Gleiche Titel bekommen die Woche angehängt, dafür liefert die KI ein n
 
 - **3PMo:** Die Titel lauteten in beiden Läufen «Übung zu GK 1» bis «GK 13», teils mit «– Quick Check» oder «– Präsentation». Sie sind damit schon eindeutig, angehängt wurde nichts. Dass «(Woche N)» bei gleichen Titeln angehängt wird, ist mit Unit-Tests belegt, nicht mit einem echten Lauf.
 - `woche` wurde für Lauf 2 mit einer vorübergehenden Log-Zeile geprüft (nur die Zahlen, kein Text aus dem PDF); die Zeile ist wieder entfernt.
-- Dauer und Tokens sind ähnlich wie bei 10f. Auf Netlify wurde die neue Anweisung noch nicht getestet.
+- Dauer und Tokens sind ähnlich wie bei 10f. Die neue Anweisung auf Netlify: siehe unten.
+
+## Test der Preview von PR #96 (Matteo, 23.12.)
+
+| PDF | Ergebnis | Dauer |
+|---|---|---|
+| 3DA | OK, alle drei Einträge (Projektabgabe, Präsentation und Modulprüfung) | nicht notiert |
+
+Damit lief die Anweisung mit dem Feld `woche` auch auf Netlify. 3PMo wurde dort mit der neuen Fassung nicht geprüft.
