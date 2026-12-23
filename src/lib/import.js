@@ -44,11 +44,9 @@ export const IMPORT_MELDUNGEN = {
 	'nicht-verfuegbar': 'Der Import ist gerade nicht verfügbar. Bitte versuche es später nochmals.'
 };
 
-// Prüft die hochgeladenen Dateien. Gibt { grund } bei einer Ablehnung zurück, sonst { datei }:
-// Weiterverwendet wird nur diese Datei, damit nie eine ungeprüfte an die KI geht.
-// Name und MIME-Typ kommen vom Browser und lassen sich fälschen, darum zählt auch der Anfang
-// des Inhalts: Jedes PDF beginnt mit «%PDF-».
-export async function pruefePdf(dateien) {
+// Was sich ohne Inhalt prüfen lässt: Anzahl, Grösse, Name und Typ. Gibt { grund } oder { datei }.
+// Die Ablage im Browser prüft damit sofort, bevor etwas hochgeladen wird.
+export function pruefeDateiAngaben(dateien) {
 	// Ein leeres Dateifeld schickt eine Datei ohne Namen und Inhalt; Texte statt Dateien zählen nicht
 	const echte = dateien.filter((datei) => datei instanceof File && datei.name !== '');
 	if (echte.length === 0) return { grund: 'keine-datei' };
@@ -59,6 +57,16 @@ export async function pruefePdf(dateien) {
 	if (!datei.name.toLowerCase().endsWith('.pdf') || datei.type !== 'application/pdf') {
 		return { grund: 'kein-pdf' };
 	}
+	return { datei };
+}
+
+// Prüft die hochgeladenen Dateien auf dem Server. Gibt { grund } bei einer Ablehnung zurück, sonst
+// { datei }: Weiterverwendet wird nur diese Datei, damit nie eine ungeprüfte an die KI geht.
+// Name und MIME-Typ kommen vom Browser und lassen sich fälschen, darum zählt auch der Anfang
+// des Inhalts: Jedes PDF beginnt mit «%PDF-».
+export async function pruefePdf(dateien) {
+	const { grund, datei } = pruefeDateiAngaben(dateien);
+	if (grund) return { grund };
 	const anfang = await datei.slice(0, 5).text();
 	return anfang === '%PDF-' ? { datei } : { grund: 'kein-pdf' };
 }
