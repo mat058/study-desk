@@ -1,9 +1,10 @@
 <!--
 	Modul-Space (Mockup M08, US-06, US-14): Kopf mit Modulfarbe, Mini-Kennzahlen und alle Abgaben des Moduls
 	mit Status-Button und Notizen.
+	Unter den Terminen stehen die «Infos zum Modul» (US-17).
 	Ein Klick auf den Titel klappt die Details auf (D53). Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
 	Bewusst nicht (Erweiterungen, keine toten Links, D33/D41): Archivieren,
-	Notizen & To-dos am Modul, Modulnote mit «Einstellen» (M15).
+	To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
 <script>
 	import { sichereFarbe } from '#lib/module.js';
@@ -11,6 +12,7 @@
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 	import TerminDetails from '#lib/components/TerminDetails.svelte';
+	import ModulInfos from '#lib/components/ModulInfos.svelte';
 
 	let { data, form } = $props();
 
@@ -93,6 +95,8 @@
 		</LeerZustand>
 	{/if}
 </section>
+
+<ModulInfos modul={data.modul} />
 
 <style>
 	.zurueck {

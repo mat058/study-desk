@@ -13,18 +13,23 @@
 		nachweise.length > 0 || Boolean(modul.sprache || modul.praesenz || modul.notizen)
 	);
 
-	// «schriftlich · Note · 60 % · 90 Min.», ohne die leeren Teile. 0 % ist eine Angabe und bleibt.
-	function angaben(nachweis) {
-		const bewertung = BEWERTUNGEN.find((eintrag) => eintrag.wert === nachweis.bewertung);
-		return [
-			nachweis.form,
-			nachweis.bewertung ? bewertung?.label : '',
-			typeof nachweis.gewichtung === 'number' ? `${nachweis.gewichtung} %` : '',
-			nachweis.dauer ? `${nachweis.dauer} Min.` : ''
-		]
-			.filter(Boolean)
-			.join(' · ');
-	}
+	// Spalten der Tabelle; eine Spalte, die bei keinem Nachweis ausgefüllt ist, fällt weg.
+	// 0 % ist eine Angabe und bleibt.
+	const SPALTEN = [
+		{ titel: 'Form', text: (n) => n.form },
+		{
+			titel: 'Bewertung',
+			text: (n) =>
+				n.bewertung ? BEWERTUNGEN.find((eintrag) => eintrag.wert === n.bewertung)?.label : ''
+		},
+		{
+			titel: 'Gewicht',
+			text: (n) => (typeof n.gewichtung === 'number' ? `${n.gewichtung} %` : '')
+		},
+		{ titel: 'Dauer', text: (n) => (n.dauer ? `${n.dauer} Min.` : '') }
+	];
+
+	let spalten = $derived(SPALTEN.filter((spalte) => nachweise.some((n) => spalte.text(n))));
 </script>
 
 {#if hatInfos}
@@ -36,14 +41,26 @@
 				<div>
 					<dt>Leistungsnachweise</dt>
 					<dd>
-						<ul>
-							{#each nachweise as nachweis, i (i)}
-								<li>
-									<span class="name">{nachweis.name}</span>
-									<span class="angaben">{angaben(nachweis)}</span>
-								</li>
-							{/each}
-						</ul>
+						<table>
+							<thead>
+								<tr>
+									<th scope="col">Bezeichnung</th>
+									{#each spalten as spalte (spalte.titel)}
+										<th scope="col">{spalte.titel}</th>
+									{/each}
+								</tr>
+							</thead>
+							<tbody>
+								{#each nachweise as nachweis, i (i)}
+									<tr>
+										<th scope="row">{nachweis.name}</th>
+										{#each spalten as spalte (spalte.titel)}
+											<td data-spalte={spalte.titel}>{spalte.text(nachweis)}</td>
+										{/each}
+									</tr>
+								{/each}
+							</tbody>
+						</table>
 					</dd>
 				</div>
 			{/if}
@@ -71,6 +88,7 @@
 
 <style>
 	section {
+		margin-top: var(--abstand-6);
 		margin-bottom: var(--abstand-6);
 	}
 
@@ -106,36 +124,69 @@
 		white-space: pre-line;
 	}
 
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		text-align: left;
 	}
 
-	li {
-		display: flex;
-		justify-content: space-between;
-		gap: var(--abstand-3);
-		padding: var(--abstand-2) 0;
+	th,
+	td {
+		padding: var(--abstand-2) var(--abstand-3) var(--abstand-2) 0;
+		vertical-align: top;
 	}
 
-	li + li {
+	thead th {
+		color: var(--farbe-text-gedaempft);
+		font-size: 12px;
+		font-weight: 500;
+	}
+
+	tbody th {
+		font-weight: 400;
+	}
+
+	tbody tr {
 		border-top: 1px solid var(--farbe-rand);
 	}
 
-	.angaben {
-		color: var(--farbe-text-gedaempft);
-		text-align: right;
-	}
-
-	@media (max-width: 479px) {
-		li {
-			flex-direction: column;
-			gap: var(--abstand-1);
+	/* Auf dem Handy untereinander: die Spaltennamen stehen dann vor jedem Wert. Die Kopfzeile bleibt
+	   für Screenreader erhalten. */
+	@media (max-width: 599px) {
+		thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
 		}
 
-		.angaben {
-			text-align: left;
+		tbody,
+		tr,
+		th,
+		td {
+			display: block;
+		}
+
+		tr {
+			padding: var(--abstand-2) 0;
+		}
+
+		th,
+		td {
+			padding: 0;
+		}
+
+		td {
+			color: var(--farbe-text-gedaempft);
+		}
+
+		td::before {
+			content: attr(data-spalte) ': ';
+		}
+
+		td:empty {
+			display: none;
 		}
 	}
 </style>

@@ -22,9 +22,23 @@ export async function load({ locals, params, url }) {
 	const gewaehlt = abgaben.find((abgabe) => abgabe._id === url.searchParams.get('termin'));
 
 	const { _id, name, kuerzel, semester, ects, dozierende, farbe } = modul;
+	// «Infos zum Modul» (US-17); Module von früher haben diese Felder noch nicht
+	const { sprache, praesenz, notizen, leistungsnachweise } = modul;
 	return {
 		offen: gewaehlt ? detailsVon(gewaehlt) : null,
-		modul: { _id, name, kuerzel, semester, ects, dozierende, farbe },
+		modul: {
+			_id,
+			name,
+			kuerzel,
+			semester,
+			ects,
+			dozierende,
+			farbe,
+			sprache,
+			praesenz,
+			notizen,
+			leistungsnachweise
+		},
 		abgaben: abgaben.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt)),
 		zaehler: modulKennzahlen(abgaben, jetzt)
 	};
