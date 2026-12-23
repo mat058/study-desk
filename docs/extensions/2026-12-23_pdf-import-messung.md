@@ -91,4 +91,4 @@ Lokal, gleiches Modell und gleicher Effort, mit der endgültigen Anweisung. Alle
 
 - **Ein Fehler vor dem Zusatz:** Beim fiktiven Programm fehlte die freiwillige Abgabe «Mockup für Feedback einreichen» in zwei von zwei Läufen (13,2 s und 10,4 s; 6 159 Tokens ein, 2 982 und 2 524 aus). Nach einem Satz zu freiwilligen Leistungen in der Anweisung waren es wieder alle 11. Die Anweisung wurde damit erneut an einem PDF verbessert, mit dem gemessen wird.
 - **Duplikate:** Zweiter Import von 3DA: nichts vorgewählt (2 «Schon vorhanden», 1 «Vielleicht vorhanden», weil die KI den Titel anders formulierte; bei 10h war nur 1 von 3 erkannt worden). Erster Import von 3PMo und 3Pt: nichts als vorhanden abgewählt (bei 3Pt sind alle Termine vergangen und darum wie bisher abgewählt).
-- Auf der Netlify-Preview ist diese Fassung noch nicht geprüft.
+- Auf der Preview von PR #100 von Matteo getestet (23.12.): Ziehen aus dem Finder, Import von 3DA, Hinweis und Termin ohne Datum OK; Dauer nicht notiert.

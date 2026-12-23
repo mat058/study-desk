@@ -117,3 +117,4 @@ README 4.1.1 (Kanban) und 4.1.3, Entscheide mit Vermerken bei D18, D44, D48, D49
 - «Abbrechen» steht als Textlink links unten; das Feld «Typ» bleibt in der aufgeklappten Zeile.
 - Die KI-Anweisung bekam zusätzlich einen Satz zu freiwilligen Leistungen: Beim Nachmessen fehlte beim fiktiven Programm eine davon in zwei von zwei Läufen.
 - Plan: Opus (Plan-Modus) · Umsetzung: Sonnet 5.6.
+- Auf der Preview von PR #100 von Matteo getestet (23.12.): Ziehen aus dem Finder, Import von 3DA, Hinweis und Termin ohne Datum OK; Dauer nicht notiert.
