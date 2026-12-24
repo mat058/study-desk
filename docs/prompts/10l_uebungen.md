@@ -48,4 +48,5 @@ Ausgeführt am 24.12.2026 (Plan Opus, Umsetzung Sonnet 5.6), Issue #108, Entsche
 - Die Leiste steht über der **zugeklappten** Gruppe, damit man sie ohne Aufklappen sieht.
 - Zusatz: Nach einem Statuswechsel im Modul-Space führt die Weiterleitung auf `#termin-<id>`, sonst wäre die Gruppe wieder zu.
 - Zusatz nach dem Browsertest: Eine gespeicherte Übung in derselben oder nächsten Woche mit anderem Titel gilt als «Vielleicht vorhanden».
+- Abnahme durch Matteo auf der Deploy-Preview von PR #111 (24.12.): 3Pt mit «Dienstag, 23:59, nächste Woche», Daten stimmen; Gruppe im Modul, Status und Details OK. Dauer auf Netlify nicht notiert. Danach gemergt.
 - Nachweise: README 4.1.3, Messung in `docs/extensions/2026-12-23_pdf-import-messung.md`.
