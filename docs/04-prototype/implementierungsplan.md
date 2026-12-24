@@ -174,7 +174,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10g B | «Modul aus PDFs» (US-17, D54) | #41 | Rezept 10g Teil B | README 4.1.3, 4 Screenshots, Messung | gemergt (PR #104); auf der Preview getestet (24.12.), Dauer auf Netlify nicht notiert |
 | 10l | Wöchentliche Übungen: gemeinsame Frist, Gruppe, Pass/Fail ohne Ergebnis (D55) | #108 | Rezept 10l | README 4.1.3, 7 Screenshots, Messung | umgesetzt, von Matteo auf der Preview getestet und gemergt (24.12., PR #111) |
 | 10k | Seite «Noten»: Schnitt nach ECTS, Minuscredits, frühere Module nachtragen (D56) | #105 | Rezept 10k | README 4.1.4, 6 Screenshots | umgesetzt, von Matteo auf der Preview getestet und gemergt (24.12., PR #112) |
-| 10i | Kalender als dritte Ansicht (D50) – **letzte neue Funktion** | US-26 | Rezept 10i | README 4.1.5; danach alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (alte zeigen noch «Abgaben») | offen |
+| 10i | Kalender als dritte Ansicht (D50) – **letzte neue Funktion** | US-26 | Rezept 10i | README 4.1.5; danach alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (alte zeigen noch «Abgaben») | umgesetzt (24.12., D50, PR offen); README 3.4 gesammelt ersetzen offen |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 

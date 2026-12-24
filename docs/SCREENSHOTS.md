@@ -173,3 +173,7 @@
 - [x] Rückfrage beim Löschen (10k, #105; Demo-Daten) → `docs/04-prototype/screenshots/2026-12-24_10k_06-loeschen-rueckfrage.jpg` (4.1.4)
 - [ ] Status-Auswahl und Zahnrad auf 375 px in den DevTools ansehen (10j B, Matteo)
 - [ ] **Nach 10i:** alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (die alten zeigen noch «Abgaben») (3.4.1)
+- [x] Kalender, Monat (10i, #34); Demo-Daten → `docs/04-prototype/screenshots/2026-12-24_10i_01-monat.jpg` (4.1.5)
+- [x] Kalender: Fenster mit Status-Auswahl (10i, #34); Demo-Daten → `docs/04-prototype/screenshots/2026-12-24_10i_02-fenster-status.jpg` (4.1.5)
+- [x] Kalender: Übungsgruppe offen (10i, #34); Demo-Daten → `docs/04-prototype/screenshots/2026-12-24_10i_03-uebungen-gruppe.jpg` (4.1.5)
+- [x] Kalender auf **375 px** (10i, #34); Demo-Daten → `docs/04-prototype/screenshots/2026-12-24_10i_04-handy-375px.jpg` (4.1.5)

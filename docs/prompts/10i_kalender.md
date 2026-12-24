@@ -36,4 +36,8 @@ Branch `feat/kalender`. Plan im Plan-Modus und auf Freigabe warten, Tests zuerst
 - **Plan und Review:** Opus · **Umsetzung:** Sonnet
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Ausgeführt am 24.12.2026 (#34). Plan mit Opus 5.6, Umsetzung mit Sonnet 5.6 (D29), Review mit `pr-reviewer` (Opus).
+
+- Angepasst im Plan (von Matteo freigegeben, D50): Klick öffnet ein Fenster mit Status-Auswahl und Zahnrad statt direkt «Bearbeiten»; ab 3 Übungen am selben Tag eine Gruppe; andere Termine vor den Übungen.
+- Beim Test dazu: Tagesliste schon unter 1024 px statt erst auf dem Handy.
+- Offen: Abnahme durch Matteo auf der Preview.
