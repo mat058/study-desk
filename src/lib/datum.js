@@ -38,6 +38,17 @@ export function istEchterMonat(text) {
 	return typeof text === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
 }
 
+// Monat der Kalender-Ansicht aus ?monat=… (Benutzereingabe): nur echte Monate 2000–2099, sonst ''
+export function waehleMonat(text) {
+	return istEchterMonat(text) && text.startsWith('20') ? text : '';
+}
+
+// ('2026-12', 1) → '2027-01'
+export function verschiebeMonat(monat, schritt) {
+	const [jahr, zahl] = monat.split('-').map(Number);
+	return new Date(Date.UTC(jahr, zahl - 1 + schritt, 1)).toISOString().slice(0, 7);
+}
+
 // Die eine Stelle, die über die Art eines Termins entscheidet: 'datum' | 'monat' | 'offen'
 export function terminArt(datum) {
 	if (!datum) return 'offen';

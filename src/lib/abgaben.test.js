@@ -346,7 +346,7 @@ describe('filterParameter / filterAdresse mit Ansicht', () => {
 });
 
 // Standardwerte der Filter aus 10b (Suche, Typ, Sortierung)
-const STANDARD_NEU = { suche: '', typ: 'alle', sort: 'datum' };
+const STANDARD_NEU = { suche: '', typ: 'alle', sort: 'datum', monat: '' };
 
 describe('leseFilter', () => {
 	const id = '0123456789abcdef01234567';
@@ -695,7 +695,8 @@ describe('leseFilter mit Suche, Typ und Sortierung', () => {
 			ansicht: 'kanban',
 			suche: 'x',
 			typ: 'uebung',
-			sort: 'modul'
+			sort: 'modul',
+			monat: ''
 		});
 	});
 
@@ -706,7 +707,8 @@ describe('leseFilter mit Suche, Typ und Sortierung', () => {
 			ansicht: 'liste',
 			suche: 'übung 4',
 			typ: 'uebung',
-			sort: 'prioritaet'
+			sort: 'prioritaet',
+			monat: ''
 		};
 		const ausAdresse = leseFilter(new URL(`http://x${filterAdresse(filter)}`).searchParams, module);
 		expect(ausAdresse).toEqual(filter);
@@ -961,5 +963,59 @@ describe('Gruppe «Übungen» (10l)', () => {
 		expect(uebungenText([erledigt, erledigt, uebung('', 'ohne-termin')])).toBe(
 			'Übungen · 2 von 3 erledigt'
 		);
+	});
+});
+
+// --- 10i Kalender ---
+
+describe('Kalender: Ansicht, Filter und Adresse', () => {
+	const id = '0123456789abcdef01234567';
+	const module = [{ _id: id }];
+
+	it('kennt die Ansicht «kalender»', () => {
+		expect(waehleAnsicht('kalender')).toBe('kalender');
+	});
+
+	it('nimmt alle Status und sortiert nach Datum', () => {
+		const adresse = `ansicht=kalender&monat=2027-01&status=erledigt&sort=modul&typ=uebung&q=sql&modul=${id}`;
+		expect(leseFilter(new URLSearchParams(adresse), module)).toEqual({
+			status: 'alle',
+			modulId: id,
+			ansicht: 'kalender',
+			suche: 'sql',
+			typ: 'uebung',
+			sort: 'datum',
+			monat: '2027-01'
+		});
+	});
+
+	it('verwirft einen ungültigen Monat und liest ihn nur im Kalender', () => {
+		expect(leseFilter(new URLSearchParams('ansicht=kalender&monat=abc'), []).monat).toBe('');
+		expect(leseFilter(new URLSearchParams('monat=2027-01'), []).monat).toBe('');
+	});
+
+	it('schreibt Monat nur im Kalender, Status und Sortierung dort nie', () => {
+		const filter = { status: 'alle', sort: 'modul', typ: 'uebung', monat: '2027-01' };
+		expect(filterAdresse({ ...filter, ansicht: 'kalender' })).toBe(
+			'/abgaben?typ=uebung&ansicht=kalender&monat=2027-01'
+		);
+		expect(filterAdresse({ ...filter, ansicht: 'kanban' })).toBe(
+			'/abgaben?typ=uebung&sort=modul&ansicht=kanban'
+		);
+		expect(filterAdresse({ ...filter, ansicht: 'liste' })).toBe(
+			'/abgaben?status=alle&typ=uebung&sort=modul'
+		);
+		expect(filterAdresse({ ansicht: 'kalender' })).toBe('/abgaben?ansicht=kalender');
+	});
+
+	it('zählt den Monat nicht als Filter', () => {
+		expect(filterAktiv({ ansicht: 'kalender', status: 'alle', monat: '2027-01' })).toBe(false);
+		expect(filterAktiv({ ansicht: 'kalender', typ: 'uebung', monat: '2027-01' })).toBe(true);
+	});
+
+	it('führt nach dem Statuswechsel zurück in denselben Monat, ohne Toast', () => {
+		const filter = leseFilter(new URLSearchParams('ansicht=kalender&monat=2027-01'), []);
+		expect(ruecksprungZiel('', filter, [])).toBe('/abgaben?ansicht=kalender&monat=2027-01');
+		expect(statusMeldung('Übung 4', 'erledigt', filter)).toBeNull();
 	});
 });
