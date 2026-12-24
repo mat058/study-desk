@@ -57,6 +57,9 @@ export function semesterOptionen(aktuell, zusaetzlich = null) {
 	return liste.sort(vergleicheSemesterNeuesteZuerst);
 }
 
+// So viele Semester stehen bei den Noten zur Auswahl (6 Jahre, reicht auch für ein Teilzeitstudium)
+export const SEMESTER_AUSWAHL = 12;
+
 // Das laufende Semester und die davor, neuestes zuerst (zum Nachtragen früherer Module).
 // `zusaetzlich` ist ein gespeichertes Semester ausserhalb der Spanne, das wählbar bleiben muss.
 export function vergangeneSemester(aktuell, anzahl, zusaetzlich = null) {

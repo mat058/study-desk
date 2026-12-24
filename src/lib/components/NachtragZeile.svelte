@@ -4,7 +4,7 @@
 	entfernbar/onentfernen: der «×»-Knopf, nur mit JavaScript.
 -->
 <script>
-	let { index, zeile = $bindable(), fehler = {}, entfernbar = false, onentfernen } = $props();
+	let { index, zeile = $bindable(), entfernbar = false, onentfernen } = $props();
 
 	const FELDER = [
 		{ name: 'name', label: 'Modul', platzhalter: 'Modulname', art: undefined, max: 100 },
@@ -26,8 +26,8 @@
 				inputmode={feld.art}
 				placeholder={feld.platzhalter}
 				bind:value={zeile[feld.name]}
-				aria-invalid={fehler[schluessel] ? 'true' : undefined}
-				aria-describedby={fehler[schluessel] ? `${schluessel}-fehler` : undefined}
+				aria-invalid={zeile.fehler[feld.name] ? 'true' : undefined}
+				aria-describedby={zeile.fehler[feld.name] ? `${schluessel}-fehler` : undefined}
 			/>
 		</div>
 	{/each}
@@ -40,8 +40,8 @@
 	<!-- Fehler über die ganze Breite: In den schmalen Spalten brächen sie Wort für Wort um -->
 	{#each FELDER as feld (feld.name)}
 		{@const schluessel = `${feld.name}-${index}`}
-		{#if fehler[schluessel]}
-			{@const text = fehler[schluessel]}
+		{#if zeile.fehler[feld.name]}
+			{@const text = zeile.fehler[feld.name]}
 			<p class="fehler" id="{schluessel}-fehler">
 				{text.startsWith(feld.label) ? text : `${feld.label}: ${text}`}
 			</p>

@@ -1,6 +1,6 @@
 <!-- Frühere Module nachtragen (Mockup M21, US-31) -->
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import NachtragZeile from '#lib/components/NachtragZeile.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -24,15 +24,34 @@
 	let fehler = $derived(form?.fehler ?? {});
 
 	let naechsterSchluessel = 0;
-	const leer = () => ({ key: naechsterSchluessel++, name: '', ects: '', note: '' });
-	const gefuellt = (z) => ({ ...leer(), ...z, ects: String(z.ects), note: String(z.note) });
 
+	// Eine Zeile merkt sich ihre Fehler selbst. So wandern sie mit, wenn man eine Zeile darüber
+	// entfernt; der Server nummeriert sie nach der Position (name-0, note-1 …).
+	function neueZeile(werte = {}, fehlerVomServer = {}, position = -1) {
+		return {
+			key: naechsterSchluessel++,
+			name: werte.name ?? '',
+			ects: String(werte.ects ?? ''),
+			note: String(werte.note ?? ''),
+			fehler: {
+				name: fehlerVomServer[`name-${position}`],
+				ects: fehlerVomServer[`ects-${position}`],
+				note: fehlerVomServer[`note-${position}`]
+			}
+		};
+	}
+
+	function startZeilen(eingaben, fehlerVomServer) {
+		const liste = [];
+		for (let i = 0; i < Math.max(ZEILEN_OHNE_JS, eingaben.length); i++) {
+			liste.push(neueZeile(eingaben[i], fehlerVomServer, i));
+		}
+		return liste;
+	}
+
+	// Nur der Startwert: Danach gehören die Zeilen der Seite
 	// svelte-ignore state_referenced_locally
-	let zeilen = $state(
-		Array.from({ length: Math.max(ZEILEN_OHNE_JS, werte.zeilen.length) }, (_, i) =>
-			werte.zeilen[i] ? gefuellt(werte.zeilen[i]) : leer()
-		)
-	);
+	let zeilen = $state(startZeilen(werte.zeilen, fehler));
 	// svelte-ignore state_referenced_locally
 	let semester = $state(werte.semester);
 
@@ -63,7 +82,24 @@
 			: 'Module speichern'
 	);
 
-	// Nach einer Ablehnung steht der Fokus beim ersten fehlerhaften Feld
+	// Der Fokus folgt der Aktion, sonst ginge er für Tastatur und Screenreader verloren.
+	// tick() wartet, bis die Zeile im Dokument steht bzw. daraus entfernt ist.
+	async function fokussiereName(index) {
+		await tick();
+		document.getElementById(`name-${index}`)?.focus();
+	}
+
+	function weitereZeile() {
+		zeilen.push(neueZeile());
+		fokussiereName(zeilen.length - 1);
+	}
+
+	function entferne(index) {
+		zeilen.splice(index, 1);
+		fokussiereName(Math.min(index, zeilen.length - 1));
+	}
+
+	// Läuft beim Einfügen des Formulars ({@attach}). Nach einer Ablehnung steht der Fokus beim ersten fehlerhaften Feld
 	function fokussiereFehler(element) {
 		element.querySelector('[aria-invalid="true"]')?.focus();
 	}
@@ -83,7 +119,7 @@
 		{/if}
 
 		<div class="kopf">
-			<!-- bind:value, damit die Zusammenfassung dem gewählten Semester folgt -->
+			<!-- onchange, damit die Zusammenfassung dem gewählten Semester folgt -->
 			<AuswahlFeld
 				name="semester"
 				label="Semester"
@@ -112,16 +148,13 @@
 			<NachtragZeile
 				index={i}
 				bind:zeile={zeilen[i]}
-				{fehler}
 				entfernbar={mitJs && zeilen.length > 1 && (zeile.name || zeile.ects || zeile.note) !== ''}
-				onentfernen={() => zeilen.splice(i, 1)}
+				onentfernen={() => entferne(i)}
 			/>
 		{/each}
 
 		{#if mitJs && zeilen.length < MAX_NACHTRAG}
-			<button type="button" class="weitere" onclick={() => zeilen.push(leer())}>
-				+ Weiteres Modul
-			</button>
+			<button type="button" class="weitere" onclick={weitereZeile}> + Weiteres Modul </button>
 		{/if}
 
 		{#if mitJs}

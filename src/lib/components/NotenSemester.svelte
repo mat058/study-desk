@@ -34,7 +34,7 @@
 	);
 	let ansicht = $derived(`/noten?semester=${eintrag.semester}`);
 
-	// Cursor gleich ins Feld; ohne JavaScript springt der Browser über den Anker zur Zeile
+	// Läuft, sobald das Feld eingefügt ist ({@attach}): Cursor gleich ins Feld; ohne JavaScript springt der Browser über den Anker zur Zeile
 	function fokussiere(element) {
 		element.focus();
 		element.select();
@@ -104,6 +104,7 @@
 							class:plus={punkte > 0}
 							class:minus={punkte < 0}
 							class:offen={punkte === null}
+							data-label="Plus/Minus"
 						>
 							{punkte === null ? 'noch offen' : formatierePlusMinus(punkte)}
 						</td>

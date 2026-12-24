@@ -4,7 +4,7 @@
 	zusatz: neutrale Zusatzzeile unter der Zahl (z. B. Zeitraum), bleibt auch bei warnung grau.
 	anteil: 0–1 für den Fortschrittsbalken (nur Ansicht, die Zahl steht im Text).
 	von: kleiner Zusatz hinter der Zahl, z. B. «/ 180». href: macht die ganze Karte zum Link.
-	balken: 'akzent' oder 'warnung' (Minuscredits); der Text darunter sagt dasselbe wie die Farbe.
+	balken: 'akzent' oder 'bernstein' (Minuscredits); der Text darunter sagt dasselbe wie die Farbe.
 -->
 <script>
 	let {
@@ -131,11 +131,12 @@
 		background: var(--farbe-akzent);
 	}
 
-	.warnung .balken .fuellung {
-		background: var(--farbe-fehler);
+	.balken.bernstein .fuellung {
+		background: var(--farbe-warnung);
 	}
 
-	.balken.warnung .fuellung {
-		background: var(--farbe-warnung);
+	/* Steht zuletzt, damit die Warnung die Balkenfarbe überstimmt */
+	.kpi.warnung .balken .fuellung {
+		background: var(--farbe-fehler);
 	}
 </style>

@@ -58,10 +58,10 @@
 {#if data.semester.length === 0}
 	<LeerZustand
 		titel="Noch keine Noten"
-		text="Lege ein Modul an oder trage deine früheren Module mit ECTS und Note nach."
+		text="Lege ein Modul an oder trage oben deine früheren Module mit ECTS und Note nach."
 	>
 		{#snippet aktion()}
-			<a class="button" href="/noten/nachtragen">+ Frühere Module</a>
+			<a href="/module/neu">+ Modul anlegen</a>
 		{/snippet}
 	</LeerZustand>
 {:else}
@@ -95,12 +95,12 @@
 				: `noch ${formatiereZahl(-ueber)} Reserve`}
 			warnung={ueber > 0}
 			anteil={Math.min(1, minus.wert / minus.grenze)}
-			balken="warnung"
+			balken="bernstein"
 		/>
 	</div>
 
 	<!-- Einzige Ergänzung zum Mockup: Die Phase lässt sich auch ohne Nachtragen setzen -->
-	<details class="assessment">
+	<details class="assessment" open={!!form?.fehler?.assessmentBis}>
 		<summary>
 			Assessment bis und mit <strong>{data.assessmentBis || 'noch offen'}</strong> · ändern
 		</summary>
@@ -113,6 +113,9 @@
 				{/each}
 			</select>
 			<button>Speichern</button>
+			{#if form?.fehler?.assessmentBis}
+				<p class="fehler">{form.fehler.assessmentBis}</p>
+			{/if}
 		</form>
 	</details>
 
@@ -209,6 +212,12 @@
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		cursor: pointer;
+	}
+
+	.fehler {
+		flex-basis: 100%;
+		color: var(--farbe-fehler);
+		font-size: 12px;
 	}
 
 	.semester {

@@ -3,10 +3,8 @@ import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeNotenModul } from '#lib/validierung.js';
 import { istNameFrei } from '#lib/noten.js';
-import { aktuellesSemester, vergangeneSemester } from '#lib/semester.js';
+import { aktuellesSemester, vergangeneSemester, SEMESTER_AUSWAHL } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
-
-const SEMESTER_AUSWAHL = 12;
 
 // Ein nachgetragenes Modul bearbeiten oder löschen (US-31). Normale Module haben hier nichts zu
 // suchen: Fremde, ungültige und normale IDs ergeben 404.

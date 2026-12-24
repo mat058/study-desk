@@ -3,11 +3,8 @@ import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { notenUebersicht } from '#lib/noten.js';
 import { pruefeModulNote, pruefeAssessmentBis } from '#lib/validierung.js';
-import { aktuellesSemester, vergangeneSemester } from '#lib/semester.js';
+import { aktuellesSemester, vergangeneSemester, SEMESTER_AUSWAHL } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
-
-// So viele Semester stehen zur Auswahl (6 Jahre, reicht auch für ein Teilzeitstudium)
-const SEMESTER_AUSWAHL = 12;
 
 // Noten (Mockup M20, US-31/US-32). «?modul=<id>» öffnet das Notenfeld in der Zeile (geht ohne
 // JavaScript), «?semester=HS26» hält nach dem Speichern die betroffene Karte offen.

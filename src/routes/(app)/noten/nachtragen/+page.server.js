@@ -3,10 +3,13 @@ import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeNachtrag } from '#lib/validierung.js';
 import { istNameFrei } from '#lib/noten.js';
-import { aktuellesSemester, vergangeneSemester, vorigesSemester } from '#lib/semester.js';
+import {
+	aktuellesSemester,
+	vergangeneSemester,
+	vorigesSemester,
+	SEMESTER_AUSWAHL
+} from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
-
-const SEMESTER_AUSWAHL = 12;
 
 // Frühere Module nachtragen (Mockup M21, US-31). Eigene Seite statt Overlay, damit es ohne
 // JavaScript geht.

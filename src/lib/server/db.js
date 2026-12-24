@@ -344,15 +344,15 @@ async function deleteModule(userId, id) {
 // Noten (US-31, US-32)
 // ---------------------------------------------------------------------------
 
-// Setzt oder löscht (note: '') die Endnote eines Moduls, auch eines nachgetragenen.
-// Schreibt nur dieses eine Feld. Gibt das Modul zurück; null bei fremder oder ungültiger ID.
+// Setzt oder löscht (note: '') die Endnote eines normalen Moduls. Nachgetragene ändert nur
+// updateNotenModul, dort ist die Note Pflicht. Schreibt nur dieses eine Feld. Gibt das Modul zurück; null bei fremder oder ungültiger ID.
 async function setzeModulNote(userId, id, note) {
 	pruefeUserId(userId);
 	const oid = alsObjectId(id);
 	if (!oid) return null;
 	const sammlung = await modules();
 	const geaendert = await sammlung.findOneAndUpdate(
-		{ _id: oid, userId },
+		{ _id: oid, userId, ...OHNE_NACHTRAG },
 		{ $set: { note } },
 		{ returnDocument: 'after' }
 	);

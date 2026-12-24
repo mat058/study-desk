@@ -685,6 +685,12 @@ describe('Noten (US-31)', () => {
 		expect((await db.setzeModulNote('anna', modul._id, '')).note).toBe('');
 	});
 
+	it('setzeModulNote lässt nachgetragene Module unverändert (ihre Note ist Pflicht)', async () => {
+		const modul = await nachgetragenes();
+		expect(await db.setzeModulNote('anna', modul._id, '')).toBeNull();
+		expect((await db.getNotenModul('anna', modul._id)).note).toBe(3.5);
+	});
+
 	it('das Modul-Formular kann Note und nurNote nicht setzen', async () => {
 		const modul = await neuesModul('anna', { note: 6, nurNote: true });
 		expect(modul.note).toBeUndefined();

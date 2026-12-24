@@ -433,16 +433,16 @@ export function pruefeModulNote(daten) {
 }
 
 // Prüft Name, ECTS und Note; bei nachgetragenen Modulen sind alle drei Pflicht.
-// `schluessel` macht aus 'name' den Feldnamen der Zeile, z. B. 'name-2'.
-function pruefeNotenFelder(fehler, modul, schluessel = (feld) => feld) {
-	pflichttext(fehler, schluessel('name'), modul.name, 'einen Namen', 100);
+// `endung` ist die Zeile beim Nachtragen: '-2' ergibt die Feldnamen 'name-2', 'ects-2', 'note-2'.
+function pruefeNotenFelder(fehler, modul, endung = '') {
+	pflichttext(fehler, `name${endung}`, modul.name, 'einen Namen', 100);
 
 	const ects = alsEcts(modul.ects);
-	if (ects === null) fehler[schluessel('ects')] = ECTS_FEHLER;
+	if (ects === null) fehler[`ects${endung}`] = ECTS_FEHLER;
 	else modul.ects = ects;
 
 	const note = alsNote(modul.note);
-	if (note === null) fehler[schluessel('note')] = NOTE_FEHLER;
+	if (note === null) fehler[`note${endung}`] = NOTE_FEHLER;
 	else modul.note = note;
 }
 
@@ -483,7 +483,7 @@ export function pruefeNachtrag(daten) {
 
 	const namen = new Set();
 	zeilen.forEach((zeile, i) => {
-		pruefeNotenFelder(fehler, zeile, (feld) => `${feld}-${i}`);
+		pruefeNotenFelder(fehler, zeile, `-${i}`);
 		const name = zeile.name.toLowerCase();
 		if (name && namen.has(name)) fehler[`name-${i}`] = 'Dieses Modul steht schon weiter oben.';
 		namen.add(name);
