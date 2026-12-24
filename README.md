@@ -460,7 +460,7 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
   - Fenster mit Status-Auswahl: ![Fenster eines Termins](docs/04-prototype/screenshots/2026-12-24_10i_02-fenster-status.jpg)
   - Prüfung vor der geöffneten Übungsgruppe, «+ 1 weitere»: ![Übungsgruppe offen](docs/04-prototype/screenshots/2026-12-24_10i_03-uebungen-gruppe.jpg)
   - Handy (375 px): <img src="docs/04-prototype/screenshots/2026-12-24_10i_04-handy-375px.jpg" alt="Handy-Breite: Kalender als Liste der Tage" width="280">
-  - Tests: [`kalender.test.js`](src/lib/kalender.test.js) und «10i Kalender» in [`abgaben.test.js`](src/lib/abgaben.test.js). Im Browser geprüft (24.12.): Blättern über den Jahreswechsel, Ansicht wechseln mit Typ-Filter, Status ändern und Speichern mit Rückkehr in den Monat, Fenster mit Tastatur und Escape, 375 px und 800 px ohne waagrechtes Scrollen, ohne JavaScript Blättern, Gruppe, Fenster und Statuswechsel.
+  - Tests: [`kalender.test.js`](src/lib/kalender.test.js) und «10i Kalender» in [`abgaben.test.js`](src/lib/abgaben.test.js). Im Browser geprüft (24.12.): Blättern über den Jahreswechsel, Ansicht wechseln mit Typ-Filter, Status ändern und Speichern mit Rückkehr in den Monat, Fenster mit Tastatur und Escape, 375 px und 800 px ohne waagrechtes Scrollen, ohne JavaScript Blättern, Gruppe, Fenster und Statuswechsel. Abnahme durch Matteo auf der Deploy-Preview von PR #114 (24.12.): alles in Ordnung.
 - **Bezug zur Evaluation:** Nein, aus US-26 und Mockup M10; wird im nächsten Usability-Test mitgeprüft ([#107](https://github.com/mat058/study-desk/issues/107)).
 
 ### 4.2 Weitere Erweiterungen
