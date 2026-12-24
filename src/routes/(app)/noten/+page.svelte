@@ -1,0 +1,260 @@
+<!-- Noten: Gesamtschnitt über alle Semester (Mockup M20, US-31/US-32) -->
+<script>
+	import KpiKarte from '#lib/components/KpiKarte.svelte';
+	import NotenSemester from '#lib/components/NotenSemester.svelte';
+	import LeerZustand from '#lib/components/LeerZustand.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { ECTS_TOTAL, PHASEN, formatiereSchnitt, formatiereZahl } from '#lib/noten.js';
+
+	// form: Antwort der Action «note» nach einem Fehler – { id, fehler, werte }
+	let { data, form } = $props();
+
+	let bearbeiten = $derived(form?.id ?? data.bearbeiten);
+	let gesamt = $derived(data.gesamt);
+	let neustes = $derived(data.neustesMitNote);
+	let minus = $derived(data.minus);
+	let ueber = $derived(minus.wert - minus.grenze);
+
+	// Offen ist die Karte mit der bearbeiteten Zeile, sonst die gemerkte, sonst die neuste
+	let offenesSemester = $derived(
+		data.semester.find((s) => s.module.some((m) => m._id === bearbeiten))?.semester ??
+			data.offen ??
+			data.semester[0]?.semester
+	);
+
+	// Die Trennzeile steht über dem neusten Semester, das noch zum Assessment gehört
+	let trennzeileVor = $derived(data.semester.findIndex((s) => s.phase === 'assessment'));
+</script>
+
+<svelte:head>
+	<title>Noten · StudyDesk</title>
+</svelte:head>
+
+<header>
+	<div>
+		<h1>Noten</h1>
+		<p class="unterzeile">Schnitt nach ECTS gewichtet · nur Module mit Note</p>
+	</div>
+	<a class="button" href="/noten/nachtragen">+ Frühere Module</a>
+</header>
+
+{#snippet trennzeile()}
+	{#if data.assessmentAbgeschlossen}
+		{@const a = data.assessmentAbgeschlossen}
+		<div class="trennzeile" class:erfuellt={a.wert <= a.grenze}>
+			<p>
+				{#if a.wert <= a.grenze}<Icon name="circle-check" />{/if}
+				<strong>Assessment abgeschlossen</strong>
+			</p>
+			<p>
+				{formatiereZahl(a.wert)} von {a.grenze} Minuscredits gebraucht{a.wert > a.grenze
+					? `, ${formatiereZahl(a.wert - a.grenze)} über der Grenze`
+					: ''} · im Hauptstudium zählt es wieder ab 0
+			</p>
+		</div>
+	{/if}
+{/snippet}
+
+{#if data.semester.length === 0}
+	<LeerZustand
+		titel="Noch keine Noten"
+		text="Lege ein Modul an oder trage deine früheren Module mit ECTS und Note nach."
+	>
+		{#snippet aktion()}
+			<a class="button" href="/noten/nachtragen">+ Frühere Module</a>
+		{/snippet}
+	</LeerZustand>
+{:else}
+	<div class="kennzahlen">
+		<KpiKarte
+			titel="Gesamtschnitt"
+			wert={formatiereSchnitt(gesamt.schnitt)}
+			untertitel={gesamt.anzahlSemester === 0
+				? 'noch keine Note'
+				: `über ${gesamt.anzahlSemester} Semester`}
+		/>
+		<KpiKarte
+			titel="Semester {neustes?.semester ?? data.laufend}"
+			wert={formatiereSchnitt(neustes?.schnitt ?? null)}
+			untertitel={neustes
+				? `${neustes.anzahlBenotet} von ${neustes.module.length} Modulen mit Note`
+				: 'noch keine Note'}
+		/>
+		<KpiKarte
+			titel="ECTS mit Note"
+			wert={gesamt.ects}
+			von="/ {ECTS_TOTAL}"
+			untertitel="{gesamt.ectsAssessment} Assessment · {gesamt.ectsHauptstudium} Hauptstudium"
+		/>
+		<KpiKarte
+			titel="Minuscredits {PHASEN[minus.phase].label}"
+			wert={formatiereZahl(minus.wert)}
+			von="/ {minus.grenze}"
+			untertitel={ueber > 0
+				? `${formatiereZahl(ueber)} über der Grenze`
+				: `noch ${formatiereZahl(-ueber)} Reserve`}
+			warnung={ueber > 0}
+			anteil={Math.min(1, minus.wert / minus.grenze)}
+			balken="warnung"
+		/>
+	</div>
+
+	<!-- Einzige Ergänzung zum Mockup: Die Phase lässt sich auch ohne Nachtragen setzen -->
+	<details class="assessment">
+		<summary>
+			Assessment bis und mit <strong>{data.assessmentBis || 'noch offen'}</strong> · ändern
+		</summary>
+		<form method="POST" action="?/assessment">
+			<label for="assessmentBis">Letztes Semester im Assessment</label>
+			<select id="assessmentBis" name="assessmentBis">
+				<option value="" selected={data.assessmentBis === ''}>Noch offen</option>
+				{#each data.semesterOptionen as semester (semester)}
+					<option value={semester} selected={semester === data.assessmentBis}>{semester}</option>
+				{/each}
+			</select>
+			<button>Speichern</button>
+		</form>
+	</details>
+
+	<div class="semester">
+		{#each data.semester as eintrag, i (eintrag.semester)}
+			{#if i === trennzeileVor}
+				{@render trennzeile()}
+			{/if}
+			<NotenSemester
+				{eintrag}
+				offen={eintrag.semester === offenesSemester}
+				{bearbeiten}
+				fehler={form?.fehler?.note}
+				eingabe={form?.werte?.note}
+			/>
+		{/each}
+		<!-- Kein Assessment-Semester in der Liste (nichts nachgetragen): Zeile ans Ende -->
+		{#if trennzeileVor === -1}
+			{@render trennzeile()}
+		{/if}
+	</div>
+
+	<p class="hinweis">
+		Ob Assessment oder Studium bestanden sind, hängt von weiteren Bedingungen ab. Es gilt der
+		Notenausweis der ZHAW.
+	</p>
+{/if}
+
+<style>
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-6);
+	}
+
+	.unterzeile {
+		margin-top: var(--abstand-1);
+		color: var(--farbe-text-gedaempft);
+	}
+
+	.button {
+		padding: var(--abstand-2) var(--abstand-4);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-akzent);
+		color: var(--farbe-text-auf-akzent);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.button:hover {
+		background: var(--farbe-akzent-dunkel);
+	}
+
+	.kennzahlen {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-4);
+	}
+
+	.assessment {
+		margin-bottom: var(--abstand-4);
+		color: var(--farbe-text-gedaempft);
+	}
+
+	.assessment summary {
+		padding: var(--abstand-2) 0;
+		cursor: pointer;
+	}
+
+	.assessment form {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--abstand-3);
+		padding: var(--abstand-2) 0;
+	}
+
+	.assessment select {
+		padding: var(--abstand-2) var(--abstand-3);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+	}
+
+	.assessment button {
+		padding: var(--abstand-2) var(--abstand-4);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		cursor: pointer;
+	}
+
+	.semester {
+		display: flex;
+		flex-direction: column;
+		gap: var(--abstand-4);
+	}
+
+	.trennzeile {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--abstand-2);
+		padding: var(--abstand-3) var(--abstand-4);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-gross);
+		background: var(--farbe-neutral-bg);
+	}
+
+	.trennzeile.erfuellt {
+		border-color: var(--farbe-erfolg-bg);
+		background: var(--farbe-erfolg-bg);
+		color: var(--farbe-erfolg);
+	}
+
+	.trennzeile p {
+		display: flex;
+		align-items: center;
+		gap: var(--abstand-2);
+	}
+
+	.hinweis {
+		margin-top: var(--abstand-4);
+		color: var(--farbe-text-gedaempft);
+		font-size: 13px;
+	}
+
+	@media (max-width: 1100px) {
+		.kennzahlen {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (max-width: 767px) {
+		.kennzahlen {
+			gap: var(--abstand-3);
+		}
+	}
+</style>

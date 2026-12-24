@@ -33,6 +33,30 @@ export const MODULE = [
 	{ name: 'Englisch', kuerzel: 'EN', ects: 3, dozierende: 'E. Beispiel', farbe: farbe('Pink') }
 ];
 
+// Noten wie im Mockup M20 (US-31): Gesamtschnitt 4.65 bei 72 ECTS.
+export const ASSESSMENT_BIS = 'FS26';
+// Endnoten der Seed-Module im laufenden Semester; die übrigen sind noch offen
+export const MODULNOTEN = { MA: 3.5, RE: 5.5, DA: 5 };
+
+// Nachgetragene Module früherer Semester: [Name, Note], je 6 ECTS
+export const NACHGETRAGEN_ECTS = 6;
+export const NACHGETRAGEN = {
+	HS25: [
+		['Programmieren 1', 5],
+		['Mathematik 1', 5],
+		['Betriebswirtschaft', 5],
+		['Kommunikation', 4.5],
+		['Wirtschaftsinformatik', 4.5]
+	],
+	FS26: [
+		['Software Engineering 1', 3.5],
+		['Statistik', 4.5],
+		['Recht', 5],
+		['Datenbanken', 5],
+		['Wirtschaftsenglisch', 5]
+	]
+};
+
 // Abgaben wie im Mockup M04. `tage` = Abstand zu heute (negativ = in der Vergangenheit),
 // so gibt es bei jedem Lauf überfällige, heutige und spätere Abgaben.
 export const ABGABEN = [
