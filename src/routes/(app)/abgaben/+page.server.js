@@ -2,7 +2,8 @@ import { redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { aktuellesSemester } from '#lib/semester.js';
-import { heuteZuerich } from '#lib/datum.js';
+import { heuteZuerich, verschiebeMonat } from '#lib/datum.js';
+import { baueKalender } from '#lib/kalender.js';
 import {
 	STATUS_FILTER,
 	TYP_FILTER,
@@ -20,10 +21,10 @@ import {
 	ABGABE_NICHT_GEFUNDEN
 } from '#lib/abgaben.js';
 
-// Abgaben als Liste (Mockup M04, US-09–US-13) oder Kanban (M05, 10a, D43). Zwei Datenbank-Aufrufe
-// (Module, Abgaben), gefiltert und sortiert wird in abgaben.js (D44). Filter und Ansicht kommen aus der Adresse
-// (?status=…&modul=…&typ=…&q=…&sort=…&ansicht=kanban), so funktionieren sie ohne JavaScript
-// (normales GET-Formular, Links).
+// Abgaben als Liste (Mockup M04, US-09–US-13), Kanban (M05, 10a, D43) oder Kalender (M10, 10i, D50).
+// Zwei Datenbank-Aufrufe (Module, Abgaben), gefiltert und sortiert wird in abgaben.js (D44). Filter und
+// Ansicht kommen aus der Adresse (?status=…&modul=…&typ=…&q=…&sort=…&ansicht=…&monat=…), so
+// funktionieren sie ohne JavaScript (normales GET-Formular, Links).
 export async function load({ locals, url }) {
 	const userId = locals.user.id;
 	const module = await db.getModules(userId);
@@ -40,21 +41,31 @@ export async function load({ locals, url }) {
 		sichtbar.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt)),
 		filter.sort
 	);
-	const kanban = filter.ansicht === 'kanban';
+	const heute = heuteZuerich(jetzt);
+	const monat = filter.monat || heute.slice(0, 7);
+	const kalender = filter.ansicht === 'kalender' ? baueKalender(zeilen, monat, heute) : null;
+	// Adresse desselben Kalenders in einem anderen Monat ('' = aktueller Monat)
+	const zumMonat = (ziel) => filterAdresse({ ...filter, monat: ziel });
 
 	return {
 		abgaben: zeilen,
 		filter,
-		// Umschalter Liste | Kanban: Modul, Typ, Suche und Sortierung bleiben beim Wechsel. Der
-		// Status-Filter gilt nur in der Liste – zurück aus dem Kanban gilt wieder der Standard
-		// (Offen + In Arbeit).
+		kalender,
+		kalenderNavigation: kalender && {
+			zurueck: zumMonat(verschiebeMonat(monat, -1)),
+			heute: zumMonat(''),
+			weiter: zumMonat(verschiebeMonat(monat, 1))
+		},
+		// Umschalter Liste | Kanban | Kalender: Modul, Typ und Suche bleiben beim Wechsel, die
+		// Sortierung nur zwischen Liste und Kanban. Der Status-Filter gilt nur in der Liste – zurück aus
+		// den anderen Ansichten gilt wieder der Standard (Offen + In Arbeit).
 		ansichten: [
 			{
 				wert: 'liste',
 				label: 'Liste',
 				adresse: filterAdresse({
 					...filter,
-					status: kanban ? 'aktiv' : filter.status,
+					status: filter.ansicht === 'liste' ? filter.status : 'aktiv',
 					ansicht: 'liste'
 				})
 			},
@@ -62,15 +73,22 @@ export async function load({ locals, url }) {
 				wert: 'kanban',
 				label: 'Kanban',
 				adresse: filterAdresse({ ...filter, ansicht: 'kanban' })
+			},
+			{
+				wert: 'kalender',
+				label: 'Kalender',
+				adresse: filterAdresse({ ...filter, ansicht: 'kalender' })
 			}
 		],
 		// Leer-Zustand: alle Filter weg und auch Erledigte zeigen, in derselben Ansicht
-		zuruecksetzen: filterAdresse({ status: 'alle', ansicht: filter.ansicht }),
+		zuruecksetzen: filterAdresse({ status: 'alle', ansicht: filter.ansicht, monat: filter.monat }),
 		// Link neben dem Filter: zurück zu den Standardwerten, nur wenn ein Filter abweicht
 		filterAktiv: filterAktiv(filter),
-		standardAdresse: filterAdresse({ ansicht: filter.ansicht }),
-		// «7 von 12 Einträgen · HS26» (Mockup-Befund 4)
-		kopfzeile: `${zaehleEintraege(sichtbar.length, abgaben.length)} · ${aktuellesSemester(heuteZuerich())}`,
+		standardAdresse: filterAdresse({ ansicht: filter.ansicht, monat: filter.monat }),
+		// «7 von 12 Einträgen · HS26» (Mockup-Befund 4), im Kalender «5 Termine im Januar 2027»
+		kopfzeile: kalender
+			? `${kalender.anzahl} ${kalender.anzahl === 1 ? 'Termin' : 'Termine'} im ${kalender.titel}`
+			: `${zaehleEintraege(sichtbar.length, abgaben.length)} · ${aktuellesSemester(heute)}`,
 		hatAbgaben: abgaben.length > 0,
 		hatModule: module.length > 0,
 		statusOptionen: STATUS_FILTER,
@@ -119,9 +137,11 @@ export const actions = {
 			if (meldung) setzeFlash(cookies, 'erfolg', meldung);
 		}
 
-		// Zurück in dieselbe gefilterte Liste oder in den Modul-Space, aus dem geklickt wurde (AP 8).
-		// Im Modul-Space springt der Anker zur Zeile, sonst wäre die Gruppe «Übungen» wieder zu (10l).
+		// Zurück in dieselbe gefilterte Ansicht oder in den Modul-Space, aus dem geklickt wurde (AP 8).
+		// Im Modul-Space und im Kalender springt der Anker zum Termin, sonst wäre die Gruppe mit den
+		// Übungen wieder zu (10l, 10i).
 		const ziel = ruecksprungZiel(daten.get('zurueck'), filter, module);
-		redirect(303, ziel.startsWith('/module/') ? `${ziel}#termin-${abgabe._id}` : ziel);
+		const mitAnker = ziel.startsWith('/module/') || filter.ansicht === 'kalender';
+		redirect(303, mitAnker ? `${ziel}#termin-${abgabe._id}` : ziel);
 	}
 };

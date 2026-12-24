@@ -1,14 +1,15 @@
-<!-- Abgaben (Mockup M04 Liste, M05 Kanban, US-09–US-13, D43, D44): Umschalter, Suche, Filter, Sortierung, Status per Klick -->
+<!-- Abgaben (Mockup M04 Liste, M05 Kanban, M10 Kalender, D43, D44, D50): Umschalter, Suche, Filter, Sortierung, Status per Klick -->
 <script>
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import AbgabenKanban from '#lib/components/AbgabenKanban.svelte';
+	import AbgabenKalender from '#lib/components/AbgabenKalender.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import Feld from '#lib/components/Feld.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 
 	let { data } = $props();
 
-	let kanban = $derived(data.filter.ansicht === 'kanban');
+	let ansicht = $derived(data.filter.ansicht);
 </script>
 
 <svelte:head>
@@ -80,39 +81,51 @@
 			optionen={data.modulFilterOptionen}
 			wert={data.filter.modulId}
 		/>
-		{#if kanban}
-			<!-- Im Kanban sind die Spalten der Status: kein Status-Filter, aber die Ansicht bleibt -->
-			<input type="hidden" name="ansicht" value="kanban" />
-		{:else}
+		{#if ansicht === 'liste'}
 			<AuswahlFeld
 				name="status"
 				label="Status"
 				optionen={data.statusOptionen}
 				wert={data.filter.status}
 			/>
+		{:else}
+			<!-- Ohne Status-Filter (Kanban: die Spalten sind der Status), aber die Ansicht bleibt -->
+			<input type="hidden" name="ansicht" value={ansicht} />
+		{/if}
+		{#if data.kalender}
+			<input type="hidden" name="monat" value={data.kalender.monat} />
 		{/if}
 		<AuswahlFeld name="typ" label="Typ" optionen={data.typOptionen} wert={data.filter.typ} />
-		<AuswahlFeld
-			name="sort"
-			label="Sortieren"
-			optionen={data.sortOptionen}
-			wert={data.filter.sort}
-		/>
+		{#if ansicht !== 'kalender'}
+			<AuswahlFeld
+				name="sort"
+				label="Sortieren"
+				optionen={data.sortOptionen}
+				wert={data.filter.sort}
+			/>
+		{/if}
 		<div class="aktionen">
 			<button type="submit" class="zweitrangig">Anzeigen</button>
 			<!-- Bei leerem Ergebnis zeigt der Leer-Zustand unten seinen eigenen Link -->
-			{#if data.filterAktiv && data.abgaben.length > 0}
+			{#if data.filterAktiv && (data.abgaben.length > 0 || data.kalender)}
 				<a class="zuruecksetzen" href={data.standardAdresse}>Filter zurücksetzen</a>
 			{/if}
 		</div>
 	</form>
 
-	{#if data.abgaben.length === 0}
+	{#if data.kalender}
+		<!-- Der Kalender bleibt auch ohne Treffer stehen, damit man weiterblättern kann -->
+		<AbgabenKalender
+			kalender={data.kalender}
+			filter={data.filter}
+			navigation={data.kalenderNavigation}
+		/>
+	{:else if data.abgaben.length === 0}
 		<div class="filter-leer">
 			<p>Keine Einträge für diesen Filter.</p>
 			<a href={data.zuruecksetzen}>Filter zurücksetzen (alle anzeigen)</a>
 		</div>
-	{:else if kanban}
+	{:else if ansicht === 'kanban'}
 		<AbgabenKanban abgaben={data.abgaben} filter={data.filter} />
 	{:else}
 		<AbgabenTabelle abgaben={data.abgaben} filter={data.filter} />
