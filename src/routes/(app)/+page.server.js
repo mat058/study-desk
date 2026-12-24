@@ -13,12 +13,16 @@ import {
 	modulZeile,
 	UEBERFAELLIG_ANZAHL
 } from '#lib/dashboard.js';
+import { schnitt, formatiereSchnitt } from '#lib/noten.js';
 
 // Dashboard (Mockup M03, Leer-Zustand M19; #26, #32, #16).
 // Zwei Datenbank-Aufrufe; alle Zahlen rechnet dashboard.js im Code (in Zürcher Zeit).
 export async function load({ locals }) {
 	const userId = locals.user.id;
-	const module = await db.getModules(userId);
+	// Eine Abfrage für beides (#78): Für den Schnitt zählen auch die nachgetragenen Module,
+	// überall sonst auf dem Dashboard nicht.
+	const alleModule = await db.getAlleModule(userId);
+	const module = alleModule.filter((modul) => !modul.nurNote);
 	const abgaben = await db.getDeadlines(userId);
 
 	const jetzt = new Date();
@@ -77,6 +81,7 @@ export async function load({ locals }) {
 			zeile: modulZeile(zaehler[_id])
 		})),
 		semester,
+		notenschnitt: formatiereSchnitt(schnitt(alleModule)),
 		hatModule: module.length > 0,
 		hatAbgaben: abgaben.length > 0
 	};

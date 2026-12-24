@@ -1,6 +1,6 @@
 # 10i – Kalender als dritte Ansicht der Termine
 
-**Datum:** 2026-12-23 · **Phase:** Prototype (Erweiterung) · **Issue:** US-26 (Nummer im Board nachsehen) · **Vorgänger:** 10h und 10g Teil B · **Entscheid:** D50
+**Datum:** 2026-12-23 · **Phase:** Prototype (Erweiterung) · **Issue:** US-26 (Nummer im Board nachsehen) · **Vorgänger:** 10k (Noten; davor 10h und 10g Teil B) · **Entscheid:** D50
 
 > Letzte neue Funktion vor dem Usability-Test. Danach keine neuen Funktionen mehr; die Nachfrist (#91) bleibt im Backlog.
 
@@ -30,7 +30,7 @@ Branch `feat/kalender`. Plan im Plan-Modus und auf Freigabe warten, Tests zuerst
 - [ ] «Nur Monat» und «Termin offen» sichtbar
 - [ ] Umschalten zwischen den drei Ansichten behält Modul, Typ und Suche
 - [ ] 375 px ohne waagrechtes Scrollen
-- [ ] README 4.1.4 nach Schema mit Screenshots (nur Demo-Daten), D50, Doku wie üblich
+- [ ] README 4.1.5 nach Schema mit Screenshots (nur Demo-Daten), D50, Doku wie üblich
 
 ## Modell und Werkzeuge
 - **Plan und Review:** Opus · **Umsetzung:** Sonnet

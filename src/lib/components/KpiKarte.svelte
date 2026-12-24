@@ -3,16 +3,32 @@
 	warnung: Zahl und Untertitel rot (z. B. Überfällig > 0); der Text sagt es zusätzlich, nicht nur die Farbe.
 	zusatz: neutrale Zusatzzeile unter der Zahl (z. B. Zeitraum), bleibt auch bei warnung grau.
 	anteil: 0–1 für den Fortschrittsbalken (nur Ansicht, die Zahl steht im Text).
+	von: kleiner Zusatz hinter der Zahl, z. B. «/ 180». href: macht die ganze Karte zum Link.
+	balken: 'akzent' oder 'bernstein' (Minuscredits); der Text darunter sagt dasselbe wie die Farbe.
 -->
 <script>
-	let { titel, wert, untertitel = '', zusatz = '', warnung = false, anteil = null } = $props();
+	let {
+		titel,
+		wert,
+		untertitel = '',
+		zusatz = '',
+		warnung = false,
+		anteil = null,
+		von = '',
+		href = '',
+		balken = 'akzent'
+	} = $props();
 </script>
 
-<section class="kpi" class:warnung>
-	<h2>{titel}</h2>
-	<p class="wert">{wert}</p>
+<section class="kpi" class:warnung class:klickbar={href}>
+	<h2>
+		{#if href}<a {href}>{titel}</a>{:else}{titel}{/if}
+	</h2>
+	<p class="wert">
+		{wert}{#if von}<span class="von">&nbsp;{von}</span>{/if}
+	</p>
 	{#if anteil !== null}
-		<div class="balken" aria-hidden="true">
+		<div class="balken {balken}" aria-hidden="true">
 			<div class="fuellung" style:width="{Math.round(anteil * 100)}%"></div>
 		</div>
 	{/if}
@@ -33,6 +49,32 @@
 		border: 1px solid var(--farbe-rand);
 		border-radius: var(--radius-gross);
 		background: var(--farbe-karte);
+	}
+
+	.klickbar {
+		position: relative;
+	}
+
+	.klickbar:hover {
+		border-color: var(--farbe-akzent);
+	}
+
+	h2 a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	/* Macht die ganze Karte zur Klickfläche (wie in ModulKarte) */
+	h2 a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.von {
+		color: var(--farbe-text-gedaempft);
+		font-size: 14px;
+		font-weight: 400;
 	}
 
 	h2 {
@@ -87,5 +129,14 @@
 	.fuellung {
 		height: 100%;
 		background: var(--farbe-akzent);
+	}
+
+	.balken.bernstein .fuellung {
+		background: var(--farbe-warnung);
+	}
+
+	/* Steht zuletzt, damit die Warnung die Balkenfarbe überstimmt */
+	.kpi.warnung .balken .fuellung {
+		background: var(--farbe-fehler);
 	}
 </style>

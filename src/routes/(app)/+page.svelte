@@ -67,8 +67,12 @@
 		untertitel="Termine erledigt"
 		anteil={k.gesamt > 0 ? k.erledigt / k.gesamt : 0}
 	/>
-	<!-- Notenschnitt kommt mit der Erweiterung «Noten»; bis dahin ein Platzhalter ohne Link (D40) -->
-	<KpiKarte titel="Notenschnitt" wert="–" untertitel="kommt mit den Noten" />
+	<KpiKarte
+		titel="Notenschnitt"
+		wert={data.notenschnitt}
+		untertitel={data.notenschnitt === '–' ? 'Note eintragen' : 'alle Semester, nach ECTS'}
+		href="/noten"
+	/>
 </div>
 
 {#if istLeer}

@@ -48,7 +48,11 @@ function erwarte(bedingung, meldung) {
 
 // Löscht alles, was dem Test-User gehört (über db.js, Modul löschen nimmt die Abgaben mit)
 async function aufraeumen() {
-	for (const modul of await db.getModules(USER)) await db.deleteModule(USER, modul._id);
+	// getModules zeigt die nachgetragenen Module nicht, darum hier alle
+	for (const modul of await db.getAlleModule(USER)) {
+		if (modul.nurNote) await db.deleteNotenModul(USER, modul._id);
+		else await db.deleteModule(USER, modul._id);
+	}
 	for (const abgabe of await db.getDeadlines(USER)) await db.deleteDeadline(USER, abgabe._id);
 }
 
@@ -119,6 +123,20 @@ async function main() {
 			erwarte((await db.getModule(USER, modul._id))?.name === 'Geändert', 'Modul wurde verändert');
 		});
 
+		// Der Filter «nurNote: { $ne: true }» muss in der echten MongoDB auch alte Module treffen
+		await schritt('Nachgetragenes Modul nur für die Noten sichtbar', async () => {
+			await db.createNotenModule(USER, 'FS26', [{ name: 'Nachgetragen', ects: 6, note: 4.5 }]);
+			const alle = await db.getAlleModule(USER);
+			const nachgetragen = alle.find((m) => m.nurNote);
+			erwarte(alle.length === 2, `${alle.length} statt 2 Module in getAlleModule`);
+			const normale = await db.getModules(USER);
+			erwarte(normale.length === 1 && normale[0]._id === modul._id, 'getModules filtert falsch');
+			erwarte((await db.getModule(USER, nachgetragen._id)) === null, 'getModule zeigt es');
+			erwarte((await db.setzeModulNote(FREMDER_USER, modul._id, 6)) === null, 'fremde Note');
+			erwarte((await db.setzeModulNote(USER, modul._id, 5))?.note === 5, 'Note nicht gesetzt');
+			erwarte(await db.deleteNotenModul(USER, nachgetragen._id), 'nicht gelöscht');
+		});
+
 		// Die Unit-Tests prüfen das nur mit einer Fake-Datenbank; hier zählt die echte MongoDB
 		await schritt('Import-Limit hält bei 25 gleichzeitigen Anfragen', async () => {
 			const zeitraum = { semester: 'HS26', monat: USER }; // eigener «Monat», der echte Zähler bleibt unberührt
@@ -149,7 +167,7 @@ async function main() {
 			'Aufräumen (keine Testdaten übrig)',
 			async () => {
 				await aufraeumen();
-				erwarte((await db.getModules(USER)).length === 0, 'Module übrig');
+				erwarte((await db.getAlleModule(USER)).length === 0, 'Module übrig');
 				erwarte((await db.getDeadlines(USER)).length === 0, 'Abgaben übrig');
 			},
 			{ immer: true }

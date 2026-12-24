@@ -5,8 +5,13 @@ import {
 	ABGABEN,
 	DEMO_EMAIL,
 	DEMO_NAME,
-	pruefeDemoPasswort
+	pruefeDemoPasswort,
+	MODULNOTEN,
+	NACHGETRAGEN,
+	NACHGETRAGEN_ECTS,
+	ASSESSMENT_BIS
 } from './seed-daten.js';
+import { notenUebersicht, formatiereSchnitt } from '../src/lib/noten.js';
 import { pruefeModul, pruefeAbgabe, pruefeRegistrierung } from '../src/lib/validierung.js';
 import { istKuerzelFrei } from '../src/lib/module.js';
 import { datumPlusTage } from '../src/lib/datum.js';
@@ -69,5 +74,21 @@ describe('Demo-Konto', () => {
 	it('lehnt ein fehlendes oder zu kurzes Passwort ab', () => {
 		expect(pruefeDemoPasswort(undefined)).toBe('Bitte ein Passwort eingeben.');
 		expect(pruefeDemoPasswort('kurz')).toMatch(/mindestens 8 Zeichen/);
+	});
+});
+
+describe('Seed-Noten', () => {
+	it('ergeben die Zahlen aus dem Mockup M20', () => {
+		const module = MODULE.map((m) => ({ ...m, semester: SEMESTER, note: MODULNOTEN[m.kuerzel] }));
+		for (const [semester, liste] of Object.entries(NACHGETRAGEN)) {
+			for (const [name, note] of liste) {
+				module.push({ name, note, semester, ects: NACHGETRAGEN_ECTS, nurNote: true });
+			}
+		}
+		const u = notenUebersicht(module, ASSESSMENT_BIS, SEMESTER);
+		expect(formatiereSchnitt(u.gesamt.schnitt)).toBe('4.65');
+		expect(u.gesamt.ects).toBe(72);
+		expect(u.semester.map((s) => formatiereSchnitt(s.schnitt))).toEqual(['4.38', '4.60', '4.80']);
+		expect(u.minus.wert).toBe(3);
 	});
 });

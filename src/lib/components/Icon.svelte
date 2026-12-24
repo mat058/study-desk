@@ -43,6 +43,12 @@
 		<path
 			d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"
 		/>
+	{:else if name === 'noten'}
+		<!-- chart-column -->
+		<path d="M3 3v16a2 2 0 0 0 2 2h16" />
+		<path d="M18 17V9" />
+		<path d="M13 17V5" />
+		<path d="M8 17v-3" />
 	{:else if name === 'einstellungen'}
 		<!-- settings (vorbereitet, Seite folgt später) -->
 		<path

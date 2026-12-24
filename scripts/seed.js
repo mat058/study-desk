@@ -1,5 +1,6 @@
-// Legt Testdaten für ein bestehendes Konto an: die fünf Module aus dem Mockup M07 (HS26)
-// und rund zwölf Abgaben wie im Mockup M04, mit Daten relativ zu heute (AP 6).
+// Legt Testdaten für ein bestehendes Konto an: die fünf Module aus dem Mockup M07 (HS26),
+// rund zwölf Abgaben wie im Mockup M04, mit Daten relativ zu heute (AP 6), und die Noten wie im
+// Mockup M20 mit den nachgetragenen Semestern HS25 und FS26 (US-31).
 //
 // Ausführen (im Projektordner), das Konto vorher in der App registrieren:
 //   node --env-file=.env scripts/seed.js <email>            legt fehlende Module und Abgaben an
@@ -30,6 +31,9 @@ const { pruefeModul, pruefeAbgabe } = await import('../src/lib/validierung.js');
 const { istKuerzelFrei } = await import('../src/lib/module.js');
 const { SEMESTER, MODULE, ABGABEN, DEMO_EMAIL, DEMO_NAME, pruefeDemoPasswort } =
 	await import('./seed-daten.js');
+const { MODULNOTEN, NACHGETRAGEN, NACHGETRAGEN_ECTS, ASSESSMENT_BIS } =
+	await import('./seed-daten.js');
+const { istNameFrei } = await import('../src/lib/noten.js');
 const { heuteZuerich, datumPlusTage } = await import('../src/lib/datum.js');
 const { hashePasswort } = await import('../src/lib/server/auth.js');
 
@@ -84,6 +88,31 @@ async function legeModuleAn(userId) {
 		console.log(`angelegt      Modul ${werte.kuerzel} (${werte.semester}) ${werte.name}`);
 	}
 	return bestehende;
+}
+
+// Noten wie im Mockup M20: Endnoten der HS26-Module, frühere Module und «Assessment bis».
+// Überschreibt nichts, was schon eingetragen ist.
+async function legeNotenAn(userId, module) {
+	for (const [kuerzel, note] of Object.entries(MODULNOTEN)) {
+		const modul = module.find((m) => m.kuerzel === kuerzel && m.semester === SEMESTER);
+		if (!modul || typeof modul.note === 'number') continue;
+		await db.setzeModulNote(userId, modul._id, note);
+		console.log(`angelegt      Note ${note} für ${kuerzel}`);
+	}
+
+	const vorhandene = await db.getAlleModule(userId);
+	for (const [semester, liste] of Object.entries(NACHGETRAGEN)) {
+		const fehlende = liste
+			.filter(([name]) => istNameFrei(vorhandene, name, semester))
+			.map(([name, note]) => ({ name, note, ects: NACHGETRAGEN_ECTS }));
+		const anzahl = await db.createNotenModule(userId, semester, fehlende);
+		console.log(`angelegt      ${anzahl} nachgetragene Module (${semester})`);
+	}
+
+	if ((await db.getAssessmentBis(userId)) === '') {
+		await db.setzeAssessmentBis(userId, ASSESSMENT_BIS);
+		console.log(`angelegt      Assessment bis ${ASSESSMENT_BIS}`);
+	}
 }
 
 // Legt die fehlenden Abgaben an (Duplikat-Schutz über Titel + Modul)
@@ -150,7 +179,13 @@ async function main() {
 	console.log(`Konto: ${demo ? DEMO_EMAIL : email}\n`);
 
 	if (reset) {
-		for (const modul of await db.getModules(user._id)) {
+		// getModules zeigt die nachgetragenen Module nicht, darum hier alle
+		for (const modul of await db.getAlleModule(user._id)) {
+			if (modul.nurNote) {
+				await db.deleteNotenModul(user._id, modul._id);
+				console.log(`gelöscht      nachgetragenes Modul ${modul.name} (${modul.semester})`);
+				continue;
+			}
 			const abgaben = await db.deleteModule(user._id, modul._id);
 			console.log(
 				`gelöscht      Modul ${modul.kuerzel} (${modul.semester}), ${abgaben} Abgabe(n) mitgelöscht`
@@ -160,6 +195,7 @@ async function main() {
 
 	const module = await legeModuleAn(user._id);
 	await legeAbgabenAn(user._id, module);
+	await legeNotenAn(user._id, module);
 	return 0;
 }
 

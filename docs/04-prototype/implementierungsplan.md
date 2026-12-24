@@ -173,13 +173,14 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10j C | Termin-Details im Modul-Space: Hinweis und Ort sehen, Bewertung, Note und Notiz direkt ändern (D53) | #41 | Akzeptanzkriterien im Rezept 10j | README 4.1.3, 4 Screenshots | gemergt (23.12., PR #102, auf der Preview getestet) |
 | 10g B | «Modul aus PDFs» (US-17, D54) | #41 | Rezept 10g Teil B | README 4.1.3, 4 Screenshots, Messung | gemergt (PR #104); auf der Preview getestet (24.12.), Dauer auf Netlify nicht notiert |
 | 10l | Wöchentliche Übungen: gemeinsame Frist, Gruppe, Pass/Fail ohne Ergebnis (D55) | #108 | Rezept 10l | README 4.1.3, 7 Screenshots, Messung | umgesetzt, von Matteo auf der Preview getestet und gemergt (24.12., PR #111) |
-| 10i | Kalender als dritte Ansicht (D50) – **letzte neue Funktion** | US-26 | Rezept 10i | README 4.1.4; danach alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (alte zeigen noch «Abgaben») | offen |
+| 10k | Seite «Noten»: Schnitt nach ECTS, Minuscredits, frühere Module nachtragen (D56) | #105 | Rezept 10k | README 4.1.4, 6 Screenshots | umgesetzt, von Matteo auf der Preview getestet und gemergt (24.12., PR #112) |
+| 10i | Kalender als dritte Ansicht (D50) – **letzte neue Funktion** | US-26 | Rezept 10i | README 4.1.5; danach alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (alte zeigen noch «Abgaben») | offen |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
 Toast kommt vor den Modulen, damit jedes Formular von Anfang an Feedback hat (D30). Module kommen vor den Abgaben, weil jede Abgabe zu einem Modul gehört. Das Seed-Skript entsteht mit den Modulen, weil ab dann Testdaten zum Entwickeln nötig sind.
 
-Reihenfolge ab 23.12.2026: **10h A → 10j (A und B parallel, dann C) → 10g Teil B → 10i Kalender**, danach keine neuen Funktionen mehr (nur noch Verbesserungen, Tests, Doku, Video).
+Reihenfolge ab 23.12.2026: **10h A → 10j (A und B parallel, dann C) → 10g Teil B → 10l und 10k (parallel, 10l zuerst gemergt) → 10i Kalender**, danach keine neuen Funktionen mehr (nur noch Verbesserungen, Tests, Doku, Video).
 
 ## 8 Qualität (für die 15 Punkte «technische Qualität»)
 
@@ -209,7 +210,7 @@ Reihenfolge ab 23.12.2026: **10h A → 10j (A und B parallel, dann C) → 10g Te
 
 ## 11 Erweiterungen (Fahrplan, Entscheid D27)
 
-**Stand 23.12.2026:** Es folgen nur noch 10h A, 10h B, 10g Teil B und 10i (Kalender); danach keine neuen Funktionen.
+**Stand 23.12.2026:** Es folgen nur noch 10h A, 10h B, 10g Teil B und 10i (Kalender); danach keine neuen Funktionen. Nachtrag 24.12.: dazu 10l und 10k (Noten) vor 10i.
 
 Gewählt am 29.11.2026. Reihenfolge nach Punkten pro Aufwand; jede Erweiterung wird nach dem Schema von README Kap. 4 dokumentiert (Beschreibung & Nutzen, Abgrenzung, Umsetzung, Nachweise, Bezug zur Evaluation). **Start erst, wenn der Mindestumfang (AP 0–9) stabil läuft.**
 

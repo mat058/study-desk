@@ -6,7 +6,8 @@
 export const NAV_EINTRAEGE = [
 	{ titel: 'Dashboard', pfad: '/', icon: 'dashboard' },
 	{ titel: 'Termine', pfad: '/abgaben', icon: 'abgaben' },
-	{ titel: 'Module', pfad: '/module', icon: 'module' }
+	{ titel: 'Module', pfad: '/module', icon: 'module' },
+	{ titel: 'Noten', pfad: '/noten', icon: 'noten' }
 ];
 
 // Ist der Eintrag mit `eintragPfad` aktiv, wenn die aktuelle Seite `aktuellerPfad` ist?

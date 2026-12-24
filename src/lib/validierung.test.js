@@ -6,7 +6,11 @@ import {
 	pruefeAngaben,
 	bewertungVon,
 	pruefeRegistrierung,
-	pruefeLogin
+	pruefeLogin,
+	pruefeModulNote,
+	pruefeNachtrag,
+	pruefeNotenModul,
+	pruefeAssessmentBis
 } from './validierung.js';
 
 // Gültige Beispieldaten; die Tests ändern jeweils nur ein Feld
@@ -711,5 +715,114 @@ describe('pruefeAngaben (Termin-Details im Modul, D53)', () => {
 		const { fehler } = pruefeAngaben({ notiz: 'a'.repeat(2001) }, 'abgabe');
 		expect(fehler.notiz).toBe('Maximal 2000 Zeichen erlaubt.');
 		expect(pruefeAngaben({ notiz: 'a'.repeat(2000) }, 'abgabe').ok).toBe(true);
+	});
+});
+
+describe('pruefeModulNote', () => {
+	it('nimmt 1.0 bis 6.0 mit Komma oder Punkt', () => {
+		expect(pruefeModulNote({ note: '4,75' }).werte.note).toBe(4.75);
+		expect(pruefeModulNote({ note: ' 6 ' }).werte.note).toBe(6);
+		expect(pruefeModulNote({ note: '1.0' }).ok).toBe(true);
+	});
+
+	it('leer ist erlaubt und löscht die Note', () => {
+		expect(pruefeModulNote({ note: '' })).toMatchObject({ ok: true, werte: { note: '' } });
+	});
+
+	it.each(['6.1', '0.9', 'vier', '4.555', '-4', '1e1'])('lehnt «%s» ab', (note) => {
+		const ergebnis = pruefeModulNote({ note });
+		expect(ergebnis.ok).toBe(false);
+		expect(ergebnis.fehler.note).toBeDefined();
+	});
+});
+
+describe('pruefeNachtrag', () => {
+	const zeile = (i, name, ects, note) => ({
+		[`name-${i}`]: name,
+		[`ects-${i}`]: ects,
+		[`note-${i}`]: note
+	});
+	const kopf = { semester: 'FS26', assessmentBis: 'FS26' };
+
+	it('ignoriert ganz leere Zeilen und wandelt Zahlen um', () => {
+		const ergebnis = pruefeNachtrag({
+			...kopf,
+			...zeile(0, '', '', ''),
+			...zeile(1, ' Recht ', '6', '3,5')
+		});
+		expect(ergebnis.ok).toBe(true);
+		expect(ergebnis.werte.zeilen).toEqual([{ name: 'Recht', ects: 6, note: 3.5 }]);
+		expect(ergebnis.werte.semester).toBe('FS26');
+		expect(ergebnis.werte.assessmentBis).toBe('FS26');
+	});
+
+	it('zeigt bei einer halb leeren Zeile den Fehler im Feld der bereinigten Liste', () => {
+		const ergebnis = pruefeNachtrag({
+			...kopf,
+			...zeile(0, '', '', ''),
+			...zeile(1, 'Recht', '', '')
+		});
+		expect(ergebnis.ok).toBe(false);
+		expect(Object.keys(ergebnis.fehler)).toEqual(['ects-0', 'note-0']);
+		expect(ergebnis.werte.zeilen).toEqual([{ name: 'Recht', ects: '', note: '' }]);
+	});
+
+	it('lehnt ungültige ECTS und Noten ab', () => {
+		const ergebnis = pruefeNachtrag({ ...kopf, ...zeile(0, 'Recht', '31', '6.1') });
+		expect(ergebnis.fehler['ects-0']).toBeDefined();
+		expect(ergebnis.fehler['note-0']).toBeDefined();
+	});
+
+	it('lehnt denselben Namen zweimal ab', () => {
+		const ergebnis = pruefeNachtrag({
+			...kopf,
+			...zeile(0, 'Recht', '6', '4'),
+			...zeile(1, 'recht', '6', '5')
+		});
+		expect(ergebnis.fehler['name-1']).toBeDefined();
+	});
+
+	it('verlangt mindestens eine Zeile und erlaubt höchstens 20', () => {
+		expect(pruefeNachtrag(kopf).fehler.formular).toBeDefined();
+		const viele = {};
+		for (let i = 0; i < 21; i++) Object.assign(viele, zeile(i, `M${i}`, '3', '4'));
+		expect(pruefeNachtrag({ ...kopf, ...viele }).fehler.formular).toContain('20');
+	});
+
+	it('prüft Semester und «Assessment bis»', () => {
+		const ergebnis = pruefeNachtrag({
+			semester: 'X',
+			assessmentBis: 'bald',
+			...zeile(0, 'R', '6', '4')
+		});
+		expect(ergebnis.fehler.semester).toBeDefined();
+		expect(ergebnis.fehler.assessmentBis).toBeDefined();
+	});
+});
+
+describe('pruefeNotenModul', () => {
+	const gut = { name: 'Recht', ects: '6', note: '4.5', semester: 'FS26' };
+
+	it('nimmt ein vollständiges Modul', () => {
+		expect(pruefeNotenModul(gut)).toMatchObject({
+			ok: true,
+			werte: { name: 'Recht', ects: 6, note: 4.5, semester: 'FS26' }
+		});
+	});
+
+	it('verlangt alle vier Angaben', () => {
+		const { fehler } = pruefeNotenModul({});
+		expect(Object.keys(fehler).sort()).toEqual(['ects', 'name', 'note', 'semester']);
+	});
+});
+
+describe('pruefeAssessmentBis', () => {
+	it('erlaubt ein Semester oder leer', () => {
+		expect(pruefeAssessmentBis({ assessmentBis: 'fs26' })).toMatchObject({
+			ok: true,
+			werte: { assessmentBis: 'FS26' }
+		});
+		expect(pruefeAssessmentBis({ assessmentBis: '' }).ok).toBe(true);
+		expect(pruefeAssessmentBis({ assessmentBis: 'irgendwann' }).ok).toBe(false);
 	});
 });

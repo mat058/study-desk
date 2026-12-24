@@ -26,7 +26,15 @@ describe('istAktiv', () => {
 	});
 
 	it('auf jeder Seite ist genau ein Eintrag der Sidebar aktiv', () => {
-		for (const pfad of ['/', '/abgaben', '/abgaben/neu', '/module', '/module/abc']) {
+		for (const pfad of [
+			'/',
+			'/abgaben',
+			'/abgaben/neu',
+			'/module',
+			'/module/abc',
+			'/noten',
+			'/noten/nachtragen'
+		]) {
 			const aktive = NAV_EINTRAEGE.filter((eintrag) => istAktiv(eintrag.pfad, pfad));
 			expect(aktive).toHaveLength(1);
 		}
