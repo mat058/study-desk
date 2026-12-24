@@ -663,6 +663,17 @@ describe('Datum aus der Woche (10l)', () => {
 			expect(zeilen.map((z) => z.vielleicht)).toEqual([true, false]);
 		});
 
+		it('ordnet auch bei ungeordneten Zeilen jeder Übung die eigene zu', () => {
+			const zeilen = vorschau(
+				[uebung({ titel: 'B', datum: '2027-03-12' }), uebung({ titel: 'A' })],
+				[
+					{ ...gespeichert, datum: '2027-03-09' },
+					{ ...gespeichert, datum: '2027-03-16' }
+				]
+			);
+			expect(zeilen.map((z) => z.vielleicht)).toEqual([true, true]);
+		});
+
 		it('eine Übung zwei Wochen später passt nicht', () => {
 			const [zeile] = vorschau([uebung({ titel: 'A' })], [{ ...gespeichert, datum: '2027-03-16' }]);
 			expect(zeile.vielleicht).toBe(false);

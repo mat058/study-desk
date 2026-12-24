@@ -70,7 +70,8 @@
 		} else {
 			// Beim Speichern braucht es die PDFs nicht
 			for (const feld of felder) feld.value = '';
-			speichert = true;
+			// Nicht sperren, wenn ein halb getipptes Datum oder eine halbe Uhrzeit das Senden anhält
+			speichert = !ereignis.defaultPrevented;
 		}
 	}
 

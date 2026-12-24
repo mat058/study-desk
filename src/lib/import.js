@@ -290,6 +290,8 @@ function ordneGespeicherteZu(zeilen, vorhandene) {
 			// Verschobene Übung mit anders formuliertem Titel (10l): Die gemeinsame Frist liegt in
 			// derselben oder der nächsten Woche
 			sicher: false,
+			// Die früheste Zeile zuerst, sonst nimmt eine spätere ihr die gespeicherte Übung weg
+			nachDatum: true,
 			passt: (zeile, abgabe) =>
 				zeile.typ === 'uebung' &&
 				abgabe.typ === 'uebung' &&
@@ -303,8 +305,13 @@ function ordneGespeicherteZu(zeilen, vorhandene) {
 	const wiederholt = findeWiederholte(zeilen);
 	const frei = new Set(vorhandene);
 	const treffer = new Map();
-	for (const { sicher, passt } of stufen) {
-		zeilen.forEach((zeile, i) => {
+	const wieGelesen = zeilen.map((zeile, i) => i);
+	const chronologisch = [...wieGelesen].sort((a, b) =>
+		zeilen[a].datum.localeCompare(zeilen[b].datum)
+	);
+	for (const { sicher, nachDatum, passt } of stufen) {
+		(nachDatum ? chronologisch : wieGelesen).forEach((i) => {
+			const zeile = zeilen[i];
 			// Ein halber Monat ist ein Eingabefehler; eine wiederholte Zeile soll keiner anderen
 			// den ähnlichen Termin wegnehmen
 			if (treffer.has(i) || istHalberMonat(zeile) || (!sicher && wiederholt.has(i))) return;
