@@ -168,6 +168,25 @@ export function datumPlusTage(datum, tage) {
 	return new Date(tageszahl(datum) + tage * MS_PRO_TAG).toISOString().slice(0, 10);
 }
 
+// Die Wochentage für die gemeinsame Frist der Übungen (10l); die Woche beginnt am Montag
+export const WOCHENTAGE = [
+	{ wert: 1, label: 'Montag' },
+	{ wert: 2, label: 'Dienstag' },
+	{ wert: 3, label: 'Mittwoch' },
+	{ wert: 4, label: 'Donnerstag' },
+	{ wert: 5, label: 'Freitag' },
+	{ wert: 6, label: 'Samstag' },
+	{ wert: 7, label: 'Sonntag' }
+];
+
+// Der gewünschte Wochentag (1 = Montag … 7 = Sonntag) in der Woche von `datum`, wahlweise einige
+// Wochen später: ('2026-09-20', 2, 1) → '2026-09-22', der Dienstag nach dem Sonntag.
+export function fristAusWoche(datum, wochentag, wochenSpaeter) {
+	// getUTCDay zählt ab Sonntag (0); verschoben, damit der Montag 0 ist
+	const seitMontag = (new Date(tageszahl(datum)).getUTCDay() + 6) % 7;
+	return datumPlusTage(datum, wochentag - 1 - seitMontag + 7 * wochenSpaeter);
+}
+
 // Ist der Text ein echtes Kalenderdatum? ('2026-02-30' gibt es nicht)
 export function istEchtesDatum(datum) {
 	if (typeof datum !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) return false;

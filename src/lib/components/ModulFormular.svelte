@@ -36,6 +36,7 @@
 		gelesen = false,
 		zeilen = [],
 		gekuerzt = false,
+		frist = undefined,
 		meldung = ''
 	} = $props();
 
@@ -69,7 +70,8 @@
 		} else {
 			// Beim Speichern braucht es die PDFs nicht
 			for (const feld of felder) feld.value = '';
-			speichert = true;
+			// Nicht sperren, wenn ein halb getipptes Datum oder eine halbe Uhrzeit das Senden anhält
+			speichert = !ereignis.defaultPrevented;
 		}
 	}
 
@@ -224,7 +226,7 @@
 
 	{#if zeilen.length > 0}
 		<section>
-			<ImportListe {zeilen} {gekuerzt} bind:anzahl />
+			<ImportListe {zeilen} {gekuerzt} {frist} bind:anzahl />
 		</section>
 	{/if}
 

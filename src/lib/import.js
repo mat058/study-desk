@@ -7,11 +7,20 @@
 // Gleiche Titel bekommen die Woche angehängt («Quick Check (Woche 2)»), damit man sie unterscheidet.
 //
 // Eine Zeile der Vorschau: { uebernehmen, titel, typ, terminArt, datum, monat, jahr, zeit, ort,
-// bewertung, gewichtung, unsicher, hinweis }
+// bewertung, gewichtung, unsicher, hinweis, wochenDatum }
+// wochenDatum: das ursprüngliche Datum, wenn die KI es aus einer Woche abgeleitet hat, sonst ''. Ab
+// diesem rechnet die gemeinsame Frist der Übungen (10l), auch wenn das Datum schon verschoben ist.
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
 
 import { WERTE, STANDARD_TYP, istBewertbar } from '#lib/konstanten.js';
-import { istEchtesDatum, istEchterMonat, terminArt, fristDatum } from '#lib/datum.js';
+import {
+	istEchtesDatum,
+	istEchterMonat,
+	terminArt,
+	fristDatum,
+	fristAusWoche,
+	WOCHENTAGE
+} from '#lib/datum.js';
 import { pruefeAbgabe, datumAusFormular, BEWERTUNGEN } from '#lib/validierung.js';
 
 // 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
@@ -26,6 +35,9 @@ const MAX_TITEL = 120; // wie pruefeAbgabe
 const MAX_HINWEIS = 300;
 const MAX_ORT = 100; // wie pruefeAbgabe
 export const OHNE_DATUM = 'Ohne Datum: wird als «Termin offen» gespeichert';
+export const VERGANGEN = 'Datum liegt in der Vergangenheit';
+// Gemeinsame Frist der Übungen, bevor jemand etwas umstellt: Sonntag derselben Woche (10l)
+export const STANDARD_FRIST = { wochentag: 7, zeit: '', wochenSpaeter: 0 };
 
 // Meldung pro Grund (US-20). Die Seite zeigt dazu immer den Link «Termin von Hand erfassen».
 export const IMPORT_MELDUNGEN = {
@@ -118,6 +130,16 @@ function leseWoche(wert) {
 	return nummer >= 1 && nummer <= 53 ? String(nummer) : '';
 }
 
+const UHRZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// Das Datum, ab dem die gemeinsame Frist rechnet (siehe oben). Bei Übungen gleich der Sonntag der
+// Woche, damit es zum Standard der Leiste passt.
+function wochenDatumVon(ausWoche, typ, datum) {
+	if (ausWoche !== true || terminArt(datum) !== 'datum') return '';
+	const { wochentag, wochenSpaeter } = STANDARD_FRIST;
+	return typ === 'uebung' ? fristAusWoche(datum, wochentag, wochenSpaeter) : datum;
+}
+
 function bereinigeEintrag(eintrag) {
 	// Laut API-Doku kann ein Wert aus der Auswahlliste gross geschrieben zurückkommen («Abgabe»)
 	const typRoh = kuerze(eintrag?.typ, 20).toLowerCase();
@@ -126,10 +148,12 @@ function bereinigeEintrag(eintrag) {
 
 	const typOk = WERTE.typ.includes(typRoh);
 	const datumOk = datumRoh === '' || istEchtesDatum(datumRoh) || istEchterMonat(datumRoh);
-	const zeitOk = zeitRoh === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(zeitRoh);
+	const zeitOk = zeitRoh === '' || UHRZEIT.test(zeitRoh);
 
 	const typ = typOk ? typRoh : STANDARD_TYP;
-	const datum = datumOk ? datumRoh : '';
+	const datumGelesen = datumOk ? datumRoh : '';
+	const wochenDatum = wochenDatumVon(eintrag?.datumAusWoche, typ, datumGelesen);
+	const datum = wochenDatum || datumGelesen;
 	const art = terminArt(datum);
 	// Ohne Uhrzeit bleibt das Feld leer, 23:59 setzt erst das Speichern ein (D51)
 	const zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
@@ -175,7 +199,8 @@ function bereinigeEintrag(eintrag) {
 			!bewertungOk ||
 			passfailMitProzent ||
 			unpassend,
-		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS)
+		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS),
+		wochenDatum
 	};
 }
 
@@ -197,7 +222,7 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		if (aehnlich) gruende.push(`Vielleicht schon vorhanden: «${aehnlich.titel}»`);
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
 		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
-		if (vergangen) gruende.push('Datum liegt in der Vergangenheit');
+		if (vergangen) gruende.push(VERGANGEN);
 		// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
 		const ohneUhrzeit = zeile.typ === 'pruefung' && zeile.terminArt === 'datum';
 		if (ohneUhrzeit && zeile.datum !== '' && zeile.zeit === '') gruende.push('Uhrzeit offen');
@@ -240,6 +265,16 @@ function ordneGespeicherteZu(zeilen, vorhandene) {
 				gleicherTitel(zeile, abgabe) && gleicherTermin(abgabe.datum, zeile.datum)
 		},
 		{
+			// Eine Übung, deren Datum aus der Woche stammt, wurde nach dem Import vielleicht auf die
+			// gemeinsame Frist verschoben (10l): Dann zählt der Titel, egal an welchem Tag
+			sicher: true,
+			passt: (zeile, abgabe) =>
+				zeile.typ === 'uebung' &&
+				abgabe.typ === 'uebung' &&
+				Boolean(zeile.wochenDatum) &&
+				gleicherTitel(zeile, abgabe)
+		},
+		{
 			sicher: false,
 			passt: (zeile, abgabe) =>
 				zeile.typ === abgabe.typ && genau(zeile.datum) && zeile.datum === abgabe.datum
@@ -250,14 +285,33 @@ function ordneGespeicherteZu(zeilen, vorhandene) {
 				zeile.typ === abgabe.typ &&
 				!(genau(zeile.datum) && genau(abgabe.datum)) &&
 				gleicherTermin(abgabe.datum, zeile.datum)
+		},
+		{
+			// Verschobene Übung mit anders formuliertem Titel (10l): Die gemeinsame Frist liegt in
+			// derselben oder der nächsten Woche
+			sicher: false,
+			// Die früheste Zeile zuerst, sonst nimmt eine spätere ihr die gespeicherte Übung weg
+			nachDatum: true,
+			passt: (zeile, abgabe) =>
+				zeile.typ === 'uebung' &&
+				abgabe.typ === 'uebung' &&
+				Boolean(zeile.wochenDatum) &&
+				genau(abgabe.datum) &&
+				abgabe.datum >= fristAusWoche(zeile.wochenDatum, 1, 0) &&
+				abgabe.datum <= fristAusWoche(zeile.wochenDatum, 7, 1)
 		}
 	];
 
 	const wiederholt = findeWiederholte(zeilen);
 	const frei = new Set(vorhandene);
 	const treffer = new Map();
-	for (const { sicher, passt } of stufen) {
-		zeilen.forEach((zeile, i) => {
+	const wieGelesen = zeilen.map((zeile, i) => i);
+	const chronologisch = [...wieGelesen].sort((a, b) =>
+		zeilen[a].datum.localeCompare(zeilen[b].datum)
+	);
+	for (const { sicher, nachDatum, passt } of stufen) {
+		(nachDatum ? chronologisch : wieGelesen).forEach((i) => {
+			const zeile = zeilen[i];
 			// Ein halber Monat ist ein Eingabefehler; eine wiederholte Zeile soll keiner anderen
 			// den ähnlichen Termin wegnehmen
 			if (treffer.has(i) || istHalberMonat(zeile) || (!sicher && wiederholt.has(i))) return;
@@ -309,6 +363,16 @@ export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
 	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
 }
 
+// Häkchen einer Übung, nachdem die gemeinsame Frist ihr Datum geändert hat (10l). Abgewählt ist in der
+// Vorschau, was vergangen ist: Ändert sich genau das, folgt das Häkchen. Duplikate, «Vielleicht» und
+// «Doppelt» bleiben, wie sie sind. Von Hand gesetzte Häkchen lässt ImportListe weg.
+export function haekchenNachFrist(zeile, angekreuzt, altesDatum, neuesDatum, heute) {
+	if (zeile.duplikat || zeile.vielleicht || zeile.doppelt) return angekreuzt;
+	const vergangen = (datum) => datum !== '' && fristDatum(datum) < heute;
+	const nachher = vergangen(neuesDatum);
+	return vergangen(altesDatum) === nachher ? angekreuzt : !nachher;
+}
+
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
 export function leseZeilen(formular) {
 	const anzahl = Math.min(Number.parseInt(formular.get('anzahl'), 10) || 0, MAX_ZEILEN);
@@ -335,10 +399,25 @@ export function leseZeilen(formular) {
 			gewichtung: feld('gewichtung'),
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
 			duplikat: formular.get(`duplikat-${i}`) === 'true',
-			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS)
+			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
+			wochenDatum: istEchtesDatum(feld('wochenDatum')) ? feld('wochenDatum') : ''
 		});
 	}
 	return zeilen;
+}
+
+// Die Einstellung der Leiste «Abgabe jeweils», damit sie nach einer Fehlermeldung stehen bleibt. Sie
+// wird nie gespeichert: Gespeichert wird, was in den Feldern der Zeilen steht.
+export function leseFrist(formular) {
+	const wochentag = Number(formular.get('frist-wochentag'));
+	const zeit = kuerze(formular.get('frist-zeit'), 5);
+	return {
+		wochentag: WOCHENTAGE.some((tag) => tag.wert === wochentag)
+			? wochentag
+			: STANDARD_FRIST.wochentag,
+		zeit: UHRZEIT.test(zeit) ? zeit : STANDARD_FRIST.zeit,
+		wochenSpaeter: formular.get('frist-woche') === '1' ? 1 : STANDARD_FRIST.wochenSpaeter
+	};
 }
 
 // Prüft alle angekreuzten Zeilen mit denselben Regeln wie das Abgabe-Formular.

@@ -12,11 +12,12 @@
 	import Badge from '#lib/components/Badge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { TYPEN, istBewertbar } from '#lib/konstanten.js';
-	import { formatiereDatum, zeitFuersFeld } from '#lib/datum.js';
-	import { OHNE_DATUM } from '#lib/import.js';
+	import { formatiereDatum, zeitFuersFeld, fristDatum, heuteZuerich } from '#lib/datum.js';
+	import { OHNE_DATUM, VERGANGEN } from '#lib/import.js';
 
-	// angekreuzt gehört der Liste (bind:), damit «Alle / Keine» und die Zahl im Knopf stimmen
-	let { zeile, nummer, angekreuzt = $bindable() } = $props();
+	// angekreuzt gehört der Liste (bind:), damit «Alle / Keine» und die Zahl im Knopf stimmen.
+	// onunvollstaendig: Die Liste klappt die Gruppe auf, bevor der Fokus auf das Feld springt
+	let { zeile, nummer, angekreuzt = $bindable(), onunvollstaendig } = $props();
 
 	let fehler = $derived(zeile.fehler ?? {});
 	let hatFehler = $derived(Object.keys(fehler).length > 0);
@@ -51,9 +52,22 @@
 	let uhrzeitOffen = $derived(
 		stand.typ === 'pruefung' && art === 'datum' && stand.datum !== '' && stand.zeit === ''
 	);
-	// «Ohne Datum» und «Uhrzeit offen» folgen den Feldern, die übrigen Gründe stehen fest
+	// Wie das Datum gerade ist: '' bei offenem Termin. Die gemeinsame Frist der Übungen ändert es.
+	let datumImFeld = $derived(
+		art === 'monat'
+			? stand.jahr && stand.monat
+				? `${stand.jahr}-${stand.monat}`
+				: ''
+			: stand.datum
+	);
+	const heute = heuteZuerich();
+	let vergangen = $derived(datumImFeld !== '' && fristDatum(datumImFeld) < heute);
+
+	// «Ohne Datum», «Vergangenheit» und «Uhrzeit offen» folgen den Feldern, die übrigen Gründe stehen fest
+	const ausDenFeldern = [OHNE_DATUM, VERGANGEN, 'Uhrzeit offen'];
 	let gruende = $derived([
-		...zeile.gruende.filter((grund) => grund !== OHNE_DATUM && grund !== 'Uhrzeit offen'),
+		...zeile.gruende.filter((grund) => !ausDenFeldern.includes(grund)),
+		...(vergangen ? [VERGANGEN] : []),
 		...(uhrzeitOffen ? ['Uhrzeit offen'] : []),
 		...(termin === 'Termin offen' ? [OHNE_DATUM] : [])
 	]);
@@ -65,7 +79,7 @@
 			[zeile.duplikat, 'Schon vorhanden'],
 			[zeile.vielleicht, 'Vielleicht vorhanden'],
 			[zeile.doppelt, 'Doppelt'],
-			[zeile.vergangen, 'Vergangen'],
+			[vergangen, 'Vergangen'],
 			[uhrzeitOffen, 'Uhrzeit offen'],
 			[zeile.unsicher, 'Unsicher']
 		].find(([trifft]) => trifft);
@@ -119,8 +133,14 @@
 				werte={zeile}
 				{fehler}
 				aktiv={angekreuzt}
-				onunvollstaendig={() => (offen = true)}
+				onunvollstaendig={() => {
+					offen = true;
+					onunvollstaendig?.();
+				}}
 			/>
+			{#if zeile.wochenDatum && art === 'datum' && stand.datum === zeile.wochenDatum}
+				<p class="info">Datum aus der Woche abgeleitet</p>
+			{/if}
 			<Feld name="ort-{nummer}" label="Ort" wert={zeile.ort} fehler={fehler.ort} />
 			<div hidden={mitJs && !istBewertbar(stand.typ)}>
 				<BewertungFelder suffix="-{nummer}" werte={zeile} {fehler} />
@@ -139,6 +159,7 @@
 	<input type="hidden" name="unsicher-{nummer}" value={zeile.unsicher} />
 	<input type="hidden" name="duplikat-{nummer}" value={zeile.duplikat} />
 	<input type="hidden" name="hinweis-{nummer}" value={zeile.hinweis} />
+	<input type="hidden" name="wochenDatum-{nummer}" value={zeile.wochenDatum} />
 </div>
 
 <style>

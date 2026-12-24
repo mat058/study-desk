@@ -10,6 +10,8 @@
 	import { sichereFarbe } from '#lib/module.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
+	import UebungenGruppe from '#lib/components/UebungenGruppe.svelte';
+	import { teileUebungen } from '#lib/abgaben.js';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 	import TerminDetails from '#lib/components/TerminDetails.svelte';
 	import ModulInfos from '#lib/components/ModulInfos.svelte';
@@ -24,6 +26,8 @@
 	let farbe = $derived(sichereFarbe(data.modul.farbe));
 	let hierher = $derived(`/module/${data.modul._id}`);
 	let neueAbgabe = $derived(`/abgaben/neu?modul=${data.modul._id}`);
+	// Ab drei Übungen stehen sie zusammengeklappt unter den anderen Terminen (10l)
+	let gruppen = $derived(teileUebungen(data.abgaben));
 	// Im Space sieht man immer alle Abgaben des Moduls, auch erledigte
 	let filter = $derived({ status: 'alle', modulId: data.modul._id });
 </script>
@@ -76,14 +80,25 @@
 				schliessenHref="{hierher}#termin-{data.offen._id}"
 			/>
 		{/snippet}
-		<AbgabenTabelle
-			abgaben={data.abgaben}
-			{filter}
-			zurueck={hierher}
-			mitModul={false}
-			offenId={data.offen?._id}
-			{details}
-		/>
+		{#if gruppen.rest.length > 0}
+			<AbgabenTabelle
+				abgaben={gruppen.rest}
+				{filter}
+				zurueck={hierher}
+				mitModul={false}
+				offenId={data.offen?._id}
+				{details}
+			/>
+		{/if}
+		{#if gruppen.uebungen.length > 0}
+			<UebungenGruppe
+				abgaben={gruppen.uebungen}
+				{filter}
+				zurueck={hierher}
+				offenId={data.offen?._id}
+				{details}
+			/>
+		{/if}
 	{:else}
 		<LeerZustand
 			titel="Noch keine Termine in diesem Modul"

@@ -1,6 +1,6 @@
 # 10l – Wöchentliche Übungen: gemeinsame Frist und aufklappbare Gruppe
 
-**Datum:** 2026-12-24 · **Phase:** Prototype (Erweiterung) · **Issue:** #41 · **Vorgänger:** 10g Teil B (PR #104, muss gemergt sein) · **Entscheid:** nächste freie Nummer
+**Datum:** 2026-12-24 · **Phase:** Prototype (Erweiterung) · **Issue:** #108 (Teil von #41) · **Vorgänger:** 10g Teil B (PR #104, muss gemergt sein) · **Entscheid:** nächste freie Nummer
 
 ## Anlass (Matteo, Test auf der Preview von PR #104, 24.12.)
 Bei 3Pt findet die KI 12 Übungen und setzt als Datum den Sonntag der Woche. Abgabe war aber immer am Dienstag der Folgewoche, 23:59. Zwölf Daten von Hand zu ändern ist mühsam. Zudem füllen die Übungen die Liste, sie sollen zusammengeklappt sein.
@@ -32,16 +32,21 @@ Bei 3Pt findet die KI 12 Übungen und setzt als Datum den Sonntag der Woche. Abg
 Branch `feat/uebungen`. Plan im Plan-Modus und auf Freigabe warten. 3Pt, 3DA und 3ITPM nachmessen. Browser (Desktop, 375 px, Tastatur, ohne JavaScript), `pr-reviewer`, PR. Kein Merge ohne «merge #Nr».
 
 ## Akzeptanzkriterien
-- [ ] 3Pt: «Dienstag, 23:59, nächste Woche» gibt Übung 1 → 22.09.2026 und Übung 12 → 22.12.2026
-- [ ] Mehrmals umstellen und zurück auf Sonntag ergibt wieder die ursprünglichen Daten
-- [ ] Übung mit festem Datum im PDF verschiebt sich nicht
-- [ ] Zweiter Import nach dem Verschieben wählt keine Übung doppelt vor
-- [ ] Übung mit Pass/Fail: kein Feld «Ergebnis», «Erledigt» genügt; bei einer Prüfung ist das Feld da
-- [ ] Modul-Space: Gruppe ohne Maus und ohne JavaScript bedienbar, Status und Details darin funktionieren
-- [ ] README 4.1.3, Entscheid, Messung, Screenshots nur mit fiktivem PDF, KI-Log
+- [x] 3Pt: «Dienstag, 23:59, nächste Woche» gibt Übung 1 → 22.09.2026 und Übung 12 → 22.12.2026
+- [x] Mehrmals umstellen und zurück auf Sonntag ergibt wieder die ursprünglichen Daten
+- [x] Übung mit festem Datum im PDF verschiebt sich nicht
+- [x] Zweiter Import nach dem Verschieben wählt keine Übung doppelt vor
+- [x] Übung mit Pass/Fail: kein Feld «Ergebnis», «Erledigt» genügt; bei einer Prüfung ist das Feld da
+- [x] Modul-Space: Gruppe ohne Maus und ohne JavaScript bedienbar, Status und Details darin funktionieren
+- [x] README 4.1.3, Entscheid, Messung, Screenshots nur mit fiktivem PDF, KI-Log
 
 ## Modell und Werkzeuge
 - **Plan und Review:** Opus · **Umsetzung:** Sonnet
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Ausgeführt am 24.12.2026 (Plan Opus, Umsetzung Sonnet 5.6), Issue #108, Entscheid D55.
+- Die Leiste steht über der **zugeklappten** Gruppe, damit man sie ohne Aufklappen sieht.
+- Zusatz: Nach einem Statuswechsel im Modul-Space führt die Weiterleitung auf `#termin-<id>`, sonst wäre die Gruppe wieder zu.
+- Zusatz nach dem Browsertest: Eine gespeicherte Übung in derselben oder nächsten Woche mit anderem Titel gilt als «Vielleicht vorhanden».
+- Abnahme durch Matteo auf der Deploy-Preview von PR #111 (24.12.): 3Pt mit «Dienstag, 23:59, nächste Woche», Daten stimmen; Gruppe im Modul, Status und Details OK. Dauer auf Netlify nicht notiert. Danach gemergt.
+- Nachweise: README 4.1.3, Messung in `docs/extensions/2026-12-23_pdf-import-messung.md`.

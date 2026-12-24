@@ -2,12 +2,20 @@
 // `abgaben` ist die Liste, wie sie db.getDeadlines liefert; alle Datumsfragen laufen über datum.js
 // (Zeitzone Europe/Zurich, D30).
 
-import { STATI, TYPEN, PRIORITAETEN, istEreignis, istBewertbar } from '#lib/konstanten.js';
+import {
+	STATI,
+	TYPEN,
+	PRIORITAETEN,
+	istEreignis,
+	istBewertbar,
+	hatErgebnis
+} from '#lib/konstanten.js';
 import { bewertungVon } from '#lib/validierung.js';
 import {
 	istUeberfaellig,
 	heuteZuerich,
 	formatiereDatumKurz,
+	formatiereTagMonat,
 	vergleicheNachFrist
 } from '#lib/datum.js';
 
@@ -295,6 +303,8 @@ export function bewertungText(abgabe) {
 	if (!istBewertbar(abgabe.typ)) return '';
 	const art = bewertungVon(abgabe);
 	if (art === 'passfail') {
+		// Bei Übungen steht nie ein Ergebnis da, auch kein früher gespeichertes: Man könnte es nicht ändern
+		if (!hatErgebnis(abgabe.typ)) return 'Pass/Fail';
 		if (abgabe.bestanden === 'ja') return 'Bestanden';
 		if (abgabe.bestanden === 'nein') return 'Nicht bestanden';
 		return 'Pass/Fail';
@@ -305,6 +315,30 @@ export function bewertungText(abgabe) {
 	// 0 % ist eine Angabe, darum der Vergleich mit '' statt einer Wahrheitsprüfung
 	if ((abgabe.gewichtung ?? '') !== '') teile.push(`${abgabe.gewichtung} %`);
 	if ((abgabe.note ?? '') !== '') teile.push(formatiereNote(abgabe.note));
+	return teile.join(' · ');
+}
+
+// Ab so vielen Übungen werden sie zu einer aufklappbaren Gruppe (10l), im Modul-Space und beim Import
+export const UEBUNGEN_GRUPPE_AB = 3;
+
+// Trennt die Übungen für die Gruppe vom Rest. Sind es zu wenige, bleibt alles in `rest`.
+export function teileUebungen(liste) {
+	const uebungen = liste.filter((eintrag) => eintrag.typ === 'uebung');
+	if (uebungen.length < UEBUNGEN_GRUPPE_AB) return { uebungen: [], rest: liste };
+	return { uebungen, rest: liste.filter((eintrag) => eintrag.typ !== 'uebung') };
+}
+
+// Kopf der Gruppe im Modul-Space: «Übungen · 8 von 12 erledigt · nächste 22.12. · 1 überfällig».
+// zeilen: aufbereitete Übungen (bereiteZeileAuf)
+export function uebungenText(zeilen) {
+	const erledigt = zeilen.filter((zeile) => zeile.status === 'erledigt').length;
+	const teile = ['Übungen', `${erledigt} von ${zeilen.length} erledigt`];
+	const [naechste] = zeilen
+		.filter((zeile) => zeile.zustand === 'offen' || zeile.zustand === 'heute')
+		.sort(vergleicheNachFrist);
+	if (naechste) teile.push(`nächste ${formatiereTagMonat(naechste.datum)}`);
+	const ueberfaellig = zeilen.filter((zeile) => zeile.zustand === 'ueberfaellig').length;
+	if (ueberfaellig > 0) teile.push(`${ueberfaellig} überfällig`);
 	return teile.join(' · ');
 }
 

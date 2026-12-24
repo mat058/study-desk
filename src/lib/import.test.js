@@ -10,7 +10,9 @@ import {
 	waehleNeueDuplikateAb,
 	leseZeilen,
 	pruefeZeilen,
-	importMeldung
+	importMeldung,
+	leseFrist,
+	haekchenNachFrist
 } from './import.js';
 
 const HEUTE = '2026-12-24';
@@ -91,7 +93,8 @@ describe('bereinigeVorschlaege', () => {
 				jahr: '',
 				ort: '',
 				bewertung: '',
-				gewichtung: ''
+				gewichtung: '',
+				wochenDatum: ''
 			}
 		]);
 	});
@@ -589,5 +592,146 @@ describe('Präsenzpflicht im Import (D52)', () => {
 	it('leert eine gelieferte Bewertung und markiert die Zeile dann als unsicher', () => {
 		const [zeile] = bereinigeVorschlaege([{ ...eintrag, bewertung: 'note', gewichtung: '10' }]);
 		expect(zeile).toMatchObject({ bewertung: '', gewichtung: '', unsicher: true });
+	});
+});
+
+describe('Datum aus der Woche (10l)', () => {
+	// Die KI nennt bei «14.–18.9.» den Freitag
+	const uebung = (felder = {}) =>
+		eintrag({
+			titel: 'Übung 1',
+			typ: 'uebung',
+			datum: '2027-03-05',
+			zeit: '',
+			datumAusWoche: true,
+			...felder
+		});
+
+	it('setzt Übungen auf den Sonntag der Woche und merkt sich dieses Datum', () => {
+		expect(bereinigeVorschlaege([uebung()])[0]).toMatchObject({
+			datum: '2027-03-07',
+			wochenDatum: '2027-03-07'
+		});
+	});
+
+	it('lässt bei anderen Typen das Datum der KI', () => {
+		expect(bereinigeVorschlaege([uebung({ typ: 'abgabe' })])[0]).toMatchObject({
+			datum: '2027-03-05',
+			wochenDatum: '2027-03-05'
+		});
+	});
+
+	it.each([
+		['festes Datum', { datumAusWoche: false }],
+		['nur Monat', { datum: '2027-03' }],
+		['ohne Datum', { datum: '' }]
+	])('%s: nichts zu verschieben', (_name, felder) => {
+		expect(bereinigeVorschlaege([uebung(felder)])[0].wochenDatum).toBe('');
+	});
+
+	it('liest das ursprüngliche Datum aus dem Formular und verwirft Unsinn', () => {
+		const daten = new FormData();
+		daten.set('anzahl', '2');
+		daten.set('wochenDatum-0', '2027-03-07');
+		daten.set('wochenDatum-1', '2027-02-30');
+		expect(leseZeilen(daten).map((z) => z.wochenDatum)).toEqual(['2027-03-07', '']);
+	});
+
+	describe('zweiter Import nach dem Verschieben', () => {
+		const gespeichert = { titel: 'Übung 1', typ: 'uebung', datum: '2027-03-09' };
+
+		it('erkennt die Übung am Titel und wählt sie ab', () => {
+			const [zeile] = vorschau([uebung()], [gespeichert]);
+			expect(zeile).toMatchObject({ duplikat: true, uebernehmen: false });
+		});
+
+		it.each([
+			['dieselbe Woche', '2027-03-02'],
+			['Folgewoche', '2027-03-09']
+		])('anderer Titel, gespeichert in %s: «Vielleicht» und abgewählt', (_name, datum) => {
+			const [zeile] = vorschau(
+				[uebung({ titel: 'Übung 1 (Testat)' })],
+				[{ ...gespeichert, datum }]
+			);
+			expect(zeile).toMatchObject({ duplikat: false, vielleicht: true, uebernehmen: false });
+		});
+
+		it('jede verschobene Übung deckt nur ihre eigene Zeile ab', () => {
+			const zeilen = vorschau(
+				[uebung({ titel: 'A' }), uebung({ titel: 'B', datum: '2027-03-12' })],
+				[{ ...gespeichert, datum: '2027-03-09' }]
+			);
+			expect(zeilen.map((z) => z.vielleicht)).toEqual([true, false]);
+		});
+
+		it('ordnet auch bei ungeordneten Zeilen jeder Übung die eigene zu', () => {
+			const zeilen = vorschau(
+				[uebung({ titel: 'B', datum: '2027-03-12' }), uebung({ titel: 'A' })],
+				[
+					{ ...gespeichert, datum: '2027-03-09' },
+					{ ...gespeichert, datum: '2027-03-16' }
+				]
+			);
+			expect(zeilen.map((z) => z.vielleicht)).toEqual([true, true]);
+		});
+
+		it('eine Übung zwei Wochen später passt nicht', () => {
+			const [zeile] = vorschau([uebung({ titel: 'A' })], [{ ...gespeichert, datum: '2027-03-16' }]);
+			expect(zeile.vielleicht).toBe(false);
+		});
+
+		it.each([
+			['festes Datum', { datumAusWoche: false }, gespeichert],
+			['anderer Titel', { titel: 'Übung 2' }, gespeichert],
+			['gespeichert ist eine Abgabe', {}, { ...gespeichert, typ: 'abgabe' }]
+		])('%s: kein sicheres Duplikat', (_name, felder, vorhanden) => {
+			expect(vorschau([uebung(felder)], [vorhanden])[0].duplikat).toBe(false);
+		});
+	});
+});
+
+describe('leseFrist (gemeinsame Frist der Übungen)', () => {
+	const formular = (felder) => {
+		const daten = new FormData();
+		for (const [name, wert] of Object.entries(felder)) daten.set(name, wert);
+		return daten;
+	};
+
+	it('übernimmt die Einstellung der Leiste', () => {
+		const felder = { 'frist-wochentag': '2', 'frist-zeit': '23:59', 'frist-woche': '1' };
+		expect(leseFrist(formular(felder))).toEqual({
+			wochentag: 2,
+			zeit: '23:59',
+			wochenSpaeter: 1
+		});
+	});
+
+	it('nimmt ohne oder mit manipulierten Feldern den Standard', () => {
+		const standard = { wochentag: 7, zeit: '', wochenSpaeter: 0 };
+		expect(leseFrist(formular({}))).toEqual(standard);
+		const unsinn = { 'frist-wochentag': '9', 'frist-zeit': '25:00', 'frist-woche': '5' };
+		expect(leseFrist(formular(unsinn))).toEqual(standard);
+	});
+});
+
+describe('haekchenNachFrist (10l)', () => {
+	const zeile = {};
+	const VERGANGEN = '2026-12-20';
+	const FAELLIG = '2026-12-29';
+
+	it('kreuzt an, was durch das neue Datum nicht mehr vergangen ist, und umgekehrt', () => {
+		expect(haekchenNachFrist(zeile, false, VERGANGEN, FAELLIG, HEUTE)).toBe(true);
+		expect(haekchenNachFrist(zeile, true, FAELLIG, VERGANGEN, HEUTE)).toBe(false);
+	});
+
+	it('lässt das Häkchen, wenn sich an «vergangen» nichts ändert', () => {
+		expect(haekchenNachFrist(zeile, true, VERGANGEN, '2026-12-13', HEUTE)).toBe(true);
+		expect(haekchenNachFrist(zeile, false, FAELLIG, '2026-12-30', HEUTE)).toBe(false);
+		// Heute ist noch nicht vergangen
+		expect(haekchenNachFrist(zeile, false, VERGANGEN, HEUTE, HEUTE)).toBe(true);
+	});
+
+	it.each(['duplikat', 'vielleicht', 'doppelt'])('%s bleibt abgewählt', (merkmal) => {
+		expect(haekchenNachFrist({ [merkmal]: true }, false, VERGANGEN, FAELLIG, HEUTE)).toBe(false);
 	});
 });
