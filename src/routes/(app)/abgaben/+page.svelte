@@ -25,13 +25,13 @@
 	</div>
 	<div class="knoepfe">
 		{#if data.hatAbgaben}
-			<!-- Umschalter als zwei Links: Ansicht steht in der Adresse, geht ohne JavaScript (D43) -->
+			<!-- Umschalter als drei Links: Ansicht steht in der Adresse, geht ohne JavaScript (D43) -->
 			<nav class="umschalter" aria-label="Ansicht">
-				{#each data.ansichten as ansicht (ansicht.wert)}
+				{#each data.ansichten as eintrag (eintrag.wert)}
 					<a
-						href={ansicht.adresse}
-						aria-current={data.filter.ansicht === ansicht.wert ? 'page' : undefined}
-						>{ansicht.label}</a
+						href={eintrag.adresse}
+						aria-current={data.filter.ansicht === eintrag.wert ? 'page' : undefined}
+						>{eintrag.label}</a
 					>
 				{/each}
 			</nav>
@@ -119,6 +119,7 @@
 			kalender={data.kalender}
 			filter={data.filter}
 			navigation={data.kalenderNavigation}
+			gefiltert={data.filterAktiv}
 		/>
 	{:else if data.abgaben.length === 0}
 		<div class="filter-leer">

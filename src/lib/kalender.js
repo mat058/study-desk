@@ -10,7 +10,7 @@ import {
 	formatiereDatum,
 	terminArt
 } from '#lib/datum.js';
-import { UEBUNGEN_GRUPPE_AB, teileUebungen, teileSpalte } from '#lib/abgaben.js';
+import { teileUebungen, teileSpalte } from '#lib/abgaben.js';
 
 // Höchstens so viele Zeilen zeigt ein Tag direkt, der Rest ist aufklappbar
 const ZEILEN_PRO_TAG = 3;
@@ -45,16 +45,13 @@ export function monatsraster(monat) {
 // hinter Übungen. Ergebnis: { sichtbar, weitere, anzahlWeitere }, ein Eintrag ist
 // { art: 'termin', abgabe } oder { art: 'uebungen', abgaben }.
 export function teileTag(zeilen, maxZeilen = ZEILEN_PRO_TAG) {
-	const andere = zeilen.filter((zeile) => zeile.typ !== 'uebung');
-	const uebungen = zeilen.filter((zeile) => zeile.typ === 'uebung');
-	const gruppe = teileUebungen(uebungen).uebungen;
+	// Ab drei Übungen: `uebungen` ist die Gruppe und `rest` alles andere, sonst ist alles in `rest`
+	const { uebungen, rest } = teileUebungen(zeilen);
+	// Einzelne Übungen ans Ende (false vor true; die Reihenfolge bleibt sonst erhalten)
+	const einzeln = [...rest].sort((a, b) => (a.typ === 'uebung') - (b.typ === 'uebung'));
 
-	const eintraege = andere.map((abgabe) => ({ art: 'termin', abgabe }));
-	if (uebungen.length >= UEBUNGEN_GRUPPE_AB) {
-		eintraege.push({ art: 'uebungen', abgaben: gruppe });
-	} else {
-		eintraege.push(...uebungen.map((abgabe) => ({ art: 'termin', abgabe })));
-	}
+	const eintraege = einzeln.map((abgabe) => ({ art: 'termin', abgabe }));
+	if (uebungen.length > 0) eintraege.push({ art: 'uebungen', abgaben: uebungen });
 
 	const { sichtbar, weitere } = teileSpalte(eintraege, maxZeilen);
 	const anzahlWeitere = weitere.reduce(

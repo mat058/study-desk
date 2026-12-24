@@ -177,3 +177,4 @@
 - [x] Kalender: Fenster mit Status-Auswahl (10i, #34); Demo-Daten → `docs/04-prototype/screenshots/2026-12-24_10i_02-fenster-status.jpg` (4.1.5)
 - [x] Kalender: Übungsgruppe offen (10i, #34); Demo-Daten → `docs/04-prototype/screenshots/2026-12-24_10i_03-uebungen-gruppe.jpg` (4.1.5)
 - [x] Kalender auf **375 px** (10i, #34); Demo-Daten → `docs/04-prototype/screenshots/2026-12-24_10i_04-handy-375px.jpg` (4.1.5)
+- [x] Review-Subagent `pr-reviewer` zu 10i, Befunde und Umgang → `docs/extensions/2026-12-24_pr-reviewer-10i.md` (4.2.2)

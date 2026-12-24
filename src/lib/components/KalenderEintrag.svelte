@@ -21,9 +21,9 @@
 
 	let icon = $derived(TYPEN.find((typ) => typ.wert === abgabe.typ)?.icon ?? '');
 	let fensterId = $derived(`fenster-${abgabe._id}`);
-	// Was die Farbe und die Zeichen zeigen, auch als Text für Screenreader
+	// Was Farbe und Zeichen zeigen, auch als Text für Screenreader. «Erledigt» steht schon im Status.
 	let zustandText = $derived(
-		{ ueberfaellig: 'Überfällig', erledigt: 'Erledigt', vorbei: 'Vorbei' }[abgabe.zustand] ?? ''
+		{ ueberfaellig: 'Überfällig', vorbei: 'Vorbei' }[abgabe.zustand] ?? ''
 	);
 
 	let knopf;
@@ -60,9 +60,13 @@
 	{:else if abgabe.zustand === 'erledigt'}
 		<span aria-hidden="true">✓</span>
 	{/if}
+	<!-- Eigenes Zeichen, sonst sähe man den Wechsel auf «In Arbeit» im Kalender nicht -->
+	{#if abgabe.status === 'in-arbeit'}
+		<span aria-hidden="true">◐</span>
+	{/if}
 	<span class="text">{abgabe.modul.kuerzel} · {abgabe.titel}</span>
 	<span class="nur-screenreader">
-		, {labelFuer(TYPEN, abgabe.typ)}{zustandText ? `, ${zustandText}` : ''}
+		, {labelFuer(TYPEN, abgabe.typ)}, {abgabe.statusLabel}{zustandText ? `, ${zustandText}` : ''}
 	</span>
 </button>
 
@@ -214,7 +218,8 @@
 		background: var(--farbe-flaeche);
 	}
 
-	@media (max-width: 767px) {
+	/* Tagesliste (wie in AbgabenKalender): grosse Trefffläche auch auf dem Tablet */
+	@media (max-width: 1023px) {
 		.eintrag {
 			min-height: 44px;
 			font-size: 14px;

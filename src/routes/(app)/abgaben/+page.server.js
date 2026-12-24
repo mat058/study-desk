@@ -51,11 +51,13 @@ export async function load({ locals, url }) {
 		abgaben: zeilen,
 		filter,
 		kalender,
-		kalenderNavigation: kalender && {
-			zurueck: zumMonat(verschiebeMonat(monat, -1)),
-			heute: zumMonat(''),
-			weiter: zumMonat(verschiebeMonat(monat, 1))
-		},
+		kalenderNavigation: kalender
+			? {
+					zurueck: zumMonat(verschiebeMonat(monat, -1)),
+					heute: zumMonat(''),
+					weiter: zumMonat(verschiebeMonat(monat, 1))
+				}
+			: null,
 		// Umschalter Liste | Kanban | Kalender: Modul, Typ und Suche bleiben beim Wechsel, die
 		// Sortierung nur zwischen Liste und Kanban. Der Status-Filter gilt nur in der Liste – zurück aus
 		// den anderen Ansichten gilt wieder der Standard (Offen + In Arbeit).

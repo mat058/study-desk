@@ -2,14 +2,15 @@
 	Monatsansicht der Termine (Mockup M10 vereinfacht, US-26, 10i, D50): ab 1024 px ein Raster Montag bis
 	Sonntag, darunter eine Liste der Tage mit Terminen (gleiches Markup, nur CSS). Später als sonst
 	(768 px), weil neben der Sidebar sonst jede Spalte nur etwa 70 px breit wäre.
-	kalender: aus baueKalender (load). navigation: Adressen { zurueck, heute, weiter }.
+	kalender: aus baueKalender (load). navigation: Adressen { zurueck, heute, weiter }. gefiltert: Ist ein
+	Filter gesetzt?
 -->
 <script>
 	import KalenderEintrag from '#lib/components/KalenderEintrag.svelte';
 	import { WOCHENTAGE } from '#lib/datum.js';
 	import { gruppenText } from '#lib/kalender.js';
 
-	let { kalender, filter, navigation } = $props();
+	let { kalender, filter, navigation, gefiltert = false } = $props();
 </script>
 
 <!-- Eine Zeile: ein Termin oder die Gruppe der Übungen (ab 3 am selben Tag) -->
@@ -49,7 +50,7 @@
 </div>
 
 {#if kalender.anzahl === 0}
-	<p class="hinweis">Keine Termine im {kalender.titel}.</p>
+	<p class="hinweis">Keine Termine {gefiltert ? 'für diesen Filter ' : ''}im {kalender.titel}.</p>
 {/if}
 
 {#if kalender.nurMonat.anzahl > 0}
