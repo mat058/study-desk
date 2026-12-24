@@ -128,6 +128,14 @@ const MODUL_FELDER = [
 	'notizen',
 	'leistungsnachweise'
 ];
+// Felder eines nachgetragenen Moduls (US-31). `note` und `nurNote` stehen bewusst NICHT in
+// MODUL_FELDER: So kann das Modul-Formular sie nie überschreiben.
+const NOTEN_FELDER = ['name', 'ects', 'semester', 'note'];
+
+// Nachgetragene Module (`nurNote`) sind nur auf der Noten-Seite zu sehen. Alle «normalen»
+// Modul-Funktionen filtern sie weg; alten Modulen fehlt das Feld, sie passen weiterhin.
+const OHNE_NACHTRAG = { nurNote: { $ne: true } };
+
 const ABGABE_FELDER = [
 	'moduleId',
 	'titel',
@@ -150,7 +158,10 @@ async function modulGehoertUser(userId, moduleId) {
 	const oid = alsObjectId(moduleId);
 	if (!oid) return false;
 	const sammlung = await modules();
-	const treffer = await sammlung.findOne({ _id: oid, userId }, { projection: { _id: 1 } });
+	const treffer = await sammlung.findOne(
+		{ _id: oid, userId, ...OHNE_NACHTRAG },
+		{ projection: { _id: 1 } }
+	);
 	return treffer !== null;
 }
 
@@ -236,13 +247,12 @@ async function deleteSession(sessionHash) {
 // Module
 // ---------------------------------------------------------------------------
 
-// Alle Module des Users: neuestes Semester zuerst, innerhalb des Semesters nach Name.
+// Neuestes Semester zuerst, innerhalb des Semesters nach Name.
 // Sortiert wird hier in JavaScript, weil MongoDB 'HS26' und 'FS27' nur als Text
 // vergleicht (dann stünde HS26 vor FS27). Ein User hat nur wenige Module.
-async function getModules(userId) {
-	pruefeUserId(userId);
+async function findeModule(abfrage) {
 	const sammlung = await modules();
-	const liste = await sammlung.find({ userId }).toArray();
+	const liste = await sammlung.find(abfrage).toArray();
 	liste.sort(
 		(a, b) =>
 			vergleicheSemesterNeuesteZuerst(a.semester, b.semester) || a.name.localeCompare(b.name, 'de')
@@ -250,13 +260,25 @@ async function getModules(userId) {
 	return liste.map(alsText);
 }
 
-// Ein Modul oder null (ungültige oder fremde ID)
+// Die Module des Users ohne die nachgetragenen
+async function getModules(userId) {
+	pruefeUserId(userId);
+	return findeModule({ userId, ...OHNE_NACHTRAG });
+}
+
+// Alle Module, auch die nachgetragenen (für den Notenschnitt)
+async function getAlleModule(userId) {
+	pruefeUserId(userId);
+	return findeModule({ userId });
+}
+
+// Ein Modul oder null (ungültige, fremde oder nachgetragene ID)
 async function getModule(userId, id) {
 	pruefeUserId(userId);
 	const oid = alsObjectId(id);
 	if (!oid) return null;
 	const sammlung = await modules();
-	return alsText(await sammlung.findOne({ _id: oid, userId }));
+	return alsText(await sammlung.findOne({ _id: oid, userId, ...OHNE_NACHTRAG }));
 }
 
 // Legt ein Modul an und gibt es zurück. `daten` kommt aus validierung.js.
@@ -283,7 +305,7 @@ async function updateModule(userId, id, daten) {
 	if (Object.keys(felder).length === 0) return getModule(userId, id);
 	const sammlung = await modules();
 	const geaendert = await sammlung.findOneAndUpdate(
-		{ _id: oid, userId },
+		{ _id: oid, userId, ...OHNE_NACHTRAG },
 		{ $set: felder },
 		{ returnDocument: 'after' }
 	);
@@ -307,12 +329,103 @@ async function deleteModule(userId, id) {
 	const oid = alsObjectId(id);
 	if (!oid) return null;
 	const modulSammlung = await modules();
-	const modul = await modulSammlung.findOne({ _id: oid, userId }, { projection: { _id: 1 } });
+	const modul = await modulSammlung.findOne(
+		{ _id: oid, userId, ...OHNE_NACHTRAG },
+		{ projection: { _id: 1 } }
+	);
 	if (!modul) return null;
 	const abgabenSammlung = await deadlines();
 	const abgaben = await abgabenSammlung.deleteMany({ userId, moduleId: id });
 	await modulSammlung.deleteOne({ _id: oid, userId });
 	return abgaben.deletedCount;
+}
+
+// ---------------------------------------------------------------------------
+// Noten (US-31, US-32)
+// ---------------------------------------------------------------------------
+
+// Setzt oder löscht (note: '') die Endnote eines Moduls, auch eines nachgetragenen.
+// Schreibt nur dieses eine Feld. Gibt das Modul zurück; null bei fremder oder ungültiger ID.
+async function setzeModulNote(userId, id, note) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const sammlung = await modules();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, userId },
+		{ $set: { note } },
+		{ returnDocument: 'after' }
+	);
+	return alsText(geaendert);
+}
+
+// Trägt frühere Module eines Semesters nach und gibt die Anzahl zurück
+async function createNotenModule(userId, semester, liste) {
+	pruefeUserId(userId);
+	// insertMany mit leerer Liste wäre für MongoDB ein Fehler
+	if (liste.length === 0) return 0;
+	const createdAt = new Date();
+	const sammlung = await modules();
+	const ergebnis = await sammlung.insertMany(
+		liste.map((daten) => ({
+			...nurErlaubte(daten, NOTEN_FELDER),
+			semester,
+			nurNote: true,
+			userId,
+			archived: false,
+			createdAt
+		}))
+	);
+	return ergebnis.insertedCount;
+}
+
+// Ein nachgetragenes Modul oder null. Normale Module bearbeitet man im Modul-Space.
+async function getNotenModul(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const sammlung = await modules();
+	return alsText(await sammlung.findOne({ _id: oid, userId, nurNote: true }));
+}
+
+async function updateNotenModul(userId, id, daten) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const felder = nurErlaubte(daten, NOTEN_FELDER);
+	if (Object.keys(felder).length === 0) return getNotenModul(userId, id);
+	const sammlung = await modules();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, userId, nurNote: true },
+		{ $set: felder },
+		{ returnDocument: 'after' }
+	);
+	return alsText(geaendert);
+}
+
+// true, wenn gelöscht. Trifft nur nachgetragene Module: Diese haben nie Termine.
+async function deleteNotenModul(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return false;
+	const sammlung = await modules();
+	const ergebnis = await sammlung.deleteOne({ _id: oid, userId, nurNote: true });
+	return ergebnis.deletedCount === 1;
+}
+
+// «Assessment bis und mit» (z. B. 'FS26'), eine Angabe pro User; '' ohne Angabe
+async function getAssessmentBis(userId) {
+	pruefeUserId(userId);
+	const user = await getUserById(userId);
+	return user?.assessmentBis ?? '';
+}
+
+async function setzeAssessmentBis(userId, assessmentBis) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid }, { $set: { assessmentBis } });
 }
 
 // ---------------------------------------------------------------------------
@@ -494,6 +607,14 @@ export default {
 	updateModule,
 	deleteModule,
 	countDeadlinesOfModule,
+	getAlleModule,
+	setzeModulNote,
+	createNotenModule,
+	getNotenModul,
+	updateNotenModul,
+	deleteNotenModul,
+	getAssessmentBis,
+	setzeAssessmentBis,
 	getDeadlines,
 	getDeadline,
 	createDeadline,

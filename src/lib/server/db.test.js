@@ -29,6 +29,7 @@ vi.mock('mongodb', async (importOriginal) => {
 		Object.entries(filter).every(([feld, wert]) => {
 			if (wert?.$lt !== undefined) return dokument[feld] < wert.$lt;
 			if (wert?.$gt !== undefined) return dokument[feld] > wert.$gt;
+			if (wert?.$ne !== undefined) return dokument[feld] !== wert.$ne;
 			return String(dokument[feld]) === String(wert);
 		});
 
@@ -628,5 +629,86 @@ describe('Infos zum Modul (US-17)', () => {
 		};
 		const modul = await neuesModul('anna', infos);
 		expect(await db.getModule('anna', modul._id)).toMatchObject(infos);
+	});
+});
+
+describe('Noten (US-31)', () => {
+	beforeEach(() => {
+		fake.speicher = {};
+	});
+
+	const nachtrag = [{ name: 'Recht', ects: 6, note: 3.5 }];
+
+	async function nachgetragenes(userId = 'anna') {
+		await db.createNotenModule(userId, 'FS26', nachtrag);
+		const alle = await db.getAlleModule(userId);
+		return alle.find((m) => m.nurNote);
+	}
+
+	it('createNotenModule setzt userId und nurNote und nimmt nur erlaubte Felder', async () => {
+		await db.createNotenModule('anna', 'FS26', [
+			{ ...nachtrag[0], userId: 'hacker', kuerzel: 'X', semester: 'HS99' }
+		]);
+		const [modul] = await db.getAlleModule('anna');
+		expect(modul).toMatchObject({ userId: 'anna', nurNote: true, semester: 'FS26', note: 3.5 });
+		expect(modul.kuerzel).toBeUndefined();
+	});
+
+	it('nachgetragene Module sind für die übrigen Modul-Funktionen unsichtbar', async () => {
+		const alt = await neuesModul('anna');
+		const modul = await nachgetragenes();
+
+		expect((await db.getModules('anna')).map((m) => m._id)).toEqual([alt._id]);
+		expect(await db.getAlleModule('anna')).toHaveLength(2);
+		expect(await db.getModule('anna', modul._id)).toBeNull();
+		expect(await db.updateModule('anna', modul._id, { name: 'Neu' })).toBeNull();
+		expect(await db.deleteModule('anna', modul._id)).toBeNull();
+		expect(await db.getNotenModul('anna', modul._id)).toMatchObject({ name: 'Recht' });
+	});
+
+	it('an ein nachgetragenes Modul lässt sich kein Termin hängen', async () => {
+		const modul = await nachgetragenes();
+		const termin = { moduleId: modul._id, titel: 'X', datum: '2026-12-01' };
+		expect(await db.createDeadline('anna', termin)).toBeNull();
+		expect(await db.createDeadlines('anna', modul._id, [termin])).toBeNull();
+	});
+
+	it('setzeModulNote ändert nur die Note, auch löschen; fremde ID ändert nichts', async () => {
+		const modul = await neuesModul('anna');
+		expect(await db.setzeModulNote('anna', modul._id, 5)).toMatchObject({
+			note: 5,
+			name: 'Prototyping'
+		});
+		expect(await db.setzeModulNote('ben', modul._id, 1)).toBeNull();
+		expect(await db.setzeModulNote('anna', 'quatsch', 1)).toBeNull();
+		expect((await db.getModule('anna', modul._id)).note).toBe(5);
+		expect((await db.setzeModulNote('anna', modul._id, '')).note).toBe('');
+	});
+
+	it('das Modul-Formular kann Note und nurNote nicht setzen', async () => {
+		const modul = await neuesModul('anna', { note: 6, nurNote: true });
+		expect(modul.note).toBeUndefined();
+		const geaendert = await db.updateModule('anna', modul._id, { note: 6, nurNote: true, ects: 3 });
+		expect(geaendert.note).toBeUndefined();
+		expect(geaendert.nurNote).toBeUndefined();
+	});
+
+	it('bearbeiten und löschen nur beim eigenen, nachgetragenen Modul', async () => {
+		const normal = await neuesModul('anna');
+		const modul = await nachgetragenes();
+		expect(await db.updateNotenModul('ben', modul._id, { note: 6 })).toBeNull();
+		expect(await db.updateNotenModul('anna', normal._id, { name: 'X' })).toBeNull();
+		expect(await db.updateNotenModul('anna', modul._id, { note: 4 })).toMatchObject({ note: 4 });
+		expect(await db.deleteNotenModul('ben', modul._id)).toBe(false);
+		expect(await db.deleteNotenModul('anna', normal._id)).toBe(false);
+		expect(await db.deleteNotenModul('anna', modul._id)).toBe(true);
+		expect(await db.getAlleModule('anna')).toHaveLength(1);
+	});
+
+	it('speichert «Assessment bis» pro User, ohne Angabe leer', async () => {
+		const user = await db.createUser({ name: 'A', email: 'a@example.com', passwordHash: 'x' });
+		expect(await db.getAssessmentBis(user._id)).toBe('');
+		await db.setzeAssessmentBis(user._id, 'FS26');
+		expect(await db.getAssessmentBis(user._id)).toBe('FS26');
 	});
 });
