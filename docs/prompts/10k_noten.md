@@ -62,4 +62,5 @@ Ausgeführt am 24.12.2026 (#105). Plan mit Opus 5.6, Umsetzung mit Sonnet 5.6 (D
 
 - Ergänzungen zum Rezept (vor der Umsetzung freigegeben, D56): «Assessment bis» auch auf `/noten`; nachgetragene Module auf `/noten/[id]`; Kennzahl «Semester» = neustes mit Note; gleicher Name im selben Semester abgelehnt; Seed-Skript mit Demo-Noten.
 - Review: drei Fehler behoben (Fehler rutschte beim Entfernen einer Zeile, Balken über der Grenze nicht rot, Note eines nachgetragenen Moduls liess sich leeren), dazu kleine Verbesserungen.
-- Offen: `scripts/pruefe-db.js` gegen Atlas (Matteo); Doppelzählung #110; US-32 «Summe gesamt» nicht gezeigt.
+- Abnahme (24.12., Matteo): `scripts/pruefe-db.js` gegen Atlas ohne Fehler; auf der Deploy-Preview von PR #112 nachtragen, Note eintragen, Dashboard und Modulliste OK.
+- Offen: Doppelzählung #110; US-32 «Summe gesamt» nicht gezeigt.
