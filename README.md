@@ -482,13 +482,41 @@ Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartef
 - **Beschreibung & Nutzen:** Das Projekt wird vollständig über GitHub organisiert: ein Issue pro Arbeitspaket bzw. User Story mit Akzeptanzkriterien als Checkliste (Issue-Vorlage), Meilensteine je Phase, Labels, Kanban-Board mit fünf Status-Spalten, Conventional Commits auf Deutsch mit Issue-Referenz, Feature-Branches mit Pull Request und eine nach Phasen geordnete Ablage aller Artefakte. Nutzen: Der Projektstand ist jederzeit sichtbar, jede Änderung ist einem Issue zugeordnet und die Historie bleibt nachvollziehbar (Details in [Kap. 5](#5-projektorganisation-optional)).
 - **Abgrenzung zum Mindestumfang:** Verlangt ist ein GitHub-Repository mit Code und Dokumentation. Darüber hinaus gehen das systematische Issue-Management (Vorlage, Akzeptanzkriterien, Labels, Meilensteine), das Board mit Status-Workflow, die verbindliche Commit-Konvention mit Issue-Bezug und das Branch-/PR-Vorgehen.
 - **Umsetzung:** Setup-Skript für Labels, Meilensteine und Issues ([scripts/](scripts/)); Issue-Vorlage [.github/ISSUE_TEMPLATE/feature.md](.github/ISSUE_TEMPLATE/feature.md) mit Doku-Checkliste (Screenshot, README, KI-Log); Board-Spalten 💡 Ideen · 📋 Backlog · 🎯 Als Nächstes · In Arbeit · Erledigt; Commit-Regel und Branch-Vorgehen in [CLAUDE.md](CLAUDE.md); Entscheide zentral in [decisions.md](docs/decisions.md); Artefakte in `docs/01-understand` bis `docs/05-validate`. Netlify baut für jeden Pull Request automatisch eine Deploy-Preview mit eigener Adresse (für [PR #53](https://github.com/mat058/study-desk/pull/53): `deploy-preview-53--study-desk-mr.netlify.app`); so lässt sich jede Änderung online prüfen, bevor sie mit dem Merge auf `main` live geht. Gemergt wird erst, wenn die Deploy-Preview erfolgreich ist (D32).
-- **Nachweise:** [Board mit Status-Spalten](docs/organisation/2026-11-18_board-status-spalten.png) (Issues nach Priorität und Stand verteilt) · [Issue-Liste](docs/organisation/2026-11-10_github-issues.png) · [Projektboard live](https://github.com/users/mat058/projects/2) · [Commit-Historie](https://github.com/mat058/study-desk/commits/main) · [Pull Request #53 mit Netlify-Deploy-Preview](https://github.com/mat058/study-desk/pull/53) · _[Screenshot folgt: Commit-Historie mit Conventional Commits → `docs/organisation/JJJJ-MM-TT_commit-historie.png`; erster Pull Request → `docs/organisation/JJJJ-MM-TT_pull-request.png`]_
+
+  **Die Kette vom Issue bis «Erledigt»:**
+  1. **Issue erstellen** (auf der Website oder mit `gh`).
+  2. **Aufs Board:** Seit dem 24.12.2026 ist dafür der Board-Workflow «Auto-add to project» aktiv. Alle bisherigen Issues (bis #110) kamen noch von Hand oder per Skript aufs Board.
+  3. **Branch und Pull Request:** Die Arbeit läuft auf einem eigenen Branch, der Pull Request nennt das Issue (z. B. `Closes #105`).
+  4. **CI und Netlify-Preview** prüfen den Pull Request ([4.2.4](#424-continuous-integration-mit-github-actions)).
+  5. **Merge auf `main`:** erst nach meiner Freigabe.
+  6. **Issue geschlossen:** durch das `Closes #…` im Pull Request. Ohne diese Zeile wird das Issue von Hand oder mit `gh` geschlossen.
+  7. **Karte auf «Erledigt»:** Der Board-Workflow «Item closed» setzt den Status automatisch. Beispiel: [PR #112](https://github.com/mat058/study-desk/pull/112) wurde am 24.12. gemergt, das Issue [#105](https://github.com/mat058/study-desk/issues/105) war eine Sekunde später geschlossen; eine weitere Sekunde später hat die GitHub-Automatisierung (`github-project-automation`) die Karte von «In Arbeit» auf «Erledigt» gesetzt.
+
+  Drei Werkzeuge sind daran beteiligt:
+  - **Board-Workflows (GitHub Projects)** bewegen nur Karten und Issues. Sieben sind aktiv: «Auto-add sub-issues to project», «Auto-add to project», «Auto-close issue», «Item added to project», «Item closed», «Pull request linked to issue» und «Pull request merged».
+  - **CI (GitHub Actions)** prüft den Code, mit dem Board hat sie nichts zu tun.
+  - **`gh` (Befehlszeile)** ist nur das Werkzeug, mit dem Claude Code und ich Issues und Pull Requests erstellen, abfragen und schliessen, auch in den Setup-Skripten; es läuft nur, wenn es jemand aufruft.
+- **Nachweise:**
+
+  ![Board mit Status-Spalten am 24.12.2026](docs/organisation/2026-12-24_board-spalten.png)
+  Das Board am 24.12.2026 mit «Backlog» (16), «Als Nächstes» (2), «In Arbeit» (1) und «Erledigt» (45); «💡 Ideen» liegt links ausserhalb des Ausschnitts.
+
+  ![Board-Workflow «Item closed»](docs/organisation/2026-12-24_board-workflow-item-closed.png)
+  Der Workflow «Item closed» setzt geschlossene Issues und Pull Requests auf «Erledigt»; links sind die sieben aktiven Workflows grün markiert.
+
+  ![Commit-Historie auf main](docs/organisation/2026-12-24_commit-historie.png)
+  Die Commit-Historie auf `main`: Conventional Commits auf Deutsch mit Issue-Referenz, dazwischen die Merge-Commits, bei den Einträgen mit Checks deren Stand (z. B. «2 / 2»).
+
+  ![Pull Request #104](docs/organisation/2026-12-24_pull-request.png)
+  [Pull Request #104](https://github.com/mat058/study-desk/pull/104) mit Beschreibung, Kommentar von Netlify mit der Deploy-Preview, grünen Häkchen bei den Commits und «6 checks passed» beim Merge.
+
+  Weitere: [Projektboard live](https://github.com/users/mat058/projects/2) · [Commit-Historie live](https://github.com/mat058/study-desk/commits/main) · [Issue-Liste](docs/organisation/2026-11-10_github-issues.png) · [früherer Stand des Boards (18.11.)](docs/organisation/2026-11-18_board-status-spalten.png) · [Pull Request #53](https://github.com/mat058/study-desk/pull/53)
 - **Bezug zur Evaluation:** Nein (vorgelagert). Findings aus dem Usability-Test werden als eigene Issues mit Label `usability` erfasst und so bis zur Umsetzung verfolgt.
 
 #### 4.2.4 Continuous Integration mit GitHub Actions
-- **Beschreibung & Nutzen:** Bei jedem Pull Request und jedem Push auf `main` prüft GitHub Actions den Code automatisch: Formatierung (Prettier), alle Unit-Tests (Vitest) und den Build mit dem Netlify-Adapter, je mit Node 22 (Mindestversion) und Node 24 (Version von Netlify). Fehler fallen auf, bevor ein Pull Request gemergt wird, und nicht erst auf der Live-Seite.
+- **Beschreibung & Nutzen:** Bei jedem Pull Request und jedem Push auf `main` prüft GitHub Actions den Code automatisch: Formatierung (Prettier), alle Unit-Tests (Vitest) und den Build mit dem Netlify-Adapter, je mit Node 22 (Mindestversion) und Node 24 (Version von Netlify). Fehler fallen auf, bevor ein Pull Request gemergt wird, und nicht erst auf der Live-Seite. Wo die CI in der Kette vom Issue bis «Erledigt» steht, zeigt [4.2.3](#423-projektorganisation-issue-management-board-und-commit-praxis).
 - **Abgrenzung zum Mindestumfang:** Verlangt sind lauffähiger Code und ein Deployment. Die automatische Prüfung jedes Pull Requests (zusätzlich zur Netlify-Deploy-Preview) geht darüber hinaus.
-- **Umsetzung:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) mit `npm ci`, `npm run lint`, `npm test`, `npm run build`. Der Build verlangt die Variable `DB_URI` (geprüft in `src/env.js`), verbindet sich beim Bauen aber nicht: In der CI steht darum nur ein Platzhalter (`…invalid`, nie erreichbar), keine echten Zugangsdaten. `svelte-check` läuft (noch) nicht mit, weil es 408 Typfehler meldet (strenge JS-Typprüfung ohne JSDoc-Typen, fehlende `$types`); das bleibt in #49 offen (D42).
+- **Umsetzung:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) mit `npm ci`, `npm run lint`, `npm test`, `npm run build`. Der Build verlangt die Variable `DB_URI` (geprüft in `src/env.js`), verbindet sich beim Bauen aber nicht: In der CI steht darum nur ein Platzhalter (`…invalid`, nie erreichbar), keine echten Zugangsdaten. `svelte-check` läuft (noch) nicht mit, weil es 408 Typfehler meldet (strenge JS-Typprüfung ohne JSDoc-Typen, fehlende `$types`); das ist als Issue [#109](https://github.com/mat058/study-desk/issues/109) offen (D42).
 - **Nachweise:** [Läufe im Tab «Actions»](https://github.com/mat058/study-desk/actions) · erster Lauf auf [PR #65](https://github.com/mat058/study-desk/pull/65), beide Node-Versionen grün in 34 s: ![Grüner CI-Lauf auf PR #65](docs/extensions/2026-12-01_ci-actions-gruen.jpg) · Prüfung der Live-Seite nach AP 9 (Anmelden-Seite öffentlich, Rest leitet auf das Login): ![Live-Seite: Anmelden](docs/04-prototype/screenshots/2026-12-01_ap9_produktion-login.jpg) · Workflow-Datei oben · Entscheid D42.
 - **Bezug zur Evaluation:** Nein (Qualitätssicherung). Korrekturen aus dem Usability-Test laufen ebenfalls durch die CI.
 
