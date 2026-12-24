@@ -43,7 +43,7 @@ Nicht aufnehmen:
 Regeln:
 - Erfinde nichts. Fehlt das Datum oder die Uhrzeit im Dokument, lass das Feld leer. Fehlt das Datum, setze unsicher auf true.
 - Erwähnt das Dokument eine Leistung nicht, nimm sie nicht auf.
-- Steht nur eine Woche oder ein Zeitraum da: Nimm den letzten Tag als Datum, setze unsicher auf true und schreibe als Hinweis «Datum aus der Woche abgeleitet».
+- Steht nur eine Woche oder ein Zeitraum da: Nimm den letzten Tag als Datum, setze unsicher und datumAusWoche auf true. Schreibe dazu keinen Hinweis.
 - Steht die Leistung in der Zeile einer Woche mit Daten, gilt diese Regel, auch wenn bei der Leistung selbst kein Datum steht.
 - Nennt das Dokument nur einen Monat, ohne Tag und ohne Woche («im Mai 2027»): datum = JJJJ-MM, unsicher true.
 - Gibt es für dieselbe Leistung mehrere Termine für parallele Klassen oder Gruppen: Mach daraus einen einzigen Eintrag pro Woche, lass das Datum leer, setze unsicher auf true und nenne die möglichen Termine im Hinweis.
@@ -57,6 +57,7 @@ Felder:
 - woche: Nummer der Semesterwoche, bei der der Eintrag im Dokument steht (nur die Zahl), sonst leer
 - typ: abgabe, pruefung, uebung, praesentation oder praesenz (nur Anwesenheit, ohne eigene Leistung)
 - datum: JJJJ-MM-TT, bei bekanntem Monat ohne Tag JJJJ-MM, oder leer
+- datumAusWoche: true, wenn du das Datum aus einer Woche oder einem Zeitraum abgeleitet hast; false, wenn das Dokument für diese Leistung einen bestimmten Tag nennt oder kein Datum da ist
 - ort: Raum oder Ort, falls genannt, sonst leer
 - bewertung: note, wenn die Leistung benotet ist oder in die Modulnote zählt; passfail, wenn sie nur bestanden oder nicht bestanden sein kann (z. B. Testat); sonst leer
 - gewichtung: Anteil an der Modulnote in Prozent (nur die Zahl), falls genannt, sonst leer
@@ -123,6 +124,7 @@ const EINTRAEGE = {
 		woche: text,
 		typ: { type: 'string', enum: WERTE.typ },
 		datum: text,
+		datumAusWoche: { type: 'boolean' },
 		zeit: text,
 		ort: text,
 		bewertung,
