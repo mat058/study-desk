@@ -78,7 +78,7 @@
 - [ ] Getestete Version (Startseite mit sichtbarer Version) → 3.5
 - [ ] Vorher/Nachher jeder Verbesserung aus der Evaluation → 3.5 / 4
 - [ ] Jede Erweiterung → 4.x
-- [ ] GitHub Board, Issues, Commit-Historie → 4.2 / 5
+- [x] GitHub Board, Issues, Commit-Historie → 4.2 / 5 (24.12.: Bilder in 4.2.3)
 - [ ] Agent-Workflow: Ausgabe `/doku-check` in Claude Code → `docs/extensions/JJJJ-MM-TT_agent-doku-check.png` (4.2.2)
 - [ ] Agent-Workflow: `/model` mit «opusplan» in Claude Code → `docs/extensions/JJJJ-MM-TT_agent-opusplan.png` (4.2.2)
 - [x] Ausgabe `/security-check` nach Login (AP 3) → `docs/extensions/2026-11-29_security-check.png` (4.2.2)
@@ -86,8 +86,10 @@
 - [x] Hook blockiert `.env`-Zugriff (Claude Code) → `docs/extensions/2026-11-29_hook-env-blockiert.png` (4.2.2)
 - [x] Review-Subagent `pr-reviewer` (AP 2), Zusammenfassung in Claude Code → `docs/extensions/2026-11-29_pr-reviewer.png` (4.2.2); bei AP 3 besser den Originalbericht des Subagents aufnehmen
 - [x] Review-Subagent `pr-reviewer` zu AP 4 (01.12.), Originalbericht als Text → `docs/extensions/2026-12-01_pr-reviewer-ap4.md` (4.2.2)
-- [ ] Commit-Historie (Conventional Commits) → `docs/organisation/JJJJ-MM-TT_commit-historie.png` (4.2.3)
-- [ ] Erster Pull Request → `docs/organisation/JJJJ-MM-TT_pull-request.png` (4.2.3)
+- [x] Commit-Historie (Conventional Commits) → `docs/organisation/2026-12-24_commit-historie.png` (4.2.3; ohne Login aufgenommen)
+- [x] Pull Request mit grünen Checks und Netlify-Preview (PR #104 statt des ersten) → `docs/organisation/2026-12-24_pull-request.png` (4.2.3; ohne Login aufgenommen)
+- [x] Board mit Status-Spalten, Stand 24.12. → `docs/organisation/2026-12-24_board-spalten.png` (4.2.3; Aufnahme Matteo)
+- [x] Board-Workflow «Item closed» mit den sieben aktiven Workflows → `docs/organisation/2026-12-24_board-workflow-item-closed.png` (4.2.3; Aufnahme Matteo)
 - [x] Dashboard nach 10c, Desktop (Viewport 1920 px, Bild auf 1568 px skaliert; aufgenommen am 22.12., Dateiname nach dem Datum des Rezepts 21.12.): «Nächste Abgaben» nur kommende, Block «Überfällig» darunter, Wochenkarte mit Zeitraum (10c, #77) → `docs/04-prototype/screenshots/2026-12-21_10c_dashboard-nachher.jpg` (3.5)
 - [x] Dashboard, Woche mit 0 Abgaben: Zeitraum und «nächste: in 6 Tagen» (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_woche-null.jpg` (3.5)
 - [x] Dashboard, nur überfällige offen: «Keine kommenden Abgaben.» und Block «Überfällig» (10c) → `docs/04-prototype/screenshots/2026-12-21_10c_nur-ueberfaellig.jpg` (3.5)
