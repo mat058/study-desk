@@ -26,9 +26,11 @@ import {
 	filterAktiv,
 	statiFuer,
 	gueltigerStatus,
-	bewertungText
+	bewertungText,
+	teileUebungen,
+	uebungenText
 } from './abgaben.js';
-import { TYPEN, istEreignis, istBewertbar } from './konstanten.js';
+import { TYPEN, istEreignis, istBewertbar, hatErgebnis } from './konstanten.js';
 
 // Fester Zeitpunkt: 1.12.2026, 14:00 in Zürich (13:00 UTC)
 const JETZT = new Date('2026-12-01T13:00:00Z');
@@ -899,10 +901,17 @@ describe('bewertungText (Zeile im Modul-Space, D53)', () => {
 	});
 
 	it('zeigt bei Pass/Fail das Ergebnis', () => {
-		const passfail = { typ: 'uebung', bewertung: 'passfail', gewichtung: '', note: '' };
+		const passfail = { typ: 'abgabe', bewertung: 'passfail', gewichtung: '', note: '' };
 		expect(bewertungText(passfail)).toBe('Pass/Fail');
 		expect(bewertungText({ ...passfail, bestanden: 'ja' })).toBe('Bestanden');
 		expect(bewertungText({ ...passfail, bestanden: 'nein' })).toBe('Nicht bestanden');
+	});
+
+	it('zeigt bei Übungen nie ein Ergebnis, «Erledigt» sagt alles (10l)', () => {
+		const uebung = { typ: 'uebung', bewertung: 'passfail', bestanden: 'nein' };
+		expect(bewertungText(uebung)).toBe('Pass/Fail');
+		expect(hatErgebnis('uebung')).toBe(false);
+		expect(['abgabe', 'pruefung', 'praesentation'].every(hatErgebnis)).toBe(true);
 	});
 
 	it('zeigt bei der Präsenzpflicht nichts', () => {
@@ -912,5 +921,47 @@ describe('bewertungText (Zeile im Modul-Space, D53)', () => {
 	it('steht auch in der aufbereiteten Zeile', () => {
 		const zeile = bereiteZeileAuf({ ...benotet, datum: '', status: 'offen' }, new Map());
 		expect(zeile.bewertungText).toBe('60 % · 5.5');
+	});
+});
+
+describe('Gruppe «Übungen» (10l)', () => {
+	const uebung = (datum, zustand = 'offen') => ({
+		typ: 'uebung',
+		datum,
+		zeit: '23:59',
+		zustand,
+		status: zustand === 'erledigt' ? 'erledigt' : 'offen'
+	});
+	const pruefung = { typ: 'pruefung', datum: '2026-12-01' };
+
+	it('gruppiert ab drei Übungen, der Rest bleibt einzeln', () => {
+		const liste = [uebung('2026-12-08'), pruefung, uebung('2026-12-15'), uebung('2026-12-22')];
+		const { uebungen, rest } = teileUebungen(liste);
+		expect(uebungen).toHaveLength(3);
+		expect(rest).toEqual([pruefung]);
+	});
+
+	it('gruppiert bei zwei Übungen nicht', () => {
+		const liste = [uebung('2026-12-08'), pruefung, uebung('2026-12-15')];
+		expect(teileUebungen(liste)).toEqual({ uebungen: [], rest: liste });
+	});
+
+	it('nennt erledigte, die nächste offene und die überfälligen', () => {
+		const zeilen = [
+			uebung('2026-12-22'),
+			uebung('2026-11-10', 'erledigt'),
+			uebung('2026-11-24', 'ueberfaellig'),
+			uebung('2026-12-15')
+		];
+		expect(uebungenText(zeilen)).toBe(
+			'Übungen · 1 von 4 erledigt · nächste 15.12. · 1 überfällig'
+		);
+	});
+
+	it('lässt weg, was es nicht gibt', () => {
+		const erledigt = uebung('2026-11-10', 'erledigt');
+		expect(uebungenText([erledigt, erledigt, uebung('', 'ohne-termin')])).toBe(
+			'Übungen · 2 von 3 erledigt'
+		);
 	});
 });
