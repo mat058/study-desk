@@ -12,6 +12,7 @@
 -->
 <script>
 	import { filterParameter } from '#lib/abgaben.js';
+	import { setzeUnterKnopf, haltImFenster, schliessePopover } from '#lib/popover.js';
 
 	let { abgabe, filter, zurueck = '' } = $props();
 
@@ -21,37 +22,18 @@
 	let knopf;
 	let menue;
 
-	// Ohne JavaScript steht das Menü in der Bildschirmmitte (Standard des Browsers). Mit JavaScript
-	// kommt es unter den Knopf.
 	function vorDemOeffnen(event) {
-		if (event.newState !== 'open') return;
-		const stelle = knopf.getBoundingClientRect();
-		menue.style.inset = 'auto';
-		menue.style.margin = '0';
-		menue.style.top = `${stelle.bottom + 4}px`;
-		menue.style.left = `${stelle.left}px`;
+		if (event.newState === 'open') setzeUnterKnopf(knopf, menue);
 	}
 
-	// Erst jetzt ist die Grösse bekannt: am unteren oder rechten Rand zurück ins Fenster schieben
 	function nachDemOeffnen(event) {
 		if (event.newState !== 'open') return;
-		const stelle = knopf.getBoundingClientRect();
-		const { offsetWidth: breite, offsetHeight: hoehe } = menue;
-		if (stelle.bottom + 4 + hoehe > window.innerHeight) {
-			menue.style.top = `${stelle.top - 4 - hoehe}px`;
-		}
-		const maxLinks = document.documentElement.clientWidth - breite - 8;
-		menue.style.left = `${Math.max(8, Math.min(stelle.left, maxLinks))}px`;
+		haltImFenster(knopf, menue);
 		menue.querySelector('[aria-current]')?.focus();
-	}
-
-	// Das Menü hängt am Fenster, nicht an der Zeile: beim Scrollen schliessen statt stehen lassen
-	function schliessen() {
-		if (menue?.matches(':popover-open')) menue.hidePopover();
 	}
 </script>
 
-<svelte:window onscroll={schliessen} onresize={schliessen} />
+<svelte:window onscroll={() => schliessePopover(menue)} onresize={() => schliessePopover(menue)} />
 
 <!-- Feste Adresse, damit dieselbe Auswahl auch im Modul-Space funktioniert -->
 <form method="POST" action="/abgaben?/status">

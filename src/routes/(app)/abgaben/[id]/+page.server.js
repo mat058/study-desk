@@ -8,6 +8,9 @@ import {
 	abgabeGespeichert,
 	abgabeGeloescht,
 	gueltigerStatus,
+	leseFilter,
+	filterParameter,
+	filterAdresse,
 	ABGABE_NICHT_GEFUNDEN
 } from '#lib/abgaben.js';
 
@@ -20,10 +23,12 @@ function nichtGefunden(cookies) {
 	redirect(303, '/abgaben');
 }
 
-// Kam man aus dem Modul-Space (?von=modul), führen Speichern, Löschen und Abbrechen dorthin zurück.
-// Das Ziel ist immer der Space des Moduls der Abgabe aus der Datenbank, nie ein Wert aus dem Formular.
-function ziel(url, moduleId) {
-	return url.searchParams.get('von') === 'modul' ? `/module/${moduleId}` : '/abgaben';
+// Wohin führen Speichern, Löschen und Abbrechen? Kam man aus dem Modul-Space (?von=modul), dorthin:
+// immer der Space des Moduls der Abgabe aus der Datenbank, nie ein Wert aus der Adresse. Sonst in die
+// Termine, mit den geprüften Filtern aus der Adresse (so bleibt man im selben Kalender-Monat, 10i).
+function ziel(url, moduleId, module) {
+	if (url.searchParams.get('von') === 'modul') return `/module/${moduleId}`;
+	return filterAdresse(leseFilter(url.searchParams, module));
 }
 
 export async function load({ locals, params, url }) {
@@ -55,8 +60,12 @@ export async function load({ locals, params, url }) {
 			terminArt: terminArt(datum)
 		},
 		modulOptionen: modulOptionen(module),
-		vonModul: url.searchParams.get('von') === 'modul',
-		abbrechenHref: ziel(url, moduleId)
+		// Dieselben Angaben gehen an die Actions weiter, damit sie dasselbe Ziel finden
+		rueckweg:
+			url.searchParams.get('von') === 'modul'
+				? 'von=modul'
+				: filterParameter(leseFilter(url.searchParams, module)).toString(),
+		abbrechenHref: ziel(url, moduleId, module)
 	};
 }
 
@@ -78,7 +87,7 @@ export const actions = {
 		}
 
 		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
-		redirect(303, ziel(url, abgabe.moduleId));
+		redirect(303, ziel(url, abgabe.moduleId, await db.getModules(userId)));
 	},
 
 	loeschen: async ({ cookies, locals, params, url }) => {
@@ -90,6 +99,6 @@ export const actions = {
 		if (!(await db.deleteDeadline(userId, params.id))) nichtGefunden(cookies);
 
 		setzeFlash(cookies, 'erfolg', abgabeGeloescht(abgabe.titel));
-		redirect(303, ziel(url, abgabe.moduleId));
+		redirect(303, ziel(url, abgabe.moduleId, await db.getModules(userId)));
 	}
 };

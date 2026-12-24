@@ -26,7 +26,7 @@
 			fehler={form?.fehler ?? {}}
 			modulOptionen={data.modulOptionen}
 			abbrechenHref={data.abbrechenHref}
-			action={data.vonModul ? '?/speichern&von=modul' : '?/speichern'}
+			action={data.rueckweg ? `?/speichern&${data.rueckweg}` : '?/speichern'}
 		/>
 	</div>
 
@@ -38,7 +38,7 @@
 			triggerText="Termin löschen"
 			titel="Termin «{data.abgabe.titel}» endgültig löschen?"
 			text="Das kann nicht rückgängig gemacht werden."
-			aktion={data.vonModul ? '?/loeschen&von=modul' : '?/loeschen'}
+			aktion={data.rueckweg ? `?/loeschen&${data.rueckweg}` : '?/loeschen'}
 		/>
 	</section>
 </div>

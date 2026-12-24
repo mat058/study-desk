@@ -162,8 +162,10 @@ _Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Te
 - [ ] Mindestens ein Widget bleibt immer sichtbar
 
 **US-26** – Als **Leonie** möchte ich **alle Deadlines in einer Kalenderansicht (Monat/Woche) sehen**, damit **ich das Semester auf einen Blick erfasse**.
-- [ ] Einträge farbig nach Modul, Klick öffnet die Abgabe
-- [ ] Vor/zurück blättern, Sprung zu «heute»
+- [x] Einträge farbig nach Modul, Klick öffnet die Abgabe (Fenster mit Status und Zahnrad zum Bearbeiten, D50)
+- [x] Vor/zurück blättern, Sprung zu «heute»
+
+_Umgesetzt am 24.12.2026 als Monatsansicht; die Wochenansicht wurde bewusst weggelassen (D50)._
 
 **US-27** – Als **Julian** möchte ich **meine Deadlines als Kalender-Abo (.ics) in Apple/Google Kalender einbinden**, damit **ich sie nicht doppelt erfassen muss**.
 - [ ] Persönlicher Abo-Link in den Einstellungen; Änderungen erscheinen im Kalender nach Aktualisierung

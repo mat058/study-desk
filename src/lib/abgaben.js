@@ -16,7 +16,8 @@ import {
 	heuteZuerich,
 	formatiereDatumKurz,
 	formatiereTagMonat,
-	vergleicheNachFrist
+	vergleicheNachFrist,
+	waehleMonat
 } from '#lib/datum.js';
 
 // Die erlaubten Status eines Typs (D52): Bei einem Ereignis gibt es kein «In Arbeit»
@@ -175,25 +176,29 @@ export function zaehleEintraege(sichtbar, gesamt) {
 	return `${sichtbar} von ${gesamt} ${gesamt === 1 ? 'Eintrag' : 'Einträgen'}`;
 }
 
-// Ansicht der Abgaben (10a, D43): 'liste' (Standard) oder 'kanban'. `param` kommt aus ?ansicht=…
-// und ist Benutzereingabe: nur genau 'kanban' gilt, alles andere ergibt die Liste.
+// Ansicht der Abgaben (10a, D43; 10i, D50): 'liste' (Standard), 'kanban' oder 'kalender'. `param` kommt
+// aus ?ansicht=… und ist Benutzereingabe: nur genau diese Werte gelten, alles andere ergibt die Liste.
 export function waehleAnsicht(param) {
-	return param === 'kanban' ? 'kanban' : 'liste';
+	return param === 'kanban' || param === 'kalender' ? param : 'liste';
 }
 
 // Liest alle Filter aus der Adresse (url.searchParams in load) ODER aus einem Formular (FormData in
 // der Action). Beide haben .get(name), darum reicht eine Funktion – und load und Action prüfen die
-// Benutzereingabe mit demselben Code. Im Kanban sind die Spalten der Status: dort immer 'alle'.
+// Benutzereingabe mit demselben Code. Im Kanban sind die Spalten der Status, und der Kalender zeigt
+// auch Vergangenes: dort gilt immer 'alle'. Der Kalender ordnet nach Datum, ohne Sortier-Auswahl.
 export function leseFilter(params, module) {
 	const ansicht = waehleAnsicht(params.get('ansicht'));
+	const kalender = ansicht === 'kalender';
 	return {
-		status: ansicht === 'kanban' ? 'alle' : waehleStatusFilter(params.get('status')),
+		status: ansicht === 'liste' ? waehleStatusFilter(params.get('status')) : 'alle',
 		modulId: waehleModulFilter(params.get('modul'), module),
 		ansicht,
-		// 10b: Suche, Typ und Sortierung gelten in Liste und Kanban
+		// 10b: Suche und Typ gelten in allen Ansichten, die Sortierung in Liste und Kanban
 		suche: normalisiereSuche(params.get('q')),
 		typ: waehleTypFilter(params.get('typ')),
-		sort: waehleSortierung(params.get('sort'))
+		sort: kalender ? 'datum' : waehleSortierung(params.get('sort')),
+		// '' = aktueller Monat (10i)
+		monat: kalender ? waehleMonat(params.get('monat')) : ''
 	};
 }
 
@@ -206,24 +211,27 @@ export function filterParameter({
 	ansicht = 'liste',
 	suche = '',
 	typ = 'alle',
-	sort = 'datum'
+	sort = 'datum',
+	monat = ''
 } = {}) {
 	const teile = new URLSearchParams();
-	// Im Kanban gibt es keinen Status-Filter (die Spalten sind der Status)
-	if (ansicht !== 'kanban' && status !== 'aktiv') teile.set('status', status);
+	// Nur die Liste hat einen Status-Filter (im Kanban sind die Spalten der Status)
+	if (ansicht === 'liste' && status !== 'aktiv') teile.set('status', status);
 	if (modulId !== 'alle') teile.set('modul', modulId);
 	if (typ !== 'alle') teile.set('typ', typ);
 	if (suche !== '') teile.set('q', suche);
-	if (sort !== 'datum') teile.set('sort', sort);
-	if (ansicht === 'kanban') teile.set('ansicht', 'kanban');
+	if (ansicht !== 'kalender' && sort !== 'datum') teile.set('sort', sort);
+	if (ansicht !== 'liste') teile.set('ansicht', ansicht);
+	if (ansicht === 'kalender' && monat !== '') teile.set('monat', monat);
 	return teile;
 }
 
-// Weicht ein Filter vom Standard ab? Dann zeigt die Seite «Filter zurücksetzen». Die Ansicht (Liste
-// oder Kanban) zählt nicht als Filter. Wieder über filterParameter, damit die Namen nur dort stehen.
+// Weicht ein Filter vom Standard ab? Dann zeigt die Seite «Filter zurücksetzen». Ansicht und Monat
+// zählen nicht als Filter. Wieder über filterParameter, damit die Namen nur dort stehen.
 export function filterAktiv(filter = {}) {
 	const teile = filterParameter(filter);
 	teile.delete('ansicht');
+	teile.delete('monat');
 	return teile.size > 0;
 }
 
