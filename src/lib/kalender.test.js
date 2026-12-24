@@ -122,8 +122,15 @@ describe('gruppenText', () => {
 			uebung('2', '', { zustand: 'ueberfaellig' }),
 			uebung('3')
 		];
-		expect(gruppenText(liste)).toBe('3 Übungen · 1 erledigt · 1 überfällig');
-		expect(gruppenText([uebung('1'), uebung('2'), uebung('3')])).toBe('3 Übungen');
+		// «überfällig» kommt getrennt, weil es in der Ansicht hervorgehoben wird
+		expect(gruppenText(liste)).toEqual({
+			text: '3 Übungen · 1 erledigt',
+			ueberfaellig: '1 überfällig'
+		});
+		expect(gruppenText([uebung('1'), uebung('2'), uebung('3')])).toEqual({
+			text: '3 Übungen',
+			ueberfaellig: ''
+		});
 	});
 });
 

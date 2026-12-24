@@ -61,14 +61,17 @@ export function teileTag(zeilen, maxZeilen = ZEILEN_PRO_TAG) {
 	return { sichtbar, weitere, anzahlWeitere };
 }
 
-// Kopf einer Übungsgruppe: «5 Übungen · 2 erledigt · 1 überfällig»
+// Kopf einer Übungsgruppe: «5 Übungen · 2 erledigt · 1 überfällig». «überfällig» kommt getrennt, weil
+// die Ansicht es wie einen einzelnen überfälligen Eintrag hervorhebt (Farbe und Warn-Icon).
 export function gruppenText(uebungen) {
 	const teile = [`${uebungen.length} Übungen`];
 	const erledigt = uebungen.filter((zeile) => zeile.status === 'erledigt').length;
 	if (erledigt > 0) teile.push(`${erledigt} erledigt`);
 	const ueberfaellig = uebungen.filter((zeile) => zeile.zustand === 'ueberfaellig').length;
-	if (ueberfaellig > 0) teile.push(`${ueberfaellig} überfällig`);
-	return teile.join(' · ');
+	return {
+		text: teile.join(' · '),
+		ueberfaellig: ueberfaellig > 0 ? `${ueberfaellig} überfällig` : ''
+	};
 }
 
 // Alles, was die Kalender-Ansicht für einen Monat braucht. `heute`: Datum in Zürich (JJJJ-MM-TT).

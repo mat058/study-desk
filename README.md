@@ -453,7 +453,7 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
   - *Fenster statt direktem Link:* In einer Zelle haben Status und Zahnrad keinen Platz. [`KalenderEintrag.svelte`](src/lib/components/KalenderEintrag.svelte) nutzt ein natives `popover` mit demselben `StatusButton` wie die Liste; die Positionierung teilen sich beide ([`popover.js`](src/lib/popover.js)).
   - *Rückweg:* Nach Statuswechsel, Speichern, Löschen und «Abbrechen» landet man im selben Monat mit denselben Filtern. Der Anker `#termin-<id>` klappt die Gruppe wieder auf.
   - *Filter:* Modul, Typ und Suche gelten. Status-Filter und Sortierung sind ausgeblendet: Der Kalender zeigt auch Vergangenes und ordnet nach Datum.
-  - *Ohne Farbe erkennbar:* Überfällig mit Warn-Icon, erledigt mit ✓ und durchgestrichen, «In Arbeit» mit ◐, dazu Text für Screenreader. Das Raster ist eine `<table>` mit Wochentagen als `<th>`, heute hat `aria-current="date"`.
+  - *Ohne Farbe erkennbar:* Überfällig mit Warn-Icon, erledigt mit ✓ und durchgestrichen, «In Arbeit» mit ◐, dazu Text für Screenreader. Bei einer Übungsgruppe ist «N überfällig» mit Fehlerfarbe und Warn-Icon hervorgehoben. Das Raster ist eine `<table>` mit Wochentagen als `<th>`, heute hat `aria-current="date"`.
   - *Unter 1024 px:* Statt des Rasters eine Liste der Tage mit Terminen. Früher als sonst (768 px), weil neben der Sidebar jede Spalte nur etwa 70 px breit wäre.
 - **Nachweise:** Screenshots mit erfundenen Demo-Daten:
   - Monat mit «Datum offen», Übungsgruppen, überfälligem Eintrag und «Termin offen»: ![Kalender, Dezember](docs/04-prototype/screenshots/2026-12-24_10i_01-monat.jpg)

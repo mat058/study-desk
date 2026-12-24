@@ -6,6 +6,7 @@
 	Filter gesetzt?
 -->
 <script>
+	import Icon from '#lib/components/Icon.svelte';
 	import KalenderEintrag from '#lib/components/KalenderEintrag.svelte';
 	import { WOCHENTAGE } from '#lib/datum.js';
 	import { gruppenText } from '#lib/kalender.js';
@@ -19,8 +20,17 @@
 		{#if eintrag.art === 'termin'}
 			<KalenderEintrag abgabe={eintrag.abgabe} {filter} />
 		{:else}
+			{@const kopf = gruppenText(eintrag.abgaben)}
 			<details>
-				<summary>{gruppenText(eintrag.abgaben)}</summary>
+				<summary>
+					{kopf.text}
+					{#if kopf.ueberfaellig}
+						· <span class="ueberfaellig">
+							<Icon name="circle-alert" groesse={14} />
+							{kopf.ueberfaellig}
+						</span>
+					{/if}
+				</summary>
 				<ul>
 					{#each eintrag.abgaben as abgabe (abgabe._id)}
 						<li><KalenderEintrag {abgabe} {filter} /></li>
@@ -246,6 +256,20 @@
 		font-size: 12px;
 		font-weight: 500;
 		cursor: pointer;
+	}
+
+	/* Wie beim einzelnen überfälligen Eintrag: Fehlerfarbe und Warn-Icon, nicht nur die Farbe */
+	.ueberfaellig {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		padding: 0 var(--abstand-1);
+		border: 1px solid var(--farbe-fehler);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-fehler-bg);
+		color: var(--farbe-fehler);
+		font-weight: 600;
+		white-space: nowrap;
 	}
 
 	details[open] > summary {
