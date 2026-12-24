@@ -60,6 +60,8 @@ Beleg: [Screenshot der E-Mail](../2026-11-25_mail-max-ki-mockup-absprache.png)
 | M17 Widgets anpassen | _Ergebnis von Matteo zu ergänzen_ |
 | M18 Kalender abonnieren | _Ergebnis von Matteo zu ergänzen_ |
 | M19 Leerer Start (neu) | neu erstellt (Befund 3); Implementierung AP 7: Kennzahlen 0, Willkommensbox, Hinweis, gestrichelte Karte «+ Modul hinzufügen» (#16) |
+| M20 Noten (neu) | Von Matteo am 23.12. geprüft («bin super zufrieden»), keine Änderungen. Umgesetzt in 10k (D56, README 4.1.4); im Code ergänzt: «Assessment bis» auch hier änderbar |
+| M21 Frühere Module nachtragen (neu) | Von Matteo am 23.12. geprüft, keine Änderungen. Umgesetzt in 10k; ohne JavaScript acht Zeilen statt «+ Weiteres Modul» |
 
 ## Entscheid: restliche Punkte im Code statt im Mockup
 

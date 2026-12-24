@@ -181,11 +181,16 @@ _Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Te
 - [ ] Anzeige «Welche Note brauche ich in der MEP für eine 4.0?» (optional)
 
 **US-31** – Als **Julian** möchte ich **Semester- und Gesamtschnitt nach ECTS gewichtet sehen**, damit **ich meinen Stand im Studium kenne**.
-- [ ] Schnitt = Σ(Note × ECTS) / Σ ECTS, nur Module mit Note
-- [ ] Archivierte Semester zählen im Gesamtschnitt mit
+- [x] Schnitt = Σ(Note × ECTS) / Σ ECTS, nur Module mit Note
+- [x] Archivierte Semester zählen im Gesamtschnitt mit (10k: alle Semester zählen, auch nachgetragene)
+
+_Umgesetzt in 10k (24.12.2026, D56, #105)._
 
 **US-32** – Als **Julian** möchte ich **meine Plus-/Minus-Notenpunkte sehen**, damit **ich weiss, wie viel Puffer ich habe**.
-- [ ] Notenpunkte pro Modul = (Note − 4) × ECTS (Regel wird von Matteo bestätigt); Summe gesamt
+- [x] Notenpunkte pro Modul = (Note − 4) × ECTS (bestätigt durch Studienordnung ZHAW SML § 13 Abs. 3)
+- [ ] Summe gesamt – **bewusst abweichend:** Gezeigt werden die Minuscredits pro Studienphase mit ihrer Grenze (12 / 18), weil nur diese zählen (D56)
+
+_Umgesetzt in 10k (24.12.2026, #105)._
 
 ### E7 – Lernzeit erfassen
 **US-33** – Als **Julian** möchte ich **einen Lern-Timer pro Modul starten und stoppen**, damit **meine Lernzeit automatisch erfasst wird**.

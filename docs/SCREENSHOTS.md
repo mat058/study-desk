@@ -165,5 +165,11 @@
 - [x] Import-Vorschau ohne JavaScript (10l, #108; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-24_10l_07-vorschau-ohne-js.jpg` (4.1.3)
 - [x] Review-Subagent `pr-reviewer` zu 10l, Befunde und Umgang → `docs/extensions/2026-12-24_pr-reviewer-10l.md` (4.2.2)
 - [ ] Matteo: Dauer mit beiden PDFs auf Netlify notieren (10g B; auf der Preview am 24.12. getestet, ohne Dauer) → `docs/extensions/2026-12-23_pdf-import-messung.md`
+- [x] Seite «Noten» (10k, #105; Demo-Daten) → `docs/04-prototype/screenshots/2026-12-24_10k_01-noten.jpg` (4.1.4)
+- [x] Fehler bei einer ungültigen Note (10k, #105; Demo-Daten) → `docs/04-prototype/screenshots/2026-12-24_10k_02-note-eintragen-fehler.jpg` (4.1.4)
+- [x] Frühere Module nachtragen (10k, #105; Demo-Daten) → `docs/04-prototype/screenshots/2026-12-24_10k_03-nachtragen.jpg` (4.1.4)
+- [x] Dashboard mit Notenschnitt (10k, #105; Demo-Daten) → `docs/04-prototype/screenshots/2026-12-24_10k_04-dashboard-notenschnitt.jpg` (4.1.4)
+- [x] Noten und Nachtragen auf **375 px** (10k, #105; Demo-Daten) → `docs/04-prototype/screenshots/2026-12-24_10k_05-handy-375px.jpg` (4.1.4)
+- [x] Rückfrage beim Löschen (10k, #105; Demo-Daten) → `docs/04-prototype/screenshots/2026-12-24_10k_06-loeschen-rueckfrage.jpg` (4.1.4)
 - [ ] Status-Auswahl und Zahnrad auf 375 px in den DevTools ansehen (10j B, Matteo)
 - [ ] **Nach 10i:** alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (die alten zeigen noch «Abgaben») (3.4.1)

@@ -58,4 +58,8 @@ Branch `feat/noten`. Plan im Plan-Modus und auf Freigabe warten. Tests zuerst, B
 - **Plan und Review:** Opus · **Umsetzung:** Sonnet
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Ausgeführt am 24.12.2026 (#105). Plan mit Opus 5.6, Umsetzung mit Sonnet 5.6 (D29), Review mit `pr-reviewer` (Opus). Mockup M20/M21 am 23.12. von Matteo geprüft, keine Änderungen.
+
+- Ergänzungen zum Rezept (vor der Umsetzung freigegeben, D56): «Assessment bis» auch auf `/noten`; nachgetragene Module auf `/noten/[id]`; Kennzahl «Semester» = neustes mit Note; gleicher Name im selben Semester abgelehnt; Seed-Skript mit Demo-Noten.
+- Review: drei Fehler behoben (Fehler rutschte beim Entfernen einer Zeile, Balken über der Grenze nicht rot, Note eines nachgetragenen Moduls liess sich leeren), dazu kleine Verbesserungen.
+- Offen: `scripts/pruefe-db.js` gegen Atlas (Matteo); Doppelzählung #110; US-32 «Summe gesamt» nicht gezeigt.
