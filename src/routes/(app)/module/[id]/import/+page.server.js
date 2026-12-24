@@ -12,6 +12,7 @@ import {
 	waehleVor,
 	waehleNeueDuplikateAb,
 	leseZeilen,
+	leseFrist,
 	pruefeZeilen,
 	importMeldung
 } from '#lib/import.js';
@@ -67,7 +68,8 @@ export const actions = {
 		const userId = locals.user.id;
 		const modul = await holeModul(userId, params.id);
 
-		const eingabe = leseZeilen(await request.formData());
+		const formular = await request.formData();
+		const eingabe = leseZeilen(formular);
 		const vorhandene = await db.getDeadlines(userId, { moduleId: modul._id });
 		const auswahl = waehleNeueDuplikateAb(eingabe, vorhandene);
 		const { ok, abgaben, zeilen } = pruefeZeilen(auswahl, modul._id);
@@ -79,7 +81,11 @@ export const actions = {
 			meldung = 'Nichts gespeichert: Einträge, die es im Modul schon gibt, sind jetzt abgewählt.';
 		else if (abgaben.length === 0) meldung = 'Bitte mindestens einen Eintrag ankreuzen.';
 		if (meldung) {
-			return fail(400, { zeilen: ergaenzeGruende(zeilen, vorhandene, heuteZuerich()), meldung });
+			return fail(400, {
+				zeilen: ergaenzeGruende(zeilen, vorhandene, heuteZuerich()),
+				frist: leseFrist(formular),
+				meldung
+			});
 		}
 
 		const anzahl = await db.createDeadlines(userId, modul._id, abgaben);

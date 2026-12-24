@@ -36,6 +36,7 @@
 		gelesen = false,
 		zeilen = [],
 		gekuerzt = false,
+		frist = undefined,
 		meldung = ''
 	} = $props();
 
@@ -224,7 +225,7 @@
 
 	{#if zeilen.length > 0}
 		<section>
-			<ImportListe {zeilen} {gekuerzt} bind:anzahl />
+			<ImportListe {zeilen} {gekuerzt} {frist} bind:anzahl />
 		</section>
 	{/if}
 

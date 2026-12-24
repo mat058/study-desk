@@ -285,6 +285,18 @@ function ordneGespeicherteZu(zeilen, vorhandene) {
 				zeile.typ === abgabe.typ &&
 				!(genau(zeile.datum) && genau(abgabe.datum)) &&
 				gleicherTermin(abgabe.datum, zeile.datum)
+		},
+		{
+			// Verschobene Übung mit anders formuliertem Titel (10l): Die gemeinsame Frist liegt in
+			// derselben oder der nächsten Woche
+			sicher: false,
+			passt: (zeile, abgabe) =>
+				zeile.typ === 'uebung' &&
+				abgabe.typ === 'uebung' &&
+				Boolean(zeile.wochenDatum) &&
+				genau(abgabe.datum) &&
+				abgabe.datum >= fristAusWoche(zeile.wochenDatum, 1, 0) &&
+				abgabe.datum <= fristAusWoche(zeile.wochenDatum, 7, 1)
 		}
 	];
 

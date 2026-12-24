@@ -953,9 +953,7 @@ describe('Gruppe «Übungen» (10l)', () => {
 			uebung('2026-11-24', 'ueberfaellig'),
 			uebung('2026-12-15')
 		];
-		expect(uebungenText(zeilen)).toBe(
-			'Übungen · 1 von 4 erledigt · nächste 15.12. · 1 überfällig'
-		);
+		expect(uebungenText(zeilen)).toBe('Übungen · 1 von 4 erledigt · nächste 15.12. · 1 überfällig');
 	});
 
 	it('lässt weg, was es nicht gibt', () => {

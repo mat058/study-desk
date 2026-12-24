@@ -28,6 +28,7 @@
 			gelesen={form?.gelesen}
 			zeilen={form?.zeilen}
 			gekuerzt={form?.gekuerzt}
+			frist={form?.frist}
 			meldung={form?.meldung}
 		/>
 	</div>

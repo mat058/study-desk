@@ -645,6 +645,30 @@ describe('Datum aus der Woche (10l)', () => {
 		});
 
 		it.each([
+			['dieselbe Woche', '2027-03-02'],
+			['Folgewoche', '2027-03-09']
+		])('anderer Titel, gespeichert in %s: «Vielleicht» und abgewählt', (_name, datum) => {
+			const [zeile] = vorschau(
+				[uebung({ titel: 'Übung 1 (Testat)' })],
+				[{ ...gespeichert, datum }]
+			);
+			expect(zeile).toMatchObject({ duplikat: false, vielleicht: true, uebernehmen: false });
+		});
+
+		it('jede verschobene Übung deckt nur ihre eigene Zeile ab', () => {
+			const zeilen = vorschau(
+				[uebung({ titel: 'A' }), uebung({ titel: 'B', datum: '2027-03-12' })],
+				[{ ...gespeichert, datum: '2027-03-09' }]
+			);
+			expect(zeilen.map((z) => z.vielleicht)).toEqual([true, false]);
+		});
+
+		it('eine Übung zwei Wochen später passt nicht', () => {
+			const [zeile] = vorschau([uebung({ titel: 'A' })], [{ ...gespeichert, datum: '2027-03-16' }]);
+			expect(zeile.vielleicht).toBe(false);
+		});
+
+		it.each([
 			['festes Datum', { datumAusWoche: false }, gespeichert],
 			['anderer Titel', { titel: 'Übung 2' }, gespeichert],
 			['gespeichert ist eine Abgabe', {}, { ...gespeichert, typ: 'abgabe' }]

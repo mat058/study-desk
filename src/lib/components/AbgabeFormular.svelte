@@ -13,7 +13,7 @@
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
-	import { TYPEN, PRIORITAETEN, STATI, istBewertbar } from '#lib/konstanten.js';
+	import { TYPEN, PRIORITAETEN, STATI, istBewertbar, hatErgebnis } from '#lib/konstanten.js';
 	import { statiFuer, gueltigerStatus } from '#lib/abgaben.js';
 
 	// werte: { moduleId, titel, typ, terminArt, datum, monat, jahr, zeit, prioritaet, status, notiz,
@@ -101,7 +101,7 @@
 	<Feld name="ort" label="Ort" maxlength="100" wert={werte.ort} fehler={fehler.ort} />
 
 	<div hidden={mitJs && !istBewertbar(typ)}>
-		<BewertungFelder {werte} {fehler} mitErgebnis />
+		<BewertungFelder {werte} {fehler} mitErgebnis ohneErgebnis={mitJs && !hatErgebnis(typ)} />
 	</div>
 
 	<TextFeld
