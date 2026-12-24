@@ -5,7 +5,8 @@ import {
 	aktuellesSemester,
 	naechstesSemester,
 	vorigesSemester,
-	semesterOptionen
+	semesterOptionen,
+	vergangeneSemester
 } from './semester.js';
 
 describe('semesterWert', () => {
@@ -78,5 +79,17 @@ describe('semesterOptionen', () => {
 
 	it('ignoriert ein ungültiges zusätzliches Semester', () => {
 		expect(semesterOptionen('HS26', 'quatsch')).toEqual(['HS27', 'FS27', 'HS26', 'FS26']);
+	});
+});
+
+describe('vergangeneSemester', () => {
+	it('liefert das laufende und die früheren, neuestes zuerst', () => {
+		expect(vergangeneSemester('HS26', 4)).toEqual(['HS26', 'FS26', 'HS25', 'FS25']);
+	});
+
+	it('behält ein gespeichertes Semester ausserhalb der Spanne', () => {
+		expect(vergangeneSemester('HS26', 2, 'HS20')).toEqual(['HS26', 'FS26', 'HS20']);
+		expect(vergangeneSemester('HS26', 2, 'FS27')).toEqual(['FS27', 'HS26', 'FS26']);
+		expect(vergangeneSemester('HS26', 2, 'quatsch')).toEqual(['HS26', 'FS26']);
 	});
 });

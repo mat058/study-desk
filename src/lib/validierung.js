@@ -14,6 +14,7 @@ import {
 	STANDARD_STATUS,
 	MAX_LEISTUNGSNACHWEISE
 } from '#lib/konstanten.js';
+import { MAX_NACHTRAG } from '#lib/noten.js';
 import { istEchtesDatum, istEchterMonat, terminArt } from '#lib/datum.js';
 
 // Formularwerte sind Text (oder fehlen). Alles andere zählt als leer.
@@ -101,6 +102,15 @@ function pruefeLeistungsnachweis(fehler, nachweis, i) {
 	}
 }
 
+const ECTS_FEHLER = 'ECTS muss eine ganze Zahl zwischen 1 und 30 sein.';
+
+// ECTS: ganze Zahl von 1 bis 30 (als Text geprüft, dann in eine Zahl umgewandelt); sonst null
+export function alsEcts(wert) {
+	if (!/^\d+$/.test(wert)) return null;
+	const zahl = Number(wert);
+	return zahl >= 1 && zahl <= 30 ? zahl : null;
+}
+
 export function pruefeModul(daten) {
 	const fehler = {};
 	const werte = {
@@ -125,11 +135,11 @@ export function pruefeModul(daten) {
 		fehler.semester = 'Bitte ein Semester wie HS26 oder FS27 eingeben.';
 	}
 
-	// ECTS: ganze Zahl von 1 bis 30 (als Text geprüft, dann in eine Zahl umgewandelt)
-	if (!/^\d+$/.test(werte.ects) || Number(werte.ects) < 1 || Number(werte.ects) > 30) {
-		fehler.ects = 'ECTS muss eine ganze Zahl zwischen 1 und 30 sein.';
+	const ects = alsEcts(werte.ects);
+	if (ects === null) {
+		fehler.ects = ECTS_FEHLER;
 	} else {
-		werte.ects = Number(werte.ects);
+		werte.ects = ects;
 	}
 
 	if (werte.dozierende.length > 200) {
@@ -200,6 +210,15 @@ function pruefeFrist(fehler, werte) {
 	}
 }
 
+const NOTE_FEHLER = 'Bitte eine Note von 1.0 bis 6.0 eingeben.';
+
+// Komma oder Punkt, höchstens zwei Nachkommastellen, Schweizer Skala 1 bis 6; sonst null
+export function alsNote(wert) {
+	if (!/^\d([.,]\d{1,2})?$/.test(wert)) return null;
+	const zahl = Number(wert.replace(',', '.'));
+	return zahl >= 1 && zahl <= 6 ? zahl : null;
+}
+
 export const BEWERTUNGEN = [
 	{ wert: '', label: 'Keine' },
 	{ wert: 'note', label: 'Note' },
@@ -247,12 +266,11 @@ export function pruefeBewertung(daten) {
 	}
 
 	if (werte.note !== '') {
-		// Komma und Punkt, höchstens zwei Nachkommastellen, Schweizer Skala 1 bis 6
-		const zahl = Number(werte.note.replace(',', '.'));
+		const zahl = alsNote(werte.note);
 		if (werte.gewichtung === '') {
 			fehler.note = 'Zuerst Gewichtung eingeben.';
-		} else if (!/^\d([.,]\d{1,2})?$/.test(werte.note) || zahl < 1 || zahl > 6) {
-			fehler.note = 'Bitte eine Note von 1.0 bis 6.0 eingeben.';
+		} else if (zahl === null) {
+			fehler.note = NOTE_FEHLER;
 		} else {
 			werte.note = zahl;
 		}
@@ -392,5 +410,102 @@ export function pruefeLogin(daten) {
 		fehler.passwort = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
 	}
 
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// ---------------------------------------------------------------------------
+// Noten (US-31): Endnote eines Moduls und nachgetragene Module
+// ---------------------------------------------------------------------------
+
+const SEMESTER_FORM = /^(HS|FS)\d{2}$/;
+const SEMESTER_FEHLER = 'Bitte ein Semester wie HS26 oder FS27 wählen.';
+
+// Die Note direkt in der Zeile. Leer ist erlaubt und löscht sie.
+export function pruefeModulNote(daten) {
+	const fehler = {};
+	const werte = { note: text(daten.note) };
+	if (werte.note !== '') {
+		const zahl = alsNote(werte.note);
+		if (zahl === null) fehler.note = NOTE_FEHLER;
+		else werte.note = zahl;
+	}
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// Prüft Name, ECTS und Note; bei nachgetragenen Modulen sind alle drei Pflicht.
+// `schluessel` macht aus 'name' den Feldnamen der Zeile, z. B. 'name-2'.
+function pruefeNotenFelder(fehler, modul, schluessel = (feld) => feld) {
+	pflichttext(fehler, schluessel('name'), modul.name, 'einen Namen', 100);
+
+	const ects = alsEcts(modul.ects);
+	if (ects === null) fehler[schluessel('ects')] = ECTS_FEHLER;
+	else modul.ects = ects;
+
+	const note = alsNote(modul.note);
+	if (note === null) fehler[schluessel('note')] = NOTE_FEHLER;
+	else modul.note = note;
+}
+
+// Ein nachgetragenes Modul bearbeiten
+export function pruefeNotenModul(daten) {
+	const fehler = {};
+	const werte = {
+		name: text(daten.name),
+		ects: text(daten.ects),
+		note: text(daten.note),
+		semester: text(daten.semester).toUpperCase()
+	};
+	pruefeNotenFelder(fehler, werte);
+	if (!SEMESTER_FORM.test(werte.semester)) fehler.semester = SEMESTER_FEHLER;
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// Frühere Module nachtragen: Die Felder heissen name-0, ects-0, note-0, name-1 … Ganz leere Zeilen
+// werden ignoriert; die Fehler zählen nach der Position in der bereinigten Liste, so zeigt das
+// Formular sie wieder an. Alles oder nichts: Bei einem Fehler wird keine Zeile gespeichert.
+export function pruefeNachtrag(daten) {
+	const fehler = {};
+	const zeilen = [];
+	// Ein Index mehr als erlaubt, damit zu viele Zeilen auffallen statt still zu verschwinden
+	for (let i = 0; i <= MAX_NACHTRAG; i++) {
+		const zeile = {
+			name: text(daten[`name-${i}`]),
+			ects: text(daten[`ects-${i}`]),
+			note: text(daten[`note-${i}`])
+		};
+		if (zeile.name || zeile.ects || zeile.note) zeilen.push(zeile);
+	}
+
+	if (zeilen.length === 0) fehler.formular = 'Bitte mindestens ein Modul eintragen.';
+	if (zeilen.length > MAX_NACHTRAG) {
+		fehler.formular = `Höchstens ${MAX_NACHTRAG} Module auf einmal.`;
+	}
+
+	const namen = new Set();
+	zeilen.forEach((zeile, i) => {
+		pruefeNotenFelder(fehler, zeile, (feld) => `${feld}-${i}`);
+		const name = zeile.name.toLowerCase();
+		if (name && namen.has(name)) fehler[`name-${i}`] = 'Dieses Modul steht schon weiter oben.';
+		namen.add(name);
+	});
+
+	const werte = {
+		semester: text(daten.semester).toUpperCase(),
+		assessmentBis: text(daten.assessmentBis).toUpperCase(),
+		zeilen
+	};
+	if (!SEMESTER_FORM.test(werte.semester)) fehler.semester = SEMESTER_FEHLER;
+	Object.assign(fehler, pruefeAssessmentBis(werte).fehler);
+
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// «Assessment bis und mit»: ein Semester oder leer («noch offen»)
+export function pruefeAssessmentBis(daten) {
+	const fehler = {};
+	const werte = { assessmentBis: text(daten.assessmentBis).toUpperCase() };
+	if (werte.assessmentBis !== '' && !SEMESTER_FORM.test(werte.assessmentBis)) {
+		fehler.assessmentBis = SEMESTER_FEHLER;
+	}
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }

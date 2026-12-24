@@ -56,3 +56,14 @@ export function semesterOptionen(aktuell, zusaetzlich = null) {
 	}
 	return liste.sort(vergleicheSemesterNeuesteZuerst);
 }
+
+// Das laufende Semester und die davor, neuestes zuerst (zum Nachtragen früherer Module).
+// `zusaetzlich` ist ein gespeichertes Semester ausserhalb der Spanne, das wählbar bleiben muss.
+export function vergangeneSemester(aktuell, anzahl, zusaetzlich = null) {
+	const liste = [aktuell];
+	while (liste.length < anzahl) liste.push(vorigesSemester(liste.at(-1)));
+	if (zusaetzlich && semesterWert(zusaetzlich) > 0 && !liste.includes(zusaetzlich)) {
+		liste.push(zusaetzlich);
+	}
+	return liste.sort(vergleicheSemesterNeuesteZuerst);
+}
