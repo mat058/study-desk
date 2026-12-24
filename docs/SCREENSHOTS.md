@@ -163,6 +163,7 @@
 - [x] Import-Vorschau auf **375 px** (10l, #108; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-24_10l_05-vorschau-375px.jpg` (4.1.3)
 - [x] Modul-Space auf **375 px** (10l, #108; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-24_10l_06-modul-space-375px.jpg` (4.1.3)
 - [x] Import-Vorschau ohne JavaScript (10l, #108; fiktives PDF) → `docs/04-prototype/screenshots/2026-12-24_10l_07-vorschau-ohne-js.jpg` (4.1.3)
+- [x] Review-Subagent `pr-reviewer` zu 10l, Befunde und Umgang → `docs/extensions/2026-12-24_pr-reviewer-10l.md` (4.2.2)
 - [ ] Matteo: Dauer mit beiden PDFs auf Netlify notieren (10g B; auf der Preview am 24.12. getestet, ohne Dauer) → `docs/extensions/2026-12-23_pdf-import-messung.md`
 - [ ] Status-Auswahl und Zahnrad auf 375 px in den DevTools ansehen (10j B, Matteo)
 - [ ] **Nach 10i:** alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (die alten zeigen noch «Abgaben») (3.4.1)
