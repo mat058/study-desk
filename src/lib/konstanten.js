@@ -9,7 +9,7 @@ export const TYPEN = [
 	{ wert: 'abgabe', label: 'Abgabe', icon: 'file-up' },
 	{ wert: 'pruefung', label: 'Prüfung', icon: 'graduation-cap', ereignis: true },
 	{ wert: 'praesentation', label: 'Präsentation', icon: 'presentation', ereignis: true },
-	{ wert: 'uebung', label: 'Übung', icon: 'pencil' },
+	{ wert: 'uebung', label: 'Übung', icon: 'pencil', ohneErgebnis: true },
 	{
 		wert: 'praesenz',
 		label: 'Präsenzpflicht',
@@ -27,6 +27,11 @@ export function istEreignis(typ) {
 // Gibt es bei diesem Typ eine Note oder Pass/Fail? (Bei der Präsenzpflicht nicht.)
 export function istBewertbar(typ) {
 	return !TYPEN.some((eintrag) => eintrag.wert === typ && eintrag.ohneBewertung === true);
+}
+
+// Gibt es bei Pass/Fail ein Feld «Ergebnis»? Bei Übungen nicht: «Erledigt» sagt alles (10l).
+export function hatErgebnis(typ) {
+	return !TYPEN.some((eintrag) => eintrag.wert === typ && eintrag.ohneErgebnis === true);
 }
 
 export const STATI = [

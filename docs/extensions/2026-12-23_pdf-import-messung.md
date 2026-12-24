@@ -121,3 +121,18 @@ Lokal, `claude-haiku-5-5`, gleicher Effort, über die Oberfläche in Headless-Ch
 - **Einschränkung «nichts erfunden»:** Das Semesterprogramm 3DA nennt keinen Modulnamen. In einem Lauf blieb das Feld leer, in einem anderen stand «Data Analytics», aus dem Inhalt abgeleitet. Die Angabe stimmt, ist aber nicht abgeschrieben; man prüft sie vor dem Speichern.
 - Zwischen zwei Läufen schwanken Titel und Formulierungen.
 - Auf der Preview von PR #104 von Matteo getestet (24.12.): neues Design, 3Pt mit beiden PDFs gelesen und gespeichert, Termine und Details im Modul OK; Dauer nicht notiert (Ziel unter 30 s damit nicht belegt).
+
+## Nachmessung für 10l (24.12., neues Feld `datumAusWoche`)
+Lokal, gleiches Modell und gleicher Effort, über «Semesterplan importieren» in ein leeres Modul (HS26).
+
+| PDF | Erwartet | Gefunden | Falsch oder erfunden | Dauer | Tokens ein / aus |
+|---|---|---|---|---|---|
+| 3Pt | Übungen 1–12 aus der Woche, Prüfung ohne Uhrzeit | alle 13, alle mit `datumAusWoche` | 0 | 9,7 s | 7 269 / 2 654 |
+| 3DA | 3 Einträge, Projektabgabe mit festem Datum | alle 3, keiner aus der Woche | 0 | 8,0 s | 11 688 / 1 637 |
+| 3ITPM | feste Daten bleiben fest | 8 Einträge; aus der Woche nur die Besprechung LN 1 und die Präsenzpflicht | 0 | 11,3 s | 7 606 / 2 669 |
+| Fiktiv «Übungen» (FS27) | 12 Übungen aus der Woche, Prüfung und Zusatzübung mit festem Datum | alle 14, richtig getrennt | 0 | 12,1 s | 6 393 / 2 784 |
+
+- **3Pt, gemeinsame Frist:** «Dienstag, 23:59, nächste Woche» ergibt Übung 1 → 22.09.2026 und Übung 12 → 22.12.2026. Gespeichert und nochmals importiert (9,2 s; 7 269 / 2 439): 13 von 13 «Schon vorhanden», auch «Alle» wählt nichts.
+- **Kein Hinweis «Datum aus der Woche abgeleitet»** mehr in den Antworten; die Vorschau zeigt das aus dem neuen Feld.
+- **Ein Fund:** Beim fiktiven Programm hiessen die Übungen über «Neues Modul» «… (Testat)», beim zweiten Import über die Importseite ohne den Zusatz. Weil die Daten verschoben waren, wurden alle 12 wieder vorgewählt. Seitdem gilt eine gespeicherte Übung in derselben oder nächsten Woche als «Vielleicht»; danach war nichts mehr vorgewählt.
+- Auf der Netlify-Preview noch nicht geprüft.

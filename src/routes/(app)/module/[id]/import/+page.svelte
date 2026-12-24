@@ -75,7 +75,7 @@
 			{#if form.meldung}
 				<Meldung>{form.meldung}</Meldung>
 			{/if}
-			<ImportListe zeilen={form.zeilen} gekuerzt={form.gekuerzt} bind:anzahl />
+			<ImportListe zeilen={form.zeilen} gekuerzt={form.gekuerzt} frist={form.frist} bind:anzahl />
 			<div class="knoepfe">
 				<a class="abbrechen" href={modulSeite}>Abbrechen</a>
 				<a class="zweitrangig" href="{modulSeite}/import">Anderes PDF</a>

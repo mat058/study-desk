@@ -2,6 +2,8 @@
 	Bewertung eines Termins (D51): Keine | Note | Pass/Fail, mit den passenden Feldern. Alles freiwillig.
 	Gemeinsam für das Termin-Formular und die Import-Vorschau (ohne Note und Bestanden); dort hängt
 	`suffix` die Zeilennummer an die Feldnamen.
+	ohneErgebnis (Übungen, 10l): Das Feld «Ergebnis» ist ausgeblendet, wird aber mitgeschickt, damit ein
+	früher gespeicherter Wert erhalten bleibt.
 	Wie bei TerminFelder: Erst mit JavaScript werden unpassende Felder ausgeblendet und gesperrt. Ohne
 	JavaScript sind alle sichtbar und der Server leert, was nicht passt (pruefeBewertung).
 -->
@@ -11,7 +13,13 @@
 	import SegmentAuswahl from '#lib/components/SegmentAuswahl.svelte';
 	import { BEWERTUNGEN, BESTANDEN, bewertungVon } from '#lib/validierung.js';
 
-	let { suffix = '', werte = {}, fehler = {}, mitErgebnis = false } = $props();
+	let {
+		suffix = '',
+		werte = {},
+		fehler = {},
+		mitErgebnis = false,
+		ohneErgebnis = false
+	} = $props();
 
 	// svelte-ignore state_referenced_locally
 	let art = $state(bewertungVon(werte));
@@ -65,7 +73,7 @@
 	</div>
 
 	{#if mitErgebnis}
-		<div class="zeile" hidden={mitJs && art !== 'passfail'}>
+		<div class="zeile" hidden={ohneErgebnis || (mitJs && art !== 'passfail')}>
 			<AuswahlFeld
 				name="bestanden{suffix}"
 				label="Ergebnis"

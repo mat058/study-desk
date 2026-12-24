@@ -9,7 +9,7 @@
 	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
 	import TextFeld from '#lib/components/TextFeld.svelte';
 	import Button from '#lib/components/Button.svelte';
-	import { istBewertbar } from '#lib/konstanten.js';
+	import { istBewertbar, hatErgebnis } from '#lib/konstanten.js';
 
 	let { abgabe, werte = undefined, fehler = {}, schliessenHref } = $props();
 
@@ -50,7 +50,12 @@
 		<input type="hidden" name="id" value={abgabe._id} />
 
 		{#if istBewertbar(abgabe.typ)}
-			<BewertungFelder werte={felder} {fehler} mitErgebnis />
+			<BewertungFelder
+				werte={felder}
+				{fehler}
+				mitErgebnis
+				ohneErgebnis={!hatErgebnis(abgabe.typ)}
+			/>
 		{/if}
 
 		<TextFeld

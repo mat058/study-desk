@@ -7,6 +7,7 @@ import {
 	formatiereTagLang,
 	formatiereTagMonat,
 	datumPlusTage,
+	fristAusWoche,
 	tageBis,
 	formatiereDatum,
 	istEchtesDatum,
@@ -156,6 +157,31 @@ describe('datumPlusTage', () => {
 	it('bleibt über die Sommerzeit-Umstellung beim richtigen Tag', () => {
 		expect(datumPlusTage('2026-03-28', 2)).toBe('2026-03-30');
 		expect(datumPlusTage('2026-10-24', 2)).toBe('2026-10-26');
+	});
+});
+
+describe('fristAusWoche (10l)', () => {
+	const DIENSTAG = 2;
+	const SONNTAG = 7;
+
+	it('rechnet ab dem Montag der Woche, der Sonntag gehört zur Woche davor', () => {
+		expect(fristAusWoche('2026-09-20', DIENSTAG, 1)).toBe('2026-09-22');
+		expect(fristAusWoche('2026-12-20', DIENSTAG, 1)).toBe('2026-12-22');
+		// Montag und Freitag derselben Woche ergeben dasselbe
+		expect(fristAusWoche('2026-09-14', SONNTAG, 0)).toBe('2026-09-20');
+		expect(fristAusWoche('2026-09-18', SONNTAG, 0)).toBe('2026-09-20');
+		expect(fristAusWoche('2026-09-20', SONNTAG, 0)).toBe('2026-09-20');
+	});
+
+	it('geht über Monats- und Jahresgrenzen', () => {
+		expect(fristAusWoche('2026-09-30', SONNTAG, 0)).toBe('2026-10-04');
+		expect(fristAusWoche('2026-12-31', DIENSTAG, 1)).toBe('2027-01-05');
+		expect(fristAusWoche('2027-01-01', 1, 0)).toBe('2026-12-28');
+	});
+
+	it('bleibt über die Sommerzeit-Umstellung beim richtigen Tag', () => {
+		expect(fristAusWoche('2026-03-29', DIENSTAG, 1)).toBe('2026-03-31');
+		expect(fristAusWoche('2026-10-25', DIENSTAG, 1)).toBe('2026-10-27');
 	});
 });
 

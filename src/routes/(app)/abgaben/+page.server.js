@@ -119,7 +119,9 @@ export const actions = {
 			if (meldung) setzeFlash(cookies, 'erfolg', meldung);
 		}
 
-		// Zurück in dieselbe gefilterte Liste oder in den Modul-Space, aus dem geklickt wurde (AP 8)
-		redirect(303, ruecksprungZiel(daten.get('zurueck'), filter, module));
+		// Zurück in dieselbe gefilterte Liste oder in den Modul-Space, aus dem geklickt wurde (AP 8).
+		// Im Modul-Space springt der Anker zur Zeile, sonst wäre die Gruppe «Übungen» wieder zu (10l).
+		const ziel = ruecksprungZiel(daten.get('zurueck'), filter, module);
+		redirect(303, ziel.startsWith('/module/') ? `${ziel}#termin-${abgabe._id}` : ziel);
 	}
 };

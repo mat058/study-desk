@@ -17,6 +17,7 @@ import {
 	ergaenzeGruende,
 	waehleVor,
 	leseZeilen,
+	leseFrist,
 	pruefeZeilen
 } from '#lib/import.js';
 import { fuelleLeere } from '#lib/modul-import.js';
@@ -50,12 +51,15 @@ export const actions = {
 			return fail(ergebnis.status, {
 				grund: ergebnis.grund,
 				werte: eingaben,
-				zeilen: bisherige
+				zeilen: bisherige,
+				frist: leseFrist(formular)
 			});
 		}
 
 		const zeilen = bereinigeVorschlaege(ergebnis.eintraege);
 		return {
+			// Ohne neue Termine bleibt die bisherige Liste samt ihrer Frist
+			frist: zeilen.length > 0 ? undefined : leseFrist(formular),
 			gelesen: true,
 			werte: fuelleLeere(eingaben, ergebnis.modul, { vorbelegung: aktuell }),
 			zeilen:
@@ -86,6 +90,7 @@ export const actions = {
 				fehler,
 				werte,
 				zeilen: ergaenzeGruende(termine.zeilen, [], heuteZuerich()),
+				frist: leseFrist(formular),
 				meldung: 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.'
 			});
 		}
