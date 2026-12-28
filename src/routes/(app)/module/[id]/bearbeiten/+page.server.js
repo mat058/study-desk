@@ -13,6 +13,7 @@ import {
 	loeschMeldung,
 	MODUL_NICHT_GEFUNDEN
 } from '#lib/module.js';
+import { nachtragFehler } from '#lib/noten.js';
 
 // Modul bearbeiten und löschen (Mockup M09 und M14, US-05)
 
@@ -75,7 +76,8 @@ export const actions = {
 	},
 
 	speichern: async ({ request, cookies, locals, params }) => {
-		const bestehende = await db.getModules(locals.user.id);
+		const alle = await db.getAlleModule(locals.user.id);
+		const bestehende = alle.filter((modul) => !modul.nurNote);
 		if (!bestehende.some((modul) => modul._id === params.id)) nichtGefunden(cookies);
 
 		const daten = Object.fromEntries(await request.formData());
@@ -83,14 +85,15 @@ export const actions = {
 		const meldung = 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.';
 		if (!ok) return fail(400, { fehler, werte, meldung });
 
+		const doppelt = {};
 		// Eigene ID ausnehmen: Das Modul darf sein eigenes Kürzel behalten
 		if (!istKuerzelFrei(bestehende, werte.kuerzel, werte.semester, params.id)) {
-			return fail(400, {
-				fehler: { kuerzel: `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.` },
-				werte,
-				meldung
-			});
+			doppelt.kuerzel = `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.`;
 		}
+		// Auch über neuen Namen oder neues Semester darf kein Nachtrag doppelt entstehen (#110)
+		const nachtrag = nachtragFehler(alle, werte.name, werte.semester);
+		if (nachtrag) doppelt.name = nachtrag;
+		if (Object.keys(doppelt).length > 0) return fail(400, { fehler: doppelt, werte, meldung });
 
 		const modul = await db.updateModule(locals.user.id, params.id, werte);
 		if (!modul) nichtGefunden(cookies);
