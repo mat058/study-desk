@@ -53,9 +53,9 @@ Ziel ist die Note 6. Die Punkte kommen aus dem Bewertungsraster, darum richtet s
 
 | Token | Wert | Verwendung |
 |---|---|---|
-| `--farbe-sidebar` | `#1c3a32` | Sidebar-Hintergrund |
-| `--farbe-akzent` | `#2f7d6d` | Primär-Buttons, Links, aktiver Menüpunkt |
-| `--farbe-icon` | `#9fd3c7` | Icons in der Sidebar |
+| `--farbe-sidebar` | `#193428` (bis 29.12.: `#1c3a32`) | Sidebar-Hintergrund |
+| `--farbe-akzent` | `#347858` (bis 29.12.: `#2f7d6d`) | Primär-Buttons, Links, aktiver Menüpunkt |
+| `--farbe-icon` | `#a3d1b9` (bis 29.12.: `#9fd3c7`) | Icons in der Sidebar |
 | `--farbe-flaeche` | `#f4f4f5` | Seitenhintergrund |
 | `--farbe-karte` | `#ffffff` | Karten, Tabellen |
 | `--farbe-fehler` / `--farbe-fehler-bg` | dunkles Rot / `#fee2e2` | Fehler, Überfällig, Löschen |

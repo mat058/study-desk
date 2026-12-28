@@ -1,6 +1,6 @@
 <!--
 	Layout für Login und Registrieren (Gruppe «(auth)», D26): ohne Sidebar,
-	Karte zentriert vor dem Herbstwald-Foto (Mockup M01, M02; Quelle: docs/sources.md).
+	Karte zentriert vor einem Waldfoto (Mockup M01, M02; Foto: Martin Porter, Unsplash, siehe docs/sources.md).
 -->
 <script>
 	import hintergrund from '#lib/assets/login-hintergrund.jpg';
