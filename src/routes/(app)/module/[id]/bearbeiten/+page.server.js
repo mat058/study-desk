@@ -25,7 +25,13 @@ function nichtGefunden(cookies) {
 }
 
 export async function load({ locals, params }) {
-	const modul = await db.getModule(locals.user.id, params.id);
+	// Drei unabhängige Abfragen gleichzeitig (#78), jede nach userId gefiltert
+	const [modul, uebrig, abgabenAnzahl] = await Promise.all([
+		db.getModule(locals.user.id, params.id),
+		uebrigeImporte(locals.user.id),
+		// Für die Rückfrage vor dem Löschen (D30): Wie viele Abgaben gehen mit?
+		db.countDeadlinesOfModule(locals.user.id, params.id)
+	]);
 	if (!modul) error(404, 'Modul nicht gefunden');
 
 	const { _id, name, kuerzel, semester, ects, dozierende, farbe } = modul;
@@ -45,9 +51,8 @@ export async function load({ locals, params }) {
 			notizen,
 			leistungsnachweise
 		},
-		pdf: { verfuegbar: istKiVerfuegbar(), uebrig: await uebrigeImporte(locals.user.id) },
-		// Für die Rückfrage vor dem Löschen (D30): Wie viele Abgaben gehen mit?
-		abgabenAnzahl: await db.countDeadlinesOfModule(locals.user.id, params.id),
+		pdf: { verfuegbar: istKiVerfuegbar(), uebrig },
+		abgabenAnzahl,
 		// Das gespeicherte Semester bleibt wählbar, auch wenn es weit zurückliegt
 		semesterOptionen: semesterOptionen(aktuellesSemester(heuteZuerich()), semester)
 	};

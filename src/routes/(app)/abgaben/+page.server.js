@@ -22,13 +22,12 @@ import {
 } from '#lib/abgaben.js';
 
 // Abgaben als Liste (Mockup M04, US-09–US-13), Kanban (M05, 10a, D43) oder Kalender (M10, 10i, D50).
-// Zwei Datenbank-Aufrufe (Module, Abgaben), gefiltert und sortiert wird in abgaben.js (D44). Filter und
+// Zwei Datenbank-Aufrufe (Module, Abgaben) gleichzeitig (#78), gefiltert und sortiert wird in abgaben.js (D44). Filter und
 // Ansicht kommen aus der Adresse (?status=…&modul=…&typ=…&q=…&sort=…&ansicht=…&monat=…), so
 // funktionieren sie ohne JavaScript (normales GET-Formular, Links).
 export async function load({ locals, url }) {
 	const userId = locals.user.id;
-	const module = await db.getModules(userId);
-	const abgaben = await db.getDeadlines(userId);
+	const [module, abgaben] = await Promise.all([db.getModules(userId), db.getDeadlines(userId)]);
 
 	// Werte aus der Adresse sind Benutzereingabe: nur bekannte Filter und eigene Module gelten
 	const filter = leseFilter(url.searchParams, module);
@@ -119,12 +118,15 @@ export const actions = {
 		const daten = await request.formData();
 		const userId = locals.user.id;
 
-		const abgabe = await db.getDeadline(userId, String(daten.get('id') ?? ''));
+		// Die Module braucht es für die Filter weiter unten; beides gleichzeitig laden (#78)
+		const [abgabe, module] = await Promise.all([
+			db.getDeadline(userId, String(daten.get('id') ?? '')),
+			db.getModules(userId)
+		]);
 		if (!abgabe) nichtGefunden(cookies);
 
 		// Filterwerte sind Benutzereingabe (versteckte Felder mit denselben Namen wie in der Adresse):
 		// wieder prüfen, mit derselben Funktion wie in load
-		const module = await db.getModules(userId);
 		const filter = leseFilter(daten, module);
 
 		const wechsel = pruefeStatuswechsel(abgabe, daten.get('von'), daten.get('ziel'));

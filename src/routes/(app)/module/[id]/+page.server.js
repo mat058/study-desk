@@ -10,11 +10,14 @@ import { modulKennzahlen } from '#lib/dashboard.js';
 // Fremde oder ungültige IDs ergeben null → 404 (US-03): man erfährt nicht, ob die ID existiert.
 export async function load({ locals, params, url }) {
 	const userId = locals.user.id;
-	const modul = await db.getModule(userId, params.id);
+	// Beides gleichzeitig (#78). Die Abgaben filtert db.js nach userId UND moduleId (sortiert nach
+	// Datum): Bei einer fremden ID ist die Liste leer, und die Seite antwortet unten mit 404.
+	const [modul, abgaben] = await Promise.all([
+		db.getModule(userId, params.id),
+		db.getDeadlines(userId, { moduleId: params.id })
+	]);
 	if (!modul) error(404, 'Modul nicht gefunden');
 
-	// Nur die Abgaben dieses Moduls; db.js filtert nach userId UND moduleId, sortiert nach Datum
-	const abgaben = await db.getDeadlines(userId, { moduleId: modul._id });
 	const jetzt = new Date();
 	const modulNachId = new Map([[modul._id, modul]]);
 
