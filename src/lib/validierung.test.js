@@ -413,7 +413,7 @@ describe('pruefeAbgabe: Art des Termins (D49)', () => {
 
 	it('lehnt ein ungültiges Datum weiterhin ab', () => {
 		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '2027-02-30' });
-		expect(ergebnis.fehler.datum).toBe('Bitte ein gültiges Datum eingeben.');
+		expect(ergebnis.fehler.datum).toBe('Bitte ein gültiges Datum eingeben (Jahr 2000 bis 2099).');
 	});
 
 	it('lehnt eine unbekannte Art ab', () => {

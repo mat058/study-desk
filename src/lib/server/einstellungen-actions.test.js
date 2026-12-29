@@ -137,7 +137,7 @@ describe('Actions unter /einstellungen', () => {
 	it('grenzen: speichert für das angemeldete Konto, leer als Standard', async () => {
 		await expect(actions.grenzen(ereignis(FORMULARE.grenzen))).rejects.toMatchObject({
 			status: 303,
-			location: '/einstellungen'
+			location: '/einstellungen#noten'
 		});
 		expect(db.setzeMinusGrenzen).toHaveBeenCalledWith('anna', {
 			assessment: 8,

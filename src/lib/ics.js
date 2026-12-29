@@ -37,7 +37,7 @@ function maskiere(text) {
 }
 
 // Lange Zeilen umbrechen: Fortsetzungen beginnen mit einem Leerzeichen. Gezählt wird in Bytes,
-// geschnitten nur zwischen ganzen Zeichen (`for of` liefert ganze Zeichen, auch Emojis).
+// (ein «Ü» braucht 2, «🎓» 4), geschnitten nur zwischen ganzen Zeichen (`for of` liefert ganze Zeichen, auch Emojis).
 function falte(zeile) {
 	const kodierer = new TextEncoder();
 	const teile = [''];

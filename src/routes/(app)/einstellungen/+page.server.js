@@ -92,7 +92,7 @@ export const actions = {
 			hauptstudium: werte.minusHauptstudium
 		});
 		setzeFlash(event.cookies, 'erfolg', 'Grenzen gespeichert.');
-		redirect(303, '/einstellungen');
+		redirect(303, '/einstellungen#noten');
 	},
 
 	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).

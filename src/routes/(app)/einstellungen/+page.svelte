@@ -9,7 +9,7 @@
 	import Feld from '#lib/components/Feld.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
-	import { GRENZE_ASSESSMENT, GRENZE_HAUPTSTUDIUM, formatierePunkte } from '#lib/noten.js';
+	import { GRENZE_ASSESSMENT, GRENZE_HAUPTSTUDIUM, grenzeFeldText } from '#lib/noten.js';
 
 	// form: Antwort einer Action nach einem Fehler ({ bereich, fehler, werte, meldung })
 	let { data, form } = $props();
@@ -37,10 +37,8 @@
 	// Fehler gehören nur zu der Karte, deren Formular abgeschickt wurde
 	const antwort = (bereich) => (form?.bereich === bereich ? form : undefined);
 
-	// Nach einem Fehler der eingegebene Text, sonst die gespeicherte Grenze; leer = Standard
 	const grenzeText = (feld, gespeichert) =>
-		antwort('grenzen')?.werte?.[feld] ??
-		(gespeichert === null ? '' : formatierePunkte(gespeichert));
+		grenzeFeldText(antwort('grenzen')?.werte, feld, gespeichert);
 </script>
 
 <svelte:head>

@@ -13,7 +13,8 @@ import {
 	istNameFrei,
 	nachtragFehler,
 	notenpunkte,
-	formatierePunkte
+	formatierePunkte,
+	grenzeFeldText
 } from './noten.js';
 
 let naechsteId = 0;
@@ -240,5 +241,19 @@ describe('eigene Minuscredit-Grenzen (D60)', () => {
 			const u = uebersicht(grenzen);
 			expect([u.assessmentAbgeschlossen.grenze, u.minus.grenze]).toEqual([12, 18]);
 		}
+	});
+});
+
+describe('grenzeFeldText (Review 10p)', () => {
+	it('zeigt ohne abgeschickte Werte die gespeicherte Grenze, leer beim Standard', () => {
+		expect(grenzeFeldText(undefined, 'minusAssessment', 8)).toBe('8');
+		expect(grenzeFeldText(undefined, 'minusAssessment', null)).toBe('');
+	});
+
+	it('nach einem Fehler bleibt ein geleertes Feld leer', () => {
+		const werte = { minusAssessment: null, minusHauptstudium: '99' };
+		expect(grenzeFeldText(werte, 'minusAssessment', 8)).toBe('');
+		expect(grenzeFeldText(werte, 'minusHauptstudium', null)).toBe('99');
+		expect(grenzeFeldText({ minusAssessment: 8.5 }, 'minusAssessment', 8)).toBe('8.5');
 	});
 });

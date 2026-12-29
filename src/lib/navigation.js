@@ -30,7 +30,8 @@ export function istAktiv(eintrag, url) {
 
 	if (aktuellerPfad === '/abgaben' && eintrag.pfad === '/abgaben') {
 		const imKalender = waehleAnsicht(url.searchParams.get('ansicht')) === 'kalender';
-		return imKalender === (eintrag.ansicht === 'kalender');
+		const istKalenderEintrag = eintrag.ansicht === 'kalender';
+		return imKalender === istKalenderEintrag;
 	}
 	// Mit '/' am Ende vergleichen, damit /modulex nicht als /module zählt
 	return (

@@ -169,6 +169,14 @@ export function formatierePunkte(wert) {
 	return Number.isInteger(wert) ? String(wert) : formatiereZahl(wert);
 }
 
+// Text eines Grenzen-Felds: nach einem abgeschickten Formular das Eingegebene (auch ein geleertes
+// Feld, `null`), sonst die gespeicherte Grenze. `??` genügt hier nicht: `null` ist eine Eingabe.
+export function grenzeFeldText(werte, feld, gespeichert) {
+	const wert = werte ? werte[feld] : gespeichert;
+	if (wert === null || wert === undefined) return '';
+	return typeof wert === 'number' ? formatierePunkte(wert) : wert;
+}
+
 export function formatierePlusMinus(wert) {
 	const vorzeichen = wert > 0 ? '+' : wert < 0 ? '−' : '±';
 	return `${vorzeichen}${formatiereZahl(Math.abs(wert))}`;

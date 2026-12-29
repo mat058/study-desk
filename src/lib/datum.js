@@ -103,6 +103,8 @@ export function jetztZuerich(jetzt = new Date()) {
 // UTC je nach Sommerzeit 1 oder 2 Stunden voraus: Den Abstand erst schätzen und am Ergebnis nochmals
 // prüfen, weil die Schätzung an der Umstellung danebenliegen kann.
 export function zuerichNachUtc(datum, zeit) {
+	// Beispiel 28.03.2027, 01:30: Die erste Schätzung nimmt 2 Stunden (dann gilt schon Sommerzeit),
+	// am geschätzten Zeitpunkt gilt aber noch 1 Stunde. Richtig ist 00:30 UTC.
 	// So, als wäre die Angabe schon UTC
 	const ziel = Date.parse(`${datum}T${zeit}:00Z`);
 	const abstand = (zeitpunkt) => {

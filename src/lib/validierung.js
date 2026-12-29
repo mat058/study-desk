@@ -231,7 +231,7 @@ function pruefeFrist(fehler, werte) {
 		return;
 	}
 	if (!istEchtesDatum(werte.datum)) {
-		fehler.datum = 'Bitte ein gültiges Datum eingeben.';
+		fehler.datum = 'Bitte ein gültiges Datum eingeben (Jahr 2000 bis 2099).';
 	}
 
 	// Ohne Uhrzeit gilt 23:59 (US-09) – ausser bei Prüfungen: Dort hat jede ihre eigene Uhrzeit,
