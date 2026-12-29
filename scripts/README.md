@@ -52,3 +52,5 @@ node scripts/messe-tempo.js messen /tmp/mess-zustand.json
 ```
 
 Die Zustandsdatei enthält Passwort und Session des Test-Kontos und gehört nicht ins Repo. Messwerte: `docs/05-validate/2026-12-29_tempo-messung.md`.
+
+Für Netlify-Previews (nur angemeldet erreichbar) gibt es `messe-tempo-browser.js`: in die Konsole der DevTools einfügen. Anleitung in derselben Messdatei.

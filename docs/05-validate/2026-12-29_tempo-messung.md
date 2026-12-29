@@ -26,27 +26,28 @@ Fertiger Build mit `vite preview` auf einem Mac (M4 Pro, Node 24), Datenbank Mon
 
 ## Netlify-Preview (Vorher)
 
-Von Matteo in den Chrome-DevTools abgelesen (Anleitung unten). Noch nicht gemessen.
+Preview von PR #115 mit dem alten Code, 29.12.2026, Chrome, von Matteo mit `scripts/messe-tempo-browser.js` gemessen. Median aus 10 Aufrufen.
 
-| Seite | Median ms |
-|---|---|
-| Dashboard | |
-| Termine | |
-| Modul | |
-| Statuswechsel (POST + Seite) | |
-| Kaltstart Termine | |
-| `/abmelden` mit Session | |
-| `/abmelden` ohne Session | |
+| Seite | Median ms | Bereich ms |
+|---|---|---|
+| Dashboard | 539 | 530–652 |
+| Termine | 714 | 548–825 |
+| Modul | 591 | 527–696 |
+| Statuswechsel (POST + Seite) | 1331 | 1241–1572 |
+| `/abmelden` mit Session | 338 | 329–367 |
+| `/abmelden` ohne Session | 149 | 140–209 |
 
-Region der Netlify-Funktion: offen · Region Atlas: offen
+- Anmeldeprüfung allein (2 Datenbank-Aufrufe): 189 ms, also rund **95 ms pro Datenbank-Aufruf** (lokal 18 ms).
+- Kaltstart nicht gemessen.
+- Region der Netlify-Funktion: `cmh` (Ohio), im Free-Plan nicht änderbar. Region Atlas: noch offen, vermutlich Europa.
 
-## Klickanleitung (Netlify)
+## Messanleitung (Netlify)
 
-1. Deploy-Preview des PR in Chrome öffnen und mit dem Test-Konto anmelden.
-2. DevTools öffnen (`⌥⌘I`), Reiter **Network**, **Preserve log** ankreuzen, Filter **Doc**.
-3. **Kaltstart:** Nach mindestens 30 Minuten ohne Aufruf `/abgaben` laden, Spalte **Time** notieren.
-4. Dashboard, `/abgaben` und eine Modulseite je 10-mal mit `⌘R` laden, Zeiten notieren.
-5. **Statuswechsel:** Auf `/abgaben` bei einem Termin den Status 10-mal ändern (Offen ↔ Erledigt, mit dem Filter «Alle»). Pro Klick die Zeit des POST und des folgenden GET zusammenzählen.
-6. `/abmelden` in der Adresszeile 10-mal laden (zeigt Fehler 405, das ist richtig: Es wird nur die Session geprüft). Danach dasselbe in einem privaten Fenster.
-7. Median: die 10 Werte sortieren, Mittel aus dem 5. und 6.
-8. Regionen: in Netlify bei den Projekteinstellungen nach «Functions region» suchen; in Atlas steht die Region beim Cluster.
+Das Node-Skript kommt nicht in die Preview, weil Netlify sie nur angemeldet öffnet. Darum läuft die Messung im Browser.
+
+1. Deploy-Preview des PR in Chrome öffnen und in StudyDesk **abgemeldet** auf `/login` die DevTools-Konsole öffnen (`⌥⌘J`).
+2. Inhalt von `scripts/messe-tempo-browser.js` einfügen, Enter. Ergebnis: `/abmelden` ohne Session.
+3. Mit dem Test-Konto anmelden und auf dem Dashboard dasselbe wiederholen.
+4. Ausgabe aus der Konsole in die Tabelle übernehmen.
+
+Das Skript wechselt den Status eines Termins 10-mal und stellt ihn am Schluss wieder her. Darum nur mit dem Test-Konto verwenden.
