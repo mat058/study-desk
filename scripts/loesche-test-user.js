@@ -1,4 +1,4 @@
-// Löscht Test-Konten (users) samt ihren Sessions und Import-Zählern aus MongoDB Atlas.
+// Löscht Test-Konten samt allen Daten (Module, Termine, Sessions, Import-Zähler) aus MongoDB Atlas.
 //
 // Ausführen (im Projektordner):
 //   node --env-file=.env scripts/loesche-test-user.js ap3-test@example.com ap3-test2@example.com
@@ -7,9 +7,10 @@
 //  - löscht nur die E-Mail-Adressen, die als Argumente übergeben werden
 //  - nur Adressen mit @example.com oder @test.com (Schutz gegen Tippfehler bei echten Konten)
 //  - gibt nie den Inhalt von DB_URI aus
-//  - Sessions werden über die userId des gelöschten Users gefunden (sessions._id ist der Hash der Session-ID)
+//  - gelöscht wird nur, was die userId dieses Kontos trägt (Regel in konto-loeschen.js)
 
 import { MongoClient } from 'mongodb';
+import { loescheKonto } from './konto-loeschen.js';
 
 const { DB_URI, DB_NAME = 'studydesk' } = process.env;
 if (!DB_URI) {
@@ -35,19 +36,14 @@ try {
 	await client.connect();
 	const db = client.db(DB_NAME);
 	for (const email of emails) {
-		const user = await db.collection('users').findOne({ email }, { projection: { _id: 1 } });
-		if (!user) {
+		const anzahl = await loescheKonto(db, email);
+		if (!anzahl) {
 			console.log(`– ${email}: kein User gefunden`);
 			continue;
 		}
-		// userId steht in sessions als String (wie in session.js gespeichert) – beide Varianten abdecken
-		const sessions = await db
-			.collection('sessions')
-			.deleteMany({ $or: [{ userId: user._id }, { userId: String(user._id) }] });
-		await db.collection('importe').deleteMany({ userId: String(user._id) });
-		const users = await db.collection('users').deleteOne({ _id: user._id });
 		console.log(
-			`✓ ${email}: ${users.deletedCount} User, ${sessions.deletedCount} Session(s) gelöscht`
+			`✓ ${email}: User, ${anzahl.modules} Modul(e), ${anzahl.deadlines} Termin(e), ` +
+				`${anzahl.sessions} Session(s) gelöscht`
 		);
 	}
 } catch (fehler) {
