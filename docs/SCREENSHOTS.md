@@ -203,3 +203,4 @@
 - [x] Notenpunkte, ungültige eigene Grenze, «Frühere Semester nachtragen» (10p) → `docs/04-prototype/screenshots/2026-12-29_10p_03-noten-notenpunkte.jpg`, `…_04-grenzen-fehler.jpg`, `…_08-nachtragen.jpg` (4.1.4)
 - [x] Karte «Kalender-Abo» mit ungültig gewordenem Testlink (10p) → `docs/04-prototype/screenshots/2026-12-29_10p_05-abo-karte.jpg` (4.1.7)
 - [x] Handy 390 px: Menü und Noten (10p) → `docs/04-prototype/screenshots/2026-12-29_10p_06-handy-menue.jpg`, `…_07-handy-noten.jpg` (3.4.1, 4.1.4)
+- [x] Kalender ohne Umschalter: Monat, Fenster, Übungsgruppe, Handy (10p); ersetzt in README 4.1.5 die Bilder von 10i; 01, 02 und 06 neu aufgenommen → `docs/04-prototype/screenshots/2026-12-29_10p_09-kalender-monat.jpg`, `…_10-kalender-fenster.jpg`, `…_11-kalender-gruppe.jpg`, `…_12-kalender-handy.jpg` (4.1.5)

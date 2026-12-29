@@ -97,7 +97,7 @@ Den Wortlaut für die Testperson enthält das Aufgabenblatt. Diese Spalte sieht 
 | A5 | Was ist dran? | nennt «Übung 10 – Use Cases» (heute fällig) und «Übung 4» als verpasst | Wohin geht der erste Blick? Werden die zwei Blöcke unterschieden? |
 | A6 | Stand ändern und korrigieren | Essay ist «In Arbeit», danach wieder «Offen» | Wird die Meldung gesehen? Liste, Kanban oder Modul? |
 | A7 | Einzelheit finden | sagt: ein Use-Case-Diagramm und zwei ausformulierte Use Cases | Suche, Liste oder Modul? Klick auf den Titel oder das Zahnrad? |
-| A8 | Freies Wochenende | nennt ein Wochenende im Januar ohne Termin am Samstag und Sonntag | Wird der Kalender gefunden, oder rechnet die Person aus der Liste? Neu seit 10p: Wird der Sidebar-Eintrag «Kalender» genutzt? |
+| A8 | Freies Wochenende | nennt ein Wochenende im Januar ohne Termin am Samstag und Sonntag | Wird der Kalender gefunden, oder rechnet die Person aus der Liste? Seit 10p führt nur noch der Sidebar-Eintrag «Kalender» dorthin (kein Umschalter): Wird er gefunden? |
 | A9 | Note eintragen, Stand nennen | Englisch hat eine 5; Durchschnitt **4.66** (vorher 4.65), Minuscredits **3** | Findet sie die Seite «Noten»? Versteht sie «Minuscredits», auch ausserhalb der ZHAW SML? Neu seit 10p: Werden die Notenpunkte bemerkt und verstanden? |
 | A10 | Unterwegs am Handy | «Serie 7» ist erledigt | Trefferfläche, Zoomen, Menü, Rückmeldung |
 

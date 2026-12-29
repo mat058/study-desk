@@ -61,9 +61,9 @@ export async function load({ locals, url }) {
 					weiter: zumMonat(verschiebeMonat(monat, 1))
 				}
 			: null,
-		// Umschalter Liste | Kanban | Kalender: Modul, Typ und Suche bleiben beim Wechsel, die
-		// Sortierung nur zwischen Liste und Kanban. Der Status-Filter gilt nur in der Liste – zurück aus
-		// den anderen Ansichten gilt wieder der Standard (Offen).
+		// Umschalter Liste | Kanban: Modul, Typ, Suche und Sortierung bleiben beim Wechsel. Der
+		// Status-Filter gilt nur in der Liste – zurück aus dem Kanban gilt wieder der Standard (Offen).
+		// Der Kalender hat einen eigenen Eintrag in der Sidebar und übernimmt keine Filter (D60).
 		ansichten: [
 			{
 				wert: 'liste',
@@ -78,11 +78,6 @@ export async function load({ locals, url }) {
 				wert: 'kanban',
 				label: 'Kanban',
 				adresse: filterAdresse({ ...filter, ansicht: 'kanban' })
-			},
-			{
-				wert: 'kalender',
-				label: 'Kalender',
-				adresse: filterAdresse({ ...filter, ansicht: 'kalender' })
 			}
 		],
 		// Leer-Zustand: alle Filter weg und auch Erledigte zeigen, in derselben Ansicht

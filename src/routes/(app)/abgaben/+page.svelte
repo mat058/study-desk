@@ -1,4 +1,4 @@
-<!-- Abgaben (Mockup M04 Liste, M05 Kanban, M10 Kalender, D43, D44, D50): Umschalter, Suche, Filter, Sortierung, Status per Klick -->
+<!-- Abgaben (Mockup M04 Liste, M05 Kanban, M10 Kalender, D43, D44, D50, D60): Umschalter, Suche, Filter, Sortierung, Status per Klick -->
 <script>
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import AbgabenKanban from '#lib/components/AbgabenKanban.svelte';
@@ -40,8 +40,9 @@
 		{/if}
 	</div>
 	<div class="knoepfe">
-		{#if data.hatAbgaben}
-			<!-- Umschalter als drei Links: Ansicht steht in der Adresse, geht ohne JavaScript (D43) -->
+		{#if data.hatAbgaben && ansicht !== 'kalender'}
+			<!-- Umschalter als zwei Links: Ansicht steht in der Adresse, geht ohne JavaScript (D43).
+			     Den Kalender erreicht man nur über die Sidebar, darum fehlt er dort ganz (D60) -->
 			<nav class="umschalter" aria-label="Ansicht">
 				{#each data.ansichten as eintrag (eintrag.wert)}
 					<a
