@@ -6,8 +6,16 @@
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import Feld from '#lib/components/Feld.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
+	import { afterNavigate } from '$app/navigation';
 
 	let { data } = $props();
+
+	// Handy: Ist der Bereich hinter «Filter» offen? Nach «Anzeigen» klappt er wieder zu. Ohne
+	// JavaScript lädt die Seite neu und er ist von selbst zu.
+	let filterOffen = $state(false);
+	afterNavigate(() => {
+		filterOffen = false;
+	});
 
 	let ansicht = $derived(data.filter.ansicht);
 </script>
@@ -23,7 +31,8 @@
 			<p class="unterzeile">
 				{data.kopfzeile}
 				{#if data.ausgeblendet}
-					· <a class="ausgeblendet" href={data.ausgeblendet.adresse}>{data.ausgeblendet.text}</a>
+					<span class="trenner">·</span>
+					<a class="ausgeblendet" href={data.ausgeblendet.adresse}>{data.ausgeblendet.text}</a>
 				{/if}
 			</p>
 		{/if}
@@ -80,41 +89,51 @@
 				autocomplete="off"
 			/>
 		</div>
-		<AuswahlFeld
-			name="modul"
-			label="Modul"
-			optionen={data.modulFilterOptionen}
-			wert={data.filter.modulId}
-		/>
-		{#if ansicht === 'liste'}
+		<!-- Handy: Checkbox und Label klappen die übrigen Filter auf, nur mit CSS, geht ohne JavaScript.
+		     Die Checkbox hat keinen Namen und steht darum nicht in der Adresse. Desktop: beides unsichtbar.
+		     Kein <details>: Das liesse sich auf dem Desktop nicht in allen Browsern offen erzwingen. -->
+		<input type="checkbox" id="filter-offen" class="nur-screenreader" bind:checked={filterOffen} />
+		<label for="filter-offen" class="filter-knopf" class:aktiv={data.anzahlFilter > 0}>
+			Filter{data.anzahlFilter > 0 ? ` (${data.anzahlFilter})` : ''}
+			<span aria-hidden="true">▾</span>
+		</label>
+		<div class="weitere">
 			<AuswahlFeld
-				name="status"
-				label="Status"
-				optionen={data.statusOptionen}
-				wert={data.filter.status}
+				name="modul"
+				label="Modul"
+				optionen={data.modulFilterOptionen}
+				wert={data.filter.modulId}
 			/>
-		{:else}
-			<!-- Ohne Status-Filter (Kanban: die Spalten sind der Status), aber die Ansicht bleibt -->
-			<input type="hidden" name="ansicht" value={ansicht} />
-		{/if}
-		{#if data.kalender}
-			<input type="hidden" name="monat" value={data.kalender.monat} />
-		{/if}
-		<AuswahlFeld name="typ" label="Typ" optionen={data.typOptionen} wert={data.filter.typ} />
-		{#if ansicht !== 'kalender'}
-			<AuswahlFeld
-				name="sort"
-				label="Sortieren"
-				optionen={data.sortOptionen}
-				wert={data.filter.sort}
-			/>
-		{/if}
-		<div class="aktionen">
-			<button type="submit" class="zweitrangig">Anzeigen</button>
-			<!-- Bei leerem Ergebnis zeigt der Leer-Zustand unten seinen eigenen Link -->
-			{#if data.filterAktiv && (data.abgaben.length > 0 || data.kalender)}
-				<a class="zuruecksetzen" href={data.standardAdresse}>Filter zurücksetzen</a>
+			{#if ansicht === 'liste'}
+				<AuswahlFeld
+					name="status"
+					label="Status"
+					optionen={data.statusOptionen}
+					wert={data.filter.status}
+				/>
+			{:else}
+				<!-- Ohne Status-Filter (Kanban: die Spalten sind der Status), aber die Ansicht bleibt -->
+				<input type="hidden" name="ansicht" value={ansicht} />
 			{/if}
+			{#if data.kalender}
+				<input type="hidden" name="monat" value={data.kalender.monat} />
+			{/if}
+			<AuswahlFeld name="typ" label="Typ" optionen={data.typOptionen} wert={data.filter.typ} />
+			{#if ansicht !== 'kalender'}
+				<AuswahlFeld
+					name="sort"
+					label="Sortieren"
+					optionen={data.sortOptionen}
+					wert={data.filter.sort}
+				/>
+			{/if}
+			<div class="aktionen">
+				<button type="submit" class="zweitrangig">Anzeigen</button>
+				<!-- Bei leerem Ergebnis zeigt der Leer-Zustand unten seinen eigenen Link -->
+				{#if data.filterAktiv && (data.abgaben.length > 0 || data.kalender)}
+					<a class="zuruecksetzen" href={data.standardAdresse}>Filter zurücksetzen</a>
+				{/if}
+			</div>
 		</div>
 	</form>
 
@@ -228,6 +247,40 @@
 	.zuruecksetzen {
 		color: var(--farbe-akzent);
 		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	/* Nur auf dem Handy sichtbar; dort gehört die Gruppe nicht zum Layout */
+	#filter-offen,
+	.filter-knopf {
+		display: none;
+	}
+
+	.weitere {
+		display: contents;
+	}
+
+	/* Breiter Bildschirm: alles auf einer Zeile (10m). Nur Suche und Modul (lange Namen) geben nach,
+	   damit in den anderen Auswahlfeldern kein Text abgeschnitten wird. Darunter bricht die Zeile um. */
+	@media (min-width: 1400px) {
+		.filter {
+			flex-wrap: nowrap;
+			gap: var(--abstand-3);
+		}
+
+		.filter :global(.feld) {
+			flex-shrink: 0;
+		}
+
+		.filter :global(.feld:has(select[name='modul'])) {
+			flex: 0 1 18rem;
+			min-width: 0;
+		}
+
+		.suche {
+			flex-basis: 9rem;
+			min-width: 9rem;
+		}
 	}
 
 	/* Handy: Felder untereinander in voller Breite, Button gut erreichbar */
@@ -248,8 +301,62 @@
 			min-width: 0;
 		}
 
+		/* Hinweis auf Erledigte als eigene Zeile */
+		.trenner {
+			display: none;
+		}
+
+		.ausgeblendet {
+			display: block;
+			padding-block: var(--abstand-1);
+		}
+
+		#filter-offen:checked + .filter-knopf span {
+			transform: rotate(180deg);
+		}
+
 		.aktionen {
 			justify-content: space-between;
+		}
+
+		/* display statt none: Die Checkbox bleibt per Tastatur erreichbar (.nur-screenreader) */
+		#filter-offen {
+			display: block;
+		}
+
+		.filter-knopf {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			gap: var(--abstand-2);
+			min-height: 44px;
+			border: 1px solid var(--farbe-rand);
+			border-radius: var(--radius-klein);
+			background: var(--farbe-karte);
+			font-weight: 500;
+			cursor: pointer;
+		}
+
+		/* Aktive Filter: Zahl im Text, dazu Rahmen und Schrift in der Akzentfarbe */
+		.filter-knopf.aktiv {
+			border-color: var(--farbe-akzent);
+			color: var(--farbe-akzent-dunkel);
+			font-weight: 600;
+		}
+
+		#filter-offen:focus-visible + .filter-knopf {
+			outline: 2px solid var(--farbe-akzent);
+			outline-offset: 2px;
+		}
+
+		.weitere {
+			display: none;
+		}
+
+		#filter-offen:checked ~ .weitere {
+			display: flex;
+			flex-direction: column;
+			gap: var(--abstand-4);
 		}
 
 		.zweitrangig {
