@@ -13,6 +13,7 @@ import {
 	erledigteTreffer,
 	bearbeitenAdresse,
 	neuerTerminAdresse,
+	ausgeblendetHinweis,
 	bereiteZeileAuf,
 	modulOptionen,
 	statusMeldung,
@@ -1149,5 +1150,17 @@ describe('Rückweg aus den Terminen (H3, H4)', () => {
 		expect(neuerTerminAdresse({ ansicht: 'kalender', monat: '2027-03' })).toBe(
 			'/abgaben/neu?ansicht=kalender&monat=2027-03&von=termine'
 		);
+	});
+});
+
+describe('ausgeblendetHinweis (Folge von H4)', () => {
+	const neu = { titel: 'Bericht', status: 'offen', moduleId: 'm1', typ: 'abgabe' };
+
+	it('sagt, wenn der Filter der Zielansicht den neuen Termin versteckt', () => {
+		expect(ausgeblendetHinweis(neu, { status: 'aktiv', suche: 'Serie' })).toBe(
+			' Der Filter blendet ihn aus.'
+		);
+		expect(ausgeblendetHinweis(neu, { status: 'erledigt' })).toBe(' Der Filter blendet ihn aus.');
+		expect(ausgeblendetHinweis(neu, { status: 'aktiv', modulId: 'm1' })).toBe('');
 	});
 });

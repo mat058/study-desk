@@ -85,3 +85,9 @@ Matteo hat im Rezept [10q](../prompts/10q_heuristik-fixes.md) entschieden: behob
 - **Doppelklick:** drei Klicks per Skript im Abstand von 150 ms, mit 0 und 2000 ms künstlicher Verzögerung. Ohne Sperre verlassen **3** Anfragen den Browser, mit Sperre **1**. Die doppelten Einträge selbst liessen sich lokal nicht nachstellen (ohne Sperre entstand auch nur einer). Darum auf der Deploy-Preview mit gedrosseltem Netz gegenprüfen.
 - **Rückwege:** Liste, Kanban, Kalender (März) und Modul-Space, je mit und ohne JavaScript: Abbrechen, Speichern, Fehler im Formular; Löschen mit JavaScript.
 - **Darstellung:** 390 und 1440 px mit einem Wort aus 59 Zeichen und einem langen Modulnamen, kein seitliches Scrollen. Speichern mit der Enter-Taste.
+
+### Nachtrag aus dem Review (`pr-reviewer`, 29.12.)
+
+- Nach H4 konnte ein neuer Termin in der gefilterten Ansicht fehlen: Der Toast ergänzt jetzt «Der Filter blendet ihn aus.». Ein anderer Kalender-Monat ist damit nicht abgedeckt.
+- Der Knopf «+ Termin» im Leer-Zustand behält nun auch die Ansicht.
+- **Bekannte Grenze:** Bricht man das Laden nach dem Absenden ab (Escape oder Stopp), bleibt das Formular bis zum Neuladen gesperrt.

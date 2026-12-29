@@ -61,7 +61,7 @@
 			text="Erfasse deinen ersten Termin, etwa eine Abgabe oder Prüfung – er erscheint dann hier und auf dem Dashboard."
 		>
 			{#snippet aktion()}
-				<a class="button" href="/abgaben/neu">+ Termin</a>
+				<a class="button" href={neuerTerminAdresse(data.filter)}>+ Termin</a>
 			{/snippet}
 		</LeerZustand>
 	{:else}

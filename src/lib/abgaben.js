@@ -288,6 +288,12 @@ export function neuerTerminAdresse(filter) {
 	return `/abgaben/neu?${teile}`;
 }
 
+// Zusatz im Toast, wenn man nach «+ Termin» in eine Ansicht zurückkommt, die den neuen Termin nicht
+// zeigt (sonst erfasst man ihn leicht ein zweites Mal). Der Kalender-Monat zählt nicht als Filter.
+export function ausgeblendetHinweis(abgabe, filter) {
+	return filtereAbgaben([abgabe], filter).length > 0 ? '' : ' Der Filter blendet ihn aus.';
+}
+
 // Kanban (10a): Zeilen nach Status in drei Spalten verteilen. Die Reihenfolge innerhalb einer Spalte
 // ist die der Eingabe; load sortiert vorher mit sortiereAbgaben (10b).
 export function gruppiereNachStatus(zeilen) {

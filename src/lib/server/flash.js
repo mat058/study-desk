@@ -10,7 +10,7 @@ import { dev } from '$app/env';
 
 export const FLASH_COOKIE = 'flash';
 export const FLASH_ARTEN = ['erfolg', 'fehler'];
-export const MAX_TEXT = 200;
+export const MAX_TEXT = 240;
 
 // 60 Sekunden reichen für die eine Weiterleitung. Wird das Cookie nie gelesen
 // (z. B. Tab geschlossen), verschwindet es von selbst und taucht nicht später auf.

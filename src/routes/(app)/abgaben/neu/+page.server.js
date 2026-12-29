@@ -8,12 +8,19 @@ import {
 	abgabeGespeichert,
 	gueltigerStatus,
 	leseFilter,
-	filterAdresse
+	filterAdresse,
+	ausgeblendetHinweis
 } from '#lib/abgaben.js';
 
 // Kam man mit «+ Termin» aus den Terminen (H4), führen Speichern und Abbrechen in dieselbe Ansicht. Die
 // Werte aus der Adresse prüft leseFilter, eine fertige Adresse kommt nie vom Browser.
 const ausTerminen = (url) => url.searchParams.get('von') === 'termine';
+
+// Wohin führt «Abbrechen»? In die Ansicht der Termine oder in den Modul-Space, sonst '' (= Liste)
+function abbrechenZiel(url, module, vorauswahl) {
+	if (ausTerminen(url)) return filterAdresse(leseFilter(url.searchParams, module));
+	return vorauswahl ? `/module/${vorauswahl}` : '';
+}
 
 // Formular «Neue Abgabe» (Mockup M06, US-09)
 export async function load({ locals, url }) {
@@ -27,11 +34,7 @@ export async function load({ locals, url }) {
 	return {
 		hatModule: module.length > 0,
 		// Kommt man aus dem Modul-Space (?modul=<id>), führt «Speichern» und «Abbrechen» dorthin zurück (AP 8)
-		zurueck: ausTerminen(url)
-			? filterAdresse(leseFilter(url.searchParams, module))
-			: vorauswahl
-				? `/module/${vorauswahl}`
-				: '',
+		zurueck: abbrechenZiel(url, module, vorauswahl),
 		modulOptionen: modulOptionen(module),
 		werte: {
 			moduleId: vorauswahl,
@@ -62,14 +65,16 @@ export const actions = {
 			return fail(400, { fehler: { moduleId: 'Bitte ein Modul wählen.' }, werte });
 		}
 
-		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe));
+		const meldung = abgabeGespeichert(abgabe);
 		// Kam man aus dem Modul-Space (?modul=… in der Adresse), geht es dorthin zurück – in den Space des
 		// Moduls, in dem die Abgabe jetzt wirklich steht. Die ID kommt aus der Datenbank (db.js hat geprüft,
 		// dass das Modul dem User gehört), nicht aus dem Formular: keine Umleitung auf fremde Adressen.
 		if (ausTerminen(url)) {
-			const module = await db.getModules(locals.user.id);
-			redirect(303, filterAdresse(leseFilter(url.searchParams, module)));
+			const filter = leseFilter(url.searchParams, await db.getModules(locals.user.id));
+			setzeFlash(cookies, 'erfolg', meldung + ausgeblendetHinweis(abgabe, filter));
+			redirect(303, filterAdresse(filter));
 		}
+		setzeFlash(cookies, 'erfolg', meldung);
 		redirect(303, url.searchParams.has('modul') ? `/module/${abgabe.moduleId}` : '/abgaben');
 	}
 };

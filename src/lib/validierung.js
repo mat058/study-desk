@@ -217,7 +217,7 @@ function pruefeFrist(fehler, werte) {
 	if (werte.terminArt !== 'datum') {
 		// Ohne Tag gibt es keine Uhrzeit
 		werte.zeit = '';
-		// Beides leer heisst «Termin offen»; nur eines von beiden ist ein Fehler
+		// Beides leer heisst «Ohne Datum»; nur eines von beiden ist ein Fehler
 		const allesLeer = werte.datum === '' && werte.monat === '' && werte.jahr === '';
 		if (werte.terminArt === 'monat' && !allesLeer && !istEchterMonat(werte.datum)) {
 			fehler.monat = 'Bitte Monat und Jahr wählen.';
