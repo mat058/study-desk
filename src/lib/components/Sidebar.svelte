@@ -77,6 +77,7 @@
 				</form>
 			</div>
 		</div>
+		<a class="datenschutz" href="/datenschutz">Datenschutz</a>
 	</div>
 </aside>
 
@@ -212,6 +213,17 @@
 		background: var(--farbe-akzent);
 		font-size: 12px;
 		font-weight: 600;
+	}
+
+	.datenschutz {
+		color: var(--farbe-sidebar-text-gedaempft);
+		font-size: 12px;
+		text-decoration: none;
+	}
+
+	.datenschutz:hover {
+		color: var(--farbe-sidebar-text);
+		text-decoration: underline;
 	}
 
 	.user-name {

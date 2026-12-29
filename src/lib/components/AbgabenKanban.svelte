@@ -141,7 +141,8 @@
 			</a>
 			<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
 		</div>
-		<span class="titel">{abgabe.titel}</span>
+		<!-- Gleiches Ziel wie das Zahnrad. draggable="false": Sonst zöge man den Link statt der Karte -->
+		<a class="titel" href="/abgaben/{abgabe._id}" draggable="false">{abgabe.titel}</a>
 		<p class="details">
 			<Termin {abgabe} />
 			<span class="typ">· <TypMarke typ={abgabe.typ} /></span>
@@ -294,8 +295,23 @@
 	}
 
 	.titel {
+		color: inherit;
 		font-weight: 500;
+		text-decoration: none;
 		overflow-wrap: anywhere;
+	}
+
+	.titel:hover {
+		text-decoration: underline;
+	}
+
+	/* Handy: 44 px Trefffläche */
+	@media (max-width: 767px) {
+		.titel {
+			display: flex;
+			align-items: center;
+			min-height: 44px;
+		}
 	}
 
 	.details {
@@ -312,8 +328,9 @@
 		margin-top: var(--abstand-3);
 	}
 
+	/* Dunkler Akzent: auf der grauen Spalte sonst unter 4.5:1 Kontrast */
 	summary {
-		color: var(--farbe-akzent);
+		color: var(--farbe-akzent-dunkel);
 		font-size: 13px;
 		font-weight: 500;
 		cursor: pointer;

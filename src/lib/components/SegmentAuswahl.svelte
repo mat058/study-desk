@@ -85,7 +85,7 @@
 
 	span {
 		display: block;
-		padding: var(--abstand-1) var(--abstand-3);
+		padding: var(--segment-polster) var(--abstand-3);
 		border-radius: var(--radius-klein);
 		color: var(--farbe-text-gedaempft);
 	}
