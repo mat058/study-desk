@@ -194,3 +194,8 @@
 - [x] Tempo auf Netlify vorher und nach #78 (10n) → `docs/05-validate/2026-12-29_tempo-netlify-vorher.png` und `_nachher-78.png` (3.5)
 - [x] Umzug der Datenbank, fünf Belege (10n) → `docs/05-validate/2026-12-29_db-umzug_1 bis 5.png` (3.5)
 - [x] Messung auf der Preview nach dem Umzug (10n) → `docs/05-validate/2026-12-29_tempo-netlify-nach-umzug.png`
+- [x] Einstellungen, Desktop (10o) → `docs/04-prototype/screenshots/2026-12-29_10o_01-einstellungen.jpg` (4.1.6)
+- [x] Fehler beim Passwortwechsel und beim Löschen (10o) → `docs/04-prototype/screenshots/2026-12-29_10o_02-passwort-fehler.jpg`, `…_04-loeschen-fehler.jpg` (4.1.6)
+- [x] Demo-Konto gesperrt (10o) → `docs/04-prototype/screenshots/2026-12-29_10o_05-demo-konto.jpg` (4.1.6)
+- [x] Login nach dem Löschen (10o) → `docs/04-prototype/screenshots/2026-12-29_10o_06-geloescht.jpg` (4.1.6)
+- [x] Einstellungen, 390 px (10o) → `docs/04-prototype/screenshots/2026-12-29_10o_03-handy-390px.jpg` (4.1.6)

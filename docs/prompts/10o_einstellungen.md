@@ -60,4 +60,8 @@ Wer StudyDesk nutzt, kann den eigenen Namen und das Passwort ändern und das Kon
 - **Plan, Security-Check und Review:** Opus · **Umsetzung:** Sonnet (D29)
 
 ## Ergebnis & eigene Anpassungen
-_(nach der Umsetzung ausfüllen)_
+- Issue #118 gab es schon, US-36 bis US-38 ergänzt.
+- Zusätzlich nach dem [Security-Check](../extensions/2026-12-29_security-check-10o.md): Passwort-Version, neue Session-ID, zweiter Löschdurchgang.
+- `loescheKonto` nimmt jetzt die `_id` statt der E-Mail; die Suche per E-Mail bleibt im Skript.
+- Im selben PR: Testunterlagen für den zweiten Usability-Test (#107) und die Quelle des Herbstwald-Fotos (#57).
+- Geprüft gegen eine MongoDB im Speicher statt gegen Atlas; die Datei mit den Zugangsdaten wurde nicht angefasst.

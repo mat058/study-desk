@@ -59,6 +59,19 @@ Jede Form hat Validierung + sichtbares Feedback (Erfolg/Fehler) – gilt für al
 - [ ] Jeder Datensatz ist einem User zugeordnet
 - [ ] Ein anderer User sieht meine Daten weder in Listen noch über die direkte URL (→ 404)
 
+_US-36 bis US-38 ergänzt am 29.12.2026 (D59, #118)._
+
+**US-36** – Als **Julian** möchte ich **meinen Namen ändern**, damit **StudyDesk mich richtig anspricht**.
+- [ ] Nach dem Speichern zeigen Sidebar und Dashboard sofort den neuen Namen
+
+**US-37** – Als **Julian** möchte ich **mein Passwort ändern**, damit **mein Konto sicher bleibt**.
+- [ ] Nur mit dem aktuellen Passwort; das neue erfüllt die Regeln der Registrierung
+- [ ] Danach bin ich auf allen anderen Geräten abgemeldet, auf diesem nicht
+
+**US-38** – Als **Leonie** möchte ich **mein Konto selbst löschen**, damit **meine Daten nicht bei StudyDesk bleiben**.
+- [ ] Nur mit dem aktuellen Passwort; danach sind alle Daten dieses Kontos gelöscht, andere Konten unverändert
+- [ ] Im Demo-Konto sind alle drei Änderungen gesperrt
+
 ### E2 – Semester & Module organisieren
 **US-04** – Als **Leonie** möchte ich **ein Modul mit Name, Kürzel, Semester, ECTS und Dozierenden erfassen**, damit **alle meine Module an einem Ort sind**.
 - [ ] Pflichtfelder: Name, Semester (z. B. «HS26»), ECTS (Zahl > 0)
@@ -210,7 +223,7 @@ Leitlinie: **Must** = Mindestumfang (Teil A, 60 P.), muss bis zum Usability-Test
 
 | Must | Should | Could (Erweiterungen) | Won't (bewusst nicht) |
 |---|---|---|---|
-| US-01, US-02, US-03 (Login) | US-07, US-08 (Archiv/History) | US-15, US-16 (Änderungsprotokoll, bestätigt) | PDF-Import ohne Vorschau und Prüfung (D47; bis 23.12. auch: jede KI-Erkennung) |
+| US-01, US-02, US-03 (Login) | US-07, US-08 (Archiv/History), US-36–US-38 (Einstellungen, seit 29.12.) | US-15, US-16 (Änderungsprotokoll, bestätigt) | PDF-Import ohne Vorschau und Prüfung (D47; bis 23.12. auch: jede KI-Erkennung) |
 | US-04, US-05, US-06 (Module + Space) | US-13 (Filter/Sortierung) | US-17–US-20 (PDF-Import) | Direkte Moodle-Anbindung (keine offene Schnittstelle) |
 | US-09–US-12 (Abgaben CRUD + Status) | US-14 (Notizen) | US-24 (Belastungswarnung) | Teilen/Gruppen-Funktionen |
 | US-21 (Dashboard nächste Deadlines) | US-22, US-23 (Überfällig, Fortschritt) | US-27 (.ics-Export) | Push-/Mail-Benachrichtigungen |
