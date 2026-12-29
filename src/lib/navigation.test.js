@@ -1,45 +1,48 @@
 import { describe, it, expect } from 'vitest';
-import { NAV_EINTRAEGE, EINSTELLUNGEN, istAktiv } from './navigation.js';
+import { NAV_EINTRAEGE, istAktiv } from './navigation.js';
+
+// Titel der markierten Einträge auf der Seite mit dieser Adresse
+function aktive(adresse) {
+	const url = new URL(adresse, 'http://localhost');
+	return NAV_EINTRAEGE.filter((eintrag) => istAktiv(eintrag, url)).map((eintrag) => eintrag.titel);
+}
+
+describe('NAV_EINTRAEGE', () => {
+	it('hat die Reihenfolge der Sidebar, Einstellungen zuletzt (10p, D60)', () => {
+		expect(NAV_EINTRAEGE.map((eintrag) => eintrag.titel)).toEqual([
+			'Dashboard',
+			'Termine',
+			'Kalender',
+			'Module',
+			'Noten',
+			'Einstellungen'
+		]);
+	});
+});
 
 describe('istAktiv', () => {
-	it('Dashboard ist nur auf der Startseite aktiv', () => {
-		expect(istAktiv('/', '/')).toBe(true);
-		expect(istAktiv('/', '/abgaben')).toBe(false);
-		expect(istAktiv('/', '/module/123')).toBe(false);
-	});
-
-	it('ein Bereich ist auf seiner eigenen Seite aktiv', () => {
-		expect(istAktiv('/abgaben', '/abgaben')).toBe(true);
-		expect(istAktiv('/module', '/module')).toBe(true);
-	});
-
-	it('ein Bereich bleibt auf Unterseiten aktiv (Befund 2a)', () => {
-		expect(istAktiv('/module', '/module/123')).toBe(true);
-		expect(istAktiv('/module', '/module/123/bearbeiten')).toBe(true);
-		expect(istAktiv('/abgaben', '/abgaben/neu')).toBe(true);
-		expect(istAktiv('/module', '/module/')).toBe(true);
+	it('markiert auf jeder Seite genau den passenden Eintrag', () => {
+		for (const [adresse, titel] of [
+			['/', 'Dashboard'],
+			['/abgaben', 'Termine'],
+			['/abgaben?ansicht=kanban', 'Termine'],
+			['/abgaben?ansicht=unbekannt', 'Termine'],
+			['/abgaben?ansicht=kalender', 'Kalender'],
+			['/abgaben?modul=abc&ansicht=kalender&monat=2027-03', 'Kalender'],
+			['/abgaben/neu', 'Termine'],
+			['/abgaben/abc?ansicht=kalender', 'Termine'],
+			['/module', 'Module'],
+			['/module/', 'Module'],
+			['/module/abc/bearbeiten', 'Module'],
+			['/noten', 'Noten'],
+			['/noten/nachtragen', 'Noten'],
+			['/einstellungen', 'Einstellungen']
+		]) {
+			expect(aktive(adresse), adresse).toEqual([titel]);
+		}
 	});
 
 	it('ein ähnlicher Name zählt nicht als Unterseite', () => {
-		expect(istAktiv('/module', '/modulex')).toBe(false);
-		expect(istAktiv('/abgaben', '/module')).toBe(false);
-	});
-
-	it('auf jeder Seite ist genau ein Eintrag der Sidebar aktiv', () => {
-		for (const pfad of [
-			'/',
-			'/abgaben',
-			'/abgaben/neu',
-			'/module',
-			'/module/abc',
-			'/noten',
-			'/noten/nachtragen',
-			'/einstellungen'
-		]) {
-			const aktive = [...NAV_EINTRAEGE, EINSTELLUNGEN].filter((eintrag) =>
-				istAktiv(eintrag.pfad, pfad)
-			);
-			expect(aktive).toHaveLength(1);
-		}
+		expect(aktive('/modulex')).toEqual([]);
 	});
 });

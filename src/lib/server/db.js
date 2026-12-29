@@ -45,6 +45,8 @@ async function verbinden() {
 		// Indizes anlegen (tut nichts, wenn es sie schon gibt), alle gleichzeitig (#78):
 		await Promise.all([
 			db.collection('users').createIndex({ email: 1 }, { unique: true }),
+			// Kalender-Abo (D60): sparse, weil nur Konten mit Abo das Feld haben
+			db.collection('users').createIndex({ icsToken: 1 }, { unique: true, sparse: true }),
 			// TTL-Index: MongoDB löscht abgelaufene Sessions von selbst (etwa im Minutentakt)
 			db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
 			// Fast jede Abfrage filtert nach userId, die Termine oft zusätzlich nach Modul
@@ -221,8 +223,9 @@ async function getUserById(id) {
 	const oid = alsObjectId(id);
 	if (!oid) return null;
 	const sammlung = await users();
-	// projection { passwordHash: 0 }: Der Hash kommt gar nicht erst aus der Datenbank
-	return alsText(await sammlung.findOne({ _id: oid }, { projection: { passwordHash: 0 } }));
+	// Ausgeschlossene Felder (Passwort-Hash, Abo-Token) kommen gar nicht erst aus der Datenbank
+	const projection = { passwordHash: 0, icsToken: 0 };
+	return alsText(await sammlung.findOne({ _id: oid }, { projection }));
 }
 
 // Legt eine Session an. `sessionHash` ist der SHA-256-Hash der Session-ID aus dem Cookie (D34);
@@ -463,11 +466,38 @@ async function deleteNotenModul(userId, id) {
 	return ergebnis.deletedCount === 1;
 }
 
-// «Assessment bis und mit» (z. B. 'FS26'), eine Angabe pro User; '' ohne Angabe
-async function getAssessmentBis(userId) {
+// Die Einstellungen am Konto, die «Noten» und «Einstellungen» brauchen, in einer Abfrage.
+// assessmentBis: z. B. 'FS26', '' ohne Angabe; minusGrenzen: null = Standard der ZHAW (D60);
+// icsToken: null ohne Kalender-Abo
+async function getKontoEinstellungen(userId) {
 	pruefeUserId(userId);
-	const user = await getUserById(userId);
-	return user?.assessmentBis ?? '';
+	const oid = alsObjectId(userId);
+	const sammlung = await users();
+	const user = oid
+		? await sammlung.findOne({ _id: oid }, { projection: { passwordHash: 0 } })
+		: null;
+	return {
+		assessmentBis: user?.assessmentBis ?? '',
+		minusGrenzen: {
+			assessment: user?.minusGrenzen?.assessment ?? null,
+			hauptstudium: user?.minusGrenzen?.hauptstudium ?? null
+		},
+		icsToken: user?.icsToken ?? null
+	};
+}
+
+// «Assessment bis und mit», eine Angabe pro User
+async function getAssessmentBis(userId) {
+	const { assessmentBis } = await getKontoEinstellungen(userId);
+	return assessmentBis;
+}
+
+async function setzeMinusGrenzen(userId, { assessment, hauptstudium }) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid }, { $set: { minusGrenzen: { assessment, hauptstudium } } });
 }
 
 async function setzeAssessmentBis(userId, assessmentBis) {
@@ -476,6 +506,46 @@ async function setzeAssessmentBis(userId, assessmentBis) {
 	if (!oid) return;
 	const sammlung = await users();
 	await sammlung.updateOne({ _id: oid }, { $set: { assessmentBis } });
+}
+
+// ---------------------------------------------------------------------------
+// Kalender-Abo (D60)
+// ---------------------------------------------------------------------------
+
+// Der Token steht im Klartext am Konto, damit «Einstellungen» den Link wieder anzeigen kann. Ein
+// Hash brächte nichts: Wer die Datenbank lesen kann, sieht die Termine ohnehin.
+
+// Ändert das Konto des Users, aber nur, wenn `bedingung` zutrifft
+async function aendereAbo(userId, bedingung, aenderung) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid, ...bedingung }, aenderung);
+}
+
+// Legt nur an, wenn noch keiner da ist: So ersetzt ein zweiter Tab keinen schon abonnierten Link
+async function erstelleIcsToken(userId, token) {
+	await aendereAbo(userId, { icsToken: { $exists: false } }, { $set: { icsToken: token } });
+}
+
+// Ersetzt nur einen vorhandenen: So belebt ein veralteter Tab kein beendetes Abo
+async function erneuereIcsToken(userId, token) {
+	await aendereAbo(userId, { icsToken: { $exists: true } }, { $set: { icsToken: token } });
+}
+
+async function loescheIcsToken(userId) {
+	await aendereAbo(userId, {}, { $unset: { icsToken: '' } });
+}
+
+// Zu welchem Konto gehört der Link? Liefert nur die userId oder null. Wie die Anmeldung eine
+// Ausnahme von «erster Parameter ist die userId»: Der Token IST hier der Ausweis.
+async function getUserIdByIcsToken(token) {
+	// Nur echte Token (32 Bytes in base64url) kommen in die Abfrage, nie Objekte oder leere Werte
+	if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+	const sammlung = await users();
+	const user = await sammlung.findOne({ icsToken: token }, { projection: { _id: 1 } });
+	return user ? user._id.toString() : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -669,6 +739,12 @@ export default {
 	deleteNotenModul,
 	getAssessmentBis,
 	setzeAssessmentBis,
+	getKontoEinstellungen,
+	setzeMinusGrenzen,
+	erstelleIcsToken,
+	erneuereIcsToken,
+	loescheIcsToken,
+	getUserIdByIcsToken,
 	getDeadlines,
 	getDeadline,
 	createDeadline,

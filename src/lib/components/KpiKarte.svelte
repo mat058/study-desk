@@ -1,6 +1,7 @@
 <!--
 	Kennzahl-Karte auf dem Dashboard (Mockup M03): Titel, grosse Zahl, Untertitel, optional ein Balken.
-	warnung: Zahl und Untertitel rot (z. B. Überfällig > 0); der Text sagt es zusätzlich, nicht nur die Farbe.
+	warnung: Zahl und Untertitel rot. Bei «Überfällig» sagt es auch der Titel; bei «Diese Woche» (ab 3
+	Terminen) weist nur die Farbe darauf hin, die Zahl selbst steht im Text (bewusst, D60).
 	zusatz: neutrale Zusatzzeile unter der Zahl (z. B. Zeitraum), bleibt auch bei warnung grau.
 	anteil: 0–1 für den Fortschrittsbalken (nur Ansicht, die Zahl steht im Text).
 	von: kleiner Zusatz hinter der Zahl, z. B. «/ 180». href: macht die ganze Karte zum Link.

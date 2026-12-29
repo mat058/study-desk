@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import Icon from '#lib/components/Icon.svelte';
-	import { NAV_EINTRAEGE, EINSTELLUNGEN, istAktiv } from '#lib/navigation.js';
+	import { NAV_EINTRAEGE, eintragAdresse, istAktiv } from '#lib/navigation.js';
 	import { initialen } from '#lib/name.js';
 
 	// name: Name des angemeldeten Users (aus data.user, das (app)/+layout.server.js liefert)
@@ -36,8 +36,8 @@
 {#snippet navLink(eintrag)}
 	<a
 		class="eintrag"
-		href={eintrag.pfad}
-		aria-current={istAktiv(eintrag.pfad, page.url.pathname) ? 'page' : undefined}
+		href={eintragAdresse(eintrag)}
+		aria-current={istAktiv(eintrag, page.url) ? 'page' : undefined}
 	>
 		<Icon name={eintrag.icon} />
 		{eintrag.titel}
@@ -64,14 +64,11 @@
 	<div class="menue" id="sidebar-menue">
 		<nav aria-label="Hauptnavigation">
 			<ul>
-				{#each NAV_EINTRAEGE as eintrag (eintrag.pfad)}
+				{#each NAV_EINTRAEGE as eintrag (eintrag.titel)}
 					<li>{@render navLink(eintrag)}</li>
 				{/each}
 			</ul>
 		</nav>
-
-		<!-- Unten über dem Namen (Mockup M16) -->
-		<div class="unten">{@render navLink(EINSTELLUNGEN)}</div>
 
 		<div class="user">
 			<span class="avatar" aria-hidden="true">{initialen(name)}</span>
@@ -202,12 +199,9 @@
 		color: var(--farbe-sidebar-text);
 	}
 
-	/* Einstellungen und User unten: margin-top auto schiebt beide ans Ende der Spalte */
-	.unten {
-		margin-top: auto;
-	}
-
+	/* User unten: margin-top auto schiebt ihn ans Ende der Spalte */
 	.user {
+		margin-top: auto;
 		display: flex;
 		align-items: center;
 		gap: var(--abstand-3);

@@ -1,4 +1,4 @@
-<!-- Frühere Module nachtragen (Mockup M21, US-31) -->
+<!-- Frühere Semester nachtragen (Mockup M21, US-31) -->
 <script>
 	import { onMount, tick } from 'svelte';
 	import NachtragZeile from '#lib/components/NachtragZeile.svelte';
@@ -106,11 +106,11 @@
 </script>
 
 <svelte:head>
-	<title>Frühere Module nachtragen · StudyDesk</title>
+	<title>Frühere Semester nachtragen · StudyDesk</title>
 </svelte:head>
 
 <div class="formularseite">
-	<h1>Frühere Module nachtragen</h1>
+	<h1>Frühere Semester nachtragen</h1>
 	<p class="unterzeile">Modul, ECTS und Endnote genügen. Termine brauchst du keine.</p>
 
 	<form method="POST" action="?/speichern" novalidate class="karte" {@attach fokussiereFehler}>

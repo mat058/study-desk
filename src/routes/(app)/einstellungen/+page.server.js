@@ -1,13 +1,19 @@
 import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
-import { hashePasswort, pruefePasswort } from '#lib/server/auth.js';
+import { hashePasswort, pruefePasswort, neueSessionId } from '#lib/server/auth.js';
 import { erneuereSession, beendeSession } from '#lib/server/session.js';
 import { setzeFlash } from '#lib/server/flash.js';
-import { pruefeName, pruefePasswortwechsel, pruefeKontoLoeschen } from '#lib/validierung.js';
+import {
+	pruefeName,
+	pruefePasswortwechsel,
+	pruefeKontoLoeschen,
+	pruefeMinusGrenzen
+} from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
 
-// Einstellungen (D59): Name und Passwort ändern, Konto löschen. Alle drei Actions arbeiten nur mit
-// locals.user aus der Session, nie mit einer ID oder E-Mail aus dem Formular.
+// Einstellungen (D59, D60): Name und Passwort ändern, eigene Minuscredit-Grenzen, Kalender-Abo,
+// Konto löschen.
+// Alle Actions arbeiten nur mit locals.user aus der Session, nie mit einer ID oder E-Mail aus dem Formular.
 // `bereich` sagt der Seite, bei welcher Karte Fehler oder Meldung stehen.
 
 const DEMO_GESPERRT = 'Im Demo-Konto nicht möglich.';
@@ -34,8 +40,16 @@ function falschesPasswort(bereich, feld) {
 	return fail(400, { bereich, fehler: { [feld]: 'Das Passwort ist falsch.' } });
 }
 
-export function load({ locals }) {
-	return { istDemo: istDemoKonto(locals.user.email) };
+// Nach einer Abo-Aktion zurück zur Karte
+function aboGespeichert(cookies, meldung) {
+	setzeFlash(cookies, 'erfolg', meldung);
+	redirect(303, '/einstellungen#kalender-abo');
+}
+
+export async function load({ locals, url }) {
+	const { minusGrenzen, icsToken } = await db.getKontoEinstellungen(locals.user.id);
+	const aboLink = icsToken ? `${url.origin}/abo/${icsToken}.ics` : null;
+	return { istDemo: istDemoKonto(locals.user.email), minusGrenzen, aboLink };
 }
 
 export const actions = {
@@ -67,6 +81,35 @@ export const actions = {
 		await erneuereSession(cookies, locals.user.id, version);
 		setzeFlash(cookies, 'erfolg', 'Passwort geändert.');
 		redirect(303, '/einstellungen');
+	},
+
+	grenzen: async (event) => {
+		const { antwort, werte } = await pruefeEingabe(event, 'grenzen', pruefeMinusGrenzen);
+		if (antwort) return antwort;
+
+		await db.setzeMinusGrenzen(event.locals.user.id, {
+			assessment: werte.minusAssessment,
+			hauptstudium: werte.minusHauptstudium
+		});
+		setzeFlash(event.cookies, 'erfolg', 'Grenzen gespeichert.');
+		redirect(303, '/einstellungen#noten');
+	},
+
+	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).
+	// neueSessionId() liefert 32 zufällige Bytes, dieselbe Stärke wie eine Session-ID.
+	aboErstellen: async ({ locals, cookies }) => {
+		await db.erstelleIcsToken(locals.user.id, neueSessionId());
+		aboGespeichert(cookies, 'Abo-Link erstellt.');
+	},
+
+	aboErneuern: async ({ locals, cookies }) => {
+		await db.erneuereIcsToken(locals.user.id, neueSessionId());
+		aboGespeichert(cookies, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
+	},
+
+	aboBeenden: async ({ locals, cookies }) => {
+		await db.loescheIcsToken(locals.user.id);
+		aboGespeichert(cookies, 'Abo beendet. Der Link gilt nicht mehr.');
 	},
 
 	loeschen: async (event) => {

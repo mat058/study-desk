@@ -99,6 +99,22 @@ export function jetztZuerich(jetzt = new Date()) {
 	return { datum: `${t.year}-${t.month}-${t.day}`, zeit: `${t.hour}:${t.minute}` };
 }
 
+// Zeitpunkt eines Zürcher Datums mit Uhrzeit als Date (UTC), für das Kalender-Abo. Zürich ist der
+// UTC je nach Sommerzeit 1 oder 2 Stunden voraus: Den Abstand erst schätzen und am Ergebnis nochmals
+// prüfen, weil die Schätzung an der Umstellung danebenliegen kann.
+export function zuerichNachUtc(datum, zeit) {
+	// Beispiel 28.03.2027, 01:30: Die erste Schätzung nimmt 2 Stunden (dann gilt schon Sommerzeit),
+	// am geschätzten Zeitpunkt gilt aber noch 1 Stunde. Richtig ist 00:30 UTC.
+	// So, als wäre die Angabe schon UTC
+	const ziel = Date.parse(`${datum}T${zeit}:00Z`);
+	const abstand = (zeitpunkt) => {
+		const t = zuerichTeile(new Date(zeitpunkt));
+		return Date.parse(`${t.year}-${t.month}-${t.day}T${t.hour}:${t.minute}:00Z`) - zeitpunkt;
+	};
+	const geschaetzt = ziel - abstand(ziel);
+	return new Date(ziel - abstand(geschaetzt));
+}
+
 // Ist die Frist vorbei? Ein Termin vom 13.12. um 23:59 ist am 13.12. um 22:00 noch
 // nicht überfällig, ab 14.12. um 00:00 schon. Ohne Uhrzeit gilt er bis Tagesende, «Nur Monat»
 // bis Monatsende, «Termin offen» ist nie überfällig. `jetzt` gibt es nur für die Tests.
@@ -198,9 +214,10 @@ export function fristAusWoche(datum, wochentag, wochenSpaeter) {
 	return datumPlusTage(datum, wochentag - 1 - seitMontag + 7 * wochenSpaeter);
 }
 
-// Ist der Text ein echtes Kalenderdatum? ('2026-02-30' gibt es nicht)
+// Ist der Text ein echtes Kalenderdatum? ('2026-02-30' gibt es nicht.) Nur 2000–2099 wie beim
+// Kalender-Monat: Ein Tippfehler wie das Jahr 0999 oder 9999 liesse das Kalender-Abo abstürzen.
 export function istEchtesDatum(datum) {
-	if (typeof datum !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) return false;
+	if (typeof datum !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(datum)) return false;
 	const [jahr, monat, tag] = datum.split('-').map(Number);
 	const pruef = new Date(Date.UTC(jahr, monat - 1, tag));
 	// Date rechnet 30. Februar stillschweigend zum 2. März um; stimmen die Teile

@@ -231,7 +231,7 @@ function pruefeFrist(fehler, werte) {
 		return;
 	}
 	if (!istEchtesDatum(werte.datum)) {
-		fehler.datum = 'Bitte ein gültiges Datum eingeben.';
+		fehler.datum = 'Bitte ein gültiges Datum eingeben (Jahr 2000 bis 2099).';
 	}
 
 	// Ohne Uhrzeit gilt 23:59 (US-09) – ausser bei Prüfungen: Dort hat jede ihre eigene Uhrzeit,
@@ -548,6 +548,25 @@ export function pruefeAssessmentBis(daten) {
 	const werte = { assessmentBis: text(daten.assessmentBis).toUpperCase() };
 	if (werte.assessmentBis !== '' && !SEMESTER_FORM.test(werte.assessmentBis)) {
 		fehler.assessmentBis = SEMESTER_FEHLER;
+	}
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// Eigene Minuscredit-Grenzen (D60): leer = Standard (null), sonst 0 bis 60 in halben Schritten
+export function pruefeMinusGrenzen(daten) {
+	const fehler = {};
+	const werte = {};
+	for (const feld of ['minusAssessment', 'minusHauptstudium']) {
+		const eingabe = text(daten[feld]);
+		const zahl = /^\d{1,2}([.,]\d{1,2})?$/.test(eingabe) ? Number(eingabe.replace(',', '.')) : NaN;
+		if (eingabe === '') {
+			werte[feld] = null;
+		} else if (zahl <= 60 && Number.isInteger(zahl * 2)) {
+			werte[feld] = zahl;
+		} else {
+			werte[feld] = eingabe;
+			fehler[feld] = 'Bitte eine Zahl von 0 bis 60 eingeben (halbe Werte möglich).';
+		}
 	}
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }

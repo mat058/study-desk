@@ -31,7 +31,7 @@
 
 **Herkunft der Zielwerte:** Z2 und Z3 stammen aus den Lehren des Kurztests. Z7 liegt bewusst über 68, dem Durchschnittswert laut [MeasuringU](https://measuringu.com/interpret-sus-score/). Z1 und Z6 sind eigene Festlegungen. Die Annahme «Termin erfassen in unter 30 Sekunden» (README Kap. 2) wird bei A3 mit einer Zwischenzeit geprüft: ab dem offenen Formular bis zum Speichern.
 
-**Vergleich mit dem Kurztest:** A1, A3, A5 und A6 entsprechen den damaligen Aufgaben A1, A3, A5 und A4. A5 prüft P1/P2 (Dashboard), A6 prüft P3/P4 (Status), A7 prüft P6 (ausgeblendete Erledigte), die Kurzfragen P7 (Tempo).
+**Vergleich mit dem Kurztest:** A1, A3, A5 und A6 entsprechen den damaligen Aufgaben A1, A3, A5 und A4. A5 prüft P1/P2 (Dashboard), A6 prüft P3/P4 (Status), A7 prüft P6 (ausgeblendete Erledigte; seit 10p zählt die Kopfzeile nach Status, ohne Hinweis-Link), die Kurzfragen P7 (Tempo).
 
 ## 3 Vorbereitung
 
@@ -97,8 +97,8 @@ Den Wortlaut für die Testperson enthält das Aufgabenblatt. Diese Spalte sieht 
 | A5 | Was ist dran? | nennt «Übung 10 – Use Cases» (heute fällig) und «Übung 4» als verpasst | Wohin geht der erste Blick? Werden die zwei Blöcke unterschieden? |
 | A6 | Stand ändern und korrigieren | Essay ist «In Arbeit», danach wieder «Offen» | Wird die Meldung gesehen? Liste, Kanban oder Modul? |
 | A7 | Einzelheit finden | sagt: ein Use-Case-Diagramm und zwei ausformulierte Use Cases | Suche, Liste oder Modul? Klick auf den Titel oder das Zahnrad? |
-| A8 | Freies Wochenende | nennt ein Wochenende im Januar ohne Termin am Samstag und Sonntag | Wird der Kalender gefunden, oder rechnet die Person aus der Liste? |
-| A9 | Note eintragen, Stand nennen | Englisch hat eine 5; Durchschnitt **4.66** (vorher 4.65), Minuscredits **3** | Findet sie die Seite «Noten»? Versteht sie «Minuscredits», auch ausserhalb der ZHAW SML? |
+| A8 | Freies Wochenende | nennt ein Wochenende im Januar ohne Termin am Samstag und Sonntag | Wird der Kalender gefunden, oder rechnet die Person aus der Liste? Seit 10p führt nur noch der Sidebar-Eintrag «Kalender» dorthin (kein Umschalter): Wird er gefunden? |
+| A9 | Note eintragen, Stand nennen | Englisch hat eine 5; Durchschnitt **4.66** (vorher 4.65), Minuscredits **3** | Findet sie die Seite «Noten»? Versteht sie «Minuscredits», auch ausserhalb der ZHAW SML? Neu seit 10p: Werden die Notenpunkte bemerkt und verstanden? |
 | A10 | Unterwegs am Handy | «Serie 7» ist erledigt | Trefferfläche, Zoomen, Menü, Rückmeldung |
 
 **Lösung zu A8** (hängt vom Tag des Einfüllens ab): am 2. Januar eingefüllt sind 9./10., 16./17., 23./24. und 30./31. frei; am 3. Januar eingefüllt sind es 16./17. und 30./31. Bei einem anderen Tag vorher im Kalender nachsehen.
@@ -107,6 +107,8 @@ Den Wortlaut für die Testperson enthält das Aufgabenblatt. Diese Spalte sieht 
 Nach **jeder** Aufgabe: «Wie einfach war das, von 1 (sehr schwierig) bis 7 (sehr einfach)?» und bei 5 oder weniger: «Was hat gestört?»
 
 Zusätzlich: nach A2 «Wie sicher bist du, dass alle Termine stimmen?» · nach A5 «Wo hast du zuerst hingeschaut?» · nach A6 «Woran hast du gemerkt, dass es gespeichert ist?»
+
+**Beobachten (10p, D60):** Verwechselt jemand den Filter «Offen», der auch Termine «In Arbeit» zeigt (A5, A6)?
 
 ### Abschlussinterview
 1. Was ist dir besonders positiv aufgefallen? Was besonders negativ?

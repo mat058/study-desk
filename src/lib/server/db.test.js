@@ -30,11 +30,13 @@ vi.mock('mongodb', async (importOriginal) => {
 			if (wert?.$lt !== undefined) return dokument[feld] < wert.$lt;
 			if (wert?.$gt !== undefined) return dokument[feld] > wert.$gt;
 			if (wert?.$ne !== undefined) return dokument[feld] !== wert.$ne;
+			if (wert?.$exists !== undefined) return (dokument[feld] !== undefined) === wert.$exists;
 			return String(dokument[feld]) === String(wert);
 		});
 
-	const aendere = (dokument, { $set = {}, $inc = {} }) => {
+	const aendere = (dokument, { $set = {}, $inc = {}, $unset = {} }) => {
 		Object.assign(dokument, $set);
+		for (const feld of Object.keys($unset)) delete dokument[feld];
 		for (const [feld, wert] of Object.entries($inc)) dokument[feld] = (dokument[feld] ?? 0) + wert;
 	};
 
@@ -800,5 +802,112 @@ describe('Einstellungen (D59)', () => {
 		await expect(db.updatePasswordHash(undefined, 'x', 'y')).rejects.toThrow('userId');
 		await expect(db.deleteOtherSessions(null, 'x')).rejects.toThrow('userId');
 		await expect(db.deleteUser({ $ne: '' })).rejects.toThrow('userId');
+	});
+});
+
+describe('Minuscredit-Grenzen (D60)', () => {
+	let anna;
+	let ben;
+
+	beforeEach(async () => {
+		fake.speicher = {};
+		anna = await db.createUser({ name: 'Anna', email: 'anna@example.com', passwordHash: 'h1' });
+		ben = await db.createUser({ name: 'Ben', email: 'ben@example.com', passwordHash: 'h2' });
+	});
+
+	it('sind ohne Eintrag leer (Standard)', async () => {
+		expect(await db.getKontoEinstellungen(anna._id)).toEqual({
+			assessmentBis: '',
+			minusGrenzen: { assessment: null, hauptstudium: null },
+			icsToken: null
+		});
+	});
+
+	it('gelten nur für das eigene Konto und lassen sich leeren', async () => {
+		await db.setzeMinusGrenzen(anna._id, { assessment: 0, hauptstudium: 15.5 });
+		expect((await db.getKontoEinstellungen(anna._id)).minusGrenzen).toEqual({
+			assessment: 0,
+			hauptstudium: 15.5
+		});
+		expect((await db.getKontoEinstellungen(ben._id)).minusGrenzen.assessment).toBeNull();
+
+		await db.setzeMinusGrenzen(anna._id, { assessment: null, hauptstudium: null });
+		expect((await db.getKontoEinstellungen(anna._id)).minusGrenzen.assessment).toBeNull();
+	});
+
+	it('verlangen eine userId', async () => {
+		await expect(db.getKontoEinstellungen('')).rejects.toThrow('userId');
+		await expect(db.setzeMinusGrenzen(undefined, {})).rejects.toThrow('userId');
+	});
+});
+
+describe('Kalender-Abo (D60)', () => {
+	const EINS = 'a'.repeat(43);
+	const ZWEI = 'b'.repeat(43);
+	let anna;
+	let ben;
+	const tokenVon = async (user) => (await db.getKontoEinstellungen(user._id)).icsToken;
+
+	beforeEach(async () => {
+		fake.speicher = {};
+		anna = await db.createUser({ name: 'Anna', email: 'anna@example.com', passwordHash: 'h1' });
+		ben = await db.createUser({ name: 'Ben', email: 'ben@example.com', passwordHash: 'h2' });
+	});
+
+	it('findet über den Token nur die userId des Besitzers', async () => {
+		await db.erstelleIcsToken(anna._id, EINS);
+		expect(await db.getUserIdByIcsToken(EINS)).toBe(anna._id);
+		expect(await db.getUserIdByIcsToken(ZWEI)).toBeNull();
+	});
+
+	it('gibt den Token nicht mit dem User-Objekt heraus', async () => {
+		await db.erstelleIcsToken(anna._id, EINS);
+		expect(await db.getUserById(anna._id)).not.toHaveProperty('icsToken');
+		expect(await tokenVon(anna)).toBe(EINS);
+	});
+
+	it('erstellen ersetzt keinen vorhandenen Link', async () => {
+		await db.erstelleIcsToken(anna._id, EINS);
+		await db.erstelleIcsToken(anna._id, ZWEI);
+		expect(await tokenVon(anna)).toBe(EINS);
+	});
+
+	it('erneuern macht den alten Link ungültig, legt aber keinen neuen an', async () => {
+		await db.erneuereIcsToken(ben._id, ZWEI);
+		expect(await tokenVon(ben)).toBeNull();
+
+		await db.erstelleIcsToken(anna._id, EINS);
+		await db.erneuereIcsToken(anna._id, ZWEI);
+		expect(await db.getUserIdByIcsToken(EINS)).toBeNull();
+		expect(await db.getUserIdByIcsToken(ZWEI)).toBe(anna._id);
+	});
+
+	it('beenden und Konto löschen machen den Link ungültig', async () => {
+		await db.erstelleIcsToken(anna._id, EINS);
+		await db.erstelleIcsToken(ben._id, ZWEI);
+		await db.loescheIcsToken(anna._id);
+		expect(await db.getUserIdByIcsToken(EINS)).toBeNull();
+		await db.deleteUser(ben._id);
+		expect(await db.getUserIdByIcsToken(ZWEI)).toBeNull();
+	});
+
+	it('sucht nie mit Werten, die keine Token sind', async () => {
+		for (const wert of [
+			undefined,
+			null,
+			'',
+			'kurz',
+			{ $ne: '' },
+			EINS + 'x',
+			'a'.repeat(42) + '.'
+		]) {
+			expect(await db.getUserIdByIcsToken(wert)).toBeNull();
+		}
+	});
+
+	it('verlangt für Änderungen eine userId', async () => {
+		await expect(db.erstelleIcsToken('', EINS)).rejects.toThrow('userId');
+		await expect(db.erneuereIcsToken(undefined, EINS)).rejects.toThrow('userId');
+		await expect(db.loescheIcsToken(null)).rejects.toThrow('userId');
 	});
 });

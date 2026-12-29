@@ -59,7 +59,6 @@ export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgabe
 
 // Ab so vielen offenen Abgaben in einer Woche warnt das Dashboard (Mockup M03, US-24 als Hinweis)
 export const BELASTUNG_HOCH = 3;
-export const BELASTUNG_TEXT = `Belastung hoch (≥ ${BELASTUNG_HOCH})`;
 
 // So viele überfällige Abgaben zeigt der eigene Block auf dem Dashboard (der Rest: Link auf /abgaben)
 export const UEBERFAELLIG_ANZAHL = 3;
@@ -99,11 +98,11 @@ export function wochenText(jetzt = new Date()) {
 }
 
 // Untertitel der Karte «Diese Woche» (rot bei Warnung; der Zeitraum steht neutral in `zusatz`):
-//   ab BELASTUNG_HOCH Abgaben die Warnung (rot); bei 0 die nächste Frist («nächste: in 14 Tagen»),
+//   ab BELASTUNG_HOCH Terminen nur die Warnung (Zahl rot, kein Text, D60); bei 0 die nächste Frist («nächste: in 14 Tagen»),
 //   damit «0» nicht ratlos macht (Kurztest P2). `naechsteDatum` ist die Frist der nächsten kommenden
 //   Abgabe oder null. Sonst kein Hinweis.
 export function wochenHinweis(anzahl, naechsteDatum, jetzt = new Date()) {
-	if (anzahl >= BELASTUNG_HOCH) return { text: BELASTUNG_TEXT, warnung: true };
+	if (anzahl >= BELASTUNG_HOCH) return { text: '', warnung: true };
 	if (anzahl === 0 && naechsteDatum) {
 		return { text: `nächste: ${relativerTag(naechsteDatum, jetzt)}`, warnung: false };
 	}

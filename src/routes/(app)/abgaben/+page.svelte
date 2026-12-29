@@ -1,4 +1,4 @@
-<!-- Abgaben (Mockup M04 Liste, M05 Kanban, M10 Kalender, D43, D44, D50): Umschalter, Suche, Filter, Sortierung, Status per Klick -->
+<!-- Abgaben (Mockup M04 Liste, M05 Kanban, M10 Kalender, D43, D44, D50, D60): Umschalter, Suche, Filter, Sortierung, Status per Klick -->
 <script>
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import AbgabenKanban from '#lib/components/AbgabenKanban.svelte';
@@ -18,28 +18,27 @@
 	});
 
 	let ansicht = $derived(data.filter.ansicht);
+	// Der Kalender hat einen eigenen Eintrag in der Sidebar, darum auch einen eigenen Titel (D60)
+	let titel = $derived(ansicht === 'kalender' ? 'Kalender' : 'Termine');
 </script>
 
 <svelte:head>
-	<title>Termine · StudyDesk</title>
+	<title>{titel} · StudyDesk</title>
 </svelte:head>
 
 <header>
 	<div>
-		<h1>Termine</h1>
+		<h1>{titel}</h1>
 		{#if data.hatAbgaben}
 			<p class="unterzeile">
 				{data.kopfzeile}
-				{#if data.ausgeblendet}
-					<span class="trenner">·</span>
-					<a class="ausgeblendet" href={data.ausgeblendet.adresse}>{data.ausgeblendet.text}</a>
-				{/if}
 			</p>
 		{/if}
 	</div>
 	<div class="knoepfe">
-		{#if data.hatAbgaben}
-			<!-- Umschalter als drei Links: Ansicht steht in der Adresse, geht ohne JavaScript (D43) -->
+		{#if data.hatAbgaben && ansicht !== 'kalender'}
+			<!-- Umschalter als zwei Links: Ansicht steht in der Adresse, geht ohne JavaScript (D43).
+			     Den Kalender erreicht man nur über die Sidebar, darum fehlt er dort ganz (D60) -->
 			<nav class="umschalter" aria-label="Ansicht">
 				{#each data.ansichten as eintrag (eintrag.wert)}
 					<a
@@ -306,16 +305,6 @@
 		.suche {
 			flex: none;
 			min-width: 0;
-		}
-
-		/* Hinweis auf Erledigte als eigene Zeile */
-		.trenner {
-			display: none;
-		}
-
-		.ausgeblendet {
-			display: block;
-			padding-block: var(--abstand-1);
 		}
 
 		.suche-zuruecksetzen {

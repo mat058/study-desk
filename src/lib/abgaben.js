@@ -69,9 +69,9 @@ export function deadlineZustand(abgabe, jetzt = new Date()) {
 }
 
 // Status-Filter der Liste. `param` kommt aus ?status=… und ist Benutzereingabe:
-// nur 'alle' und 'erledigt' werden übernommen, alles andere ergibt den Standard 'aktiv' (Offen + In Arbeit).
+// nur 'alle' und 'erledigt' werden übernommen, alles andere ergibt den Standard 'aktiv' (Label «Offen», zeigt auch «In Arbeit», D60).
 export const STATUS_FILTER = [
-	{ wert: 'aktiv', label: 'Offen + In Arbeit' },
+	{ wert: 'aktiv', label: 'Offen' },
 	{ wert: 'alle', label: 'Alle' },
 	{ wert: 'erledigt', label: 'Erledigt' }
 ];
@@ -174,6 +174,13 @@ export function sortiereAbgaben(zeilen, sort) {
 export function zaehleEintraege(sichtbar, gesamt) {
 	if (sichtbar === gesamt) return gesamt === 1 ? '1 Eintrag' : `${gesamt} Einträge`;
 	return `${sichtbar} von ${gesamt} ${gesamt === 1 ? 'Eintrag' : 'Einträgen'}`;
+}
+
+// Zahl in der Kopfzeile von Liste und Kanban (D60): «y» sind nur die Einträge, die zum gewählten
+// Status passen. So erklärt sich «x von y» allein durch Modul, Typ und Suche (Kurztest P6, #80).
+export function kopfzeileEintraege(abgaben, filter) {
+	const imStatus = filtereAbgaben(abgaben, { status: filter.status });
+	return zaehleEintraege(filtereAbgaben(abgaben, filter).length, imStatus.length);
 }
 
 // Ansicht der Abgaben (10a, D43; 10i, D50): 'liste' (Standard), 'kanban' oder 'kalender'. `param` kommt
@@ -297,13 +304,6 @@ export function statusMeldung(titel, neuerStatus, filter) {
 		filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filterNurStatus).length > 0;
 	const meldung = `«${titel}» ist jetzt «${labelFuer(STATI, neuerStatus)}»`;
 	return bleibtSichtbar ? `${meldung}.` : `${meldung} – zu sehen unter Status «Alle».`;
-}
-
-// Wie viele Erledigte versteckt der Standardfilter der Liste (#80)? Modul, Typ und Suche gelten mit,
-// darum dieselbe Filterfunktion. In jeder anderen Ansicht oder Status-Auswahl: 0.
-export function zaehleAusgeblendete(abgaben, filter) {
-	if (filter.ansicht !== 'liste' || filter.status !== 'aktiv') return 0;
-	return filtereAbgaben(abgaben, { ...filter, status: 'erledigt' }).length;
 }
 
 export function abgabeGespeichert(titel) {

@@ -7,7 +7,12 @@ const db = vi.hoisted(() => ({
 	getUserByEmail: vi.fn(),
 	updateUserName: vi.fn(),
 	updatePasswordHash: vi.fn(),
-	deleteUser: vi.fn()
+	deleteUser: vi.fn(),
+	getKontoEinstellungen: vi.fn(),
+	setzeMinusGrenzen: vi.fn(),
+	erstelleIcsToken: vi.fn(),
+	erneuereIcsToken: vi.fn(),
+	loescheIcsToken: vi.fn()
 }));
 const session = vi.hoisted(() => ({ erneuereSession: vi.fn(), beendeSession: vi.fn() }));
 const flash = vi.hoisted(() => ({ setzeFlash: vi.fn() }));
@@ -29,7 +34,8 @@ const FORMULARE = {
 		neuesPasswort: 'neues-passwort',
 		neuesPasswortWiederholung: 'neues-passwort'
 	},
-	loeschen: { passwortLoeschen: 'altes-passwort' }
+	loeschen: { passwortLoeschen: 'altes-passwort' },
+	grenzen: { minusAssessment: '8', minusHauptstudium: '' }
 };
 
 // Ein abgeschicktes Formular des angemeldeten Users
@@ -43,7 +49,12 @@ function ereignis(felder, email = 'anna@example.com') {
 	};
 }
 
-const schreibzugriffe = () => [db.updateUserName, db.updatePasswordHash, db.deleteUser];
+const schreibzugriffe = () => [
+	db.updateUserName,
+	db.updatePasswordHash,
+	db.deleteUser,
+	db.setzeMinusGrenzen
+];
 
 describe('Actions unter /einstellungen', () => {
 	beforeEach(() => {
@@ -121,6 +132,54 @@ describe('Actions unter /einstellungen', () => {
 			'erfolg',
 			'Dein Konto und deine Daten sind gelöscht.'
 		);
+	});
+
+	it('grenzen: speichert für das angemeldete Konto, leer als Standard', async () => {
+		await expect(actions.grenzen(ereignis(FORMULARE.grenzen))).rejects.toMatchObject({
+			status: 303,
+			location: '/einstellungen#noten'
+		});
+		expect(db.setzeMinusGrenzen).toHaveBeenCalledWith('anna', {
+			assessment: 8,
+			hauptstudium: null
+		});
+	});
+
+	it('grenzen: ungültiger Wert speichert nichts', async () => {
+		const antwort = await actions.grenzen(
+			ereignis({ minusAssessment: '99', minusHauptstudium: '18' })
+		);
+		expect(antwort.status).toBe(400);
+		expect(antwort.data.bereich).toBe('grenzen');
+		expect(antwort.data.fehler.minusAssessment).toBeTruthy();
+		expect(db.setzeMinusGrenzen).not.toHaveBeenCalled();
+	});
+
+	describe('Kalender-Abo', () => {
+		const abgeschickt = (email) => ereignis({ userId: 'ben' }, email);
+
+		for (const [aktion, funktion] of [
+			['aboErstellen', db.erstelleIcsToken],
+			['aboErneuern', db.erneuereIcsToken]
+		]) {
+			it(`${aktion}: neuer zufälliger Token nur für das angemeldete Konto, auch im Demo`, async () => {
+				for (const email of ['anna@example.com', DEMO_EMAIL]) {
+					await expect(actions[aktion](abgeschickt(email))).rejects.toMatchObject({
+						status: 303,
+						location: '/einstellungen#kalender-abo'
+					});
+				}
+				const [[userId, token], [, zweiter]] = funktion.mock.calls;
+				expect(userId).toBe('anna');
+				expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+				expect(zweiter).not.toBe(token);
+			});
+		}
+
+		it('aboBeenden: löscht nur den eigenen Link', async () => {
+			await expect(actions.aboBeenden(abgeschickt())).rejects.toMatchObject({ status: 303 });
+			expect(db.loescheIcsToken).toHaveBeenCalledWith('anna');
+		});
 	});
 
 	it('loeschen: falsches Passwort löscht nichts', async () => {

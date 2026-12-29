@@ -11,7 +11,7 @@ import {
 } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
 
-// Frühere Module nachtragen (Mockup M21, US-31). Eigene Seite statt Overlay, damit es ohne
+// Frühere Semester nachtragen (Mockup M21, US-31). Eigene Seite statt Overlay, damit es ohne
 // JavaScript geht.
 export async function load({ locals }) {
 	const aktuell = aktuellesSemester(heuteZuerich());

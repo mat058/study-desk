@@ -207,6 +207,20 @@ async function main() {
 			erwarte((await db.getUserById(a._id))?.name === 'Neuer Name', 'Name nicht geändert');
 			erwarte((await db.getUserById(b._id))?.name === 'Prüfskript', 'fremder Name geändert');
 
+			await db.setzeMinusGrenzen(a._id, { assessment: 0, hauptstudium: null });
+			const grenzen = (await db.getKontoEinstellungen(a._id)).minusGrenzen;
+			erwarte(grenzen.assessment === 0 && grenzen.hauptstudium === null, 'Grenzen stimmen nicht');
+			erwarte(
+				(await db.getKontoEinstellungen(b._id)).minusGrenzen.assessment === null,
+				'fremde Grenze geändert'
+			);
+
+			const token = 'p'.repeat(20) + String(Date.now()).padStart(23, '0');
+			await db.erstelleIcsToken(a._id, token);
+			erwarte((await db.getUserIdByIcsToken(token)) === a._id, 'Abo-Token findet Konto nicht');
+			await db.loescheIcsToken(a._id);
+			erwarte((await db.getUserIdByIcsToken(token)) === null, 'Abo-Token gilt noch');
+
 			await db.deleteOtherSessions(a._id, `${USER}-1`);
 			erwarte((await db.getSession(`${USER}-1`)) !== null, 'aktuelle Session fehlt');
 			erwarte((await db.getSession(`${USER}-2`)) === null, 'andere Session ist noch da');

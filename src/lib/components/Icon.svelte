@@ -37,6 +37,12 @@
 		<path d="M13 19h8" />
 		<path d="m3 17 2 2 4-4" />
 		<path d="m3 7 2 2 4-4" />
+	{:else if name === 'calendar'}
+		<!-- calendar: Menüpunkt «Kalender» -->
+		<path d="M8 2v3" />
+		<path d="M16 2v3" />
+		<rect x="3" y="3" width="18" height="18" rx="2" />
+		<path d="M3 9h18" />
 	{:else if name === 'module'}
 		<!-- book-open -->
 		<path d="M12 5v16" />

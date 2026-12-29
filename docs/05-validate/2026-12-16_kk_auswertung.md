@@ -106,9 +106,11 @@ Priorisiert; Begründung in Kap. 6. Umgesetzte Verbesserungen werden in README K
 | 2 | Performance messen und verbessern | P7 | von TP1 und Matteo genannt; beeinflusst jeden Workflow | offen (10d, [#78](https://github.com/mat058/study-desk/issues/78)) |
 | 3 | Status zurück | P4 | eigener Fund beim Test von 10a | **umgesetzt** in 10b (PR #76) |
 | 4 | Status-Button: sichtbare Bestätigung, eindeutiges Symbol | P3 | Unsicherheit bei jedem Statuswechsel | offen ([#79](https://github.com/mat058/study-desk/issues/79)) |
-| 5 | Hinweis «x erledigte ausgeblendet – anzeigen» | P6 | kleine Änderung, klärt den Zähler | offen ([#80](https://github.com/mat058/study-desk/issues/80)) |
+| 5 | Hinweis «x erledigte ausgeblendet – anzeigen» | P6 | kleine Änderung, klärt den Zähler | umgesetzt in 10m, seit 10p **anders gelöst** (D60, [#80](https://github.com/mat058/study-desk/issues/80)), siehe Nachtrag unten |
 | 6 | Zeit bei Prüfungen nicht vorbelegen | P5 | kosmetisch bis klein | **umgesetzt** in 10e (22.12.2026, D46, [#81](https://github.com/mat058/study-desk/issues/81)); noch nicht erneut mit Testpersonen geprüft |
 | – | Balkenstärke | P8 | erst bei weiterer Nennung | beobachten |
+
+**Nachtrag zu P6 (29.12.2026, D60, [#80](https://github.com/mat058/study-desk/issues/80)):** anders gelöst. Statt des Hinweis-Links zählt die Kopfzeile nur noch Termine, die zum gewählten Status passen («9 Einträge», mit Modulfilter «3 von 9 Einträgen»). Grund: zu viel Text (Entscheid Matteo).
 
 ## 8 Grenzen dieses Kurztests
 

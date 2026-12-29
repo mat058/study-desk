@@ -9,8 +9,7 @@ import {
 	relativerTag,
 	abgabenProModul,
 	modulZeile,
-	modulKennzahlen,
-	BELASTUNG_TEXT
+	modulKennzahlen
 } from './dashboard.js';
 
 // Dienstag, 1.12.2026, 14:00 in Zürich (13:00 UTC)
@@ -182,11 +181,8 @@ describe('wochenText', () => {
 });
 
 describe('wochenHinweis', () => {
-	it('ab 3 Abgaben die Belastungswarnung, rot', () => {
-		expect(wochenHinweis(3, '2026-12-05', JETZT)).toEqual({
-			text: BELASTUNG_TEXT,
-			warnung: true
-		});
+	it('ab 3 Terminen rot, ohne Text (D60)', () => {
+		expect(wochenHinweis(3, '2026-12-05', JETZT)).toEqual({ text: '', warnung: true });
 	});
 
 	it('bei 0 mit kommender Abgabe die nächste Frist, ohne Warnung', () => {

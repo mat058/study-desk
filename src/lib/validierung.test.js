@@ -13,7 +13,8 @@ import {
 	pruefeModulNote,
 	pruefeNachtrag,
 	pruefeNotenModul,
-	pruefeAssessmentBis
+	pruefeAssessmentBis,
+	pruefeMinusGrenzen
 } from './validierung.js';
 
 // Gültige Beispieldaten; die Tests ändern jeweils nur ein Feld
@@ -412,7 +413,7 @@ describe('pruefeAbgabe: Art des Termins (D49)', () => {
 
 	it('lehnt ein ungültiges Datum weiterhin ab', () => {
 		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '2027-02-30' });
-		expect(ergebnis.fehler.datum).toBe('Bitte ein gültiges Datum eingeben.');
+		expect(ergebnis.fehler.datum).toBe('Bitte ein gültiges Datum eingeben (Jahr 2000 bis 2099).');
 	});
 
 	it('lehnt eine unbekannte Art ab', () => {
@@ -896,5 +897,33 @@ describe('pruefeKontoLoeschen (D59)', () => {
 		expect(pruefeKontoLoeschen({}).fehler.passwortLoeschen).toBeTruthy();
 		const ergebnis = pruefeKontoLoeschen({ passwortLoeschen: 'geheim-123' });
 		expect(ergebnis).toEqual({ ok: true, fehler: {}, werte: {} });
+	});
+});
+
+describe('pruefeMinusGrenzen (D60)', () => {
+	const pruefe = (minusAssessment, minusHauptstudium = '') =>
+		pruefeMinusGrenzen({ minusAssessment, minusHauptstudium });
+
+	it('leer heisst Standard (null)', () => {
+		expect(pruefe(' ', '')).toEqual({
+			ok: true,
+			fehler: {},
+			werte: { minusAssessment: null, minusHauptstudium: null }
+		});
+		expect(pruefeMinusGrenzen({}).ok).toBe(true);
+	});
+
+	it('erlaubt 0 bis 60 in halben Schritten, mit Komma oder Punkt', () => {
+		expect(pruefe('0', '60').werte).toEqual({ minusAssessment: 0, minusHauptstudium: 60 });
+		expect(pruefe('8,5', '12.0').werte).toEqual({ minusAssessment: 8.5, minusHauptstudium: 12 });
+	});
+
+	it('meldet ungültige Werte am Feld und behält den Text', () => {
+		for (const wert of ['-1', '60.5', '61', '8.3', 'zwölf', '1e1', '0x10']) {
+			const ergebnis = pruefe(wert, '18');
+			expect(ergebnis.ok, wert).toBe(false);
+			expect(Object.keys(ergebnis.fehler)).toEqual(['minusAssessment']);
+			expect(ergebnis.werte.minusAssessment).toBe(wert);
+		}
 	});
 });
