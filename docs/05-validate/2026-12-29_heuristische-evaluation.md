@@ -5,7 +5,7 @@
 ## 1 Vorgehen
 
 - **Methode:** heuristische Evaluation nach den [10 Usability-Heuristiken von Nielsen](https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/), vor dem Usability-Test, damit die Testpersonen ihre Zeit nicht mit Fehlern verbringen, die man auch selbst findet.
-- **Wer:** Claude (Opus 5.6) im Auftrag von Matteo. Matteo prüft die Befunde und entscheidet, was umgesetzt wird.
+- **Wer:** Claude (Opus 5.6) im Auftrag von Matteo. Die KI schlägt vor, was umgesetzt wird, Matteo bestätigt (Kap. 5).
 - **Stand:** `main` @ `3195bcc` (nach PR #122), geprüft auf der Deploy-Preview von PR #122 mit demselben App-Code (`28650ff`).
 - **Konto:** eigenes Testkonto mit den Beispieldaten aus `scripts/seed.js`. Die Test-Einträge sind wieder gelöscht.
 - **Geprüft:** Dashboard, Termine (Liste, Kanban), Kalender, Module, Modul-Space mit Details, Noten, Nachtragen, Einstellungen, Formulare für Termin und Modul, Fehlerseite. Desktop im Browser (1920 px), Handy als 390-px-Ansicht ohne JavaScript. Dazu Eingaben mit Absicht falsch: leer, nur Uhrzeit, Datum in der Vergangenheit, halber Monat, Note 7, sehr langer Titel, HTML im Titel, Doppelklick. Wo die Ursache unklar war, wurde der Code gelesen.
@@ -51,7 +51,7 @@
 
 ## 5 Entscheid und Umsetzung
 
-Matteo hat im Rezept [10q](../prompts/10q_heuristik-fixes.md) entschieden: behoben wird, was im Usability-Test am 3.1. Zeit kosten oder Daten verfälschen könnte, und was sich ohne neue Funktion lösen lässt. Commits: A = `896b617` (Fehler), B = `e62f993` (Rückweg), C = `16dad24` (Texte und Aussehen).
+Die Auswahl war ein Vorschlag der KI (Claude im Chat, Rezept [10q](../prompts/10q_heuristik-fixes.md)), Matteo hat sie mit der Freigabe des Plans bestätigt: Behoben wird, was im Usability-Test am 3.1. Zeit kosten oder Daten verfälschen könnte, und was sich ohne neue Funktion lösen lässt. Commits: A = `896b617` (Fehler), B = `e62f993` (Rückweg), C = `16dad24` (Texte und Aussehen).
 
 | ID | Entscheid | Umsetzung | Commit |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Matteo hat im Rezept [10q](../prompts/10q_heuristik-fixes.md) entschieden: behob
 
 ### Geprüft (29.12.2026, lokal, Headless-Chrome, Testkonto)
 
-- **Doppelklick:** drei Klicks per Skript im Abstand von 150 ms, mit 0 und 2000 ms künstlicher Verzögerung. Ohne Sperre verlassen **3** Anfragen den Browser, mit Sperre **1**. Die doppelten Einträge selbst liessen sich lokal nicht nachstellen (ohne Sperre entstand auch nur einer). Darum auf der Deploy-Preview mit gedrosseltem Netz gegenprüfen.
+- **Doppelklick:** drei Klicks per Skript im Abstand von 150 ms, mit 0 und 2000 ms künstlicher Verzögerung. Ohne Sperre verlassen **3** Anfragen den Browser, mit Sperre **1**. Die doppelten Einträge selbst liessen sich lokal nicht nachstellen (ohne Sperre entstand auch nur einer). Die Gegenprüfung auf der Deploy-Preview mit gedrosseltem Netz macht Claude im Chat, **Ergebnis noch offen**.
 - **Rückwege:** Liste, Kanban, Kalender (März) und Modul-Space, je mit und ohne JavaScript: Abbrechen, Speichern, Fehler im Formular; Löschen mit JavaScript.
 - **Darstellung:** 390 und 1440 px mit einem Wort aus 59 Zeichen und einem langen Modulnamen, kein seitliches Scrollen. Speichern mit der Enter-Taste.
 
