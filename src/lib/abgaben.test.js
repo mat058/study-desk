@@ -11,6 +11,8 @@ import {
 	abgabeGespeichert,
 	abgabeGeloescht,
 	erledigteTreffer,
+	bearbeitenAdresse,
+	neuerTerminAdresse,
 	bereiteZeileAuf,
 	modulOptionen,
 	statusMeldung,
@@ -1130,5 +1132,22 @@ describe('erledigteTreffer (H2)', () => {
 		expect(erledigteTreffer(liste, { ...filter, suche: 'gibt es nicht' })).toBeNull();
 		expect(erledigteTreffer(liste, { ...filter, status: 'alle', suche: 'x' })).toBeNull();
 		expect(erledigteTreffer(liste, { ...filter, ansicht: 'kanban', suche: 'Serie' })).toBeNull();
+	});
+});
+
+describe('Rückweg aus den Terminen (H3, H4)', () => {
+	it('gibt die Filter an «Bearbeiten» mit', () => {
+		expect(bearbeitenAdresse('a1', {})).toBe('/abgaben/a1');
+		expect(bearbeitenAdresse('a1', { ansicht: 'kanban', suche: 'x' })).toBe(
+			'/abgaben/a1?q=x&ansicht=kanban'
+		);
+	});
+
+	it('merkt sich bei «+ Termin» Ansicht und Filter, ohne sie mit dem Modul-Space zu verwechseln', () => {
+		expect(neuerTerminAdresse({})).toBe('/abgaben/neu');
+		expect(neuerTerminAdresse({ modulId: 'm1' })).toBe('/abgaben/neu?modul=m1&von=termine');
+		expect(neuerTerminAdresse({ ansicht: 'kalender', monat: '2027-03' })).toBe(
+			'/abgaben/neu?ansicht=kalender&monat=2027-03&von=termine'
+		);
 	});
 });

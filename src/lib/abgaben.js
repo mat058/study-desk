@@ -273,6 +273,21 @@ export function filterAdresse(filter = {}) {
 	return text ? `/abgaben?${text}` : '/abgaben';
 }
 
+// «Bearbeiten» aus Liste und Kanban: Die Filter gehen mit, damit man danach wieder dort ist (H3)
+export function bearbeitenAdresse(id, filter) {
+	const text = filterParameter(filter).toString();
+	return text ? `/abgaben/${id}?${text}` : `/abgaben/${id}`;
+}
+
+// «+ Termin» aus den Terminen (H4). «von=termine» unterscheidet den Modul-FILTER in der Adresse vom
+// «?modul=» des Modul-Space. Ohne Filter führt der normale Weg schon in die Liste.
+export function neuerTerminAdresse(filter) {
+	const teile = filterParameter(filter);
+	if (teile.size === 0) return '/abgaben/neu';
+	teile.set('von', 'termine');
+	return `/abgaben/neu?${teile}`;
+}
+
 // Kanban (10a): Zeilen nach Status in drei Spalten verteilen. Die Reihenfolge innerhalb einer Spalte
 // ist die der Eingabe; load sortiert vorher mit sortiereAbgaben (10b).
 export function gruppiereNachStatus(zeilen) {

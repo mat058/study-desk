@@ -22,7 +22,8 @@
 		teileSpalte,
 		gruppiereNachStatus,
 		filterParameter,
-		labelFuer
+		labelFuer,
+		bearbeitenAdresse
 	} from '#lib/abgaben.js';
 
 	let { abgaben, filter } = $props();
@@ -142,13 +143,15 @@
 			<Badge variante={abgabe.prioritaet}>{abgabe.prioLabel}</Badge>
 		</div>
 		<!-- Gleiches Ziel wie das Zahnrad. draggable="false": Sonst zöge man den Link statt der Karte -->
-		<a class="titel" href="/abgaben/{abgabe._id}" draggable="false">{abgabe.titel}</a>
+		<a class="titel" href={bearbeitenAdresse(abgabe._id, filter)} draggable="false"
+			>{abgabe.titel}</a
+		>
 		<p class="details">
 			<Termin {abgabe} />
 			<span class="typ">· <TypMarke typ={abgabe.typ} /></span>
 		</p>
 		<div class="fuss">
-			<BearbeitenLink {abgabe} href="/abgaben/{abgabe._id}" />
+			<BearbeitenLink {abgabe} href={bearbeitenAdresse(abgabe._id, filter)} />
 			<StatusButton {abgabe} {filter} />
 		</div>
 	</li>

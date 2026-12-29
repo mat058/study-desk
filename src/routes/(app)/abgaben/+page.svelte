@@ -7,6 +7,7 @@
 	import Feld from '#lib/components/Feld.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 	import { afterNavigate } from '$app/navigation';
+	import { neuerTerminAdresse } from '#lib/abgaben.js';
 
 	let { data } = $props();
 
@@ -49,7 +50,7 @@
 				{/each}
 			</nav>
 		{/if}
-		<a class="button" href="/abgaben/neu">+ Termin</a>
+		<a class="button" href={neuerTerminAdresse(data.filter)}>+ Termin</a>
 	</div>
 </header>
 

@@ -15,6 +15,7 @@
 	import StatusButton from '#lib/components/StatusButton.svelte';
 	import TypMarke from '#lib/components/TypMarke.svelte';
 	import Termin from '#lib/components/Termin.svelte';
+	import { bearbeitenAdresse } from '#lib/abgaben.js';
 
 	let {
 		abgaben,
@@ -45,8 +46,11 @@
 		<tbody>
 			{#each abgaben as abgabe (abgabe._id)}
 				{@const offen = abgabe._id === offenId}
-				<!-- Aus dem Modul-Space (zurueck gesetzt) führt das Bearbeiten danach wieder dorthin -->
-				{@const bearbeiten = `/abgaben/${abgabe._id}${zurueck ? '?von=modul' : ''}`}
+				<!-- Das Bearbeiten führt danach wieder hierher: in den Modul-Space (zurueck gesetzt) oder in
+				     dieselbe gefilterte Liste (H3) -->
+				{@const bearbeiten = zurueck
+					? `/abgaben/${abgabe._id}?von=modul`
+					: bearbeitenAdresse(abgabe._id, filter)}
 				<tr id="termin-{abgabe._id}" class:offen class:erledigt={abgabe.zustand === 'erledigt'}>
 					<td class="titel">
 						{#if details}
