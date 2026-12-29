@@ -98,7 +98,7 @@ _US-36 bis US-38 ergänzt am 29.12.2026 (D59, #118)._
 ### E3 – Leistungsnachweise & Deadlines verwalten
 **US-09** – Als **Julian** möchte ich **einen Termin mit Typ, Titel, Modul und Datum erfassen**, damit **ich ihn nicht mehr in Moodle suchen muss**.
 - [ ] Pflichtfelder: Titel, Modul; Typ (Abgabe / Prüfung / Präsentation / Übung / Präsenzpflicht, seit D52) und Priorität (hoch/mittel/tief) mit Standardwert
-- [ ] «Wann?»: Datum oder nur Monat, beides freiwillig (leer = «Termin offen»); die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen «Uhrzeit offen»)
+- [ ] «Wann?»: Datum oder nur Monat, beides freiwillig (leer = «Ohne Datum»); die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen «Uhrzeit offen»)
 - [ ] Freiwillig: Ort, Bewertung (Note mit Gewichtung 0–100 % und Note 1.0–6.0, oder Pass/Fail), Notiz
 - _Geändert am 23.12.2026 (D48, D49, D51), vorher: «Pflichtfelder Titel, Modul, Deadline»_
 - [ ] Fehlt ein Pflichtfeld → Fehlermeldung beim Feld, Eingaben bleiben erhalten

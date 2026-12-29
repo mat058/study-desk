@@ -255,7 +255,7 @@
 		/* Karte: Titel / Modul + Typ / Deadline / Prio + Status + Zahnrad */
 		tr {
 			display: grid;
-			grid-template-columns: auto auto 1fr;
+			grid-template-columns: auto auto minmax(0, 1fr);
 			align-items: center;
 			gap: var(--abstand-2) var(--abstand-3);
 			margin-bottom: var(--abstand-3);
@@ -285,6 +285,7 @@
 			display: flex;
 			align-items: center;
 			min-height: 44px;
+			overflow-wrap: anywhere;
 		}
 
 		.titel-link {

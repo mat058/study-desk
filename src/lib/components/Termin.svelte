@@ -1,6 +1,6 @@
 <!--
 	Wann ein Termin ist, gemeinsam für Liste, Kanban und Modul-Space (D49):
-	genaues Datum (mit Uhrzeit, ausser 23:59), nur der Monat oder «Termin offen».
+	genaues Datum (mit Uhrzeit, ausser 23:59), nur der Monat oder «Ohne Datum».
 	abgabe: Zeile aus bereiteZeileAuf.
 -->
 <script>
@@ -13,7 +13,7 @@
 </script>
 
 {#if art === 'offen'}
-	<Badge variante="ohne-termin">Termin offen</Badge>
+	<Badge variante="ohne-termin">Ohne Datum</Badge>
 {:else}
 	<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
 		{abgabe.datumKurz}{#if abgabe.zeit !== '' && abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}

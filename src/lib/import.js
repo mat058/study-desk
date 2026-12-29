@@ -34,7 +34,7 @@ export const MAX_ZEILEN = 60;
 const MAX_TITEL = 120; // wie pruefeAbgabe
 const MAX_HINWEIS = 300;
 const MAX_ORT = 100; // wie pruefeAbgabe
-export const OHNE_DATUM = 'Ohne Datum: wird als «Termin offen» gespeichert';
+export const OHNE_DATUM = 'Kein Datum: wird als «Ohne Datum» gespeichert';
 export const VERGANGEN = 'Datum liegt in der Vergangenheit';
 // Gemeinsame Frist der Übungen, bevor jemand etwas umstellt: Sonntag derselben Woche (10l)
 export const STANDARD_FRIST = { wochentag: 7, zeit: '', wochenSpaeter: 0 };

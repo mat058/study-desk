@@ -61,9 +61,11 @@
 		border-color: var(--modul-farbe);
 	}
 
+	/* Ein sehr langes Wort im Modulnamen darf die Seite nicht verbreitern */
 	.name {
 		margin: 0;
 		font-size: 16px;
+		overflow-wrap: anywhere;
 	}
 
 	.name a {

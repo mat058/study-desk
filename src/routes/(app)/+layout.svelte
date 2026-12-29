@@ -22,6 +22,12 @@
 </div>
 
 <style>
+	/* Platz für die Scrollleiste immer frei halten, sonst springt der Inhalt von Seite zu Seite (H12).
+	   Nur in der App: Beim Login läge sonst ein Streifen neben dem Foto. */
+	:global(html) {
+		scrollbar-gutter: stable;
+	}
+
 	/* dvh statt vh: rechnet auf dem Handy mit der ein- und ausfahrenden Adressleiste */
 	.app {
 		display: grid;

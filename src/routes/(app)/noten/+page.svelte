@@ -49,7 +49,7 @@
 <header>
 	<div>
 		<h1>Noten</h1>
-		<p class="unterzeile">Schnitt nach ECTS gewichtet · nur Module mit Note</p>
+		<p class="unterzeile">Schnitt nach ECTS gewichtet · Notenpunkte = Note × ECTS</p>
 	</div>
 	<a class="button" href="/noten/nachtragen">+ Frühere Semester</a>
 </header>

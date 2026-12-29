@@ -102,7 +102,7 @@
 			{#if !data.hatAbgaben}
 				Noch keine Termine – sie erscheinen hier, sobald du welche erfasst.
 			{:else if k.ohneTermin > 0}
-				Keine kommenden Termine mit Datum ({k.ohneTermin} mit offenem Datum).
+				Keine kommenden Termine mit Datum ({k.ohneTermin} ohne Datum).
 			{:else if k.ueberfaellig > 0 || k.vorbei > 0}
 				Keine kommenden Termine.
 			{:else}
@@ -245,7 +245,7 @@
 
 	.liste li {
 		display: grid;
-		grid-template-columns: auto 1fr auto auto;
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
 		align-items: center;
 		gap: var(--abstand-3);
 		padding: var(--abstand-3) 0;
@@ -264,6 +264,7 @@
 		color: var(--farbe-text);
 		font-weight: 500;
 		text-decoration: none;
+		overflow-wrap: anywhere;
 	}
 
 	.titel:hover {
@@ -345,7 +346,7 @@
 		}
 
 		.liste li {
-			grid-template-columns: auto 1fr auto;
+			grid-template-columns: auto minmax(0, 1fr) auto;
 		}
 
 		/* Typ unter dem Titel, die übrigen bleiben in der ersten Zeile */
