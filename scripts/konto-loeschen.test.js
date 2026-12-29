@@ -3,11 +3,9 @@ import { loescheKonto } from './konto-loeschen.js';
 
 // Kleine Fake-Datenbank: nur das, was loescheKonto braucht
 function fakeDb(daten) {
-	// { userId: 'a' } oder { $or: [{ userId: 'a' }, …] }
+	// Streng vergleichen wie MongoDB: Eine ObjectId als userId fände keine Daten
 	const passt = (dokument, filter) =>
-		filter.$or
-			? filter.$or.some((teil) => passt(dokument, teil))
-			: Object.entries(filter).every(([feld, wert]) => String(dokument[feld]) === String(wert));
+		Object.entries(filter).every(([feld, wert]) => dokument[feld] === wert);
 
 	return {
 		daten,
@@ -29,11 +27,13 @@ function fakeDb(daten) {
 
 describe('loescheKonto (#117)', () => {
 	let db;
+	// Wie eine ObjectId: kein Text, ergibt aber mit String() den Text
+	const annaId = { toString: () => 'anna' };
 
 	beforeEach(() => {
 		db = fakeDb({
 			users: [
-				{ _id: 'anna', email: 'anna@example.com' },
+				{ _id: annaId, email: 'anna@example.com' },
 				{ _id: 'ben', email: 'ben@example.com' }
 			],
 			sessions: [{ userId: 'anna' }, { userId: 'ben' }],

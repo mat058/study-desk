@@ -61,7 +61,8 @@ Preview von PR #115 mit Stand `25ad1fd` (gleichzeitige Abfragen und Indizes), gl
 
 - `/abmelden` dient als Kontrolle: Die Anmeldeprüfung wurde nicht geändert und dauert gleich lang.
 - Der Gewinn bei «Termine» ist vermutlich überschätzt: Der Vorher-Wert streute stark (548–825).
-- Die übrigen Seiten liegen in der Grössenordnung von ein bis zwei gesparten Wartezeiten zu je rund 95 ms.
+- Dashboard und Modul liegen bei etwa ein bis anderthalb gesparten Wartezeiten zu je rund 95 ms, der Statuswechsel bei etwa zweieinhalb.
+- Grenze: Ob sich der Kaltstart ändert (jetzt vier Indizes, gleichzeitig angelegt), ist nicht gemessen.
 
 ## Lokal (Nachher)
 

@@ -49,7 +49,7 @@ Löscht die genannten Test-Konten samt Modulen, Terminen, Sessions und Import-Z�
 node --env-file=.env scripts/loesche-test-user.js ap10n-test@example.com
 ```
 
-Nimmt nur Adressen mit `@example.com` oder `@test.com`. Die Löschregel steht in `scripts/konto-loeschen.js` (mit Vitest-Test).
+Nimmt nur Adressen mit `@example.com` oder `@test.com`; echte Konten lassen sich damit noch **nicht** löschen (#117). Die Löschregel steht in `scripts/konto-loeschen.js` (mit Vitest-Test).
 
 ## kopiere-db.js
 
