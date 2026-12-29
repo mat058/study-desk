@@ -1,0 +1,133 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+// Prüft die Actions der Seite «Einstellungen» (D59): Schutz des Demo-Kontos, falsches Passwort,
+// Reihenfolge und dass nur das angemeldete Konto betroffen ist. Datenbank und Cookies sind ersetzt.
+
+const db = vi.hoisted(() => ({
+	getUserByEmail: vi.fn(),
+	updateUserName: vi.fn(),
+	updatePasswordHash: vi.fn(),
+	deleteUser: vi.fn()
+}));
+const session = vi.hoisted(() => ({ erneuereSession: vi.fn(), beendeSession: vi.fn() }));
+const flash = vi.hoisted(() => ({ setzeFlash: vi.fn() }));
+
+vi.mock('#lib/server/db.js', () => ({ default: db }));
+vi.mock('#lib/server/session.js', () => session);
+vi.mock('#lib/server/flash.js', () => flash);
+
+const { actions } = await import('../../routes/(app)/einstellungen/+page.server.js');
+const { hashePasswort, pruefePasswort } = await import('./auth.js');
+const { DEMO_EMAIL } = await import('#lib/demo.js');
+
+const HASH = await hashePasswort('altes-passwort');
+
+const FORMULARE = {
+	name: { name: 'Neuer Name' },
+	passwort: {
+		aktuellesPasswort: 'altes-passwort',
+		neuesPasswort: 'neues-passwort',
+		neuesPasswortWiederholung: 'neues-passwort'
+	},
+	loeschen: { passwortLoeschen: 'altes-passwort' }
+};
+
+// Ein abgeschicktes Formular des angemeldeten Users
+function ereignis(felder, email = 'anna@example.com') {
+	const formular = new FormData();
+	for (const [feld, wert] of Object.entries(felder)) formular.set(feld, wert);
+	return {
+		request: { formData: async () => formular },
+		locals: { user: { id: 'anna', email, name: 'Anna' } },
+		cookies: {}
+	};
+}
+
+const schreibzugriffe = () => [db.updateUserName, db.updatePasswordHash, db.deleteUser];
+
+describe('Actions unter /einstellungen', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		db.getUserByEmail.mockResolvedValue({ _id: 'anna', passwordHash: HASH });
+	});
+
+	describe('Demo-Konto', () => {
+		for (const [aktion, felder] of Object.entries(FORMULARE)) {
+			it(`lehnt «${aktion}» ab und schreibt nichts`, async () => {
+				const antwort = await actions[aktion](ereignis(felder, DEMO_EMAIL));
+				expect(antwort.status).toBe(403);
+				expect(antwort.data.meldung).toBe('Im Demo-Konto nicht möglich.');
+				for (const funktion of schreibzugriffe()) expect(funktion).not.toHaveBeenCalled();
+				expect(session.erneuereSession).not.toHaveBeenCalled();
+				expect(session.beendeSession).not.toHaveBeenCalled();
+			});
+		}
+	});
+
+	it('name: speichert für das angemeldete Konto und leitet weiter', async () => {
+		await expect(actions.name(ereignis(FORMULARE.name))).rejects.toMatchObject({
+			status: 303,
+			location: '/einstellungen'
+		});
+		expect(db.updateUserName).toHaveBeenCalledWith('anna', 'Neuer Name');
+	});
+
+	it('passwort: ersetzt genau den geprüften Hash und erneuert danach die Session', async () => {
+		db.updatePasswordHash.mockResolvedValue(1);
+
+		await expect(actions.passwort(ereignis(FORMULARE.passwort))).rejects.toMatchObject({
+			status: 303
+		});
+
+		const [userId, alterHash, neuerHash] = db.updatePasswordHash.mock.calls[0];
+		expect([userId, alterHash]).toEqual(['anna', HASH]);
+		expect(await pruefePasswort('neues-passwort', neuerHash)).toBe(true);
+		expect(session.erneuereSession).toHaveBeenCalledWith(expect.anything(), 'anna', 1);
+	});
+
+	it('passwort: inzwischen anderswo geändert: Meldung, Sessions bleiben', async () => {
+		db.updatePasswordHash.mockResolvedValue(null);
+
+		const antwort = await actions.passwort(ereignis(FORMULARE.passwort));
+
+		expect(antwort.status).toBe(409);
+		expect(antwort.data.meldung).toBeTruthy();
+		expect(session.erneuereSession).not.toHaveBeenCalled();
+	});
+
+	it('passwort: falsches aktuelles Passwort ändert nichts und kommt nicht zurück', async () => {
+		const antwort = await actions.passwort(
+			ereignis({ ...FORMULARE.passwort, aktuellesPasswort: 'falsches-wort' })
+		);
+		expect(antwort.status).toBe(400);
+		expect(antwort.data.fehler.aktuellesPasswort).toBeTruthy();
+		expect(JSON.stringify(antwort.data)).not.toContain('falsches-wort');
+		expect(JSON.stringify(antwort.data)).not.toContain('neues-passwort');
+		expect(db.updatePasswordHash).not.toHaveBeenCalled();
+		expect(session.erneuereSession).not.toHaveBeenCalled();
+	});
+
+	it('loeschen: löscht nur das angemeldete Konto, auch wenn eine fremde ID mitkommt', async () => {
+		const felder = { ...FORMULARE.loeschen, userId: 'ben', id: 'ben', email: 'ben@example.com' };
+		await expect(actions.loeschen(ereignis(felder))).rejects.toMatchObject({
+			status: 303,
+			location: '/login'
+		});
+		expect(db.deleteUser).toHaveBeenCalledWith('anna');
+		expect(db.getUserByEmail).toHaveBeenCalledWith('anna@example.com');
+		expect(session.beendeSession).toHaveBeenCalled();
+		expect(flash.setzeFlash).toHaveBeenCalledWith(
+			expect.anything(),
+			'erfolg',
+			'Dein Konto und deine Daten sind gelöscht.'
+		);
+	});
+
+	it('loeschen: falsches Passwort löscht nichts', async () => {
+		const antwort = await actions.loeschen(ereignis({ passwortLoeschen: 'falsches-wort' }));
+		expect(antwort.status).toBe(400);
+		expect(antwort.data.fehler.passwortLoeschen).toBeTruthy();
+		expect(db.deleteUser).not.toHaveBeenCalled();
+		expect(session.beendeSession).not.toHaveBeenCalled();
+	});
+});

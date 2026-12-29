@@ -7,10 +7,10 @@
 //  - löscht nur die E-Mail-Adressen, die als Argumente übergeben werden
 //  - nur Adressen mit @example.com oder @test.com (Schutz gegen Tippfehler bei echten Konten)
 //  - gibt nie den Inhalt von DB_URI aus
-//  - gelöscht wird nur, was die userId dieses Kontos trägt (Regel in konto-loeschen.js)
+//  - gelöscht wird nur, was die userId dieses Kontos trägt (Regel in src/lib/server/konto-loeschen.js)
 
 import { MongoClient } from 'mongodb';
-import { loescheKonto } from './konto-loeschen.js';
+import { loescheKonto } from '../src/lib/server/konto-loeschen.js';
 
 const { DB_URI, DB_NAME = 'studydesk' } = process.env;
 if (!DB_URI) {
@@ -36,11 +36,12 @@ try {
 	await client.connect();
 	const db = client.db(DB_NAME);
 	for (const email of emails) {
-		const anzahl = await loescheKonto(db, email);
-		if (!anzahl) {
+		const user = await db.collection('users').findOne({ email }, { projection: { _id: 1 } });
+		if (!user) {
 			console.log(`– ${email}: kein User gefunden`);
 			continue;
 		}
+		const anzahl = await loescheKonto(db, user._id);
 		console.log(
 			`✓ ${email}: User, ${anzahl.modules} Modul(e), ${anzahl.deadlines} Termin(e), ` +
 				`${anzahl.sessions} Session(s) gelöscht`

@@ -31,3 +31,6 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 10l | [Wöchentliche Übungen: gemeinsame Frist und Gruppe](10l_uebungen.md) | 10l | #41 |
 | 10k | [Noten](10k_noten.md) | 10k | US-31 |
 | 10i | [Kalender als dritte Ansicht der Termine](10i_kalender.md) | 10i | US-26 |
+| 10m | [Feinschliff der Oberfläche](10m_feinschliff-oberflaeche.md) | 10m | #79, #80, #57 |
+| 10n | [Tempo und Technik](10n_tempo-und-technik.md) | 10n | #78, #110, #95, #117 |
+| 10o | [Einstellungen: Name, Passwort, Konto löschen](10o_einstellungen.md) | 10o | #118 |

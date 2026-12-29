@@ -1,10 +1,18 @@
-<!-- Primär-Button im Stil des Mockups (Akzentgrün, volle Breite auf Wunsch). -->
+<!-- Primär-Button im Stil des Mockups (Akzentgrün, volle Breite auf Wunsch).
+     variante="gefahr": rot umrandet für Löschen, wie in Rueckfrage.svelte. -->
 <script>
 	// ...rest: weitere Attribute für das <button>, z. B. formaction
-	let { type = 'submit', breit = false, disabled = false, children, ...rest } = $props();
+	let {
+		type = 'submit',
+		breit = false,
+		disabled = false,
+		variante = 'primaer',
+		children,
+		...rest
+	} = $props();
 </script>
 
-<button {type} {disabled} class:breit {...rest}>
+<button {type} {disabled} class:breit class:gefahr={variante === 'gefahr'} {...rest}>
 	{@render children()}
 </button>
 
@@ -26,6 +34,16 @@
 	button:disabled {
 		opacity: 0.6;
 		cursor: not-allowed;
+	}
+
+	.gefahr {
+		border: 1px solid var(--farbe-fehler);
+		background: var(--farbe-karte);
+		color: var(--farbe-fehler);
+	}
+
+	.gefahr:hover {
+		background: var(--farbe-fehler-bg);
 	}
 
 	.breit {

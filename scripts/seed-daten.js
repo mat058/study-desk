@@ -3,6 +3,7 @@
 
 import { MODUL_FARBEN } from '../src/lib/konstanten.js';
 import { pruefeRegistrierung } from '../src/lib/validierung.js';
+import { DEMO_EMAIL } from '../src/lib/demo.js';
 
 export const SEMESTER = 'HS26';
 const farbe = (name) => MODUL_FARBEN.find((eintrag) => eintrag.label === name).wert;
@@ -147,10 +148,10 @@ export const ABGABEN = [
 	}
 ];
 
-// Demo-Konto für Dozierende und Usability-Test (AP 9, #38). Die Adresse endet auf .example
-// (reserviert, keine echte Mailbox). Das Passwort steht nie im Code: Es kommt aus der
-// Umgebungsvariable DEMO_PASSWORT, die nur Matteo setzt.
-export const DEMO_EMAIL = 'demo@studydesk.example';
+// Demo-Konto für Dozierende und Usability-Test (AP 9, #38). Die Adresse steht in src/lib/demo.js.
+// Das Passwort steht nie im Code: Es kommt aus der Umgebungsvariable DEMO_PASSWORT, die nur
+// Matteo setzt.
+export { DEMO_EMAIL };
 export const DEMO_NAME = 'Demo Studentin';
 
 // Prüft das Demo-Passwort mit denselben Regeln wie die Registrierung (mind. 8 Zeichen …).

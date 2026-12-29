@@ -46,6 +46,42 @@ function pflichttext(fehler, feld, wert, bezeichnung, maxLaenge) {
 	}
 }
 
+// Regeln für ein NEUES Passwort samt Wiederholung (Registrierung und Passwortwechsel)
+function pruefeNeuesPasswort(fehler, daten, feld, feldWiederholung) {
+	const passwort = passwortText(daten[feld]);
+	const wiederholung = passwortText(daten[feldWiederholung]);
+
+	if (passwort === '') {
+		fehler[feld] = 'Bitte ein Passwort eingeben.';
+	} else if (passwort.length < PASSWORT_MIN) {
+		fehler[feld] = `Das Passwort muss mindestens ${PASSWORT_MIN} Zeichen lang sein.`;
+	} else if (passwort.length > PASSWORT_MAX) {
+		fehler[feld] = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
+	}
+
+	if (wiederholung === '') {
+		fehler[feldWiederholung] = 'Bitte das Passwort wiederholen.';
+	} else if (wiederholung !== passwort) {
+		fehler[feldWiederholung] = 'Die Passwörter stimmen nicht überein.';
+	}
+}
+
+// Ein vorhandenes Passwort (Login, Bestätigung in den Einstellungen): nur, ob etwas da ist.
+// Ob es stimmt, entscheidet die Action.
+function pruefeVorhandenesPasswort(fehler, daten, feld) {
+	const passwort = passwortText(daten[feld]);
+	if (passwort === '') {
+		fehler[feld] = 'Bitte ein Passwort eingeben.';
+	} else if (passwort.length > PASSWORT_MAX) {
+		// Riesige Passwörter gar nicht erst an scrypt geben (siehe PASSWORT_MAX)
+		fehler[feld] = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
+	}
+}
+
+function pruefeNamensfeld(fehler, name) {
+	pflichttext(fehler, 'name', name, 'einen Namen', 100);
+}
+
 // Der Browser schickt Zeilenumbrüche als \r\n; sie sollen nur ein Zeichen zählen
 function mehrzeilig(wert) {
 	return text(wert).replace(/\r\n/g, '\n');
@@ -357,10 +393,7 @@ export function pruefeRegistrierung(daten) {
 		name: text(daten.name),
 		email: text(daten.email).toLowerCase()
 	};
-	const passwort = passwortText(daten.passwort);
-	const wiederholung = passwortText(daten.passwortWiederholung);
-
-	pflichttext(fehler, 'name', werte.name, 'einen Namen', 100);
+	pruefeNamensfeld(fehler, werte.name);
 
 	if (werte.email === '') {
 		fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
@@ -368,19 +401,7 @@ export function pruefeRegistrierung(daten) {
 		fehler.email = 'Bitte eine gültige E-Mail-Adresse eingeben.';
 	}
 
-	if (passwort === '') {
-		fehler.passwort = 'Bitte ein Passwort eingeben.';
-	} else if (passwort.length < PASSWORT_MIN) {
-		fehler.passwort = `Das Passwort muss mindestens ${PASSWORT_MIN} Zeichen lang sein.`;
-	} else if (passwort.length > PASSWORT_MAX) {
-		fehler.passwort = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
-	}
-
-	if (wiederholung === '') {
-		fehler.passwortWiederholung = 'Bitte das Passwort wiederholen.';
-	} else if (wiederholung !== passwort) {
-		fehler.passwortWiederholung = 'Die Passwörter stimmen nicht überein.';
-	}
+	pruefeNeuesPasswort(fehler, daten, 'passwort', 'passwortWiederholung');
 
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
@@ -394,7 +415,6 @@ export function pruefeLogin(daten) {
 		// Eine Checkbox schickt «on», wenn sie angekreuzt ist, sonst nichts
 		angemeldetBleiben: daten.angemeldetBleiben === 'on'
 	};
-	const passwort = passwortText(daten.passwort);
 
 	if (werte.email === '') {
 		fehler.email = 'Bitte eine E-Mail-Adresse eingeben.';
@@ -403,14 +423,36 @@ export function pruefeLogin(daten) {
 		fehler.email = 'Bitte eine gültige E-Mail-Adresse eingeben.';
 	}
 
-	if (passwort === '') {
-		fehler.passwort = 'Bitte ein Passwort eingeben.';
-	} else if (passwort.length > PASSWORT_MAX) {
-		// Riesige Passwörter gar nicht erst an scrypt geben (siehe PASSWORT_MAX)
-		fehler.passwort = `Maximal ${PASSWORT_MAX} Zeichen erlaubt.`;
-	}
+	pruefeVorhandenesPasswort(fehler, daten, 'passwort');
 
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// ---------------------------------------------------------------------------
+// Einstellungen (D59). Passwörter kommen auch hier nie in `werte`.
+// ---------------------------------------------------------------------------
+
+export function pruefeName(daten) {
+	const fehler = {};
+	const werte = { name: text(daten.name) };
+	pruefeNamensfeld(fehler, werte.name);
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+export function pruefePasswortwechsel(daten) {
+	const fehler = {};
+	pruefeVorhandenesPasswort(fehler, daten, 'aktuellesPasswort');
+	pruefeNeuesPasswort(fehler, daten, 'neuesPasswort', 'neuesPasswortWiederholung');
+	if (!fehler.neuesPasswort && daten.neuesPasswort === daten.aktuellesPasswort) {
+		fehler.neuesPasswort = 'Das neue Passwort muss sich vom aktuellen unterscheiden.';
+	}
+	return { ok: Object.keys(fehler).length === 0, fehler, werte: {} };
+}
+
+export function pruefeKontoLoeschen(daten) {
+	const fehler = {};
+	pruefeVorhandenesPasswort(fehler, daten, 'passwortLoeschen');
+	return { ok: Object.keys(fehler).length === 0, fehler, werte: {} };
 }
 
 // ---------------------------------------------------------------------------

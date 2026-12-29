@@ -37,7 +37,7 @@ node --env-file=.env scripts/pruefe-db.js
 ```
 
 - Arbeitet nur mit einer eigenen Test-userId (`pruefskript-<Zeitstempel>`), echte Daten bleiben unberührt; am Ende wird alles aufgeräumt.
-- Schritte: Modul anlegen, lesen, ändern, Abgabe anlegen, fremde userId bekommt `null`, ungültige ID ergibt `null`, Modul löschen löscht die Abgabe mit, 25 gleichzeitige Import-Reservierungen (genau 20 gelingen, 10f), Aufräumen.
+- Schritte: Modul anlegen, lesen, ändern, Abgabe anlegen, fremde userId bekommt `null`, ungültige ID ergibt `null`, Modul löschen löscht die Abgabe mit, 25 gleichzeitige Import-Reservierungen (genau 20 gelingen, 10f), Einstellungen mit zwei Test-Konten (Name ändern, andere Sessions beenden, Konto löschen, das zweite bleibt, 10o), Aufräumen.
 - Ausgabe pro Schritt `OK` oder `FEHLER`; nach dem ersten Fehler werden die weiteren Schritte übersprungen, aufgeräumt wird immer. Zugangsdaten werden aus Fehlermeldungen entfernt. Exit-Code 1 bei einem Fehler.
 - `db.js` importiert `$app/env/private` (gibt es nur in SvelteKit). Ein Node-Hook im Skript leitet diesen Import auf `scripts/pruefe-db-env.js` um, das `DB_URI` und `DB_NAME` aus der Umgebung liest. Braucht Node 22.15 oder neuer.
 
@@ -49,7 +49,7 @@ Löscht die genannten Test-Konten samt Modulen, Terminen, Sessions und Import-Z�
 node --env-file=.env scripts/loesche-test-user.js ap10n-test@example.com
 ```
 
-Nimmt nur Adressen mit `@example.com` oder `@test.com`; echte Konten lassen sich damit **nicht** löschen. Das folgt mit 10o «Einstellungen» in der App (#117). Die Löschregel steht in `scripts/konto-loeschen.js` (mit Vitest-Test).
+Nimmt nur Adressen mit `@example.com` oder `@test.com`; echte Konten lassen sich damit **nicht** löschen. Das macht man selbst in der App unter «Einstellungen» (10o). Die Löschregel für beide steht in `src/lib/server/konto-loeschen.js` (mit Vitest-Test).
 
 ## kopiere-db.js
 

@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import Icon from '#lib/components/Icon.svelte';
-	import { NAV_EINTRAEGE, istAktiv } from '#lib/navigation.js';
+	import { NAV_EINTRAEGE, EINSTELLUNGEN, istAktiv } from '#lib/navigation.js';
 	import { initialen } from '#lib/name.js';
 
 	// name: Name des angemeldeten Users (aus data.user, das (app)/+layout.server.js liefert)
@@ -32,6 +32,18 @@
 
 <svelte:window onkeydown={beiTaste} />
 
+<!-- aria-current sagt Screenreadern, auf welcher Seite man ist; das CSS nutzt es für die Markierung -->
+{#snippet navLink(eintrag)}
+	<a
+		class="eintrag"
+		href={eintrag.pfad}
+		aria-current={istAktiv(eintrag.pfad, page.url.pathname) ? 'page' : undefined}
+	>
+		<Icon name={eintrag.icon} />
+		{eintrag.titel}
+	</a>
+{/snippet}
+
 <aside class="sidebar" class:offen>
 	<div class="kopf">
 		<a class="logo" href="/">StudyDesk</a>
@@ -53,19 +65,13 @@
 		<nav aria-label="Hauptnavigation">
 			<ul>
 				{#each NAV_EINTRAEGE as eintrag (eintrag.pfad)}
-					<li>
-						<!-- aria-current sagt Screenreadern, auf welcher Seite man ist; das CSS nutzt es für die Markierung -->
-						<a
-							href={eintrag.pfad}
-							aria-current={istAktiv(eintrag.pfad, page.url.pathname) ? 'page' : undefined}
-						>
-							<Icon name={eintrag.icon} />
-							{eintrag.titel}
-						</a>
-					</li>
+					<li>{@render navLink(eintrag)}</li>
 				{/each}
 			</ul>
 		</nav>
+
+		<!-- Unten über dem Namen (Mockup M16) -->
+		<div class="unten">{@render navLink(EINSTELLUNGEN)}</div>
 
 		<div class="user">
 			<span class="avatar" aria-hidden="true">{initialen(name)}</span>
@@ -167,7 +173,7 @@
 		list-style: none;
 	}
 
-	nav a {
+	.eintrag {
 		display: flex;
 		align-items: center;
 		gap: var(--abstand-3);
@@ -177,31 +183,34 @@
 		text-decoration: none;
 	}
 
-	nav a :global(svg) {
+	.eintrag :global(svg) {
 		color: var(--farbe-icon);
 	}
 
-	nav a:hover {
+	.eintrag:hover {
 		background: var(--farbe-sidebar-hover);
 	}
 
 	/* Aktiver Eintrag: Akzent-Hintergrund wie im Mockup, dazu fett,
 	   damit er nicht nur über die Farbe erkennbar ist (Barrierefreiheit) */
-	nav a[aria-current='page'] {
+	.eintrag[aria-current='page'] {
 		background: var(--farbe-akzent);
 		font-weight: 700;
 	}
 
-	nav a[aria-current='page'] :global(svg) {
+	.eintrag[aria-current='page'] :global(svg) {
 		color: var(--farbe-sidebar-text);
 	}
 
-	/* User unten: margin-top auto schiebt den Block ans Ende der Spalte */
+	/* Einstellungen und User unten: margin-top auto schiebt beide ans Ende der Spalte */
+	.unten {
+		margin-top: auto;
+	}
+
 	.user {
 		display: flex;
 		align-items: center;
 		gap: var(--abstand-3);
-		margin-top: auto;
 	}
 
 	.avatar {

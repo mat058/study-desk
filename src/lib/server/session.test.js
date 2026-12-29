@@ -11,18 +11,24 @@ vi.mock('$app/env', () => ({ dev: false }));
 
 vi.mock('#lib/server/db.js', () => ({
 	default: {
-		createSession: async (hash, userId, expiresAt) => {
-			fake.sessions[hash] = { _id: hash, userId, expiresAt };
+		createSession: async (hash, userId, expiresAt, angaben) => {
+			fake.sessions[hash] = { _id: hash, userId, expiresAt, ...angaben };
 		},
 		getSession: async (hash) => fake.sessions[hash] ?? null,
 		deleteSession: async (hash) => {
 			delete fake.sessions[hash];
 		},
-		getUserById: async (id) => fake.users[id] ?? null
+		getUserById: async (id) => fake.users[id] ?? null,
+		deleteOtherSessions: async (userId, behalten) => {
+			for (const [hash, session] of Object.entries(fake.sessions)) {
+				if (session.userId === userId && hash !== behalten) delete fake.sessions[hash];
+			}
+		}
 	}
 }));
 
-const { starteSession, beendeSession, ladeUser, SESSION_COOKIE } = await import('./session.js');
+const { starteSession, beendeSession, erneuereSession, ladeUser, SESSION_COOKIE } =
+	await import('./session.js');
 const { hasheSessionId } = await import('./auth.js');
 
 // Nachbau von event.cookies: merkt sich Werte und die Optionen des letzten set
@@ -149,6 +155,35 @@ describe('session.js', () => {
 
 		it('ist harmlos, wenn es gar keine Session gibt', async () => {
 			await expect(beendeSession(neueCookies())).resolves.toBeUndefined();
+		});
+	});
+
+	describe('Passwortwechsel', () => {
+		it('erneuereSession: neue ID, «Angemeldet bleiben» bleibt, alle anderen sind weg', async () => {
+			const laptop = neueCookies();
+			const handy = neueCookies();
+			await starteSession(laptop, 'anna', true);
+			await starteSession(handy, 'anna', false);
+			const alteId = laptop.werte[SESSION_COOKIE];
+			fake.users.anna.passwortVersion = 1;
+
+			await erneuereSession(laptop, 'anna', 1);
+
+			expect(laptop.werte[SESSION_COOKIE]).not.toBe(alteId);
+			expect(laptop.optionen.maxAge).toBeGreaterThan(0);
+			expect(Object.keys(fake.sessions)).toHaveLength(1);
+			expect(await ladeUser(laptop)).not.toBeNull();
+			expect(await ladeUser(handy)).toBeNull();
+		});
+
+		it('eine Session mit alter Passwort-Version gilt nicht, auch wenn sie noch gespeichert ist', async () => {
+			// z. B. ein Login, der gleichzeitig mit dem Wechsel noch das alte Passwort geprüft hat
+			const cookies = neueCookies();
+			fake.users.anna.passwortVersion = 1;
+			await starteSession(cookies, 'anna', false, 0);
+
+			expect(await ladeUser(cookies)).toBeNull();
+			expect(fake.sessions).toEqual({});
 		});
 	});
 });

@@ -3,6 +3,7 @@ import { DB_URI, DB_NAME } from '$app/env/private';
 import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 import { vergleicheNachFrist } from '#lib/datum.js';
+import { loescheKonto } from '#lib/server/konto-loeschen.js';
 
 // Der einzige Ort mit Datenbankzugriff (siehe CLAUDE.md).
 // Regeln, die für ALLE Funktionen gelten:
@@ -226,9 +227,10 @@ async function getUserById(id) {
 
 // Legt eine Session an. `sessionHash` ist der SHA-256-Hash der Session-ID aus dem Cookie (D34);
 // die echte ID steht nie in der Datenbank. Der Hash dient als _id.
-async function createSession(sessionHash, userId, expiresAt) {
+// `angaben`: { passwortVersion, angemeldetBleiben } (siehe session.js)
+async function createSession(sessionHash, userId, expiresAt, angaben) {
 	pruefeUserId(userId);
-	const dokument = { _id: sessionHash, userId, expiresAt };
+	const dokument = { ...angaben, _id: sessionHash, userId, expiresAt };
 	const sammlung = await sessions();
 	await sammlung.insertOne(dokument);
 	return dokument;
@@ -246,6 +248,49 @@ async function deleteSession(sessionHash) {
 	if (typeof sessionHash !== 'string' || sessionHash === '') return;
 	const sammlung = await sessions();
 	await sammlung.deleteOne({ _id: sessionHash });
+}
+
+// ---------------------------------------------------------------------------
+// Einstellungen: das eigene Konto ändern und löschen (D59)
+// ---------------------------------------------------------------------------
+
+async function updateUserName(userId, name) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid }, { $set: { name } });
+}
+
+// Ersetzt den Hash nur, wenn noch der geprüfte alte dort steht: Von zwei gleichzeitigen Wechseln
+// gewinnt so nur einer. Die Passwort-Version macht alle früher angemeldeten Sessions ungültig.
+// Gibt die neue Version zurück oder null, wenn sich der Hash inzwischen geändert hat.
+async function updatePasswordHash(userId, alterHash, neuerHash) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return null;
+	const sammlung = await users();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, passwordHash: alterHash },
+		{ $set: { passwordHash: neuerHash }, $inc: { passwortVersion: 1 } },
+		{ returnDocument: 'after' }
+	);
+	return geaendert?.passwortVersion ?? null;
+}
+
+// Beendet alle Sessions des Users ausser der genannten (nach einem Passwortwechsel)
+async function deleteOtherSessions(userId, behaltenerHash) {
+	pruefeUserId(userId);
+	const sammlung = await sessions();
+	await sammlung.deleteMany({ userId, _id: { $ne: behaltenerHash } });
+}
+
+// Löscht das Konto samt allen Daten (Regel in konto-loeschen.js)
+async function deleteUser(userId) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	await loescheKonto(await holeDb(), oid);
 }
 
 // ---------------------------------------------------------------------------
@@ -606,6 +651,10 @@ export default {
 	createSession,
 	getSession,
 	deleteSession,
+	updateUserName,
+	updatePasswordHash,
+	deleteOtherSessions,
+	deleteUser,
 	getModules,
 	getModule,
 	createModule,

@@ -10,6 +10,13 @@ export const NAV_EINTRAEGE = [
 	{ titel: 'Noten', pfad: '/noten', icon: 'noten' }
 ];
 
+// Steht in der Sidebar getrennt unten über dem Namen (Mockup M16)
+export const EINSTELLUNGEN = {
+	titel: 'Einstellungen',
+	pfad: '/einstellungen',
+	icon: 'einstellungen'
+};
+
 // Ist der Eintrag mit `eintragPfad` aktiv, wenn die aktuelle Seite `aktuellerPfad` ist?
 // Unterseiten zählen mit: /module/123 gehört zu «Module» (Mockup-Befund 2a).
 export function istAktiv(eintragPfad, aktuellerPfad) {

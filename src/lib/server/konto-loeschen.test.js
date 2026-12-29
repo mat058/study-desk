@@ -10,7 +10,6 @@ function fakeDb(daten) {
 	return {
 		daten,
 		collection: (name) => ({
-			findOne: async (filter) => daten[name].find((d) => passt(d, filter)) ?? null,
 			deleteMany: async (filter) => {
 				const vorher = daten[name].length;
 				daten[name] = daten[name].filter((d) => !passt(d, filter));
@@ -44,7 +43,7 @@ describe('loescheKonto (#117)', () => {
 	});
 
 	it('löscht alle Daten des genannten Kontos und zählt sie', async () => {
-		expect(await loescheKonto(db, 'anna@example.com')).toEqual({
+		expect(await loescheKonto(db, annaId)).toEqual({
 			deadlines: 1,
 			modules: 2,
 			importe: 1,
@@ -54,15 +53,36 @@ describe('loescheKonto (#117)', () => {
 	});
 
 	it('lässt die Daten anderer Konten und den Monatszähler stehen', async () => {
-		await loescheKonto(db, 'anna@example.com');
+		await loescheKonto(db, annaId);
 		expect(db.daten.sessions).toEqual([{ userId: 'ben' }]);
 		expect(db.daten.modules).toEqual([{ userId: 'ben' }]);
 		expect(db.daten.deadlines).toEqual([{ userId: 'ben' }]);
 		expect(db.daten.importe).toEqual([{ userId: 'ben' }, { _id: 'monat:2026-12', anzahl: 3 }]);
 	});
 
-	it('gibt bei unbekannter Adresse null zurück und löscht nichts', async () => {
-		expect(await loescheKonto(db, 'niemand@example.com')).toBeNull();
-		expect(db.daten.modules).toHaveLength(3);
+	it('beendet zuerst die Anmeldungen und räumt nach, was währenddessen geschrieben wurde', async () => {
+		const reihenfolge = [];
+		const echt = db.collection;
+		db.collection = (name) => {
+			const sammlung = echt(name);
+			return {
+				...sammlung,
+				async deleteMany(filter) {
+					const ergebnis = await sammlung.deleteMany(filter);
+					reihenfolge.push(name);
+					// Eine laufende Anfrage legt noch ein Modul an, nachdem die Module schon gelöscht sind
+					if (name === 'importe' && reihenfolge.filter((n) => n === name).length === 1) {
+						db.daten.modules.push({ userId: 'anna' });
+					}
+					return ergebnis;
+				}
+			};
+		};
+
+		const anzahl = await loescheKonto(db, annaId);
+
+		expect(reihenfolge[0]).toBe('sessions');
+		expect(db.daten.modules).toEqual([{ userId: 'ben' }]);
+		expect(anzahl.modules).toBe(3);
 	});
 });
