@@ -5,7 +5,7 @@
 | Angabe | Inhalt |
 |---|---|
 | Projekttitel | StudyDesk |
-| Verfasser/in | Matteo Rotzer, _[Klasse folgt]_ |
+| Verfasser/in | Matteo Rotzer, Klasse W-BA-WIN-03-25HS-VZBISA |
 | GitHub-Repository | https://github.com/mat058/study-desk |
 | Aktuelle App | https://study-desk-mr.netlify.app |
 | Getestete Version | Usability-Kurztest vom 16.12.2026, zwei Stände: **TP2** auf einer Netlify-Deploy-Preview **mit** Kanban (10a) und 10b (Suche, Sortierung, Status zurück) (Preview von PR #76, https://deploy-preview-76--study-desk-mr.netlify.app, Branch `feat/suche-sortierung`, App-Code ab `a86e1ea`); **TP1** auf der Live-App https://study-desk-mr.netlify.app, Stand `main` @ `6c6d88d` (Merge PR #70, 16.12.2026, 14:18; Stand AP 0–9 und 09b, **ohne** Kanban 10a und ohne 10b), Git-Tag [`kk-test-2026-12-16`](https://github.com/mat058/study-desk/tree/kk-test-2026-12-16). Production-Deploys sind seit 14:18 pausiert (Netlify-Credits), darum zeigt die Live-App diesen Stand weiterhin; separat deployt (Netlify-Permalink): https://6b228fac493a77f77ce3c57d--study-desk-mr.netlify.app. Details: [Kap. 3.5](#35-validate) |
