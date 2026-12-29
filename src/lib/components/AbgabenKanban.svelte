@@ -328,8 +328,9 @@
 		margin-top: var(--abstand-3);
 	}
 
+	/* Dunkler Akzent: auf der grauen Spalte sonst unter 4.5:1 Kontrast */
 	summary {
-		color: var(--farbe-akzent);
+		color: var(--farbe-akzent-dunkel);
 		font-size: 13px;
 		font-weight: 500;
 		cursor: pointer;

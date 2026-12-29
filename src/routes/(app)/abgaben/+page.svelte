@@ -89,6 +89,11 @@
 				autocomplete="off"
 			/>
 		</div>
+		<!-- Handy: Ist nur gesucht, ist «Filter» zugeklappt und ohne Zahl. Darum hier ein eigener Link -->
+		{#if data.filter.suche && data.anzahlFilter === 0}
+			<a class="suche-zuruecksetzen" href={data.standardAdresse}>Suche zurücksetzen</a>
+		{/if}
+
 		<!-- Handy: Checkbox und Label klappen die übrigen Filter auf, nur mit CSS, geht ohne JavaScript.
 		     Die Checkbox hat keinen Namen und steht darum nicht in der Adresse. Desktop: beides unsichtbar.
 		     Kein <details>: Das liesse sich auf dem Desktop nicht in allen Browsern offen erzwingen. -->
@@ -252,10 +257,12 @@
 
 	/* Nur auf dem Handy sichtbar; dort gehört die Gruppe nicht zum Layout */
 	#filter-offen,
-	.filter-knopf {
+	.filter-knopf,
+	.suche-zuruecksetzen {
 		display: none;
 	}
 
+	/* Desktop: Die Gruppe verschwindet aus dem Layout, ihre Felder stehen direkt in der Filterzeile */
 	.weitere {
 		display: contents;
 	}
@@ -309,6 +316,12 @@
 		.ausgeblendet {
 			display: block;
 			padding-block: var(--abstand-1);
+		}
+
+		.suche-zuruecksetzen {
+			display: block;
+			padding-block: var(--abstand-2);
+			font-weight: 500;
 		}
 
 		#filter-offen:checked + .filter-knopf span {

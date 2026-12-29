@@ -1,7 +1,8 @@
 <!--
 	Datenschutz (10m, D57). Öffentlich: liegt ausserhalb von (app) und (auth), damit die Seite ohne
 	Login UND angemeldet erreichbar ist.
-	Jede Aussage ist im Code belegt: db.js (gespeicherte Daten), auth.js (scrypt), session.js und
+	Die Aussagen zum Verhalten der App sind im Code belegt (MongoDB Atlas steht nur in der
+	Projektdoku, die Löschung ist eine Zusage von Matteo und keine Funktion der App): db.js (gespeicherte Daten), auth.js (scrypt), session.js und
 	flash.js (Cookies), ki-import.js (PDF an Claude). Ändert sich dort etwas, diese Seite nachführen.
 -->
 <svelte:head>
@@ -18,6 +19,7 @@
 		<li>Dein Name, deine E-Mail-Adresse und dein Passwort, dieses nur als Hash (scrypt)</li>
 		<li>Deine Module, Termine, Notizen und Noten</li>
 		<li>Wie viele PDF-Importe du pro Semester gemacht hast</li>
+		<li>Deine aktiven Anmeldungen (Sessions) mit Ablaufdatum</li>
 	</ul>
 
 	<h2>Wo die Daten liegen</h2>
@@ -26,8 +28,8 @@
 	<h2>PDF-Import mit KI</h2>
 	<p>
 		Lädst du ein Semesterprogramm oder eine Modulbeschreibung hoch, geht das PDF zum Auslesen an
-		Claude (Anthropic). StudyDesk speichert die Datei nicht. Gespeichert wird erst, was du nach der
-		Vorschau übernimmst.
+		Claude (Anthropic). StudyDesk speichert die Datei nicht. Module und Termine werden erst
+		gespeichert, wenn du sie nach der Vorschau übernimmst.
 	</p>
 
 	<h2>Cookies</h2>
@@ -35,7 +37,7 @@
 	<ul>
 		<li><code>session</code> hält dich angemeldet, mit «Angemeldet bleiben» 30 Tage.</li>
 		<li>
-			<code>flash</code> zeigt eine Meldung nach dem Speichern und gilt höchstens 60 Sekunden.
+			<code>flash</code> zeigt eine Meldung nach einer Aktion und gilt höchstens 60 Sekunden.
 		</li>
 	</ul>
 

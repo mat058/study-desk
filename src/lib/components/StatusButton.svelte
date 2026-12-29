@@ -172,8 +172,8 @@
 		width: 1em;
 	}
 
-	/* Handy: Knopf und Einträge mindestens 44 px hoch (WCAG Zielgrösse) */
-	@media (max-width: 767px) {
+	/* Handy und Touch-Geräte: Knopf und Einträge mindestens 44 px hoch (WCAG Zielgrösse) */
+	@media (max-width: 767px), (pointer: coarse) {
 		.status-knopf,
 		.menue button {
 			min-height: 44px;
