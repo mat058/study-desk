@@ -85,4 +85,10 @@ Wie oft der Kalender neu lädt, bestimmt das Kalender-Programm, nicht StudyDesk.
 - **Plan, Security-Check und Review:** Opus · **Umsetzung:** Sonnet (D29)
 
 ## Ergebnis & eigene Anpassungen
-_(nach der Umsetzung ausfüllen)_
+Umgesetzt am 29.12.2026 auf `feat/kalender-abo` (abgezweigt von `docs/status-10o`, damit #120 keinen eigenen Deploy braucht). Alle Teile A, B, D und C.
+
+Von Matteo mit der Planfreigabe entschieden: Notenpunkte in der Karte «ECTS mit Note»; 23:59 im Abo ganztägig; kein Ende bei Terminen mit Uhrzeit; `<details>` statt Rückfrage; Schalter «Erledigte mitsenden» entfällt. Ergänzt: fester `DTSTAMP`, falls `updatedAt` fehlt; das Demo-Konto zeigt die Sperre bei den Grenzen wie bei den anderen Karten.
+
+Nach dem Security-Check zusätzlich: Daten nur in den Jahren 2000–2099, `noindex` auf der Abo-Adresse, Token nicht mehr im User-Objekt, Hinweis bei «Passwort ändern».
+
+Offen: Kriterien Apple-Kalender-Import und Abo auf der Live-App (Matteo).

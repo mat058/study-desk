@@ -181,7 +181,9 @@ _Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Te
 _Umgesetzt am 24.12.2026 als Monatsansicht; die Wochenansicht wurde bewusst weggelassen (D50)._
 
 **US-27** – Als **Julian** möchte ich **meine Deadlines als Kalender-Abo (.ics) in Apple/Google Kalender einbinden**, damit **ich sie nicht doppelt erfassen muss**.
-- [ ] Persönlicher Abo-Link in den Einstellungen; Änderungen erscheinen im Kalender nach Aktualisierung
+- [x] Persönlicher Abo-Link in den Einstellungen; Änderungen erscheinen im Kalender nach Aktualisierung
+
+_Umgesetzt in 10p (29.12.2026, D60, #43): nur von StudyDesk zum Kalender; unerledigte Termine mit genauem Datum._
 
 ### E6 – Noten & Notenpunkte
 **US-28** – Als **Julian** möchte ich **im Modul-Space die Noten meiner Leistungsnachweise eintragen**, damit **ich meine Modulnote kenne**.
@@ -204,6 +206,8 @@ _Umgesetzt in 10k (24.12.2026, D56, #105)._
 **US-32** – Als **Julian** möchte ich **meine Plus-/Minus-Notenpunkte sehen**, damit **ich weiss, wie viel Puffer ich habe**.
 - [x] Notenpunkte pro Modul = (Note − 4) × ECTS (bestätigt durch Studienordnung ZHAW SML § 13 Abs. 3)
 - [ ] Summe gesamt – **bewusst abweichend:** Gezeigt werden die Minuscredits pro Studienphase mit ihrer Grenze (12 / 18), weil nur diese zählen (D56)
+
+_Begriffe (10p, D60): Was diese Story «Notenpunkte» nennt, ist der Plus-/Minuswert (Note − 4) × ECTS. Die Studienordnung meint mit ECTS-Notenpunkten **Note × ECTS**; seit 10p zeigt «Noten» diese mit dem nötigen Wert (240 im Assessment, 480 im Hauptstudium) und erlaubt eigene Minuscredit-Grenzen._
 
 _Umgesetzt in 10k (24.12.2026, #105)._
 
