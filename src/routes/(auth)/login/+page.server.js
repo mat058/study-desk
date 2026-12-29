@@ -27,7 +27,8 @@ export const actions = {
 			return fail(400, { fehler: { formular: FALSCHER_LOGIN }, werte });
 		}
 
-		await starteSession(cookies, user._id, werte.angemeldetBleiben);
+		const { angemeldetBleiben } = werte;
+		await starteSession(cookies, user._id, angemeldetBleiben, user.passwortVersion);
 		setzeFlash(cookies, 'erfolg', `Willkommen zurück, ${vorname(user.name)}.`);
 		redirect(303, '/');
 	}

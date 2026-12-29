@@ -227,9 +227,10 @@ async function getUserById(id) {
 
 // Legt eine Session an. `sessionHash` ist der SHA-256-Hash der Session-ID aus dem Cookie (D34);
 // die echte ID steht nie in der Datenbank. Der Hash dient als _id.
-async function createSession(sessionHash, userId, expiresAt) {
+// `angaben`: { passwortVersion, angemeldetBleiben } (siehe session.js)
+async function createSession(sessionHash, userId, expiresAt, angaben) {
 	pruefeUserId(userId);
-	const dokument = { _id: sessionHash, userId, expiresAt };
+	const dokument = { ...angaben, _id: sessionHash, userId, expiresAt };
 	const sammlung = await sessions();
 	await sammlung.insertOne(dokument);
 	return dokument;
@@ -253,21 +254,28 @@ async function deleteSession(sessionHash) {
 // Einstellungen: das eigene Konto ändern und löschen (D59)
 // ---------------------------------------------------------------------------
 
-// Ändert Felder am eigenen User-Dokument
-async function aendereUser(userId, felder) {
+async function updateUserName(userId, name) {
 	pruefeUserId(userId);
 	const oid = alsObjectId(userId);
 	if (!oid) return;
 	const sammlung = await users();
-	await sammlung.updateOne({ _id: oid }, { $set: felder });
+	await sammlung.updateOne({ _id: oid }, { $set: { name } });
 }
 
-async function updateUserName(userId, name) {
-	await aendereUser(userId, { name });
-}
-
-async function updatePasswordHash(userId, passwordHash) {
-	await aendereUser(userId, { passwordHash });
+// Ersetzt den Hash nur, wenn noch der geprüfte alte dort steht: Von zwei gleichzeitigen Wechseln
+// gewinnt so nur einer. Die Passwort-Version macht alle früher angemeldeten Sessions ungültig.
+// Gibt die neue Version zurück oder null, wenn sich der Hash inzwischen geändert hat.
+async function updatePasswordHash(userId, alterHash, neuerHash) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return null;
+	const sammlung = await users();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, passwordHash: alterHash },
+		{ $set: { passwordHash: neuerHash }, $inc: { passwortVersion: 1 } },
+		{ returnDocument: 'after' }
+	);
+	return geaendert?.passwortVersion ?? null;
 }
 
 // Beendet alle Sessions des Users ausser der genannten (nach einem Passwortwechsel)

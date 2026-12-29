@@ -29,12 +29,16 @@ function cookieOptionen() {
 // Startet eine Session für den User: ID erzeugen, Hash in der Datenbank speichern,
 // die echte ID ins Cookie. Mit «Angemeldet bleiben» hält das Cookie 30 Tage,
 // sonst ist es ein Session-Cookie und verschwindet beim Schliessen des Browsers.
-export async function starteSession(cookies, userId, angemeldetBleiben) {
+// passwortVersion: die Version, die zum geprüften Passwort gehört (0 bis zum ersten Wechsel).
+export async function starteSession(cookies, userId, angemeldetBleiben, passwortVersion = 0) {
 	// Eine noch vorhandene alte Session beenden: bei jedem Login gibt es eine neue ID
 	await beendeSession(cookies);
 
 	const id = neueSessionId();
-	await db.createSession(hasheSessionId(id), userId, sessionAblauf(angemeldetBleiben));
+	await db.createSession(hasheSessionId(id), userId, sessionAblauf(angemeldetBleiben), {
+		passwortVersion,
+		angemeldetBleiben
+	});
 
 	const optionen = cookieOptionen();
 	if (angemeldetBleiben) {
@@ -53,10 +57,13 @@ export async function beendeSession(cookies) {
 	}
 }
 
-// Beendet alle Sessions des Users ausser der aus diesem Browser (nach einem Passwortwechsel)
-export async function beendeAndereSessions(cookies, userId) {
-	const id = cookies.get(SESSION_COOKIE);
-	await db.deleteOtherSessions(userId, id ? hasheSessionId(id) : '');
+// Nach einem Passwortwechsel: Dieser Browser bekommt eine neue Session-ID (ein früher kopiertes
+// Cookie nützt nichts mehr), alle anderen Sessions des Users werden gelöscht.
+export async function erneuereSession(cookies, userId, passwortVersion) {
+	const alteId = cookies.get(SESSION_COOKIE);
+	const alte = alteId ? await db.getSession(hasheSessionId(alteId)) : null;
+	await starteSession(cookies, userId, alte?.angemeldetBleiben ?? false, passwortVersion);
+	await db.deleteOtherSessions(userId, hasheSessionId(cookies.get(SESSION_COOKIE)));
 }
 
 // Wer ist angemeldet? Gibt { id, email, name } oder null zurück.
@@ -76,7 +83,8 @@ export async function ladeUser(cookies) {
 	}
 
 	const user = await db.getUserById(session.userId);
-	if (!user) {
+	// Eine Session von vor dem letzten Passwortwechsel gilt nicht mehr
+	if (!user || (session.passwortVersion ?? 0) !== (user.passwortVersion ?? 0)) {
 		await beendeSession(cookies);
 		return null;
 	}

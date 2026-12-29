@@ -9,7 +9,7 @@ const db = vi.hoisted(() => ({
 	updatePasswordHash: vi.fn(),
 	deleteUser: vi.fn()
 }));
-const session = vi.hoisted(() => ({ beendeAndereSessions: vi.fn(), beendeSession: vi.fn() }));
+const session = vi.hoisted(() => ({ erneuereSession: vi.fn(), beendeSession: vi.fn() }));
 const flash = vi.hoisted(() => ({ setzeFlash: vi.fn() }));
 
 vi.mock('#lib/server/db.js', () => ({ default: db }));
@@ -58,7 +58,7 @@ describe('Actions unter /einstellungen', () => {
 				expect(antwort.status).toBe(403);
 				expect(antwort.data.meldung).toBe('Im Demo-Konto nicht möglich.');
 				for (const funktion of schreibzugriffe()) expect(funktion).not.toHaveBeenCalled();
-				expect(session.beendeAndereSessions).not.toHaveBeenCalled();
+				expect(session.erneuereSession).not.toHaveBeenCalled();
 				expect(session.beendeSession).not.toHaveBeenCalled();
 			});
 		}
@@ -72,19 +72,27 @@ describe('Actions unter /einstellungen', () => {
 		expect(db.updateUserName).toHaveBeenCalledWith('anna', 'Neuer Name');
 	});
 
-	it('passwort: speichert den neuen Hash und beendet danach die anderen Sessions', async () => {
-		const reihenfolge = [];
-		db.updatePasswordHash.mockImplementation(async () => reihenfolge.push('hash'));
-		session.beendeAndereSessions.mockImplementation(async () => reihenfolge.push('sessions'));
+	it('passwort: ersetzt genau den geprüften Hash und erneuert danach die Session', async () => {
+		db.updatePasswordHash.mockResolvedValue(1);
 
 		await expect(actions.passwort(ereignis(FORMULARE.passwort))).rejects.toMatchObject({
 			status: 303
 		});
 
-		expect(reihenfolge).toEqual(['hash', 'sessions']);
-		const [userId, neuerHash] = db.updatePasswordHash.mock.calls[0];
-		expect(userId).toBe('anna');
+		const [userId, alterHash, neuerHash] = db.updatePasswordHash.mock.calls[0];
+		expect([userId, alterHash]).toEqual(['anna', HASH]);
 		expect(await pruefePasswort('neues-passwort', neuerHash)).toBe(true);
+		expect(session.erneuereSession).toHaveBeenCalledWith(expect.anything(), 'anna', 1);
+	});
+
+	it('passwort: inzwischen anderswo geändert: Meldung, Sessions bleiben', async () => {
+		db.updatePasswordHash.mockResolvedValue(null);
+
+		const antwort = await actions.passwort(ereignis(FORMULARE.passwort));
+
+		expect(antwort.status).toBe(409);
+		expect(antwort.data.meldung).toBeTruthy();
+		expect(session.erneuereSession).not.toHaveBeenCalled();
 	});
 
 	it('passwort: falsches aktuelles Passwort ändert nichts und kommt nicht zurück', async () => {
@@ -96,7 +104,7 @@ describe('Actions unter /einstellungen', () => {
 		expect(JSON.stringify(antwort.data)).not.toContain('falsches-wort');
 		expect(JSON.stringify(antwort.data)).not.toContain('neues-passwort');
 		expect(db.updatePasswordHash).not.toHaveBeenCalled();
-		expect(session.beendeAndereSessions).not.toHaveBeenCalled();
+		expect(session.erneuereSession).not.toHaveBeenCalled();
 	});
 
 	it('loeschen: löscht nur das angemeldete Konto, auch wenn eine fremde ID mitkommt', async () => {

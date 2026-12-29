@@ -35,7 +35,7 @@ vi.mock('mongodb', async (importOriginal) => {
 
 	const aendere = (dokument, { $set = {}, $inc = {} }) => {
 		Object.assign(dokument, $set);
-		for (const [feld, wert] of Object.entries($inc)) dokument[feld] += wert;
+		for (const [feld, wert] of Object.entries($inc)) dokument[feld] = (dokument[feld] ?? 0) + wert;
 	};
 
 	class FakeCollection {
@@ -731,7 +731,7 @@ describe('Einstellungen (D59)', () => {
 
 	it('updateUserName und updatePasswordHash ändern nur das eigene Konto', async () => {
 		await db.updateUserName(anna._id, 'Anna Neu');
-		await db.updatePasswordHash(anna._id, 'h1-neu');
+		expect(await db.updatePasswordHash(anna._id, 'h1', 'h1-neu')).toBe(1);
 
 		expect(await db.getUserByEmail('anna@example.com')).toMatchObject({
 			name: 'Anna Neu',
@@ -741,6 +741,14 @@ describe('Einstellungen (D59)', () => {
 			name: 'Ben',
 			passwordHash: 'h2'
 		});
+	});
+
+	it('updatePasswordHash ändert nichts, wenn der alte Hash nicht mehr stimmt', async () => {
+		await db.updatePasswordHash(anna._id, 'h1', 'h1-neu');
+
+		expect(await db.updatePasswordHash(anna._id, 'h1', 'h1-zweiter')).toBeNull();
+		expect((await db.getUserByEmail('anna@example.com')).passwordHash).toBe('h1-neu');
+		expect((await db.getUserById(anna._id)).passwortVersion).toBe(1);
 	});
 
 	it('deleteOtherSessions behält genau die genannte Session und die fremden', async () => {
@@ -789,7 +797,7 @@ describe('Einstellungen (D59)', () => {
 
 	it('die neuen Funktionen verlangen eine userId', async () => {
 		await expect(db.updateUserName('', 'x')).rejects.toThrow('userId');
-		await expect(db.updatePasswordHash(undefined, 'x')).rejects.toThrow('userId');
+		await expect(db.updatePasswordHash(undefined, 'x', 'y')).rejects.toThrow('userId');
 		await expect(db.deleteOtherSessions(null, 'x')).rejects.toThrow('userId');
 		await expect(db.deleteUser({ $ne: '' })).rejects.toThrow('userId');
 	});

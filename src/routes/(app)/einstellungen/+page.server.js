@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { hashePasswort, pruefePasswort } from '#lib/server/auth.js';
-import { beendeAndereSessions, beendeSession } from '#lib/server/session.js';
+import { erneuereSession, beendeSession } from '#lib/server/session.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeName, pruefePasswortwechsel, pruefeKontoLoeschen } from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
@@ -24,9 +24,10 @@ async function pruefeEingabe({ request, locals }, bereich, pruefung) {
 	return { daten, werte };
 }
 
-async function passwortStimmt(locals, passwort) {
+// Gibt den gespeicherten Hash zurück, wenn das Passwort dazu passt, sonst null
+async function gepruefterHash(locals, passwort) {
 	const user = await db.getUserByEmail(locals.user.email);
-	return pruefePasswort(passwort, user?.passwordHash);
+	return (await pruefePasswort(passwort, user?.passwordHash)) ? user.passwordHash : null;
 }
 
 function falschesPasswort(bereich, feld) {
@@ -52,12 +53,17 @@ export const actions = {
 		if (antwort) return antwort;
 
 		const { locals, cookies } = event;
-		if (!(await passwortStimmt(locals, daten.aktuellesPasswort))) {
-			return falschesPasswort('passwort', 'aktuellesPasswort');
+		const alterHash = await gepruefterHash(locals, daten.aktuellesPasswort);
+		if (!alterHash) return falschesPasswort('passwort', 'aktuellesPasswort');
+
+		const neuerHash = await hashePasswort(daten.neuesPasswort);
+		const version = await db.updatePasswordHash(locals.user.id, alterHash, neuerHash);
+		if (version === null) {
+			const meldung = 'Das Passwort wurde inzwischen geändert. Bitte versuche es nochmals.';
+			return fail(409, { bereich: 'passwort', meldung });
 		}
-		await db.updatePasswordHash(locals.user.id, await hashePasswort(daten.neuesPasswort));
-		// Erst nach dem Speichern: Wer mit dem alten Passwort angemeldet war, fliegt raus
-		await beendeAndereSessions(cookies, locals.user.id);
+		// Die anderen Sessions sind durch die neue Version schon ungültig; hier werden sie gelöscht
+		await erneuereSession(cookies, locals.user.id, version);
 		setzeFlash(cookies, 'erfolg', 'Passwort geändert.');
 		redirect(303, '/einstellungen');
 	},
@@ -67,7 +73,7 @@ export const actions = {
 		if (antwort) return antwort;
 
 		const { locals, cookies } = event;
-		if (!(await passwortStimmt(locals, daten.passwortLoeschen))) {
+		if (!(await gepruefterHash(locals, daten.passwortLoeschen))) {
 			return falschesPasswort('loeschen', 'passwortLoeschen');
 		}
 		await db.deleteUser(locals.user.id);

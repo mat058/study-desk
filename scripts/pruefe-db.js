@@ -200,6 +200,9 @@ async function main() {
 				});
 			}
 
+			erwarte((await db.updatePasswordHash(a._id, 'kein-hash', 'neu')) === 1, 'Hash nicht ersetzt');
+			erwarte((await db.updatePasswordHash(a._id, 'kein-hash', 'x')) === null, 'alter Hash galt');
+
 			await db.updateUserName(a._id, 'Neuer Name');
 			erwarte((await db.getUserById(a._id))?.name === 'Neuer Name', 'Name nicht geändert');
 			erwarte((await db.getUserById(b._id))?.name === 'Prüfskript', 'fremder Name geändert');

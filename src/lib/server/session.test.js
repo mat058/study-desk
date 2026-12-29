@@ -11,8 +11,8 @@ vi.mock('$app/env', () => ({ dev: false }));
 
 vi.mock('#lib/server/db.js', () => ({
 	default: {
-		createSession: async (hash, userId, expiresAt) => {
-			fake.sessions[hash] = { _id: hash, userId, expiresAt };
+		createSession: async (hash, userId, expiresAt, angaben) => {
+			fake.sessions[hash] = { _id: hash, userId, expiresAt, ...angaben };
 		},
 		getSession: async (hash) => fake.sessions[hash] ?? null,
 		deleteSession: async (hash) => {
@@ -27,7 +27,7 @@ vi.mock('#lib/server/db.js', () => ({
 	}
 }));
 
-const { starteSession, beendeSession, beendeAndereSessions, ladeUser, SESSION_COOKIE } =
+const { starteSession, beendeSession, erneuereSession, ladeUser, SESSION_COOKIE } =
 	await import('./session.js');
 const { hasheSessionId } = await import('./auth.js');
 
@@ -158,17 +158,32 @@ describe('session.js', () => {
 		});
 	});
 
-	describe('beendeAndereSessions', () => {
-		it('beendet alle anderen Sessions des Users, die aktuelle bleibt', async () => {
+	describe('Passwortwechsel', () => {
+		it('erneuereSession: neue ID, «Angemeldet bleiben» bleibt, alle anderen sind weg', async () => {
 			const laptop = neueCookies();
 			const handy = neueCookies();
-			await starteSession(laptop, 'anna', false);
+			await starteSession(laptop, 'anna', true);
 			await starteSession(handy, 'anna', false);
+			const alteId = laptop.werte[SESSION_COOKIE];
+			fake.users.anna.passwortVersion = 1;
 
-			await beendeAndereSessions(laptop, 'anna');
+			await erneuereSession(laptop, 'anna', 1);
 
+			expect(laptop.werte[SESSION_COOKIE]).not.toBe(alteId);
+			expect(laptop.optionen.maxAge).toBeGreaterThan(0);
+			expect(Object.keys(fake.sessions)).toHaveLength(1);
 			expect(await ladeUser(laptop)).not.toBeNull();
 			expect(await ladeUser(handy)).toBeNull();
+		});
+
+		it('eine Session mit alter Passwort-Version gilt nicht, auch wenn sie noch gespeichert ist', async () => {
+			// z. B. ein Login, der gleichzeitig mit dem Wechsel noch das alte Passwort geprüft hat
+			const cookies = neueCookies();
+			fake.users.anna.passwortVersion = 1;
+			await starteSession(cookies, 'anna', false, 0);
+
+			expect(await ladeUser(cookies)).toBeNull();
+			expect(fake.sessions).toEqual({});
 		});
 	});
 });

@@ -3,18 +3,21 @@
 //
 // Gelöscht wird nach der userId des Kontos (in den Daten immer als Text gespeichert). Der Monatszähler
 // der Importe bleibt: Er gehört niemandem und enthält nur eine Zahl.
-// Der User kommt zuletzt: Bricht das Löschen dazwischen ab, kann man sich noch anmelden und es
+// Ohne Transaktion, darum die Reihenfolge: zuerst die Anmeldungen (ein zweiter Tab kann dann nichts
+// mehr schreiben), dann die Daten, dann nochmals alles für Anfragen, die schon unterwegs waren.
+// Der User kommt zuletzt: Bricht das Löschen dazwischen ab, kann man sich neu anmelden und es
 // nochmals versuchen.
 
-const SAMMLUNGEN = ['deadlines', 'modules', 'importe', 'sessions'];
+const SAMMLUNGEN = ['sessions', 'deadlines', 'modules', 'importe'];
 
 // userObjectId ist die _id des Users in der Datenbank.
 // Gibt { deadlines, modules, importe, sessions } (Anzahl gelöschter Dokumente) zurück.
 export async function loescheKonto(db, userObjectId) {
 	const userId = String(userObjectId);
 	const anzahl = {};
-	for (const name of SAMMLUNGEN) {
-		anzahl[name] = (await db.collection(name).deleteMany({ userId })).deletedCount;
+	for (const name of [...SAMMLUNGEN, ...SAMMLUNGEN]) {
+		const { deletedCount } = await db.collection(name).deleteMany({ userId });
+		anzahl[name] = (anzahl[name] ?? 0) + deletedCount;
 	}
 	await db.collection('users').deleteOne({ _id: userObjectId });
 	return anzahl;

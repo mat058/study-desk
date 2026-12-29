@@ -59,4 +59,30 @@ describe('loescheKonto (#117)', () => {
 		expect(db.daten.deadlines).toEqual([{ userId: 'ben' }]);
 		expect(db.daten.importe).toEqual([{ userId: 'ben' }, { _id: 'monat:2026-12', anzahl: 3 }]);
 	});
+
+	it('beendet zuerst die Anmeldungen und räumt nach, was währenddessen geschrieben wurde', async () => {
+		const reihenfolge = [];
+		const echt = db.collection;
+		db.collection = (name) => {
+			const sammlung = echt(name);
+			return {
+				...sammlung,
+				async deleteMany(filter) {
+					const ergebnis = await sammlung.deleteMany(filter);
+					reihenfolge.push(name);
+					// Eine laufende Anfrage legt noch ein Modul an, nachdem die Module schon gelöscht sind
+					if (name === 'importe' && reihenfolge.filter((n) => n === name).length === 1) {
+						db.daten.modules.push({ userId: 'anna' });
+					}
+					return ergebnis;
+				}
+			};
+		};
+
+		const anzahl = await loescheKonto(db, annaId);
+
+		expect(reihenfolge[0]).toBe('sessions');
+		expect(db.daten.modules).toEqual([{ userId: 'ben' }]);
+		expect(anzahl.modules).toBe(3);
+	});
 });
