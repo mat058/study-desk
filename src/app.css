@@ -56,6 +56,27 @@
 	--abstand-4: 16px;
 	--abstand-6: 24px;
 	--abstand-8: 32px;
+
+	/* Innenabstand oben/unten von Knöpfen und Umschaltern; auf Touch-Geräten grösser (unten) */
+	--knopf-polster: var(--abstand-2);
+	--segment-polster: var(--abstand-1);
+}
+
+/* Handy und Touch-Geräte (10m): Knöpfe und Umschalter sind 21 px Zeile + 2 × 12 px = 45 px hoch
+   (Ziel: mindestens 44 px). Felder mit unter 16 px würde Safari beim Antippen heranzoomen.
+   !important mit Absicht: Die Stile der Komponenten sind spezifischer (font: inherit), und die Regel
+   soll auch für künftige Felder gelten. Zoomen wird nicht gesperrt. */
+@media (max-width: 767px), (pointer: coarse) {
+	:root {
+		--knopf-polster: var(--abstand-3);
+		--segment-polster: var(--abstand-3);
+	}
+
+	input,
+	select,
+	textarea {
+		font-size: 16px !important;
+	}
 }
 
 *,

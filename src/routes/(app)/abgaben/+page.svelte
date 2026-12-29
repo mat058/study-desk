@@ -165,7 +165,7 @@
 	}
 
 	.umschalter a {
-		padding: var(--abstand-1) var(--abstand-3);
+		padding: var(--segment-polster) var(--abstand-3);
 		border-radius: var(--radius-klein);
 		color: var(--farbe-text-gedaempft);
 		text-decoration: none;
@@ -189,7 +189,7 @@
 	}
 
 	.button {
-		padding: var(--abstand-2) var(--abstand-4);
+		padding: var(--knopf-polster) var(--abstand-4);
 		border-radius: var(--radius-klein);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
@@ -258,7 +258,7 @@
 	}
 
 	.zweitrangig {
-		padding: var(--abstand-2) var(--abstand-4);
+		padding: var(--knopf-polster) var(--abstand-4);
 		border: 1px solid var(--farbe-rand);
 		border-radius: var(--radius-klein);
 		background: var(--farbe-karte);

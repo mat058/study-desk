@@ -33,7 +33,7 @@
 
 <style>
 	button {
-		padding: var(--abstand-2) var(--abstand-4);
+		padding: var(--knopf-polster) var(--abstand-4);
 		border-radius: var(--radius-klein);
 		font: inherit;
 		font-weight: 500;
