@@ -43,7 +43,33 @@ Der Beleg zeigt den angemeldeten Lauf; der Wert «ohne Session» stammt aus dem 
 
 - Anmeldeprüfung allein (2 Datenbank-Aufrufe): 189 ms, also rund **95 ms pro Datenbank-Aufruf** (lokal 18 ms).
 - Kaltstart nicht gemessen.
-- Region der Netlify-Funktion: `cmh` (Ohio), im Free-Plan nicht änderbar. Region Atlas: noch offen, vermutlich Europa.
+- Region der Netlify-Funktion: `cmh` (Ohio), im Free-Plan nicht änderbar. Region Atlas damals: Frankfurt (`eu-central-1`).
+
+## Netlify-Preview (nach #78, Datenbank noch in Frankfurt)
+
+Preview von PR #115 mit Stand `25ad1fd` (gleichzeitige Abfragen und Indizes), gleiches Konto und Skript, angemeldet, von Matteo gemessen.
+
+| Seite | Vorher ms | Nach #78 ms | Bereich nach #78 | Differenz |
+|---|---|---|---|---|
+| Dashboard | 539 | 459 | 436–581 | −80 |
+| Termine | 714 | 495 | 440–726 | −219 |
+| Modul | 591 | 443 | 428–754 | −148 |
+| Statuswechsel (POST + Seite) | 1331 | 1089 | 1050–1265 | −242 |
+| `/abmelden` mit Session | 338 | 337 | 326–500 | −1 |
+
+![Konsolenausgabe nach #78](2026-12-29_tempo-netlify-nachher-78.png)
+
+- `/abmelden` dient als Kontrolle: Die Anmeldeprüfung wurde nicht geändert und dauert gleich lang.
+- Der Gewinn bei «Termine» ist vermutlich überschätzt: Der Vorher-Wert streute stark (548–825).
+- Die übrigen Seiten liegen in der Grössenordnung von ein bis zwei gesparten Wartezeiten zu je rund 95 ms.
+
+## Lokal (Nachher)
+
+Weggelassen: Seit dem [Umzug der Datenbank](2026-12-29_db-umzug.md) ist der Weg vom Mac zur Datenbank länger. Lokale Werte vorher und nachher sind nicht mehr vergleichbar.
+
+## Netlify-Preview (nach dem Umzug)
+
+Noch nicht gemessen. Die Messung folgt auf der Preview von PR #115; sie enthält dann auch #110 und den neuen Treiber (#95).
 
 ## Messanleitung (Netlify)
 

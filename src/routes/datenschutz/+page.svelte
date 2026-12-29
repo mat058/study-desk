@@ -23,7 +23,10 @@
 	</ul>
 
 	<h2>Wo die Daten liegen</h2>
-	<p>Die Datenbank läuft bei MongoDB Atlas, die App bei Netlify.</p>
+	<p>
+		Die Datenbank läuft bei MongoDB Atlas, die App bei Netlify. Die Datenbank und die
+		Serverfunktionen der App stehen in den USA.
+	</p>
 
 	<h2>PDF-Import mit KI</h2>
 	<p>
