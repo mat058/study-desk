@@ -3,7 +3,7 @@
 // Netlify läuft in UTC, ohne diese Umrechnung wäre «überfällig» am Abend falsch (D30).
 //
 // Formate: datum = 'YYYY-MM-DD' (genaues Datum), 'YYYY-MM' (nur der Monat bekannt) oder ''
-// (Termin offen); zeit = 'HH:MM' oder '' (D49). Datum und Zeit lassen sich als Text vergleichen
+// (ohne Datum); zeit = 'HH:MM' oder '' (D49). Datum und Zeit lassen sich als Text vergleichen
 // ('2026-12-13' < '2026-12-14'), weil die grösste Einheit vorne steht.
 
 import { STANDARD_ZEIT } from '#lib/konstanten.js';
@@ -117,7 +117,7 @@ export function zuerichNachUtc(datum, zeit) {
 
 // Ist die Frist vorbei? Ein Termin vom 13.12. um 23:59 ist am 13.12. um 22:00 noch
 // nicht überfällig, ab 14.12. um 00:00 schon. Ohne Uhrzeit gilt er bis Tagesende, «Nur Monat»
-// bis Monatsende, «Termin offen» ist nie überfällig. `jetzt` gibt es nur für die Tests.
+// bis Monatsende, «Ohne Datum» ist nie überfällig. `jetzt` gibt es nur für die Tests.
 export function istUeberfaellig(datum, zeit, jetzt = new Date()) {
 	if (terminArt(datum) === 'offen') return false;
 	const heute = jetztZuerich(jetzt);

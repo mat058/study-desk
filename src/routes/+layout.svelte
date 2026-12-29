@@ -2,9 +2,13 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import Toast from '#lib/components/Toast.svelte';
+	import { sperreDoppelt, entsperre } from '#lib/doppelklick.js';
 
 	let { data, children } = $props();
 </script>
+
+<!-- Gilt für alle POST-Formulare der App (H1) -->
+<svelte:window onsubmit={sperreDoppelt} onpageshow={() => entsperre(document)} />
 
 <svelte:head>
 	<link rel="icon" href={favicon} />

@@ -217,7 +217,7 @@ function pruefeFrist(fehler, werte) {
 	if (werte.terminArt !== 'datum') {
 		// Ohne Tag gibt es keine Uhrzeit
 		werte.zeit = '';
-		// Beides leer heisst «Termin offen»; nur eines von beiden ist ein Fehler
+		// Beides leer heisst «Ohne Datum»; nur eines von beiden ist ein Fehler
 		const allesLeer = werte.datum === '' && werte.monat === '' && werte.jahr === '';
 		if (werte.terminArt === 'monat' && !allesLeer && !istEchterMonat(werte.datum)) {
 			fehler.monat = 'Bitte Monat und Jahr wählen.';
@@ -225,9 +225,11 @@ function pruefeFrist(fehler, werte) {
 		return;
 	}
 
-	// Kein Datum ist erlaubt (D51): der Termin ist offen, eine Uhrzeit ohne Datum verfällt
+	// Kein Datum ist erlaubt (D51). Eine Uhrzeit ohne Datum ginge aber still verloren (H5).
 	if (werte.datum === '') {
-		werte.zeit = '';
+		if (werte.zeit !== '') {
+			fehler.datum = 'Bitte ein Datum eingeben oder die Uhrzeit leeren.';
+		}
 		return;
 	}
 	if (!istEchtesDatum(werte.datum)) {

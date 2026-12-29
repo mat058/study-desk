@@ -113,7 +113,7 @@
 
 {#if kalender.offen.anzahl > 0}
 	<section class="ohne-datum">
-		<h3>Termin offen</h3>
+		<h3>Ohne Datum</h3>
 		{@render zeilen(kalender.offen.sichtbar)}
 	</section>
 {/if}

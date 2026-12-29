@@ -52,7 +52,7 @@
 	class:uebung={abgabe.typ === 'uebung'}
 	style:--farbe={sichereFarbe(abgabe.modul.farbe)}
 	popovertarget={fensterId}
-	title="{abgabe.modul.kuerzel} · {abgabe.titel}"
+	title="{abgabe.modul.kuerzel} · {abgabe.titel} ({abgabe.statusLabel})"
 >
 	<Icon name={icon} groesse={14} />
 	{#if abgabe.zustand === 'ueberfaellig'}

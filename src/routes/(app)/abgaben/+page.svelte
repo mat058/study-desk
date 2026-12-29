@@ -7,6 +7,7 @@
 	import Feld from '#lib/components/Feld.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 	import { afterNavigate } from '$app/navigation';
+	import { neuerTerminAdresse } from '#lib/abgaben.js';
 
 	let { data } = $props();
 
@@ -49,7 +50,7 @@
 				{/each}
 			</nav>
 		{/if}
-		<a class="button" href="/abgaben/neu">+ Termin</a>
+		<a class="button" href={neuerTerminAdresse(data.filter)}>+ Termin</a>
 	</div>
 </header>
 
@@ -60,7 +61,7 @@
 			text="Erfasse deinen ersten Termin, etwa eine Abgabe oder Prüfung – er erscheint dann hier und auf dem Dashboard."
 		>
 			{#snippet aktion()}
-				<a class="button" href="/abgaben/neu">+ Termin</a>
+				<a class="button" href={neuerTerminAdresse(data.filter)}>+ Termin</a>
 			{/snippet}
 		</LeerZustand>
 	{:else}
@@ -152,6 +153,9 @@
 	{:else if data.abgaben.length === 0}
 		<div class="filter-leer">
 			<p>Keine Einträge für diesen Filter.</p>
+			{#if data.erledigteTreffer}
+				<p><a href={data.erledigteTreffer.adresse}>{data.erledigteTreffer.text}</a></p>
+			{/if}
 			<a href={data.zuruecksetzen}>Filter zurücksetzen (alle anzeigen)</a>
 		</div>
 	{:else if ansicht === 'kanban'}

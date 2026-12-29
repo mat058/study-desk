@@ -249,7 +249,11 @@ describe('abgabenProModul / modulZeile', () => {
 	});
 
 	it('baut die Zeilen wie im Mockup', () => {
-		expect(modulZeile(zaehler.ma)).toEqual({ text: '1 überfällig', art: 'warnung', anteil: 0 });
+		expect(modulZeile(zaehler.ma)).toEqual({
+			text: '1 überfällig · 1 offen',
+			art: 'warnung',
+			anteil: 0
+		});
 		expect(modulZeile(zaehler.pt)).toEqual({
 			text: '2 offen · nächste 03.12.',
 			art: 'offen',
@@ -368,5 +372,12 @@ describe('Prüfung von gestern', () => {
 
 	it('zählt erledigt nicht als «vorbei»', () => {
 		expect(kennzahlen([{ ...pruefung, status: 'erledigt' }], JETZT).vorbei).toBe(0);
+	});
+});
+
+describe('modulZeile mit Überfälligen (H10)', () => {
+	it('nennt daneben die übrigen offenen, ohne die überfälligen doppelt zu zählen', () => {
+		const zaehler = { offen: 4, ueberfaellig: 1, erledigt: 0, gesamt: 4, naechste: null };
+		expect(modulZeile(zaehler).text).toBe('1 überfällig · 3 offen');
 	});
 });

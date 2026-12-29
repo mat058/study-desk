@@ -104,6 +104,8 @@
 
 	.untertitel {
 		margin: 0;
+		/* Enthält Titel von Terminen */
+		overflow-wrap: anywhere;
 		color: var(--farbe-text-gedaempft);
 		font-size: 12px;
 	}

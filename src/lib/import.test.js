@@ -150,7 +150,7 @@ describe('ergaenzeGruende und waehleVor', () => {
 		[
 			'ohne Datum',
 			{ datum: '', unsicher: true },
-			['Ohne Datum: wird als «Termin offen» gespeichert', 'Unsicher erkannt'],
+			['Kein Datum: wird als «Ohne Datum» gespeichert', 'Unsicher erkannt'],
 			true
 		],
 		['unsicher', { unsicher: true }, ['Unsicher erkannt'], true],
@@ -166,7 +166,7 @@ describe('ergaenzeGruende und waehleVor', () => {
 		[
 			'Prüfung ohne Datum und Uhrzeit',
 			{ typ: 'pruefung', datum: '', zeit: '' },
-			['Ohne Datum: wird als «Termin offen» gespeichert'],
+			['Kein Datum: wird als «Ohne Datum» gespeichert'],
 			true
 		]
 	])('%s: Grund als Text, Vorauswahl', (_name, felder, gruende, uebernehmen) => {
@@ -271,9 +271,9 @@ describe('Vielleicht schon vorhanden (D51)', () => {
 		const zeilen = [neu('Offen', ''), neu('Gleicher Tag', '2027-01-10'), neu('Übung 7', '')];
 		const vorhandene = [gespeichert('Übung 7', ''), gespeichert('Alt', '2027-01-10')];
 		expect(gruende(zeilen, vorhandene)).toEqual([
-			['Ohne Datum: wird als «Termin offen» gespeichert'],
+			['Kein Datum: wird als «Ohne Datum» gespeichert'],
 			['Vielleicht schon vorhanden: «Alt»'],
-			['Schon im Modul vorhanden', 'Ohne Datum: wird als «Termin offen» gespeichert']
+			['Schon im Modul vorhanden', 'Kein Datum: wird als «Ohne Datum» gespeichert']
 		]);
 	});
 
@@ -369,7 +369,7 @@ describe('leseZeilen und pruefeZeilen', () => {
 		});
 	});
 
-	it('speichert eine angekreuzte Zeile ohne Datum als «Termin offen»', () => {
+	it('speichert eine angekreuzte Zeile ohne Datum als «Ohne Datum»', () => {
 		const zeilen = [{ uebernehmen: true, ...zeile({ typ: 'pruefung', datum: '' }) }];
 		const ergebnis = pruefeZeilen(zeilen, MODUL);
 		expect(ergebnis.ok).toBe(true);

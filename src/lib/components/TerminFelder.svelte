@@ -1,12 +1,12 @@
 <!--
 	«Wann?» eines Termins (D49, D51): Datum | Nur Monat, mit den passenden Feldern. Alles leer heisst
-	«Termin offen», Pflicht ist nichts davon.
+	«Ohne Datum», Pflicht ist nichts davon.
 	Gemeinsam für das Termin-Formular und die Import-Vorschau; dort hängt `suffix` die Zeilennummer an
 	die Feldnamen (terminArt-0, datum-0 …), damit jede Zeile ihre eigene Radio-Gruppe hat.
 	Erst mit JavaScript (mitJs) werden die nicht gewählten Felder ausgeblendet und gesperrt: Gesperrte
 	schickt der Browser nicht, das Getippte bleibt aber stehen. Ohne JavaScript sind alle sichtbar und
 	der Server richtet sich nach «terminArt» (pruefeAbgabe).
-	Ein halb getipptes Datum schickt der Browser als leer. Damit daraus nicht still «Termin offen» wird,
+	Ein halb getipptes Datum schickt der Browser als leer. Damit daraus nicht still «Ohne Datum» wird,
 	hält das Formular an und meldet es beim Feld (nur mit JavaScript erkennbar, D51).
 	Kein <input type="month">: Safari und Firefox haben auf dem Desktop keine Auswahl dafür.
 -->

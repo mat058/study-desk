@@ -80,14 +80,14 @@
 
 	.aktionen {
 		display: flex;
-		align-items: flex-end;
+		align-items: center;
 		gap: var(--abstand-4);
 	}
 
 	.semester-auswahl {
 		display: flex;
-		flex-direction: column;
-		gap: var(--abstand-1);
+		align-items: center;
+		gap: var(--abstand-2);
 	}
 
 	select {

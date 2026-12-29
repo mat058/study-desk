@@ -146,3 +146,9 @@ textarea {
 	max-width: var(--formular-breite);
 	margin-inline: auto;
 }
+
+/* Abgeschicktes Formular (doppelklick.js): Die Knöpfe zeigen, dass der Klick angekommen ist */
+form[aria-busy='true'] button:not([type='button']) {
+	opacity: 0.6;
+	cursor: progress;
+}

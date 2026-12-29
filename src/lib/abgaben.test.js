@@ -10,6 +10,10 @@ import {
 	labelFuer,
 	abgabeGespeichert,
 	abgabeGeloescht,
+	erledigteTreffer,
+	bearbeitenAdresse,
+	neuerTerminAdresse,
+	ausgeblendetHinweis,
 	bereiteZeileAuf,
 	modulOptionen,
 	statusMeldung,
@@ -147,7 +151,6 @@ describe('Texte', () => {
 	});
 
 	it('Toast-Texte nennen den Titel', () => {
-		expect(abgabeGespeichert('Serie 7')).toBe('Termin «Serie 7» gespeichert.');
 		expect(abgabeGeloescht('Serie 7')).toBe('Termin «Serie 7» gelöscht.');
 	});
 });
@@ -1069,5 +1072,95 @@ describe('Kalender: Ansicht, Filter und Adresse', () => {
 		const filter = leseFilter(new URLSearchParams('ansicht=kalender&monat=2027-01'), []);
 		expect(ruecksprungZiel('', filter, [])).toBe('/abgaben?ansicht=kalender&monat=2027-01');
 		expect(statusMeldung('Übung 4', 'erledigt', filter)).toBe('«Übung 4» ist jetzt «Erledigt».');
+	});
+});
+
+describe('abgabeGespeichert (H5, H6)', () => {
+	const JETZT = new Date('2026-12-29T12:00:00Z');
+	const termin = { titel: 'Serie 7', datum: '2027-01-10', status: 'offen' };
+	const gespeichert = 'Termin «Serie 7» gespeichert.';
+	const vergangen = `${gespeichert} Das Datum liegt in der Vergangenheit.`;
+
+	it('bestätigt normal bei künftigem Datum und heute', () => {
+		expect(abgabeGespeichert(termin, undefined, JETZT)).toBe(gespeichert);
+		expect(abgabeGespeichert({ ...termin, datum: '2026-12-29' }, undefined, JETZT)).toBe(
+			gespeichert
+		);
+	});
+
+	it('sagt, dass das Datum fehlt', () => {
+		expect(abgabeGespeichert({ ...termin, datum: '' }, '', JETZT)).toBe(
+			'Termin «Serie 7» gespeichert, noch ohne Datum.'
+		);
+	});
+
+	it.each(['2026-12-28', '2026-01-10', '2026-11'])('meldet ein vergangenes Datum %s', (datum) => {
+		expect(abgabeGespeichert({ ...termin, datum }, undefined, JETZT)).toBe(vergangen);
+	});
+
+	it('meldet den laufenden Monat nicht als vergangen', () => {
+		expect(abgabeGespeichert({ ...termin, datum: '2026-12' }, undefined, JETZT)).toBe(gespeichert);
+	});
+
+	it('meldet Erledigtes und ein unverändertes Datum nicht', () => {
+		const alt = { ...termin, datum: '2026-01-10' };
+		expect(abgabeGespeichert({ ...alt, status: 'erledigt' }, undefined, JETZT)).toBe(gespeichert);
+		expect(abgabeGespeichert(alt, '2026-01-10', JETZT)).toBe(gespeichert);
+		expect(abgabeGespeichert(alt, '2027-01-10', JETZT)).toBe(vergangen);
+	});
+});
+
+describe('erledigteTreffer (H2)', () => {
+	const liste = [
+		{ titel: 'Serie 7', status: 'erledigt', moduleId: 'm1', typ: 'uebung' },
+		{ titel: 'Serie 8', status: 'erledigt', moduleId: 'm1', typ: 'uebung' },
+		{ titel: 'Bericht', status: 'offen', moduleId: 'm1', typ: 'abgabe' }
+	];
+	const filter = { status: 'aktiv', modulId: 'alle', typ: 'alle', suche: '', ansicht: 'liste' };
+
+	it('bietet erledigte Treffer an und behält die übrigen Filter', () => {
+		expect(erledigteTreffer(liste, { ...filter, suche: 'Serie 7', typ: 'uebung' })).toEqual({
+			text: '1 erledigter Treffer – anzeigen',
+			adresse: '/abgaben?status=alle&typ=uebung&q=Serie+7'
+		});
+		expect(erledigteTreffer(liste, { ...filter, suche: 'Serie' }).text).toBe(
+			'2 erledigte Treffer – anzeigen'
+		);
+	});
+
+	it('bleibt still bei Treffern, ohne Erledigte und ausserhalb von «Offen»', () => {
+		expect(erledigteTreffer(liste, filter)).toBeNull();
+		expect(erledigteTreffer(liste, { ...filter, suche: 'gibt es nicht' })).toBeNull();
+		expect(erledigteTreffer(liste, { ...filter, status: 'alle', suche: 'x' })).toBeNull();
+		expect(erledigteTreffer(liste, { ...filter, ansicht: 'kanban', suche: 'Serie' })).toBeNull();
+	});
+});
+
+describe('Rückweg aus den Terminen (H3, H4)', () => {
+	it('gibt die Filter an «Bearbeiten» mit', () => {
+		expect(bearbeitenAdresse('a1', {})).toBe('/abgaben/a1');
+		expect(bearbeitenAdresse('a1', { ansicht: 'kanban', suche: 'x' })).toBe(
+			'/abgaben/a1?q=x&ansicht=kanban'
+		);
+	});
+
+	it('merkt sich bei «+ Termin» Ansicht und Filter, ohne sie mit dem Modul-Space zu verwechseln', () => {
+		expect(neuerTerminAdresse({})).toBe('/abgaben/neu');
+		expect(neuerTerminAdresse({ modulId: 'm1' })).toBe('/abgaben/neu?modul=m1&von=termine');
+		expect(neuerTerminAdresse({ ansicht: 'kalender', monat: '2027-03' })).toBe(
+			'/abgaben/neu?ansicht=kalender&monat=2027-03&von=termine'
+		);
+	});
+});
+
+describe('ausgeblendetHinweis (Folge von H4)', () => {
+	const neu = { titel: 'Bericht', status: 'offen', moduleId: 'm1', typ: 'abgabe' };
+
+	it('sagt, wenn der Filter der Zielansicht den neuen Termin versteckt', () => {
+		expect(ausgeblendetHinweis(neu, { status: 'aktiv', suche: 'Serie' })).toBe(
+			' Der Filter blendet ihn aus.'
+		);
+		expect(ausgeblendetHinweis(neu, { status: 'erledigt' })).toBe(' Der Filter blendet ihn aus.');
+		expect(ausgeblendetHinweis(neu, { status: 'aktiv', modulId: 'm1' })).toBe('');
 	});
 });

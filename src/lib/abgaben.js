@@ -17,7 +17,8 @@ import {
 	formatiereDatumKurz,
 	formatiereTagMonat,
 	vergleicheNachFrist,
-	waehleMonat
+	waehleMonat,
+	fristDatum
 } from '#lib/datum.js';
 
 // Die erlaubten Status eines Typs (D52): Bei einem Ereignis gibt es kein «In Arbeit»
@@ -176,6 +177,20 @@ export function zaehleEintraege(sichtbar, gesamt) {
 	return `${sichtbar} von ${gesamt} ${gesamt === 1 ? 'Eintrag' : 'Einträgen'}`;
 }
 
+// Leere Liste unter «Offen» (H2): Passen erledigte Termine zu denselben Filtern, führt ein Link dorthin.
+// Nur der Status wechselt auf «Alle», Suche, Modul und Typ bleiben. Sonst null.
+export function erledigteTreffer(abgaben, filter) {
+	if (filter.ansicht !== 'liste' || filter.status !== 'aktiv') return null;
+	if (filtereAbgaben(abgaben, filter).length > 0) return null;
+	const anzahl = filtereAbgaben(abgaben, { ...filter, status: 'erledigt' }).length;
+	if (anzahl === 0) return null;
+	const wort = anzahl === 1 ? 'erledigter' : 'erledigte';
+	return {
+		text: `${anzahl} ${wort} Treffer – anzeigen`,
+		adresse: filterAdresse({ ...filter, status: 'alle' })
+	};
+}
+
 // Zahl in der Kopfzeile von Liste und Kanban (D60): «y» sind nur die Einträge, die zum gewählten
 // Status passen. So erklärt sich «x von y» allein durch Modul, Typ und Suche (Kurztest P6, #80).
 export function kopfzeileEintraege(abgaben, filter) {
@@ -258,6 +273,27 @@ export function filterAdresse(filter = {}) {
 	return text ? `/abgaben?${text}` : '/abgaben';
 }
 
+// «Bearbeiten» aus Liste und Kanban: Die Filter gehen mit, damit man danach wieder dort ist (H3)
+export function bearbeitenAdresse(id, filter) {
+	const text = filterParameter(filter).toString();
+	return text ? `/abgaben/${id}?${text}` : `/abgaben/${id}`;
+}
+
+// «+ Termin» aus den Terminen (H4). «von=termine» unterscheidet den Modul-FILTER in der Adresse vom
+// «?modul=» des Modul-Space. Ohne Filter führt der normale Weg schon in die Liste.
+export function neuerTerminAdresse(filter) {
+	const teile = filterParameter(filter);
+	if (teile.size === 0) return '/abgaben/neu';
+	teile.set('von', 'termine');
+	return `/abgaben/neu?${teile}`;
+}
+
+// Zusatz im Toast, wenn man nach «+ Termin» in eine Ansicht zurückkommt, die den neuen Termin nicht
+// zeigt (sonst erfasst man ihn leicht ein zweites Mal). Der Kalender-Monat zählt nicht als Filter.
+export function ausgeblendetHinweis(abgabe, filter) {
+	return filtereAbgaben([abgabe], filter).length > 0 ? '' : ' Der Filter blendet ihn aus.';
+}
+
 // Kanban (10a): Zeilen nach Status in drei Spalten verteilen. Die Reihenfolge innerhalb einer Spalte
 // ist die der Eingabe; load sortiert vorher mit sortiereAbgaben (10b).
 export function gruppiereNachStatus(zeilen) {
@@ -306,8 +342,19 @@ export function statusMeldung(titel, neuerStatus, filter) {
 	return bleibtSichtbar ? `${meldung}.` : `${meldung} – zu sehen unter Status «Alle».`;
 }
 
-export function abgabeGespeichert(titel) {
-	return `Termin «${titel}» gespeichert.`;
+// Toast nach dem Speichern. Fehlt das Datum oder liegt es in der Vergangenheit, sagt er es (H5, H6):
+// sonst fällt ein vergessenes Datum oder das alte Jahr nicht auf. `vorherDatum` ist das bisher
+// gespeicherte Datum (undefined bei neuen Terminen): Ein unverändertes altes Datum wird nicht gemeldet.
+// Ohne Feld `datum` (Angaben im Modul-Space) bleibt es bei der kurzen Bestätigung.
+export function abgabeGespeichert({ titel, datum, status }, vorherDatum, jetzt = new Date()) {
+	if (datum === '') return `Termin «${titel}» gespeichert, noch ohne Datum.`;
+	const gespeichert = `Termin «${titel}» gespeichert.`;
+	const neuVergangen =
+		datum !== undefined &&
+		datum !== vorherDatum &&
+		status !== 'erledigt' &&
+		fristDatum(datum) < heuteZuerich(jetzt);
+	return neuVergangen ? `${gespeichert} Das Datum liegt in der Vergangenheit.` : gespeichert;
 }
 
 export function abgabeGeloescht(titel) {

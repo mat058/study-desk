@@ -14,6 +14,7 @@ import {
 	filterAdresse,
 	filtereAbgaben,
 	kopfzeileEintraege,
+	erledigteTreffer,
 	anzahlFilter,
 	pruefeStatuswechsel,
 	statusMeldung,
@@ -49,6 +50,7 @@ export async function load({ locals, url }) {
 
 	return {
 		abgaben: zeilen,
+		erledigteTreffer: erledigteTreffer(abgaben, filter),
 		filter,
 		kalender,
 		kalenderNavigation: kalender

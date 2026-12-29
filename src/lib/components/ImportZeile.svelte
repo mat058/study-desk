@@ -31,8 +31,8 @@
 	let typ = $derived(TYPEN.find((eintrag) => eintrag.wert === stand.typ));
 	let art = $derived(stand.terminArt === 'monat' ? 'monat' : 'datum');
 	let termin = $derived.by(() => {
-		if (art === 'monat') return formatiereDatum(`${stand.jahr}-${stand.monat}`) || 'Termin offen';
-		if (stand.datum === '') return 'Termin offen';
+		if (art === 'monat') return formatiereDatum(`${stand.jahr}-${stand.monat}`) || 'Ohne Datum';
+		if (stand.datum === '') return 'Ohne Datum';
 		const datum = formatiereDatum(stand.datum);
 		return stand.zeit ? `${datum}, ${stand.zeit}` : datum;
 	});
@@ -69,10 +69,10 @@
 		...zeile.gruende.filter((grund) => !ausDenFeldern.includes(grund)),
 		...(vergangen ? [VERGANGEN] : []),
 		...(uhrzeitOffen ? ['Uhrzeit offen'] : []),
-		...(termin === 'Termin offen' ? [OHNE_DATUM] : [])
+		...(termin === 'Ohne Datum' ? [OHNE_DATUM] : [])
 	]);
 
-	// Zugeklappt höchstens ein Etikett, das Wichtigste zuerst. «Termin offen» steht schon beim Datum.
+	// Zugeklappt höchstens ein Etikett, das Wichtigste zuerst. «Ohne Datum» steht schon beim Datum.
 	let etikett = $derived.by(() => {
 		if (hatFehler) return { text: 'Fehler', variante: 'ueberfaellig' };
 		const kurz = [

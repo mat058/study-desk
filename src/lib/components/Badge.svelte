@@ -58,7 +58,7 @@
 		color: var(--farbe-text);
 	}
 
-	/* «Termin offen»: neutral, gestrichelt, weil noch etwas fehlt */
+	/* «Ohne Datum»: neutral, gestrichelt, weil noch etwas fehlt */
 	.ohne-termin {
 		border-color: var(--farbe-rand);
 		border-style: dashed;

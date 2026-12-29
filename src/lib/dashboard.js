@@ -187,7 +187,10 @@ export function modulZeile(zaehler) {
 	}
 	const anteil = zaehler.erledigt / zaehler.gesamt;
 	if (zaehler.ueberfaellig > 0) {
-		return { text: `${zaehler.ueberfaellig} überfällig`, art: 'warnung', anteil };
+		// `offen` enthält die überfälligen: abziehen, sonst zählten sie doppelt (wie in modulKennzahlen)
+		const uebrige = zaehler.offen - zaehler.ueberfaellig;
+		const offene = uebrige > 0 ? ` · ${uebrige} offen` : '';
+		return { text: `${zaehler.ueberfaellig} überfällig${offene}`, art: 'warnung', anteil };
 	}
 	if (zaehler.offen > 0) {
 		const naechste = zaehler.naechste ? ` · nächste ${formatiereTagMonat(zaehler.naechste)}` : '';
