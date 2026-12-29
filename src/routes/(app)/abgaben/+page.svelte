@@ -18,15 +18,17 @@
 	});
 
 	let ansicht = $derived(data.filter.ansicht);
+	// Der Kalender hat einen eigenen Eintrag in der Sidebar, darum auch einen eigenen Titel (D60)
+	let titel = $derived(ansicht === 'kalender' ? 'Kalender' : 'Termine');
 </script>
 
 <svelte:head>
-	<title>Termine · StudyDesk</title>
+	<title>{titel} · StudyDesk</title>
 </svelte:head>
 
 <header>
 	<div>
-		<h1>Termine</h1>
+		<h1>{titel}</h1>
 		{#if data.hatAbgaben}
 			<p class="unterzeile">
 				{data.kopfzeile}
