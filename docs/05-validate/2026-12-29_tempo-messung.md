@@ -37,6 +37,10 @@ Preview von PR #115 mit dem alten Code, 29.12.2026, Chrome, von Matteo mit `scri
 | `/abmelden` mit Session | 338 | 329–367 |
 | `/abmelden` ohne Session | 149 | 140–209 |
 
+![Konsolenausgabe der angemeldeten Messung](2026-12-29_tempo-netlify-vorher.png)
+
+Der Beleg zeigt den angemeldeten Lauf; der Wert «ohne Session» stammt aus dem abgemeldeten Lauf.
+
 - Anmeldeprüfung allein (2 Datenbank-Aufrufe): 189 ms, also rund **95 ms pro Datenbank-Aufruf** (lokal 18 ms).
 - Kaltstart nicht gemessen.
 - Region der Netlify-Funktion: `cmh` (Ohio), im Free-Plan nicht änderbar. Region Atlas: noch offen, vermutlich Europa.
