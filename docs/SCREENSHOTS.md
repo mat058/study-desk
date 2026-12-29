@@ -193,4 +193,4 @@
 - [x] Meldung beim Anlegen eines schon nachgetragenen Moduls (10n, #110; Testkonto) → `docs/04-prototype/screenshots/2026-12-29_10n_01-nachtrag-fehler.jpg` (4.1.4)
 - [x] Tempo auf Netlify vorher und nach #78 (10n) → `docs/05-validate/2026-12-29_tempo-netlify-vorher.png` und `_nachher-78.png` (3.5)
 - [x] Umzug der Datenbank, fünf Belege (10n) → `docs/05-validate/2026-12-29_db-umzug_1 bis 5.png` (3.5)
-- [ ] Matteo: Messung auf der Preview nach dem Umzug (10n) → `docs/05-validate/2026-12-29_tempo-netlify-nach-umzug.png`
+- [x] Messung auf der Preview nach dem Umzug (10n) → `docs/05-validate/2026-12-29_tempo-netlify-nach-umzug.png`

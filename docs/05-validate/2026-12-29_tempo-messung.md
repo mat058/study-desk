@@ -68,9 +68,27 @@ Preview von PR #115 mit Stand `25ad1fd` (gleichzeitige Abfragen und Indizes), gl
 
 Weggelassen: Seit dem [Umzug der Datenbank](2026-12-29_db-umzug.md) ist der Weg vom Mac zur Datenbank länger. Lokale Werte vorher und nachher sind nicht mehr vergleichbar.
 
-## Netlify-Preview (nach dem Umzug)
+## Netlify-Preview (nach dem Umzug der Datenbank)
 
-Noch nicht gemessen. Die Messung folgt auf der Preview von PR #115; sie enthält dann auch #110 und den neuen Treiber (#95).
+Preview von PR #115 um 15:09, angemeldet, gleiches Konto und Skript, von Matteo gemessen. Der Stand enthält auch #110 und den neuen Treiber (#95).
+
+![Konsolenausgabe nach dem Umzug](2026-12-29_tempo-netlify-nach-umzug.png)
+
+## Netlify: alle drei Messungen
+
+Median aus 10 Aufrufen in ms.
+
+| Seite | Vorher | Nach #78 | Nach Umzug | Bereich nach Umzug | Vorher → Umzug |
+|---|---|---|---|---|---|
+| Dashboard | 539 | 459 | 209 | 192–222 | −330 (−61 %) |
+| Termine | 714 | 495 | 197 | 188–304 | −517 (−72 %) |
+| Modul | 591 | 443 | 193 | 185–222 | −398 (−67 %) |
+| Statuswechsel (POST + Seite) | 1331 | 1089 | 428 | 391–544 | −903 (−68 %) |
+| `/abmelden` mit Session | 338 | 337 | 174 | 165–209 | −164 (−49 %) |
+
+- Den grössten Teil bringt der Umzug, nicht der Code.
+- Der Gewinn bei «Termine» ist vermutlich überschätzt: Der Vorher-Wert streute stark (548–825).
+- «Ohne Session» wurde nach dem Umzug nicht neu gemessen. Mit dem früheren Wert (149 ms) gerechnet dauert ein Datenbank-Aufruf noch rund 12 ms statt 95 ms.
 
 ## Messanleitung (Netlify)
 
