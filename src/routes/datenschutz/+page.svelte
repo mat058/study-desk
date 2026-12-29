@@ -20,7 +20,7 @@
 		<li>Dein Name, deine E-Mail-Adresse und dein Passwort, dieses nur als Hash (scrypt)</li>
 		<li>Deine Module, Termine, Notizen und Noten</li>
 		<li>Wie viele PDF-Importe du pro Semester gemacht hast</li>
-		<li>Deine aktiven Anmeldungen (Sessions) mit Ablaufdatum</li>
+		<li>Deine aktiven Anmeldungen (Sessions) mit Ablaufdatum und der Wahl «Angemeldet bleiben»</li>
 	</ul>
 
 	<h2>Wo die Daten liegen</h2>

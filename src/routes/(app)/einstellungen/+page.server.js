@@ -59,7 +59,8 @@ export const actions = {
 		const neuerHash = await hashePasswort(daten.neuesPasswort);
 		const version = await db.updatePasswordHash(locals.user.id, alterHash, neuerHash);
 		if (version === null) {
-			const meldung = 'Das Passwort wurde inzwischen geändert. Bitte versuche es nochmals.';
+			const meldung =
+				'Das Passwort wurde soeben geändert. Wirst du abgemeldet, melde dich mit dem neuen an.';
 			return fail(409, { bereich: 'passwort', meldung });
 		}
 		// Die anderen Sessions sind durch die neue Version schon ungültig; hier werden sie gelöscht

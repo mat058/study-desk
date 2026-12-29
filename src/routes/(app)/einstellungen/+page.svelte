@@ -11,6 +11,10 @@
 	// form: Antwort einer Action nach einem Fehler ({ bereich, fehler, werte, meldung })
 	let { data, form } = $props();
 
+	// Sperrt den Knopf, solange der Passwortwechsel läuft (scrypt dauert): Ein Doppelklick schickte
+	// sonst zweimal, und die zweite Antwort meldet, das Passwort sei inzwischen geändert
+	let speichert = $state(false);
+
 	// Fehler gehören nur zu der Karte, deren Formular abgeschickt wurde
 	const antwort = (bereich) => (form?.bereich === bereich ? form : undefined);
 </script>
@@ -49,7 +53,7 @@
 	<section class="karte" id="passwort" aria-labelledby="passwort-titel">
 		<h2 id="passwort-titel">Passwort ändern</h2>
 		<p class="text">Danach wirst du auf allen anderen Geräten abgemeldet.</p>
-		<form method="POST" action="?/passwort#passwort" novalidate>
+		<form method="POST" action="?/passwort#passwort" novalidate onsubmit={() => (speichert = true)}>
 			{#if antwort('passwort')?.meldung}<Meldung>{antwort('passwort').meldung}</Meldung>{/if}
 			<!-- Ohne name, wird also nicht gesendet: hilft Passwort-Managern, das Konto zuzuordnen -->
 			<input type="text" autocomplete="username" value={data.user.email} readonly hidden />
@@ -75,7 +79,7 @@
 				autocomplete="new-password"
 				fehler={antwort('passwort')?.fehler?.neuesPasswortWiederholung}
 			/>
-			<div class="knopf"><Button disabled={data.istDemo}>Passwort ändern</Button></div>
+			<div class="knopf"><Button disabled={data.istDemo || speichert}>Passwort ändern</Button></div>
 		</form>
 	</section>
 

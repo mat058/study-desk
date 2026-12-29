@@ -15,9 +15,11 @@ const SAMMLUNGEN = ['sessions', 'deadlines', 'modules', 'importe'];
 export async function loescheKonto(db, userObjectId) {
 	const userId = String(userObjectId);
 	const anzahl = {};
-	for (const name of [...SAMMLUNGEN, ...SAMMLUNGEN]) {
-		const { deletedCount } = await db.collection(name).deleteMany({ userId });
-		anzahl[name] = (anzahl[name] ?? 0) + deletedCount;
+	for (const durchgang of [1, 2]) {
+		for (const name of SAMMLUNGEN) {
+			const { deletedCount } = await db.collection(name).deleteMany({ userId });
+			anzahl[name] = durchgang === 1 ? deletedCount : anzahl[name] + deletedCount;
+		}
 	}
 	await db.collection('users').deleteOne({ _id: userObjectId });
 	return anzahl;
