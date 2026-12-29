@@ -215,6 +215,12 @@ async function main() {
 				'fremde Grenze geändert'
 			);
 
+			const token = 'p'.repeat(20) + String(Date.now()).padStart(23, '0');
+			await db.erstelleIcsToken(a._id, token);
+			erwarte((await db.getUserIdByIcsToken(token)) === a._id, 'Abo-Token findet Konto nicht');
+			await db.loescheIcsToken(a._id);
+			erwarte((await db.getUserIdByIcsToken(token)) === null, 'Abo-Token gilt noch');
+
 			await db.deleteOtherSessions(a._id, `${USER}-1`);
 			erwarte((await db.getSession(`${USER}-1`)) !== null, 'aktuelle Session fehlt');
 			erwarte((await db.getSession(`${USER}-2`)) === null, 'andere Session ist noch da');

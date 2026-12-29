@@ -9,7 +9,10 @@ const db = vi.hoisted(() => ({
 	updatePasswordHash: vi.fn(),
 	deleteUser: vi.fn(),
 	getKontoEinstellungen: vi.fn(),
-	setzeMinusGrenzen: vi.fn()
+	setzeMinusGrenzen: vi.fn(),
+	erstelleIcsToken: vi.fn(),
+	erneuereIcsToken: vi.fn(),
+	loescheIcsToken: vi.fn()
 }));
 const session = vi.hoisted(() => ({ erneuereSession: vi.fn(), beendeSession: vi.fn() }));
 const flash = vi.hoisted(() => ({ setzeFlash: vi.fn() }));
@@ -150,6 +153,33 @@ describe('Actions unter /einstellungen', () => {
 		expect(antwort.data.bereich).toBe('grenzen');
 		expect(antwort.data.fehler.minusAssessment).toBeTruthy();
 		expect(db.setzeMinusGrenzen).not.toHaveBeenCalled();
+	});
+
+	describe('Kalender-Abo', () => {
+		const abgeschickt = (email) => ereignis({ userId: 'ben' }, email);
+
+		for (const [aktion, funktion] of [
+			['aboErstellen', db.erstelleIcsToken],
+			['aboErneuern', db.erneuereIcsToken]
+		]) {
+			it(`${aktion}: neuer zufälliger Token nur für das angemeldete Konto, auch im Demo`, async () => {
+				for (const email of ['anna@example.com', DEMO_EMAIL]) {
+					await expect(actions[aktion](abgeschickt(email))).rejects.toMatchObject({
+						status: 303,
+						location: '/einstellungen#kalender-abo'
+					});
+				}
+				const [[userId, token], [, zweiter]] = funktion.mock.calls;
+				expect(userId).toBe('anna');
+				expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+				expect(zweiter).not.toBe(token);
+			});
+		}
+
+		it('aboBeenden: löscht nur den eigenen Link', async () => {
+			await expect(actions.aboBeenden(abgeschickt())).rejects.toMatchObject({ status: 303 });
+			expect(db.loescheIcsToken).toHaveBeenCalledWith('anna');
+		});
 	});
 
 	it('loeschen: falsches Passwort löscht nichts', async () => {

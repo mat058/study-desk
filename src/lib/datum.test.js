@@ -15,7 +15,8 @@ import {
 	terminArt,
 	fristDatum,
 	istEchterMonat,
-	zeitFuersFeld
+	zeitFuersFeld,
+	zuerichNachUtc
 } from './datum.js';
 
 // Alle Zeitpunkte sind UTC (Z). Zürich ist im Winter UTC+1, im Sommer UTC+2.
@@ -285,5 +286,33 @@ describe('zeitFuersFeld', () => {
 		expect(zeitFuersFeld('abgabe', '12:00')).toBe('12:00');
 		expect(zeitFuersFeld('pruefung', '23:59')).toBe('23:59');
 		expect(zeitFuersFeld('abgabe', undefined)).toBe('');
+	});
+});
+
+describe('zuerichNachUtc (10p)', () => {
+	const utc = (datum, zeit) => zuerichNachUtc(datum, zeit).toISOString().slice(0, 16);
+
+	it('zieht im Winter 1 und im Sommer 2 Stunden ab', () => {
+		expect(utc('2027-01-15', '13:30')).toBe('2027-01-15T12:30');
+		expect(utc('2027-07-15', '13:30')).toBe('2027-07-15T11:30');
+		expect(utc('2027-01-01', '00:30')).toBe('2026-12-31T23:30');
+	});
+
+	it('stimmt rund um die Umstellung am 28.03.2027', () => {
+		expect(utc('2027-03-27', '12:00')).toBe('2027-03-27T11:00');
+		expect(utc('2027-03-28', '01:30')).toBe('2027-03-28T00:30');
+		expect(utc('2027-03-28', '03:00')).toBe('2027-03-28T01:00');
+		expect(utc('2027-03-29', '12:00')).toBe('2027-03-29T10:00');
+	});
+
+	it('stimmt rund um die Umstellung am 31.10.2027', () => {
+		expect(utc('2027-10-30', '12:00')).toBe('2027-10-30T10:00');
+		expect(utc('2027-10-31', '01:30')).toBe('2027-10-30T23:30');
+		expect(utc('2027-10-31', '03:30')).toBe('2027-10-31T02:30');
+		expect(utc('2027-11-01', '12:00')).toBe('2027-11-01T11:00');
+	});
+
+	it('liefert auch für die übersprungene Stunde eine gültige Zeit', () => {
+		expect(utc('2027-03-28', '02:30')).toBe('2027-03-28T01:30');
 	});
 });

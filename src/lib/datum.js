@@ -99,6 +99,20 @@ export function jetztZuerich(jetzt = new Date()) {
 	return { datum: `${t.year}-${t.month}-${t.day}`, zeit: `${t.hour}:${t.minute}` };
 }
 
+// Zeitpunkt eines Zürcher Datums mit Uhrzeit als Date (UTC), für das Kalender-Abo. Zürich ist der
+// UTC je nach Sommerzeit 1 oder 2 Stunden voraus: Den Abstand erst schätzen und am Ergebnis nochmals
+// prüfen, weil die Schätzung an der Umstellung danebenliegen kann.
+export function zuerichNachUtc(datum, zeit) {
+	// So, als wäre die Angabe schon UTC
+	const ziel = Date.parse(`${datum}T${zeit}:00Z`);
+	const abstand = (zeitpunkt) => {
+		const t = zuerichTeile(new Date(zeitpunkt));
+		return Date.parse(`${t.year}-${t.month}-${t.day}T${t.hour}:${t.minute}:00Z`) - zeitpunkt;
+	};
+	const geschaetzt = ziel - abstand(ziel);
+	return new Date(ziel - abstand(geschaetzt));
+}
+
 // Ist die Frist vorbei? Ein Termin vom 13.12. um 23:59 ist am 13.12. um 22:00 noch
 // nicht überfällig, ab 14.12. um 00:00 schon. Ohne Uhrzeit gilt er bis Tagesende, «Nur Monat»
 // bis Monatsende, «Termin offen» ist nie überfällig. `jetzt` gibt es nur für die Tests.

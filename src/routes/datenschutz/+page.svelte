@@ -3,7 +3,7 @@
 	Login UND angemeldet erreichbar ist.
 	Die Aussagen zum Verhalten der App sind im Code belegt (MongoDB Atlas steht nur in der
 	Projektdoku): db.js (gespeicherte Daten), auth.js (scrypt), session.js und flash.js (Cookies),
-	ki-import.js (PDF an Claude), konto-loeschen.js (Löschen). Ändert sich dort etwas, diese Seite
+	ki-import.js (PDF an Claude), ics.js (Kalender-Abo), konto-loeschen.js (Löschen). Ändert sich dort etwas, diese Seite
 	nachführen.
 -->
 <svelte:head>
@@ -19,6 +19,9 @@
 	<ul>
 		<li>Dein Name, deine E-Mail-Adresse und dein Passwort, dieses nur als Hash (scrypt)</li>
 		<li>Deine Module, Termine, Notizen und Noten</li>
+		<li>
+			Deine eigenen Minuscredit-Grenzen und, falls erstellt, der Schlüssel deines Kalender-Abos
+		</li>
 		<li>Wie viele PDF-Importe du pro Semester gemacht hast</li>
 		<li>Deine aktiven Anmeldungen (Sessions) mit Ablaufdatum und der Wahl «Angemeldet bleiben»</li>
 	</ul>
@@ -34,6 +37,14 @@
 		Lädst du ein Semesterprogramm oder eine Modulbeschreibung hoch, geht das PDF zum Auslesen an
 		Claude (Anthropic). StudyDesk speichert die Datei nicht. Module und Termine werden erst
 		gespeichert, wenn du sie nach der Vorschau übernimmst.
+	</p>
+
+	<h2>Kalender-Abo</h2>
+	<p>
+		Das Abo ist freiwillig. Erstellst du unter «Einstellungen» einen Link, kann jeder, der ihn
+		kennt, deine unerledigten Termine mit Datum lesen (Modul-Kürzel, Typ, Titel, Ort, Zeit), aber
+		keine Notizen und Noten. Halte den Link geheim. Er lässt sich jederzeit erneuern oder beenden.
+		Trägst du ihn in Apple oder Google Kalender ein, speichert dieser Anbieter die Termine bei sich.
 	</p>
 
 	<h2>Cookies</h2>

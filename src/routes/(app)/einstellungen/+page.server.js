@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
-import { hashePasswort, pruefePasswort } from '#lib/server/auth.js';
+import { hashePasswort, pruefePasswort, neueSessionId } from '#lib/server/auth.js';
 import { erneuereSession, beendeSession } from '#lib/server/session.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import {
@@ -11,7 +11,8 @@ import {
 } from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
 
-// Einstellungen (D59, D60): Name und Passwort ändern, eigene Minuscredit-Grenzen, Konto löschen.
+// Einstellungen (D59, D60): Name und Passwort ändern, eigene Minuscredit-Grenzen, Kalender-Abo,
+// Konto löschen.
 // Alle Actions arbeiten nur mit locals.user aus der Session, nie mit einer ID oder E-Mail aus dem Formular.
 // `bereich` sagt der Seite, bei welcher Karte Fehler oder Meldung stehen.
 
@@ -39,9 +40,16 @@ function falschesPasswort(bereich, feld) {
 	return fail(400, { bereich, fehler: { [feld]: 'Das Passwort ist falsch.' } });
 }
 
-export async function load({ locals }) {
-	const { minusGrenzen } = await db.getKontoEinstellungen(locals.user.id);
-	return { istDemo: istDemoKonto(locals.user.email), minusGrenzen };
+// Nach einer Abo-Aktion zurück zur Karte
+function aboGespeichert(cookies, meldung) {
+	setzeFlash(cookies, 'erfolg', meldung);
+	redirect(303, '/einstellungen#kalender-abo');
+}
+
+export async function load({ locals, url }) {
+	const { minusGrenzen, icsToken } = await db.getKontoEinstellungen(locals.user.id);
+	const aboLink = icsToken ? `${url.origin}/abo/${icsToken}.ics` : null;
+	return { istDemo: istDemoKonto(locals.user.email), minusGrenzen, aboLink };
 }
 
 export const actions = {
@@ -85,6 +93,23 @@ export const actions = {
 		});
 		setzeFlash(event.cookies, 'erfolg', 'Grenzen gespeichert.');
 		redirect(303, '/einstellungen');
+	},
+
+	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).
+	// neueSessionId() liefert 32 zufällige Bytes, dieselbe Stärke wie eine Session-ID.
+	aboErstellen: async ({ locals, cookies }) => {
+		await db.erstelleIcsToken(locals.user.id, neueSessionId());
+		aboGespeichert(cookies, 'Abo-Link erstellt.');
+	},
+
+	aboErneuern: async ({ locals, cookies }) => {
+		await db.erneuereIcsToken(locals.user.id, neueSessionId());
+		aboGespeichert(cookies, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
+	},
+
+	aboBeenden: async ({ locals, cookies }) => {
+		await db.loescheIcsToken(locals.user.id);
+		aboGespeichert(cookies, 'Abo beendet. Der Link gilt nicht mehr.');
 	},
 
 	loeschen: async (event) => {
