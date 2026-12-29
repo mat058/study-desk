@@ -62,3 +62,7 @@ Anlass: Prüfung aller Seiten am 28.12. (Chrome, 390 px und 1440 px, Demo-Daten)
 - **Plan und Review:** Opus · **Umsetzung:** Sonnet
 
 ## Ergebnis & eigene Anpassungen
+- Umgesetzt am 29.12.2026. Plan: Opus 5.6, Umsetzung: Sonnet 5.6.
+- Einzeilige Filterzeile ab 1400 px statt 1200 px: Darunter wurde Text in den Auswahlfeldern abgeschnitten.
+- Demo-Daten über die Formulare statt `seed.js`, weil der `.env`-Hook den Aufruf sperrt.
+- Gemessen im Headless-Chrome (390, 1024, 1440 px, mit und ohne JavaScript). Test auf dem echten iPhone: offen (Matteo).
