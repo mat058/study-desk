@@ -63,7 +63,7 @@ export async function load({ locals, url }) {
 			: null,
 		// Umschalter Liste | Kanban | Kalender: Modul, Typ und Suche bleiben beim Wechsel, die
 		// Sortierung nur zwischen Liste und Kanban. Der Status-Filter gilt nur in der Liste – zurück aus
-		// den anderen Ansichten gilt wieder der Standard (Offen + In Arbeit).
+		// den anderen Ansichten gilt wieder der Standard (Offen).
 		ansichten: [
 			{
 				wert: 'liste',

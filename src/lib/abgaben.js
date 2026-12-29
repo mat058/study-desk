@@ -69,9 +69,9 @@ export function deadlineZustand(abgabe, jetzt = new Date()) {
 }
 
 // Status-Filter der Liste. `param` kommt aus ?status=… und ist Benutzereingabe:
-// nur 'alle' und 'erledigt' werden übernommen, alles andere ergibt den Standard 'aktiv' (Offen + In Arbeit).
+// nur 'alle' und 'erledigt' werden übernommen, alles andere ergibt den Standard 'aktiv' (Label «Offen», zeigt auch «In Arbeit», D60).
 export const STATUS_FILTER = [
-	{ wert: 'aktiv', label: 'Offen + In Arbeit' },
+	{ wert: 'aktiv', label: 'Offen' },
 	{ wert: 'alle', label: 'Alle' },
 	{ wert: 'erledigt', label: 'Erledigt' }
 ];

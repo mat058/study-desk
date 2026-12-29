@@ -35,7 +35,7 @@
 		<h1>Noten</h1>
 		<p class="unterzeile">Schnitt nach ECTS gewichtet · nur Module mit Note</p>
 	</div>
-	<a class="button" href="/noten/nachtragen">+ Frühere Module</a>
+	<a class="button" href="/noten/nachtragen">+ Frühere Semester</a>
 </header>
 
 {#snippet trennzeile()}
@@ -58,7 +58,7 @@
 {#if data.semester.length === 0}
 	<LeerZustand
 		titel="Noch keine Noten"
-		text="Lege ein Modul an oder trage oben deine früheren Module mit ECTS und Note nach."
+		text="Lege ein Modul an oder trage oben deine früheren Semester mit ECTS und Note je Modul nach."
 	>
 		{#snippet aktion()}
 			<a href="/module/neu">+ Modul anlegen</a>

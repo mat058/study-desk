@@ -98,7 +98,7 @@ describe('filtereAbgaben', () => {
 	];
 	const ids = (liste) => liste.map((abgabe) => abgabe._id);
 
-	it('zeigt standardmässig nur Offen + In Arbeit', () => {
+	it('der Filter «Offen» zeigt standardmässig auch «In Arbeit»', () => {
 		expect(ids(filtereAbgaben(abgaben))).toEqual(['1', '2', '4']);
 	});
 
