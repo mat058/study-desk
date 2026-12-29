@@ -14,6 +14,8 @@ import {
 	filterAdresse,
 	filtereAbgaben,
 	zaehleEintraege,
+	zaehleAusgeblendete,
+	anzahlFilter,
 	pruefeStatuswechsel,
 	statusMeldung,
 	ruecksprungZiel,
@@ -45,6 +47,8 @@ export async function load({ locals, url }) {
 	const kalender = filter.ansicht === 'kalender' ? baueKalender(zeilen, monat, heute) : null;
 	// Adresse desselben Kalenders in einem anderen Monat ('' = aktueller Monat)
 	const zumMonat = (ziel) => filterAdresse({ ...filter, monat: ziel });
+
+	const ausgeblendet = zaehleAusgeblendete(abgaben, filter);
 
 	return {
 		abgaben: zeilen,
@@ -90,6 +94,15 @@ export async function load({ locals, url }) {
 		kopfzeile: kalender
 			? `${kalender.anzahl} ${kalender.anzahl === 1 ? 'Termin' : 'Termine'} im ${kalender.titel}`
 			: `${zaehleEintraege(sichtbar.length, abgaben.length)} · ${aktuellesSemester(heute)}`,
+		// «3 erledigte ausgeblendet – anzeigen» (#80): Link auf Status «Alle», übrige Filter bleiben
+		ausgeblendet:
+			ausgeblendet > 0
+				? {
+						text: `${ausgeblendet} ${ausgeblendet === 1 ? 'erledigter' : 'erledigte'} ausgeblendet – anzeigen`,
+						adresse: filterAdresse({ ...filter, status: 'alle' })
+					}
+				: null,
+		anzahlFilter: anzahlFilter(filter),
 		hatAbgaben: abgaben.length > 0,
 		hatModule: module.length > 0,
 		statusOptionen: STATUS_FILTER,
@@ -135,10 +148,8 @@ export const actions = {
 			const geaendert = await db.updateDeadline(userId, abgabe._id, { status: wechsel.status });
 			if (!geaendert) nichtGefunden(cookies);
 
-			// Toast nur, wenn die Zeile wegen des Filters aus der Liste verschwindet; sonst sieht man
-			// die Änderung direkt in der Zeile (kein Toast bei jedem Klick).
-			const meldung = statusMeldung(abgabe.titel, wechsel.status, filter);
-			if (meldung) setzeFlash(cookies, 'erfolg', meldung);
+			// Jeder Wechsel wird bestätigt, auch wenn man ihn in der Zeile sieht (D57)
+			setzeFlash(cookies, 'erfolg', statusMeldung(abgabe.titel, wechsel.status, filter));
 		}
 
 		// Zurück in dieselbe gefilterte Ansicht oder in den Modul-Space, aus dem geklickt wurde (AP 8).

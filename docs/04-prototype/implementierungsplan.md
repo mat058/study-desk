@@ -53,9 +53,9 @@ Ziel ist die Note 6. Die Punkte kommen aus dem Bewertungsraster, darum richtet s
 
 | Token | Wert | Verwendung |
 |---|---|---|
-| `--farbe-sidebar` | `#1c3a32` | Sidebar-Hintergrund |
-| `--farbe-akzent` | `#2f7d6d` | Primär-Buttons, Links, aktiver Menüpunkt |
-| `--farbe-icon` | `#9fd3c7` | Icons in der Sidebar |
+| `--farbe-sidebar` | `#193428` (bis 29.12.: `#1c3a32`) | Sidebar-Hintergrund |
+| `--farbe-akzent` | `#347858` (bis 29.12.: `#2f7d6d`) | Primär-Buttons, Links, aktiver Menüpunkt |
+| `--farbe-icon` | `#a3d1b9` (bis 29.12.: `#9fd3c7`) | Icons in der Sidebar |
 | `--farbe-flaeche` | `#f4f4f5` | Seitenhintergrund |
 | `--farbe-karte` | `#ffffff` | Karten, Tabellen |
 | `--farbe-fehler` / `--farbe-fehler-bg` | dunkles Rot / `#fee2e2` | Fehler, Überfällig, Löschen |
@@ -175,6 +175,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10l | Wöchentliche Übungen: gemeinsame Frist, Gruppe, Pass/Fail ohne Ergebnis (D55) | #108 | Rezept 10l | README 4.1.3, 7 Screenshots, Messung | umgesetzt, von Matteo auf der Preview getestet und gemergt (24.12., PR #111) |
 | 10k | Seite «Noten»: Schnitt nach ECTS, Minuscredits, frühere Module nachtragen (D56) | #105 | Rezept 10k | README 4.1.4, 6 Screenshots | umgesetzt, von Matteo auf der Preview getestet und gemergt (24.12., PR #112) |
 | 10i | Kalender als dritte Ansicht (D50) – **letzte neue Funktion** | US-26 | Rezept 10i | README 4.1.5; danach alle App-Screenshots in README 3.4 einmal gesammelt ersetzen (alte zeigen noch «Abgaben») | umgesetzt (24.12., D50), von Matteo auf der Preview getestet und gemergt (PR #114); README 3.4 gesammelt ersetzen offen |
+| 10m | Feinschliff der Oberfläche: iPhone, Filter, Toast, Hinweis auf Erledigte, Datenschutz, Login-Foto und Farben (D57) – keine neue Funktion | #79, #80, #57 | Rezept 10m | README 3.4 und 3.5, 11 Screenshots | umgesetzt (29.12.), PR offen; Test auf dem iPhone durch Matteo offen |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 

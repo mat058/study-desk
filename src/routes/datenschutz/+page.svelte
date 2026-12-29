@@ -1,0 +1,71 @@
+<!--
+	Datenschutz (10m, D57). Öffentlich: liegt ausserhalb von (app) und (auth), damit die Seite ohne
+	Login UND angemeldet erreichbar ist.
+	Die Aussagen zum Verhalten der App sind im Code belegt (MongoDB Atlas steht nur in der
+	Projektdoku, die Löschung ist eine Zusage von Matteo und keine Funktion der App): db.js (gespeicherte Daten), auth.js (scrypt), session.js und
+	flash.js (Cookies), ki-import.js (PDF an Claude). Ändert sich dort etwas, diese Seite nachführen.
+-->
+<svelte:head>
+	<title>Datenschutz · StudyDesk</title>
+</svelte:head>
+
+<main>
+	<a href="/">← Zurück zu StudyDesk</a>
+	<h1>Datenschutz</h1>
+	<p>StudyDesk ist ein Studienprojekt an der ZHAW (Modul Prototyping) und kein Angebot der ZHAW.</p>
+
+	<h2>Welche Daten gespeichert werden</h2>
+	<ul>
+		<li>Dein Name, deine E-Mail-Adresse und dein Passwort, dieses nur als Hash (scrypt)</li>
+		<li>Deine Module, Termine, Notizen und Noten</li>
+		<li>Wie viele PDF-Importe du pro Semester gemacht hast</li>
+		<li>Deine aktiven Anmeldungen (Sessions) mit Ablaufdatum</li>
+	</ul>
+
+	<h2>Wo die Daten liegen</h2>
+	<p>Die Datenbank läuft bei MongoDB Atlas, die App bei Netlify.</p>
+
+	<h2>PDF-Import mit KI</h2>
+	<p>
+		Lädst du ein Semesterprogramm oder eine Modulbeschreibung hoch, geht das PDF zum Auslesen an
+		Claude (Anthropic). StudyDesk speichert die Datei nicht. Module und Termine werden erst
+		gespeichert, wenn du sie nach der Vorschau übernimmst.
+	</p>
+
+	<h2>Cookies</h2>
+	<p>StudyDesk setzt nur zwei technisch nötige Cookies, kein Tracking:</p>
+	<ul>
+		<li><code>session</code> hält dich angemeldet, mit «Angemeldet bleiben» 30 Tage.</li>
+		<li>
+			<code>flash</code> zeigt eine Meldung nach einer Aktion und gilt höchstens 60 Sekunden.
+		</li>
+	</ul>
+
+	<h2>Konto löschen und Fragen</h2>
+	<p>
+		Schreib an Matteo Rotzer, <a href="mailto:rotzemat@students.zhaw.ch"
+			>rotzemat@students.zhaw.ch</a
+		>. Auf Anfrage werden dein Konto und deine Daten gelöscht.
+	</p>
+</main>
+
+<style>
+	main {
+		max-width: 640px;
+		margin-inline: auto;
+		padding: var(--abstand-8) var(--abstand-4);
+	}
+
+	h1 {
+		margin: var(--abstand-4) 0 var(--abstand-2);
+	}
+
+	h2 {
+		margin: var(--abstand-6) 0 var(--abstand-2);
+	}
+
+	ul {
+		margin: 0;
+		padding-left: var(--abstand-6);
+	}
+</style>

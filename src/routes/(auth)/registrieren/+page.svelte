@@ -17,7 +17,7 @@
 		<Feld
 			name="name"
 			label="Name"
-			placeholder="Matteo Rotzer"
+			placeholder="Alex Muster"
 			autocomplete="name"
 			wert={form?.werte?.name}
 			fehler={form?.fehler?.name}

@@ -12,12 +12,12 @@
 }
 
 :root {
-	/* Farben */
-	--farbe-sidebar: #1c3a32;
-	--farbe-akzent: #2f7d6d;
-	--farbe-akzent-dunkel: #256558; /* Hover-Zustand von Primär-Buttons */
+	/* Farben. Grün seit 29.12.2026 an das Login-Foto angepasst (D57), darum anders als im Mockup */
+	--farbe-sidebar: #193428;
+	--farbe-akzent: #347858;
+	--farbe-akzent-dunkel: #285e45; /* Hover-Zustand von Primär-Buttons */
 	--farbe-text-auf-akzent: #ffffff; /* Text auf Primär-Buttons */
-	--farbe-icon: #9fd3c7;
+	--farbe-icon: #a3d1b9;
 	--farbe-flaeche: #f4f4f5;
 	--farbe-karte: #ffffff;
 	--farbe-text: #18181b;
@@ -35,7 +35,7 @@
 
 	/* Sidebar (dunkler Hintergrund, darum eigene Text- und Hover-Farben) */
 	--farbe-sidebar-text: #ffffff;
-	--farbe-sidebar-text-gedaempft: #a7c4bc; /* «Abmelden» unter dem Namen */
+	--farbe-sidebar-text-gedaempft: #a9c5b6; /* «Abmelden» unter dem Namen */
 	--farbe-sidebar-hover: rgba(255, 255, 255, 0.08);
 	--sidebar-breite: 232px;
 	/* Breite der Formularseiten (Modul, Termin, Import), Titel und Karte mittig */
@@ -56,6 +56,27 @@
 	--abstand-4: 16px;
 	--abstand-6: 24px;
 	--abstand-8: 32px;
+
+	/* Innenabstand oben/unten von Knöpfen und Umschaltern; auf Touch-Geräten grösser (unten) */
+	--knopf-polster: var(--abstand-2);
+	--segment-polster: var(--abstand-1);
+}
+
+/* Handy und Touch-Geräte (10m): Knöpfe und Umschalter sind 21 px Zeile + 2 × 12 px = 45 px hoch
+   (Ziel: mindestens 44 px). Felder mit unter 16 px würde Safari beim Antippen heranzoomen.
+   !important mit Absicht: Die Stile der Komponenten sind spezifischer (font: inherit), und die Regel
+   soll auch für künftige Felder gelten. Zoomen wird nicht gesperrt. */
+@media (max-width: 767px), (pointer: coarse) {
+	:root {
+		--knopf-polster: var(--abstand-3);
+		--segment-polster: var(--abstand-3);
+	}
+
+	input,
+	select,
+	textarea {
+		font-size: 16px !important;
+	}
 }
 
 *,

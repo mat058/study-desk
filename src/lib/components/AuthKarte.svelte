@@ -11,6 +11,7 @@
 	<h1>{titel}</h1>
 	{@render children()}
 	<p class="fuss">{@render fuss()}</p>
+	<p class="fuss klein"><a href="/datenschutz">Datenschutz</a></p>
 </section>
 
 <style>
@@ -29,5 +30,9 @@
 	.fuss {
 		color: var(--farbe-text-gedaempft);
 		text-align: center;
+	}
+
+	.klein {
+		font-size: 12px;
 	}
 </style>

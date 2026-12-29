@@ -151,7 +151,7 @@
 	}
 
 	.abbrechen {
-		padding: var(--abstand-2) var(--abstand-4);
+		padding: var(--knopf-polster) var(--abstand-4);
 		border: 1px solid var(--farbe-rand);
 		border-radius: var(--radius-klein);
 		background: var(--farbe-karte);

@@ -45,6 +45,8 @@
 		<tbody>
 			{#each abgaben as abgabe (abgabe._id)}
 				{@const offen = abgabe._id === offenId}
+				<!-- Aus dem Modul-Space (zurueck gesetzt) führt das Bearbeiten danach wieder dorthin -->
+				{@const bearbeiten = `/abgaben/${abgabe._id}${zurueck ? '?von=modul' : ''}`}
 				<tr id="termin-{abgabe._id}" class:offen class:erledigt={abgabe.zustand === 'erledigt'}>
 					<td class="titel">
 						{#if details}
@@ -62,7 +64,8 @@
 								<span>{abgabe.titel}</span>
 							</a>
 						{:else}
-							{abgabe.titel}
+							<!-- Gleiches Ziel wie das Zahnrad -->
+							<a class="titel-bearbeiten" href={bearbeiten}>{abgabe.titel}</a>
 						{/if}
 						<!-- Ort und Notiz stehen bei offenen Details schon dort -->
 						{#if abgabe.ort && !offen}
@@ -100,8 +103,7 @@
 						<StatusButton {abgabe} {filter} {zurueck} />
 					</td>
 					<td class="aktion">
-						<!-- Aus dem Modul-Space (zurueck gesetzt) führt das Bearbeiten danach wieder dorthin -->
-						<BearbeitenLink {abgabe} href="/abgaben/{abgabe._id}{zurueck ? '?von=modul' : ''}" />
+						<BearbeitenLink {abgabe} href={bearbeiten} />
 					</td>
 				</tr>
 				{#if details && offen}
@@ -148,6 +150,18 @@
 
 	.titel {
 		font-weight: 500;
+	}
+
+	/* Titel als Link zum Bearbeiten: sieht aus wie im Dashboard */
+	/* break-word statt anywhere: In der Tabelle brechen Wörter so nicht mitten durch */
+	.titel-bearbeiten {
+		color: inherit;
+		text-decoration: none;
+		overflow-wrap: break-word;
+	}
+
+	.titel-bearbeiten:hover {
+		text-decoration: underline;
 	}
 
 	/* Titel als Knopf zum Aufklappen: sieht aus wie Text, der Pfeil zeigt, dass mehr kommt */
@@ -263,6 +277,12 @@
 		}
 
 		/* 44 px Trefffläche (WCAG Zielgrösse) */
+		.titel-bearbeiten {
+			display: flex;
+			align-items: center;
+			min-height: 44px;
+		}
+
 		.titel-link {
 			align-items: center;
 			min-height: 44px;

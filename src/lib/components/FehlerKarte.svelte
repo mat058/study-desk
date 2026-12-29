@@ -49,7 +49,7 @@
 	.button {
 		align-self: flex-start;
 		margin-top: var(--abstand-2);
-		padding: var(--abstand-2) var(--abstand-4);
+		padding: var(--knopf-polster) var(--abstand-4);
 		border-radius: var(--radius-klein);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
