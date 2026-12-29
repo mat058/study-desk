@@ -316,3 +316,13 @@ describe('zuerichNachUtc (10p)', () => {
 		expect(utc('2027-03-28', '02:30')).toBe('2027-03-28T01:30');
 	});
 });
+
+describe('istEchtesDatum: nur plausible Jahre (Security-Check 10p)', () => {
+	it('lehnt Jahre ausserhalb von 2000–2099 ab', () => {
+		for (const datum of ['0999-01-01', '1999-12-31', '2100-01-01', '9999-12-31']) {
+			expect(istEchtesDatum(datum), datum).toBe(false);
+		}
+		expect(istEchtesDatum('2000-01-01')).toBe(true);
+		expect(istEchtesDatum('2099-12-31')).toBe(true);
+	});
+});

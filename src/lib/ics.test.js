@@ -77,6 +77,19 @@ describe('baueIcs', () => {
 		expect(inhalt).toContain('UID:termin-d@studydesk');
 	});
 
+	it('ein schon gespeicherter Termin mit unmöglichem Jahr legt den Kalender nicht lahm', () => {
+		const inhalt = baueIcs(
+			[
+				termin({ _id: 'a', datum: '0999-01-01', zeit: '10:00' }),
+				termin({ _id: 'b', datum: '9999-12-31', zeit: '' }),
+				termin({ _id: 'c' })
+			],
+			MODULE
+		);
+		expect(inhalt.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+		expect(inhalt).toContain('UID:termin-c@studydesk');
+	});
+
 	it('gibt nie Notizen, Hinweise oder Noten aus', () => {
 		const geheim = { notiz: 'GEHEIM1', hinweis: 'GEHEIM2', note: 5.25, gewichtung: 40 };
 		const inhalt = baueIcs([termin(geheim)], MODULE);

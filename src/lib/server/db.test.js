@@ -860,6 +860,12 @@ describe('Kalender-Abo (D60)', () => {
 		expect(await db.getUserIdByIcsToken(ZWEI)).toBeNull();
 	});
 
+	it('gibt den Token nicht mit dem User-Objekt heraus', async () => {
+		await db.erstelleIcsToken(anna._id, EINS);
+		expect(await db.getUserById(anna._id)).not.toHaveProperty('icsToken');
+		expect(await tokenVon(anna)).toBe(EINS);
+	});
+
 	it('erstellen ersetzt keinen vorhandenen Link', async () => {
 		await db.erstelleIcsToken(anna._id, EINS);
 		await db.erstelleIcsToken(anna._id, ZWEI);

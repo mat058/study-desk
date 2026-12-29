@@ -223,8 +223,9 @@ async function getUserById(id) {
 	const oid = alsObjectId(id);
 	if (!oid) return null;
 	const sammlung = await users();
-	// projection { passwordHash: 0 }: Der Hash kommt gar nicht erst aus der Datenbank
-	return alsText(await sammlung.findOne({ _id: oid }, { projection: { passwordHash: 0 } }));
+	// Ausgeschlossene Felder (Passwort-Hash, Abo-Token) kommen gar nicht erst aus der Datenbank
+	const projection = { passwordHash: 0, icsToken: 0 };
+	return alsText(await sammlung.findOne({ _id: oid }, { projection }));
 }
 
 // Legt eine Session an. `sessionHash` ist der SHA-256-Hash der Session-ID aus dem Cookie (D34);
@@ -470,7 +471,11 @@ async function deleteNotenModul(userId, id) {
 // icsToken: null ohne Kalender-Abo
 async function getKontoEinstellungen(userId) {
 	pruefeUserId(userId);
-	const user = await getUserById(userId);
+	const oid = alsObjectId(userId);
+	const sammlung = await users();
+	const user = oid
+		? await sammlung.findOne({ _id: oid }, { projection: { passwordHash: 0 } })
+		: null;
 	return {
 		assessmentBis: user?.assessmentBis ?? '',
 		minusGrenzen: {

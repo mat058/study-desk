@@ -3,7 +3,7 @@
 // gelesen: Notizen, Hinweise und Noten kommen nie in die Datei.
 
 import { TYPEN } from '#lib/konstanten.js';
-import { terminArt, zeitFuersFeld, datumPlusTage, zuerichNachUtc } from '#lib/datum.js';
+import { zeitFuersFeld, datumPlusTage, zuerichNachUtc, istEchtesDatum } from '#lib/datum.js';
 
 // Höchstlänge einer Zeile in Bytes (RFC 5545, 3.1)
 const MAX_BYTES = 75;
@@ -95,7 +95,8 @@ export function baueIcs(abgaben, module) {
 		'METHOD:PUBLISH',
 		'X-WR-CALNAME:StudyDesk',
 		...abgaben
-			.filter((abgabe) => abgabe.status !== 'erledigt' && terminArt(abgabe.datum) === 'datum')
+			// istEchtesDatum lässt «Nur Monat», offene und schon gespeicherte unmögliche Jahre weg
+			.filter((abgabe) => abgabe.status !== 'erledigt' && istEchtesDatum(abgabe.datum))
 			.flatMap((abgabe) => ereignis(abgabe, kuerzel.get(abgabe.moduleId))),
 		'END:VCALENDAR'
 	];

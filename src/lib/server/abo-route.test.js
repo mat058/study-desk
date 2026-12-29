@@ -30,6 +30,7 @@ describe('GET /abo/<token>.ics', () => {
 		expect(antwort.status).toBe(200);
 		expect(antwort.headers.get('content-type')).toBe('text/calendar; charset=utf-8');
 		expect(antwort.headers.get('cache-control')).toBe('private, no-store');
+		expect(antwort.headers.get('x-robots-tag')).toBe('noindex');
 		expect(antwort.headers.get('content-disposition')).toBe('inline; filename="studydesk.ics"');
 		expect(await antwort.text()).toContain('SUMMARY:PT · Abgabe: Bericht');
 		expect(db.getDeadlines).toHaveBeenCalledWith('anna');

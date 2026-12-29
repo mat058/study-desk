@@ -5,17 +5,18 @@ import { baueIcs } from '#lib/ics.js';
 // sich Kalender-Programme nicht anmelden können: Der geheime Link ist der Schlüssel, er erlaubt nur
 // Lesen. Den Token nie loggen.
 
-const OHNE_SPEICHERN = { 'cache-control': 'private, no-store' };
+// noindex: Wird ein Link doch einmal veröffentlicht, soll ihn keine Suchmaschine aufnehmen
+const KOPFZEILEN = { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' };
 
 export async function GET({ params }) {
 	const userId = await db.getUserIdByIcsToken(params.token);
 	// Jeder ungültige Token bekommt dieselbe Antwort, so verrät sie nicht, ob es ihn je gab
-	if (!userId) return new Response('Nicht gefunden', { status: 404, headers: OHNE_SPEICHERN });
+	if (!userId) return new Response('Nicht gefunden', { status: 404, headers: KOPFZEILEN });
 
 	const [abgaben, module] = await Promise.all([db.getDeadlines(userId), db.getModules(userId)]);
 	return new Response(baueIcs(abgaben, module), {
 		headers: {
-			...OHNE_SPEICHERN,
+			...KOPFZEILEN,
 			'content-type': 'text/calendar; charset=utf-8',
 			// Fester Name, damit der Token nicht im Dateinamen eines Downloads steht
 			'content-disposition': 'inline; filename="studydesk.ics"'

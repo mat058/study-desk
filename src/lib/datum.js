@@ -212,9 +212,10 @@ export function fristAusWoche(datum, wochentag, wochenSpaeter) {
 	return datumPlusTage(datum, wochentag - 1 - seitMontag + 7 * wochenSpaeter);
 }
 
-// Ist der Text ein echtes Kalenderdatum? ('2026-02-30' gibt es nicht)
+// Ist der Text ein echtes Kalenderdatum? ('2026-02-30' gibt es nicht.) Nur 2000–2099 wie beim
+// Kalender-Monat: Ein Tippfehler wie das Jahr 0999 oder 9999 liesse das Kalender-Abo abstürzen.
 export function istEchtesDatum(datum) {
-	if (typeof datum !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) return false;
+	if (typeof datum !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(datum)) return false;
 	const [jahr, monat, tag] = datum.split('-').map(Number);
 	const pruef = new Date(Date.UTC(jahr, monat - 1, tag));
 	// Date rechnet 30. Februar stillschweigend zum 2. März um; stimmen die Teile

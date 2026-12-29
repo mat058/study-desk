@@ -76,7 +76,12 @@
 
 	<section class="karte" id="passwort" aria-labelledby="passwort-titel">
 		<h2 id="passwort-titel">Passwort ändern</h2>
-		<p class="text">Danach wirst du auf allen anderen Geräten abgemeldet.</p>
+		<p class="text">
+			Danach wirst du auf allen anderen Geräten abgemeldet.
+			{#if data.aboLink}
+				Dein Kalender-Abo-Link gilt weiter; erneuern kannst du ihn unter «Kalender-Abo».
+			{/if}
+		</p>
 		<form method="POST" action="?/passwort#passwort" novalidate onsubmit={() => (speichert = true)}>
 			{#if antwort('passwort')?.meldung}<Meldung>{antwort('passwort').meldung}</Meldung>{/if}
 			<!-- Ohne name, wird also nicht gesendet: hilft Passwort-Managern, das Konto zuzuordnen -->
