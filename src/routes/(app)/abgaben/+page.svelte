@@ -152,6 +152,9 @@
 	{:else if data.abgaben.length === 0}
 		<div class="filter-leer">
 			<p>Keine Einträge für diesen Filter.</p>
+			{#if data.erledigteTreffer}
+				<p><a href={data.erledigteTreffer.adresse}>{data.erledigteTreffer.text}</a></p>
+			{/if}
 			<a href={data.zuruecksetzen}>Filter zurücksetzen (alle anzeigen)</a>
 		</div>
 	{:else if ansicht === 'kanban'}

@@ -439,7 +439,8 @@ export function pruefeZeilen(zeilen, moduleId) {
 			// Leere Dropdowns bei «Nur Monat»: datum ist dann '' und ergibt den Fehler beim Feld
 			monat: monat || undefined,
 			jahr: jahr || undefined,
-			zeit,
+			// Ohne Datum verfällt die Uhrzeit beim Import weiterhin ohne Fehler
+			zeit: datum === '' ? '' : zeit,
 			ort,
 			bewertung,
 			gewichtung

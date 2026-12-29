@@ -403,12 +403,18 @@ describe('pruefeAbgabe: Art des Termins (D49)', () => {
 	});
 
 	it.each([
-		['leeres Datum', { terminArt: 'datum', datum: '', zeit: '10:00' }],
-		['Monat und Jahr leer', { terminArt: 'monat', monat: '', jahr: '' }]
+		['leeres Datum', { terminArt: 'datum', datum: '', zeit: '' }],
+		['Monat und Jahr leer', { terminArt: 'monat', monat: '', jahr: '', zeit: '10:00' }]
 	])('%s: ohne Fehler «Termin offen», Uhrzeit verworfen', (_name, felder) => {
 		const ergebnis = pruefeAbgabe({ ...basis, ...felder });
 		expect(ergebnis.ok).toBe(true);
 		expect(ergebnis.werte).toMatchObject({ datum: '', zeit: '' });
+	});
+
+	it('meldet eine Uhrzeit ohne Datum beim Datum und behält sie im Feld (H5)', () => {
+		const ergebnis = pruefeAbgabe({ ...basis, terminArt: 'datum', datum: '', zeit: '10:00' });
+		expect(ergebnis.fehler.datum).toBe('Bitte ein Datum eingeben oder die Uhrzeit leeren.');
+		expect(ergebnis.werte.zeit).toBe('10:00');
 	});
 
 	it('lehnt ein ungültiges Datum weiterhin ab', () => {

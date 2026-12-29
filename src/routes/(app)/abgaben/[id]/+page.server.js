@@ -74,7 +74,9 @@ export async function load({ locals, params, url }) {
 export const actions = {
 	speichern: async ({ request, cookies, locals, params, url }) => {
 		const userId = locals.user.id;
-		if (!(await db.getDeadline(userId, params.id))) nichtGefunden(cookies);
+		// Das bisherige Datum braucht es für die Meldung (H6)
+		const vorher = await db.getDeadline(userId, params.id);
+		if (!vorher) nichtGefunden(cookies);
 
 		const daten = Object.fromEntries(await request.formData());
 		const { ok, fehler, werte } = pruefeAbgabe(daten);
@@ -88,7 +90,7 @@ export const actions = {
 			return fail(400, { fehler: { moduleId: 'Bitte ein Modul wählen.' }, werte });
 		}
 
-		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
+		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe, vorher.datum));
 		redirect(303, ziel(url, abgabe.moduleId, await db.getModules(userId)));
 	},
 

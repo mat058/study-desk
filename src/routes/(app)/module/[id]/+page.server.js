@@ -84,7 +84,7 @@ export const actions = {
 
 		if (!(await db.updateDeadline(userId, abgabe._id, werte))) nichtGefunden(cookies, modul._id);
 
-		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
+		setzeFlash(cookies, 'erfolg', abgabeGespeichert({ titel: abgabe.titel }));
 		redirect(303, `/module/${modul._id}#termin-${abgabe._id}`);
 	}
 };

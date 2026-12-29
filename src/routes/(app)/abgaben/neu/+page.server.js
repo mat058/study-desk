@@ -47,7 +47,7 @@ export const actions = {
 			return fail(400, { fehler: { moduleId: 'Bitte ein Modul wählen.' }, werte });
 		}
 
-		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe.titel));
+		setzeFlash(cookies, 'erfolg', abgabeGespeichert(abgabe));
 		// Kam man aus dem Modul-Space (?modul=… in der Adresse), geht es dorthin zurück – in den Space des
 		// Moduls, in dem die Abgabe jetzt wirklich steht. Die ID kommt aus der Datenbank (db.js hat geprüft,
 		// dass das Modul dem User gehört), nicht aus dem Formular: keine Umleitung auf fremde Adressen.

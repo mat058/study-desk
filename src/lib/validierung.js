@@ -225,9 +225,11 @@ function pruefeFrist(fehler, werte) {
 		return;
 	}
 
-	// Kein Datum ist erlaubt (D51): der Termin ist offen, eine Uhrzeit ohne Datum verfällt
+	// Kein Datum ist erlaubt (D51). Eine Uhrzeit ohne Datum ginge aber still verloren (H5).
 	if (werte.datum === '') {
-		werte.zeit = '';
+		if (werte.zeit !== '') {
+			fehler.datum = 'Bitte ein Datum eingeben oder die Uhrzeit leeren.';
+		}
 		return;
 	}
 	if (!istEchtesDatum(werte.datum)) {
