@@ -51,4 +51,37 @@
 
 ## 5 Entscheid und Umsetzung
 
-_Wird mit dem Paket 10q nachgeführt: Entscheid von Matteo je Befund, Commit, Vorher/Nachher._
+Matteo hat im Rezept [10q](../prompts/10q_heuristik-fixes.md) entschieden: behoben wird, was im Usability-Test am 3.1. Zeit kosten oder Daten verfälschen könnte, und was sich ohne neue Funktion lösen lässt. Commits: A = `896b617` (Fehler), B = `e62f993` (Rückweg), C = `16dad24` (Texte und Aussehen).
+
+| ID | Entscheid | Umsetzung | Commit |
+|---|---|---|---|
+| H1 | beheben | Eine Sperre für alle POST-Formulare ([`doppelklick.js`](../../src/lib/doppelklick.js)); frei bei angehaltenem Senden und nach «Zurück» | A |
+| H2 | beheben | Im leeren Zustand «N erledigte Treffer – anzeigen»; Suche, Modul und Typ bleiben | A |
+| H3 | beheben | Filter und Ansicht gehen mit «Bearbeiten» mit | B |
+| H4 | beheben | «+ Termin» führt in dieselbe Ansicht zurück (`von=termine`) | B |
+| H5 | beheben | Uhrzeit ohne Datum ist ein Fehler; Toast «… noch ohne Datum» | A |
+| H6 | beheben | Toast «Das Datum liegt in der Vergangenheit», gespeichert wird trotzdem | A |
+| H7 | beheben | «Ohne Datum» statt «Termin offen» | C |
+| H8 | beheben | Unterzeile «Notenpunkte = Note × ECTS» | C |
+| H9 | im Test beobachten (A7) | – | – |
+| H10 | beheben | «1 überfällig · 3 offen», ohne Doppelzählung | C |
+| H11 | beheben | Lange Wörter brechen um | C |
+| H12 | beheben | `scrollbar-gutter: stable` in der App | C |
+| H13 | beheben | Semester-Beschriftung neben dem Feld | C |
+| H14 | beheben | Status im Tooltip des Kalender-Eintrags | C |
+| H15 | so lassen | Überfällige stehen in der Liste zuoberst | – |
+| H16 | bewusst lassen | Die Formulare sind kurz | – |
+
+### Vorher / Nachher
+
+| | Vorher | Nachher |
+|---|---|---|
+| H1 | ![Doppelt gespeichert](2026-12-29_heuristik_01-doppelt-gespeichert.jpg) | ![Knopf gesperrt nach dem ersten Klick](2026-12-29_10q_01-knopf-gesperrt.jpg) |
+| H2 | ![Suche ohne Treffer](2026-12-29_heuristik_02-suche-ohne-treffer.jpg) | ![Hinweis auf den erledigten Treffer](2026-12-29_10q_02-suche-mit-hinweis.jpg) |
+| H7 | ![«Termin offen» neben «Offen»](2026-12-29_heuristik_04-termin-offen.jpg) | ![«Ohne Datum»](2026-12-29_10q_03-ohne-datum.jpg) |
+
+### Geprüft (29.12.2026, lokal, Headless-Chrome, Testkonto)
+
+- **Doppelklick:** drei Klicks per Skript im Abstand von 150 ms, mit 0 und 2000 ms künstlicher Verzögerung. Ohne Sperre verlassen **3** Anfragen den Browser, mit Sperre **1**. Die doppelten Einträge selbst liessen sich lokal nicht nachstellen (ohne Sperre entstand auch nur einer). Darum auf der Deploy-Preview mit gedrosseltem Netz gegenprüfen.
+- **Rückwege:** Liste, Kanban, Kalender (März) und Modul-Space, je mit und ohne JavaScript: Abbrechen, Speichern, Fehler im Formular; Löschen mit JavaScript.
+- **Darstellung:** 390 und 1440 px mit einem Wort aus 59 Zeichen und einem langen Modulnamen, kein seitliches Scrollen. Speichern mit der Enter-Taste.
