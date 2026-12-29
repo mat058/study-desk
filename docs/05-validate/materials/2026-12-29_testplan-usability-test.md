@@ -31,7 +31,7 @@
 
 **Herkunft der Zielwerte:** Z2 und Z3 stammen aus den Lehren des Kurztests. Z7 liegt bewusst über 68, dem Durchschnittswert laut [MeasuringU](https://measuringu.com/interpret-sus-score/). Z1 und Z6 sind eigene Festlegungen. Die Annahme «Termin erfassen in unter 30 Sekunden» (README Kap. 2) wird bei A3 mit einer Zwischenzeit geprüft: ab dem offenen Formular bis zum Speichern.
 
-**Vergleich mit dem Kurztest:** A1, A3, A5 und A6 entsprechen den damaligen Aufgaben A1, A3, A5 und A4. A5 prüft P1/P2 (Dashboard), A6 prüft P3/P4 (Status), A7 prüft P6 (ausgeblendete Erledigte), die Kurzfragen P7 (Tempo).
+**Vergleich mit dem Kurztest:** A1, A3, A5 und A6 entsprechen den damaligen Aufgaben A1, A3, A5 und A4. A5 prüft P1/P2 (Dashboard), A6 prüft P3/P4 (Status), A7 prüft P6 (ausgeblendete Erledigte; seit 10p zählt die Kopfzeile nach Status, ohne Hinweis-Link), die Kurzfragen P7 (Tempo).
 
 ## 3 Vorbereitung
 

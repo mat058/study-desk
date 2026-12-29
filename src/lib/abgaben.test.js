@@ -29,7 +29,7 @@ import {
 	bewertungText,
 	teileUebungen,
 	uebungenText,
-	zaehleAusgeblendete,
+	kopfzeileEintraege,
 	anzahlFilter
 } from './abgaben.js';
 import { TYPEN, istEreignis, istBewertbar, hatErgebnis } from './konstanten.js';
@@ -245,31 +245,37 @@ describe('statusMeldung mit Suche und Typ (10b)', () => {
 	});
 });
 
-describe('zaehleAusgeblendete (#80)', () => {
+describe('kopfzeileEintraege (D60)', () => {
+	// 9 offene oder in Arbeit (3 davon in Modul m1) und 3 erledigte (1 davon in m1)
+	const eintrag = (status, moduleId) => ({ titel: status, moduleId, typ: 'abgabe', status });
 	const abgaben = [
-		{ titel: 'Übung 1', moduleId: 'm1', typ: 'uebung', status: 'erledigt' },
-		{ titel: 'Übung 2', moduleId: 'm1', typ: 'uebung', status: 'offen' },
-		{ titel: 'Bericht', moduleId: 'm2', typ: 'abgabe', status: 'erledigt' },
-		{ titel: 'Prüfung', moduleId: 'm2', typ: 'pruefung', status: 'in-arbeit' }
+		...Array.from({ length: 3 }, () => eintrag('offen', 'm1')),
+		...Array.from({ length: 5 }, () => eintrag('offen', 'm2')),
+		eintrag('in-arbeit', 'm2'),
+		eintrag('erledigt', 'm1'),
+		eintrag('erledigt', 'm2'),
+		eintrag('erledigt', 'm2')
 	];
 	const standard = leseFilter(new URLSearchParams(), []);
 
-	it('zählt in der Liste mit Standardfilter die erledigten', () => {
-		expect(zaehleAusgeblendete(abgaben, standard)).toBe(2);
+	it('zählt mit dem Standardfilter nur, was nicht erledigt ist', () => {
+		expect(kopfzeileEintraege(abgaben, standard)).toBe('9 Einträge');
 	});
 
-	it('zählt nur, was zu Modul-, Typ- und Suchfilter passt', () => {
-		expect(zaehleAusgeblendete(abgaben, { ...standard, modulId: 'm1' })).toBe(1);
-		expect(zaehleAusgeblendete(abgaben, { ...standard, typ: 'abgabe' })).toBe(1);
-		expect(zaehleAusgeblendete(abgaben, { ...standard, suche: 'übung' })).toBe(1);
-		expect(zaehleAusgeblendete(abgaben, { ...standard, typ: 'pruefung' })).toBe(0);
+	it('zeigt «x von y», wenn Modul, Typ oder Suche etwas ausblenden', () => {
+		expect(kopfzeileEintraege(abgaben, { ...standard, modulId: 'm1' })).toBe('3 von 9 Einträgen');
+		expect(kopfzeileEintraege(abgaben, { ...standard, typ: 'pruefung' })).toBe('0 von 9 Einträgen');
+		expect(kopfzeileEintraege(abgaben, { ...standard, suche: 'arbeit' })).toBe('1 von 9 Einträgen');
 	});
 
-	it('zählt nichts, wenn ein Status gewählt ist oder in Kanban und Kalender', () => {
-		expect(zaehleAusgeblendete(abgaben, { ...standard, status: 'alle' })).toBe(0);
-		expect(zaehleAusgeblendete(abgaben, { ...standard, status: 'erledigt' })).toBe(0);
-		expect(zaehleAusgeblendete(abgaben, { ...standard, ansicht: 'kanban' })).toBe(0);
-		expect(zaehleAusgeblendete(abgaben, { ...standard, ansicht: 'kalender' })).toBe(0);
+	it('zählt bei «Alle» und «Erledigt» das, was zum Status passt', () => {
+		expect(kopfzeileEintraege(abgaben, { ...standard, status: 'alle' })).toBe('12 Einträge');
+		expect(kopfzeileEintraege(abgaben, { ...standard, status: 'erledigt' })).toBe('3 Einträge');
+	});
+
+	it('zählt im Kanban alle', () => {
+		const kanban = leseFilter(new URLSearchParams('ansicht=kanban'), []);
+		expect(kopfzeileEintraege(abgaben, kanban)).toBe('12 Einträge');
 	});
 });
 

@@ -32,10 +32,6 @@
 		{#if data.hatAbgaben}
 			<p class="unterzeile">
 				{data.kopfzeile}
-				{#if data.ausgeblendet}
-					<span class="trenner">·</span>
-					<a class="ausgeblendet" href={data.ausgeblendet.adresse}>{data.ausgeblendet.text}</a>
-				{/if}
 			</p>
 		{/if}
 	</div>
@@ -309,16 +305,6 @@
 		.suche {
 			flex: none;
 			min-width: 0;
-		}
-
-		/* Hinweis auf Erledigte als eigene Zeile */
-		.trenner {
-			display: none;
-		}
-
-		.ausgeblendet {
-			display: block;
-			padding-block: var(--abstand-1);
 		}
 
 		.suche-zuruecksetzen {

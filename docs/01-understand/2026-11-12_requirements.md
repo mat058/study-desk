@@ -170,6 +170,8 @@ _Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Te
 **US-24** – Als **Julian** möchte ich **eine Warnung bei Wochen mit ≥ 3 Abgaben**, damit **ich Job und Studium früh planen kann**.
 - [ ] Wochen mit ≥ 3 Abgaben sind im Dashboard und Kalender markiert
 
+_Stand 10p (D60): Dashboard markiert die laufende Woche mit roter Zahl (ohne Text); im Kalender nicht umgesetzt._
+
 **US-25** – Als **Julian** möchte ich **Dashboard-Widgets ein- und ausblenden**, damit **ich nur sehe, was mir wichtig ist**.
 - [ ] Einstellungsseite mit Schaltern pro Widget; Einstellung pro User gespeichert
 - [ ] Mindestens ein Widget bleibt immer sichtbar

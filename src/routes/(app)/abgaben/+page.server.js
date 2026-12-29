@@ -13,8 +13,7 @@ import {
 	sortiereAbgaben,
 	filterAdresse,
 	filtereAbgaben,
-	zaehleEintraege,
-	zaehleAusgeblendete,
+	kopfzeileEintraege,
 	anzahlFilter,
 	pruefeStatuswechsel,
 	statusMeldung,
@@ -47,8 +46,6 @@ export async function load({ locals, url }) {
 	const kalender = filter.ansicht === 'kalender' ? baueKalender(zeilen, monat, heute) : null;
 	// Adresse desselben Kalenders in einem anderen Monat ('' = aktueller Monat)
 	const zumMonat = (ziel) => filterAdresse({ ...filter, monat: ziel });
-
-	const ausgeblendet = zaehleAusgeblendete(abgaben, filter);
 
 	return {
 		abgaben: zeilen,
@@ -88,15 +85,7 @@ export async function load({ locals, url }) {
 		// «7 von 12 Einträgen · HS26» (Mockup-Befund 4), im Kalender «5 Termine im Januar 2027»
 		kopfzeile: kalender
 			? `${kalender.anzahl} ${kalender.anzahl === 1 ? 'Termin' : 'Termine'} im ${kalender.titel}`
-			: `${zaehleEintraege(sichtbar.length, abgaben.length)} · ${aktuellesSemester(heute)}`,
-		// «3 erledigte ausgeblendet – anzeigen» (#80): Link auf Status «Alle», übrige Filter bleiben
-		ausgeblendet:
-			ausgeblendet > 0
-				? {
-						text: `${ausgeblendet} ${ausgeblendet === 1 ? 'erledigter' : 'erledigte'} ausgeblendet – anzeigen`,
-						adresse: filterAdresse({ ...filter, status: 'alle' })
-					}
-				: null,
+			: `${kopfzeileEintraege(abgaben, filter)} · ${aktuellesSemester(heute)}`,
 		anzahlFilter: anzahlFilter(filter),
 		hatAbgaben: abgaben.length > 0,
 		hatModule: module.length > 0,

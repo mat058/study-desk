@@ -176,6 +176,13 @@ export function zaehleEintraege(sichtbar, gesamt) {
 	return `${sichtbar} von ${gesamt} ${gesamt === 1 ? 'Eintrag' : 'Einträgen'}`;
 }
 
+// Zahl in der Kopfzeile von Liste und Kanban (D60): «y» sind nur die Einträge, die zum gewählten
+// Status passen. So erklärt sich «x von y» allein durch Modul, Typ und Suche (Kurztest P6, #80).
+export function kopfzeileEintraege(abgaben, filter) {
+	const imStatus = filtereAbgaben(abgaben, { status: filter.status });
+	return zaehleEintraege(filtereAbgaben(abgaben, filter).length, imStatus.length);
+}
+
 // Ansicht der Abgaben (10a, D43; 10i, D50): 'liste' (Standard), 'kanban' oder 'kalender'. `param` kommt
 // aus ?ansicht=… und ist Benutzereingabe: nur genau diese Werte gelten, alles andere ergibt die Liste.
 export function waehleAnsicht(param) {
@@ -297,13 +304,6 @@ export function statusMeldung(titel, neuerStatus, filter) {
 		filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filterNurStatus).length > 0;
 	const meldung = `«${titel}» ist jetzt «${labelFuer(STATI, neuerStatus)}»`;
 	return bleibtSichtbar ? `${meldung}.` : `${meldung} – zu sehen unter Status «Alle».`;
-}
-
-// Wie viele Erledigte versteckt der Standardfilter der Liste (#80)? Modul, Typ und Suche gelten mit,
-// darum dieselbe Filterfunktion. In jeder anderen Ansicht oder Status-Auswahl: 0.
-export function zaehleAusgeblendete(abgaben, filter) {
-	if (filter.ansicht !== 'liste' || filter.status !== 'aktiv') return 0;
-	return filtereAbgaben(abgaben, { ...filter, status: 'erledigt' }).length;
 }
 
 export function abgabeGespeichert(titel) {
