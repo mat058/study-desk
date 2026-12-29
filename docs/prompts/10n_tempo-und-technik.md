@@ -50,4 +50,4 @@ Seiten laden spürbar schneller (mit Messung vorher und nachher), Noten zählen 
 ## Ergebnis & eigene Anpassungen
 - Ursache lag vor allem in der Entfernung: Die Datenbank ist von Frankfurt nach N. Virginia umgezogen (Entscheid Matteo, D58).
 - `session.js` bleibt unverändert. Lokale Nachher-Werte entfallen (nach dem Umzug nicht vergleichbar).
-- Zusätzlich #117 (Kontolöschung entfernt auch Module und Termine), bisher nur für Test-Adressen.
+- Zusätzlich #117 (Kontolöschung entfernt auch Module und Termine), nur für Test-Adressen. Echte Konten: 10o «Einstellungen», Löschen in der App.
