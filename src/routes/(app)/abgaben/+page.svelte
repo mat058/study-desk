@@ -20,7 +20,12 @@
 	<div>
 		<h1>Termine</h1>
 		{#if data.hatAbgaben}
-			<p class="unterzeile">{data.kopfzeile}</p>
+			<p class="unterzeile">
+				{data.kopfzeile}
+				{#if data.ausgeblendet}
+					· <a class="ausgeblendet" href={data.ausgeblendet.adresse}>{data.ausgeblendet.text}</a>
+				{/if}
+			</p>
 		{/if}
 	</div>
 	<div class="knoepfe">

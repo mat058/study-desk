@@ -235,6 +235,16 @@ export function filterAktiv(filter = {}) {
 	return teile.size > 0;
 }
 
+// Zahl am Knopf «Filter» auf dem Handy (10m): abweichende Filter hinter dem Knopf. Die Suche zählt
+// nicht, sie ist immer sichtbar.
+export function anzahlFilter(filter = {}) {
+	const teile = filterParameter(filter);
+	teile.delete('ansicht');
+	teile.delete('monat');
+	teile.delete('q');
+	return teile.size;
+}
+
 // Adresse der Abgaben mit Filtern und Ansicht. Die Werte laufen vorher durch leseFilter.
 export function filterAdresse(filter = {}) {
 	const text = filterParameter(filter).toString();
@@ -276,20 +286,24 @@ export function labelFuer(liste, wert) {
 // Fehlertext (roter Toast), wenn eine Abgabe beim Speichern oder Löschen nicht mehr existiert
 export const ABGABE_NICHT_GEFUNDEN = 'Termin nicht gefunden – vielleicht wurde er schon gelöscht.';
 
-// Feedback beim Statuswechsel: Ein Toast nur dann, wenn die Zeile wegen des Filters aus der Liste
-// verschwindet (sonst sieht man die Änderung direkt in der Zeile). Gibt den Text oder null zurück.
+// Text des Toasts nach jedem Statuswechsel (D57). Verschwindet die Zeile wegen des Filters aus der
+// Liste, sagt ein Zusatz, wo sie jetzt ist.
 export function statusMeldung(titel, neuerStatus, filter) {
 	// Nur Status und Modul an den Filter geben: Das Fake-Objekt hat weder Titel noch Typ, mit aktiver
 	// Suche oder Typ-Filter würde es sonst «herausfallen» und einen falschen Toast auslösen. Ein
 	// Statuswechsel ändert Suche und Typ nicht, nur der Status-Filter kann die Zeile ausblenden.
 	const filterNurStatus = { status: filter.status, modulId: filter.modulId };
-	if (
-		filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filterNurStatus).length > 0
-	) {
-		return null;
-	}
-	const label = labelFuer(STATI, neuerStatus);
-	return `«${titel}» ist jetzt «${label}» – zu sehen unter Status «Alle».`;
+	const bleibtSichtbar =
+		filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filterNurStatus).length > 0;
+	const meldung = `«${titel}» ist jetzt «${labelFuer(STATI, neuerStatus)}»`;
+	return bleibtSichtbar ? `${meldung}.` : `${meldung} – zu sehen unter Status «Alle».`;
+}
+
+// Wie viele Erledigte versteckt der Standardfilter der Liste (#80)? Modul, Typ und Suche gelten mit,
+// darum dieselbe Filterfunktion. In jeder anderen Ansicht oder Status-Auswahl: 0.
+export function zaehleAusgeblendete(abgaben, filter) {
+	if (filter.ansicht !== 'liste' || filter.status !== 'aktiv') return 0;
+	return filtereAbgaben(abgaben, { ...filter, status: 'erledigt' }).length;
 }
 
 export function abgabeGespeichert(titel) {

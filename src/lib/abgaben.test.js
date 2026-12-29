@@ -28,7 +28,9 @@ import {
 	gueltigerStatus,
 	bewertungText,
 	teileUebungen,
-	uebungenText
+	uebungenText,
+	zaehleAusgeblendete,
+	anzahlFilter
 } from './abgaben.js';
 import { TYPEN, istEreignis, istBewertbar, hatErgebnis } from './konstanten.js';
 
@@ -217,12 +219,16 @@ describe('modulOptionen', () => {
 });
 
 describe('statusMeldung', () => {
-	it('kein Toast, wenn die Zeile im Filter sichtbar bleibt', () => {
-		expect(statusMeldung('Übung 4', 'in-arbeit', { status: 'aktiv', modulId: 'alle' })).toBeNull();
-		expect(statusMeldung('Übung 4', 'erledigt', { status: 'alle', modulId: 'm1' })).toBeNull();
+	it('bestätigt auch, wenn die Zeile sichtbar bleibt', () => {
+		expect(statusMeldung('Übung 4', 'in-arbeit', { status: 'aktiv', modulId: 'alle' })).toBe(
+			'«Übung 4» ist jetzt «In Arbeit».'
+		);
+		expect(statusMeldung('Übung 4', 'erledigt', { status: 'alle', modulId: 'm1' })).toBe(
+			'«Übung 4» ist jetzt «Erledigt».'
+		);
 	});
 
-	it('Toast, wenn die Zeile wegen des Filters verschwindet', () => {
+	it('sagt dazu, wo die Zeile ist, wenn sie wegen des Filters verschwindet', () => {
 		expect(statusMeldung('Übung 4', 'erledigt', { status: 'aktiv', modulId: 'alle' })).toBe(
 			'«Übung 4» ist jetzt «Erledigt» – zu sehen unter Status «Alle».'
 		);
@@ -233,16 +239,52 @@ describe('statusMeldung', () => {
 });
 
 describe('statusMeldung mit Suche und Typ (10b)', () => {
-	it('gibt nur Status und Modul an den Filter weiter: Suche und Typ lösen keinen falschen Toast aus', () => {
+	it('gibt nur Status und Modul an den Filter weiter: Suche und Typ lösen keinen falschen Zusatz aus', () => {
 		const filter = { status: 'aktiv', modulId: 'alle', suche: 'übung', typ: 'uebung' };
-		expect(statusMeldung('Übung 4', 'in-arbeit', filter)).toBeNull();
+		expect(statusMeldung('Übung 4', 'in-arbeit', filter)).toBe('«Übung 4» ist jetzt «In Arbeit».');
+	});
+});
+
+describe('zaehleAusgeblendete (#80)', () => {
+	const abgaben = [
+		{ titel: 'Übung 1', moduleId: 'm1', typ: 'uebung', status: 'erledigt' },
+		{ titel: 'Übung 2', moduleId: 'm1', typ: 'uebung', status: 'offen' },
+		{ titel: 'Bericht', moduleId: 'm2', typ: 'abgabe', status: 'erledigt' },
+		{ titel: 'Prüfung', moduleId: 'm2', typ: 'pruefung', status: 'in-arbeit' }
+	];
+	const standard = leseFilter(new URLSearchParams(), []);
+
+	it('zählt in der Liste mit Standardfilter die erledigten', () => {
+		expect(zaehleAusgeblendete(abgaben, standard)).toBe(2);
 	});
 
-	it('meldet weiterhin, wenn die Zeile wegen des Status-Filters verschwindet', () => {
-		const filter = { status: 'aktiv', modulId: 'alle', suche: 'übung', typ: 'uebung' };
-		expect(statusMeldung('Übung 4', 'erledigt', filter)).toBe(
-			'«Übung 4» ist jetzt «Erledigt» – zu sehen unter Status «Alle».'
-		);
+	it('zählt nur, was zu Modul-, Typ- und Suchfilter passt', () => {
+		expect(zaehleAusgeblendete(abgaben, { ...standard, modulId: 'm1' })).toBe(1);
+		expect(zaehleAusgeblendete(abgaben, { ...standard, typ: 'abgabe' })).toBe(1);
+		expect(zaehleAusgeblendete(abgaben, { ...standard, suche: 'übung' })).toBe(1);
+		expect(zaehleAusgeblendete(abgaben, { ...standard, typ: 'pruefung' })).toBe(0);
+	});
+
+	it('zählt nichts, wenn ein Status gewählt ist oder in Kanban und Kalender', () => {
+		expect(zaehleAusgeblendete(abgaben, { ...standard, status: 'alle' })).toBe(0);
+		expect(zaehleAusgeblendete(abgaben, { ...standard, status: 'erledigt' })).toBe(0);
+		expect(zaehleAusgeblendete(abgaben, { ...standard, ansicht: 'kanban' })).toBe(0);
+		expect(zaehleAusgeblendete(abgaben, { ...standard, ansicht: 'kalender' })).toBe(0);
+	});
+});
+
+describe('anzahlFilter (10m)', () => {
+	it('ist beim Standard 0, die Suche zählt nicht', () => {
+		expect(anzahlFilter({})).toBe(0);
+		expect(anzahlFilter({ suche: 'x' })).toBe(0);
+		expect(anzahlFilter({ ansicht: 'kalender', monat: '2027-01' })).toBe(0);
+	});
+
+	it('zählt Modul, Status, Typ und Sortierung', () => {
+		expect(
+			anzahlFilter({ modulId: 'm1', status: 'alle', typ: 'uebung', sort: 'modul', suche: 'x' })
+		).toBe(4);
+		expect(anzahlFilter({ ansicht: 'kanban', status: 'alle', typ: 'uebung' })).toBe(1);
 	});
 });
 
@@ -399,9 +441,13 @@ describe('Kanban: Rücksprung und Toast', () => {
 		expect(ruecksprungZiel('', kanban, [])).toBe('/abgaben?ansicht=kanban');
 	});
 
-	it('zeigt im Kanban nie einen Toast (die Karte wandert sichtbar)', () => {
-		for (const status of ['offen', 'in-arbeit', 'erledigt']) {
-			expect(statusMeldung('Übung 4', status, kanban)).toBeNull();
+	it('bestätigt auch im Kanban, ohne Zusatz (die Karte bleibt sichtbar)', () => {
+		for (const [status, label] of [
+			['offen', 'Offen'],
+			['in-arbeit', 'In Arbeit'],
+			['erledigt', 'Erledigt']
+		]) {
+			expect(statusMeldung('Übung 4', status, kanban)).toBe(`«Übung 4» ist jetzt «${label}».`);
 		}
 	});
 });
@@ -1013,9 +1059,9 @@ describe('Kalender: Ansicht, Filter und Adresse', () => {
 		expect(filterAktiv({ ansicht: 'kalender', typ: 'uebung', monat: '2027-01' })).toBe(true);
 	});
 
-	it('führt nach dem Statuswechsel zurück in denselben Monat, ohne Toast', () => {
+	it('führt nach dem Statuswechsel zurück in denselben Monat und bestätigt ohne Zusatz', () => {
 		const filter = leseFilter(new URLSearchParams('ansicht=kalender&monat=2027-01'), []);
 		expect(ruecksprungZiel('', filter, [])).toBe('/abgaben?ansicht=kalender&monat=2027-01');
-		expect(statusMeldung('Übung 4', 'erledigt', filter)).toBeNull();
+		expect(statusMeldung('Übung 4', 'erledigt', filter)).toBe('«Übung 4» ist jetzt «Erledigt».');
 	});
 });
