@@ -8,11 +8,15 @@
 
 import { semesterWert, vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 
-// Höchstens so viele Minuscredits sind erlaubt (§ 13 Abs. 1 lit. d, § 17 Abs. 1 lit. d)
+// Höchstens so viele Minuscredits sind erlaubt (§ 13 Abs. 1 lit. d, § 17 Abs. 1 lit. d). Das ist der
+// Standard der ZHAW SML; unter «Einstellungen» kann jedes Konto eigene Grenzen setzen (D60).
 export const GRENZE_ASSESSMENT = 12;
 export const GRENZE_HAUPTSTUDIUM = 18;
 // Bachelor: 180 ECTS
 export const ECTS_TOTAL = 180;
+// Zum Bestehen braucht es Note × ECTS = 4 × ECTS: 240 im Assessment (60 ECTS) und 480 im
+// Hauptstudium (120 ECTS), § 13 und § 17 Abs. 1 lit. c
+const NOTENPUNKTE_PRO_ECTS = 4;
 export const MAX_NACHTRAG = 20;
 
 export function hatNote(modul) {
@@ -26,6 +30,11 @@ function punkte100(modul) {
 
 function summe(module, wert) {
 	return module.reduce((total, modul) => total + wert(modul), 0);
+}
+
+// Notenpunkte eines Moduls (Note × ECTS); ohne Note null
+export function notenpunkte(modul) {
+	return hatNote(modul) ? (Math.round(modul.note * 100) * modul.ects) / 100 : null;
 }
 
 // Schnitt nach ECTS über alle Module mit Note; ohne Note null
@@ -97,7 +106,11 @@ function semesterStand(semester, module, assessmentBis, laufendesSemester) {
 }
 
 // Alles für die Seite «Noten». `module` sind alle Module des Users, auch die nachgetragenen.
-export function notenUebersicht(module, assessmentBis, laufendesSemester) {
+// `grenzen`: eigene Minuscredit-Grenzen { assessment, hauptstudium }; fehlt eine, gilt der Standard.
+export function notenUebersicht(module, assessmentBis, laufendesSemester, grenzen = {}) {
+	// ?? und nicht ||: Eine eigene Grenze von 0 ist gewollt
+	const grenzeVon = (name) => grenzen[name] ?? PHASEN[name].grenze;
+
 	const namen = [...new Set(module.map((m) => m.semester))].sort(vergleicheSemesterNeuesteZuerst);
 	const semester = namen.map((name) =>
 		semesterStand(
@@ -112,6 +125,7 @@ export function notenUebersicht(module, assessmentBis, laufendesSemester) {
 	const ectsBenotet = (liste) => summe(liste.filter(hatNote), (m) => m.ects);
 
 	const phase = phaseVon(laufendesSemester, assessmentBis);
+	const benotet = inPhase(phase).filter(hatNote);
 	return {
 		gesamt: {
 			schnitt: schnitt(module),
@@ -123,11 +137,17 @@ export function notenUebersicht(module, assessmentBis, laufendesSemester) {
 		semester,
 		neustesMitNote: semester.find((s) => s.anzahlBenotet > 0) ?? null,
 		// Minuscredits der laufenden Phase: Im Hauptstudium zählt es wieder ab 0
-		minus: { phase, wert: minuscredits(inPhase(phase)), grenze: PHASEN[phase].grenze },
+		minus: { phase, wert: minuscredits(inPhase(phase)), grenze: grenzeVon(phase) },
+		// Nur die laufende Phase; Module ohne Note zählen weder beim Erreichten noch beim Nötigen
+		notenpunkte: {
+			phase,
+			erreicht: summe(benotet, (m) => Math.round(m.note * 100) * m.ects) / 100,
+			noetig: NOTENPUNKTE_PRO_ECTS * ectsBenotet(benotet)
+		},
 		// Trennzeile «Assessment abgeschlossen», erst wenn das laufende Semester danach liegt
 		assessmentAbgeschlossen:
 			phase === 'hauptstudium'
-				? { wert: minuscredits(inPhase('assessment')), grenze: GRENZE_ASSESSMENT }
+				? { wert: minuscredits(inPhase('assessment')), grenze: grenzeVon('assessment') }
 				: null
 	};
 }
@@ -142,6 +162,11 @@ export function formatiereSchnitt(wert) {
 export function formatiereZahl(wert) {
 	const zwei = wert.toFixed(2);
 	return zwei.endsWith('0') ? zwei.slice(0, -1) : zwei;
+}
+
+// Notenpunkte und Grenzen: ohne «.0» bei ganzen Zahlen: 240, 52.5
+export function formatierePunkte(wert) {
+	return Number.isInteger(wert) ? String(wert) : formatiereZahl(wert);
 }
 
 export function formatierePlusMinus(wert) {

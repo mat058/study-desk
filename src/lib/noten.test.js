@@ -11,7 +11,9 @@ import {
 	formatiereZahl,
 	formatierePlusMinus,
 	istNameFrei,
-	nachtragFehler
+	nachtragFehler,
+	notenpunkte,
+	formatierePunkte
 } from './noten.js';
 
 let naechsteId = 0;
@@ -189,5 +191,54 @@ describe('nachtragFehler (#110)', () => {
 
 	it('lässt zwei normale Module mit gleichem Namen zu', () => {
 		expect(nachtragFehler(liste, 'Prototyping', 'HS26')).toBe('');
+	});
+});
+
+describe('Notenpunkte (§ 13 und § 17 Abs. 1 lit. c, D60)', () => {
+	it('sind Note mal ECTS, ohne Note null', () => {
+		expect(notenpunkte(modul('HS26', 6, 4.5))).toBe(27);
+		expect(notenpunkte(modul('HS26', 3, 3.9))).toBe(11.7);
+		expect(notenpunkte(modul('HS26', 6, ''))).toBeNull();
+	});
+
+	it('verlangen bei 60 ECTS mit Note mindestens 240, Module ohne Note zählen nicht', () => {
+		const zehn = Array.from({ length: 10 }, () => modul('HS26', 6, 4.6));
+		const u = notenUebersicht([...zehn, modul('HS26', 6, '')], '', 'HS26');
+		expect(u.notenpunkte).toEqual({ phase: 'assessment', erreicht: 276, noetig: 240 });
+	});
+
+	it('halten die Phasen getrennt', () => {
+		expect(notenUebersicht(BEISPIEL, 'FS26', 'HS26').notenpunkte).toEqual({
+			phase: 'hauptstudium',
+			erreicht: 52.5,
+			noetig: 48
+		});
+	});
+
+	it('sind ohne Note 0 von 0', () => {
+		expect(notenUebersicht([], '', 'HS26').notenpunkte).toMatchObject({ erreicht: 0, noetig: 0 });
+	});
+
+	it('werden ganzzahlig ohne Nachkommastelle gezeigt', () => {
+		expect(formatierePunkte(276)).toBe('276');
+		expect(formatierePunkte(52.5)).toBe('52.5');
+		expect(formatierePunkte(11.75)).toBe('11.75');
+	});
+});
+
+describe('eigene Minuscredit-Grenzen (D60)', () => {
+	const uebersicht = (grenzen) => notenUebersicht(BEISPIEL, 'FS26', 'HS26', grenzen);
+
+	it('gelten für die laufende Phase und das abgeschlossene Assessment', () => {
+		const u = uebersicht({ assessment: 8, hauptstudium: 0 });
+		expect(u.minus.grenze).toBe(0);
+		expect(u.assessmentAbgeschlossen.grenze).toBe(8);
+	});
+
+	it('sind leer wieder 12 und 18', () => {
+		for (const grenzen of [undefined, {}, { assessment: null, hauptstudium: null }]) {
+			const u = uebersicht(grenzen);
+			expect([u.assessmentAbgeschlossen.grenze, u.minus.grenze]).toEqual([12, 18]);
+		}
 	});
 });

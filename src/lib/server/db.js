@@ -463,11 +463,32 @@ async function deleteNotenModul(userId, id) {
 	return ergebnis.deletedCount === 1;
 }
 
-// «Assessment bis und mit» (z. B. 'FS26'), eine Angabe pro User; '' ohne Angabe
-async function getAssessmentBis(userId) {
+// Die Einstellungen am Konto, die «Noten» und «Einstellungen» brauchen, in einer Abfrage.
+// assessmentBis: z. B. 'FS26', '' ohne Angabe; minusGrenzen: null = Standard der ZHAW (D60)
+async function getKontoEinstellungen(userId) {
 	pruefeUserId(userId);
 	const user = await getUserById(userId);
-	return user?.assessmentBis ?? '';
+	return {
+		assessmentBis: user?.assessmentBis ?? '',
+		minusGrenzen: {
+			assessment: user?.minusGrenzen?.assessment ?? null,
+			hauptstudium: user?.minusGrenzen?.hauptstudium ?? null
+		}
+	};
+}
+
+// «Assessment bis und mit», eine Angabe pro User
+async function getAssessmentBis(userId) {
+	const { assessmentBis } = await getKontoEinstellungen(userId);
+	return assessmentBis;
+}
+
+async function setzeMinusGrenzen(userId, { assessment, hauptstudium }) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid }, { $set: { minusGrenzen: { assessment, hauptstudium } } });
 }
 
 async function setzeAssessmentBis(userId, assessmentBis) {
@@ -669,6 +690,8 @@ export default {
 	deleteNotenModul,
 	getAssessmentBis,
 	setzeAssessmentBis,
+	getKontoEinstellungen,
+	setzeMinusGrenzen,
 	getDeadlines,
 	getDeadline,
 	createDeadline,

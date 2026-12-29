@@ -1,12 +1,13 @@
 <!--
-	Einstellungen (Mockup M16, D59): Name, Passwort, Konto löschen. Drei einzelne Formulare, die auch
-	ohne JavaScript gehen. Der Anker im action-Ziel führt nach einem Fehler zur richtigen Karte.
+	Einstellungen (Mockup M16, D59, D60): Name, Passwort, Noten-Grenzen, Konto löschen. Einzelne
+	Formulare, die auch ohne JavaScript gehen. Der Anker im action-Ziel führt nach einem Fehler zur richtigen Karte.
 	Das Demo-Konto ist auf dem Server gesperrt; die deaktivierten Knöpfe zeigen es nur an.
 -->
 <script>
 	import Feld from '#lib/components/Feld.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
+	import { GRENZE_ASSESSMENT, GRENZE_HAUPTSTUDIUM, formatierePunkte } from '#lib/noten.js';
 
 	// form: Antwort einer Action nach einem Fehler ({ bereich, fehler, werte, meldung })
 	let { data, form } = $props();
@@ -17,6 +18,11 @@
 
 	// Fehler gehören nur zu der Karte, deren Formular abgeschickt wurde
 	const antwort = (bereich) => (form?.bereich === bereich ? form : undefined);
+
+	// Nach einem Fehler der eingegebene Text, sonst die gespeicherte Grenze; leer = Standard
+	const grenzeText = (feld, gespeichert) =>
+		antwort('grenzen')?.werte?.[feld] ??
+		(gespeichert === null ? '' : formatierePunkte(gespeichert));
 </script>
 
 <svelte:head>
@@ -27,7 +33,7 @@
 	<h1>Einstellungen</h1>
 	{#if data.istDemo}
 		<p class="hinweis">
-			Das ist das Demo-Konto. Name, Passwort und Konto lassen sich hier nicht ändern.
+			Das ist das Demo-Konto. Name, Passwort, Grenzen und Konto lassen sich hier nicht ändern.
 		</p>
 	{/if}
 
@@ -80,6 +86,33 @@
 				fehler={antwort('passwort')?.fehler?.neuesPasswortWiederholung}
 			/>
 			<div class="knopf"><Button disabled={data.istDemo || speichert}>Passwort ändern</Button></div>
+		</form>
+	</section>
+
+	<section class="karte" id="noten" aria-labelledby="noten-titel">
+		<h2 id="noten-titel">Noten</h2>
+		<p class="text">
+			Höchstens erlaubte Minuscredits. Leer gilt der Standard der ZHAW School of Management and Law.
+		</p>
+		<form method="POST" action="?/grenzen#noten" novalidate>
+			{#if antwort('grenzen')?.meldung}<Meldung>{antwort('grenzen').meldung}</Meldung>{/if}
+			<Feld
+				name="minusAssessment"
+				label="Assessment"
+				inputmode="decimal"
+				placeholder={String(GRENZE_ASSESSMENT)}
+				wert={grenzeText('minusAssessment', data.minusGrenzen.assessment)}
+				fehler={antwort('grenzen')?.fehler?.minusAssessment}
+			/>
+			<Feld
+				name="minusHauptstudium"
+				label="Hauptstudium"
+				inputmode="decimal"
+				placeholder={String(GRENZE_HAUPTSTUDIUM)}
+				wert={grenzeText('minusHauptstudium', data.minusGrenzen.hauptstudium)}
+				fehler={antwort('grenzen')?.fehler?.minusHauptstudium}
+			/>
+			<div class="knopf"><Button disabled={data.istDemo}>Grenzen speichern</Button></div>
 		</form>
 	</section>
 

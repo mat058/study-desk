@@ -9,6 +9,8 @@
 	import {
 		PHASEN,
 		plusMinus,
+		notenpunkte,
+		formatierePunkte,
 		formatiereSchnitt,
 		formatiereZahl,
 		formatierePlusMinus
@@ -58,6 +60,7 @@
 				<th scope="col">Modul</th>
 				<th scope="col">ECTS</th>
 				<th scope="col">Note</th>
+				<th scope="col">Notenpunkte</th>
 				<th scope="col">Plus/Minus</th>
 				<th scope="col"><span class="nur-screenreader">Aktion</span></th>
 			</tr>
@@ -74,7 +77,7 @@
 					</th>
 					<td class="ects" data-label="ECTS">{modul.ects}</td>
 					{#if bearbeiten === modul._id && !modul.nurNote}
-						<td class="formular" colspan="3">
+						<td class="formular" colspan="4">
 							<form method="POST" action="?/note" novalidate>
 								<input type="hidden" name="id" value={modul._id} />
 								<label class="nur-screenreader" for="note-{modul._id}">Note für {modul.name}</label>
@@ -98,6 +101,9 @@
 					{:else}
 						<td class="note" data-label="Note">
 							{punkte === null ? '–' : formatiereZahl(modul.note)}
+						</td>
+						<td class="notenpunkte" data-label="Notenpunkte">
+							{punkte === null ? '–' : formatierePunkte(notenpunkte(modul))}
 						</td>
 						<td
 							class="punkte"
@@ -210,11 +216,12 @@
 		width: 92px;
 	}
 
-	thead th:nth-child(4) {
+	thead th:nth-child(4),
+	thead th:nth-child(5) {
 		width: 110px;
 	}
 
-	thead th:nth-child(5) {
+	thead th:nth-child(6) {
 		width: 140px;
 	}
 

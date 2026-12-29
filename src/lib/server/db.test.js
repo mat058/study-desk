@@ -802,3 +802,38 @@ describe('Einstellungen (D59)', () => {
 		await expect(db.deleteUser({ $ne: '' })).rejects.toThrow('userId');
 	});
 });
+
+describe('Minuscredit-Grenzen (D60)', () => {
+	let anna;
+	let ben;
+
+	beforeEach(async () => {
+		fake.speicher = {};
+		anna = await db.createUser({ name: 'Anna', email: 'anna@example.com', passwordHash: 'h1' });
+		ben = await db.createUser({ name: 'Ben', email: 'ben@example.com', passwordHash: 'h2' });
+	});
+
+	it('sind ohne Eintrag leer (Standard)', async () => {
+		expect(await db.getKontoEinstellungen(anna._id)).toEqual({
+			assessmentBis: '',
+			minusGrenzen: { assessment: null, hauptstudium: null }
+		});
+	});
+
+	it('gelten nur für das eigene Konto und lassen sich leeren', async () => {
+		await db.setzeMinusGrenzen(anna._id, { assessment: 0, hauptstudium: 15.5 });
+		expect((await db.getKontoEinstellungen(anna._id)).minusGrenzen).toEqual({
+			assessment: 0,
+			hauptstudium: 15.5
+		});
+		expect((await db.getKontoEinstellungen(ben._id)).minusGrenzen.assessment).toBeNull();
+
+		await db.setzeMinusGrenzen(anna._id, { assessment: null, hauptstudium: null });
+		expect((await db.getKontoEinstellungen(anna._id)).minusGrenzen.assessment).toBeNull();
+	});
+
+	it('verlangen eine userId', async () => {
+		await expect(db.getKontoEinstellungen('')).rejects.toThrow('userId');
+		await expect(db.setzeMinusGrenzen(undefined, {})).rejects.toThrow('userId');
+	});
+});

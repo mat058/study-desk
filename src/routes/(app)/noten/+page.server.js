@@ -10,13 +10,13 @@ import { heuteZuerich } from '#lib/datum.js';
 // JavaScript), «?semester=HS26» hält nach dem Speichern die betroffene Karte offen.
 export async function load({ locals, url }) {
 	const userId = locals.user.id;
-	const [module, assessmentBis] = await Promise.all([
+	const [module, { assessmentBis, minusGrenzen }] = await Promise.all([
 		db.getAlleModule(userId),
-		db.getAssessmentBis(userId)
+		db.getKontoEinstellungen(userId)
 	]);
 	const laufend = aktuellesSemester(heuteZuerich());
 	return {
-		...notenUebersicht(module, assessmentBis, laufend),
+		...notenUebersicht(module, assessmentBis, laufend, minusGrenzen),
 		laufend,
 		assessmentBis,
 		semesterOptionen: vergangeneSemester(laufend, SEMESTER_AUSWAHL, assessmentBis),

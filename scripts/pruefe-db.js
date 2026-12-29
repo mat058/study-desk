@@ -207,6 +207,14 @@ async function main() {
 			erwarte((await db.getUserById(a._id))?.name === 'Neuer Name', 'Name nicht geändert');
 			erwarte((await db.getUserById(b._id))?.name === 'Prüfskript', 'fremder Name geändert');
 
+			await db.setzeMinusGrenzen(a._id, { assessment: 0, hauptstudium: null });
+			const grenzen = (await db.getKontoEinstellungen(a._id)).minusGrenzen;
+			erwarte(grenzen.assessment === 0 && grenzen.hauptstudium === null, 'Grenzen stimmen nicht');
+			erwarte(
+				(await db.getKontoEinstellungen(b._id)).minusGrenzen.assessment === null,
+				'fremde Grenze geändert'
+			);
+
 			await db.deleteOtherSessions(a._id, `${USER}-1`);
 			erwarte((await db.getSession(`${USER}-1`)) !== null, 'aktuelle Session fehlt');
 			erwarte((await db.getSession(`${USER}-2`)) === null, 'andere Session ist noch da');

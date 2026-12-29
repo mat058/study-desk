@@ -551,3 +551,22 @@ export function pruefeAssessmentBis(daten) {
 	}
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
+
+// Eigene Minuscredit-Grenzen (D60): leer = Standard (null), sonst 0 bis 60 in halben Schritten
+export function pruefeMinusGrenzen(daten) {
+	const fehler = {};
+	const werte = {};
+	for (const feld of ['minusAssessment', 'minusHauptstudium']) {
+		const eingabe = text(daten[feld]);
+		const zahl = /^\d{1,2}([.,]\d{1,2})?$/.test(eingabe) ? Number(eingabe.replace(',', '.')) : NaN;
+		if (eingabe === '') {
+			werte[feld] = null;
+		} else if (zahl <= 60 && Number.isInteger(zahl * 2)) {
+			werte[feld] = zahl;
+		} else {
+			werte[feld] = eingabe;
+			fehler[feld] = 'Bitte eine Zahl von 0 bis 60 eingeben (halbe Werte möglich).';
+		}
+	}
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
