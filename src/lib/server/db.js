@@ -3,6 +3,7 @@ import { DB_URI, DB_NAME } from '$app/env/private';
 import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 import { vergleicheNachFrist } from '#lib/datum.js';
+import { loescheKonto } from '#lib/server/konto-loeschen.js';
 
 // Der einzige Ort mit Datenbankzugriff (siehe CLAUDE.md).
 // Regeln, die für ALLE Funktionen gelten:
@@ -246,6 +247,42 @@ async function deleteSession(sessionHash) {
 	if (typeof sessionHash !== 'string' || sessionHash === '') return;
 	const sammlung = await sessions();
 	await sammlung.deleteOne({ _id: sessionHash });
+}
+
+// ---------------------------------------------------------------------------
+// Einstellungen: das eigene Konto ändern und löschen (D59)
+// ---------------------------------------------------------------------------
+
+// Ändert Felder am eigenen User-Dokument
+async function aendereUser(userId, felder) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid }, { $set: felder });
+}
+
+async function updateUserName(userId, name) {
+	await aendereUser(userId, { name });
+}
+
+async function updatePasswordHash(userId, passwordHash) {
+	await aendereUser(userId, { passwordHash });
+}
+
+// Beendet alle Sessions des Users ausser der genannten (nach einem Passwortwechsel)
+async function deleteOtherSessions(userId, behaltenerHash) {
+	pruefeUserId(userId);
+	const sammlung = await sessions();
+	await sammlung.deleteMany({ userId, _id: { $ne: behaltenerHash } });
+}
+
+// Löscht das Konto samt allen Daten (Regel in konto-loeschen.js)
+async function deleteUser(userId) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	await loescheKonto(await holeDb(), oid);
 }
 
 // ---------------------------------------------------------------------------
@@ -606,6 +643,10 @@ export default {
 	createSession,
 	getSession,
 	deleteSession,
+	updateUserName,
+	updatePasswordHash,
+	deleteOtherSessions,
+	deleteUser,
 	getModules,
 	getModule,
 	createModule,

@@ -18,11 +18,17 @@ vi.mock('#lib/server/db.js', () => ({
 		deleteSession: async (hash) => {
 			delete fake.sessions[hash];
 		},
-		getUserById: async (id) => fake.users[id] ?? null
+		getUserById: async (id) => fake.users[id] ?? null,
+		deleteOtherSessions: async (userId, behalten) => {
+			for (const [hash, session] of Object.entries(fake.sessions)) {
+				if (session.userId === userId && hash !== behalten) delete fake.sessions[hash];
+			}
+		}
 	}
 }));
 
-const { starteSession, beendeSession, ladeUser, SESSION_COOKIE } = await import('./session.js');
+const { starteSession, beendeSession, beendeAndereSessions, ladeUser, SESSION_COOKIE } =
+	await import('./session.js');
 const { hasheSessionId } = await import('./auth.js');
 
 // Nachbau von event.cookies: merkt sich Werte und die Optionen des letzten set
@@ -149,6 +155,20 @@ describe('session.js', () => {
 
 		it('ist harmlos, wenn es gar keine Session gibt', async () => {
 			await expect(beendeSession(neueCookies())).resolves.toBeUndefined();
+		});
+	});
+
+	describe('beendeAndereSessions', () => {
+		it('beendet alle anderen Sessions des Users, die aktuelle bleibt', async () => {
+			const laptop = neueCookies();
+			const handy = neueCookies();
+			await starteSession(laptop, 'anna', false);
+			await starteSession(handy, 'anna', false);
+
+			await beendeAndereSessions(laptop, 'anna');
+
+			expect(await ladeUser(laptop)).not.toBeNull();
+			expect(await ladeUser(handy)).toBeNull();
 		});
 	});
 });

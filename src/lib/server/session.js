@@ -53,6 +53,12 @@ export async function beendeSession(cookies) {
 	}
 }
 
+// Beendet alle Sessions des Users ausser der aus diesem Browser (nach einem Passwortwechsel)
+export async function beendeAndereSessions(cookies, userId) {
+	const id = cookies.get(SESSION_COOKIE);
+	await db.deleteOtherSessions(userId, id ? hasheSessionId(id) : '');
+}
+
 // Wer ist angemeldet? Gibt { id, email, name } oder null zurück.
 export async function ladeUser(cookies) {
 	const id = cookies.get(SESSION_COOKIE);

@@ -66,6 +66,7 @@ async function main() {
 
 	let modul = null;
 	let abgabe = null;
+	const testKonten = []; // werden beim Aufräumen samt Daten gelöscht
 
 	try {
 		await schritt('Modul anlegen', async () => {
@@ -162,11 +163,66 @@ async function main() {
 			erwarte((await db.getModule(USER, modul._id)) === null, 'Modul ist noch da');
 			erwarte((await db.getDeadline(USER, abgabe._id)) === null, 'Abgabe ist noch da');
 		});
+
+		// Braucht zwei echte User-Dokumente: Ändern und Löschen arbeiten mit ihrer _id (D59)
+		await schritt('Einstellungen: ändern, andere Sessions beenden, Konto löschen', async () => {
+			const neuerUser = (kuerzel) =>
+				db.createUser({
+					name: 'Prüfskript',
+					email: `${USER}-${kuerzel}@example.com`,
+					passwordHash: 'kein-hash'
+				});
+			const a = await neuerUser('a');
+			const b = await neuerUser('b');
+			testKonten.push(a, b);
+
+			const ablauf = new Date(Date.now() + 60_000);
+			for (const [hash, user] of [
+				[`${USER}-1`, a],
+				[`${USER}-2`, a],
+				[`${USER}-3`, b]
+			]) {
+				await db.createSession(hash, user._id, ablauf);
+			}
+			for (const user of [a, b]) {
+				const eigenes = await db.createModule(user._id, {
+					name: 'Prüfskript-Konto',
+					kuerzel: 'PK',
+					semester: 'HS26',
+					ects: 3,
+					farbe: '#3b82f6'
+				});
+				await db.createDeadline(user._id, {
+					moduleId: eigenes._id,
+					titel: 'T',
+					typ: 'abgabe',
+					datum: '2027-01-10'
+				});
+			}
+
+			await db.updateUserName(a._id, 'Neuer Name');
+			erwarte((await db.getUserById(a._id))?.name === 'Neuer Name', 'Name nicht geändert');
+			erwarte((await db.getUserById(b._id))?.name === 'Prüfskript', 'fremder Name geändert');
+
+			await db.deleteOtherSessions(a._id, `${USER}-1`);
+			erwarte((await db.getSession(`${USER}-1`)) !== null, 'aktuelle Session fehlt');
+			erwarte((await db.getSession(`${USER}-2`)) === null, 'andere Session ist noch da');
+			erwarte((await db.getSession(`${USER}-3`)) !== null, 'fremde Session gelöscht');
+
+			await db.deleteUser(a._id);
+			erwarte((await db.getUserById(a._id)) === null, 'Konto ist noch da');
+			erwarte((await db.getSession(`${USER}-1`)) === null, 'Session ist noch da');
+			erwarte((await db.getModules(a._id)).length === 0, 'Module sind noch da');
+			erwarte((await db.getDeadlines(a._id)).length === 0, 'Termine sind noch da');
+			erwarte((await db.getModules(b._id)).length === 1, 'fremde Module gelöscht');
+			erwarte((await db.getDeadlines(b._id)).length === 1, 'fremde Termine gelöscht');
+		});
 	} finally {
 		await schritt(
 			'Aufräumen (keine Testdaten übrig)',
 			async () => {
 				await aufraeumen();
+				for (const konto of testKonten) await db.deleteUser(konto._id);
 				erwarte((await db.getAlleModule(USER)).length === 0, 'Module übrig');
 				erwarte((await db.getDeadlines(USER)).length === 0, 'Abgaben übrig');
 			},

@@ -718,3 +718,79 @@ describe('Noten (US-31)', () => {
 		expect(await db.getAssessmentBis(user._id)).toBe('FS26');
 	});
 });
+
+describe('Einstellungen (D59)', () => {
+	let anna;
+	let ben;
+
+	beforeEach(async () => {
+		fake.speicher = {};
+		anna = await db.createUser({ name: 'Anna', email: 'anna@example.com', passwordHash: 'h1' });
+		ben = await db.createUser({ name: 'Ben', email: 'ben@example.com', passwordHash: 'h2' });
+	});
+
+	it('updateUserName und updatePasswordHash ändern nur das eigene Konto', async () => {
+		await db.updateUserName(anna._id, 'Anna Neu');
+		await db.updatePasswordHash(anna._id, 'h1-neu');
+
+		expect(await db.getUserByEmail('anna@example.com')).toMatchObject({
+			name: 'Anna Neu',
+			passwordHash: 'h1-neu'
+		});
+		expect(await db.getUserByEmail('ben@example.com')).toMatchObject({
+			name: 'Ben',
+			passwordHash: 'h2'
+		});
+	});
+
+	it('deleteOtherSessions behält genau die genannte Session und die fremden', async () => {
+		const ablauf = new Date(Date.now() + 1000);
+		await db.createSession('aktuell', anna._id, ablauf);
+		await db.createSession('handy', anna._id, ablauf);
+		await db.createSession('ben', ben._id, ablauf);
+
+		await db.deleteOtherSessions(anna._id, 'aktuell');
+
+		expect(await db.getSession('aktuell')).not.toBeNull();
+		expect(await db.getSession('handy')).toBeNull();
+		expect(await db.getSession('ben')).not.toBeNull();
+	});
+
+	it('deleteUser löscht alle Daten des Kontos und lässt das zweite unverändert', async () => {
+		for (const user of [anna, ben]) {
+			const modul = await neuesModul(user._id);
+			await db.createDeadline(user._id, {
+				moduleId: modul._id,
+				titel: 'T',
+				typ: 'abgabe',
+				datum: '2027-01-10'
+			});
+			await db.createNotenModule(user._id, 'FS26', [{ name: 'Alt', ects: 6, note: 5 }]);
+			await db.createSession(`s-${user._id}`, user._id, new Date(Date.now() + 1000));
+			await db.reserviereImport(user._id, {
+				semester: 'HS26',
+				monat: '2026-12',
+				limitKonto: 10,
+				limitMonat: 100
+			});
+		}
+
+		await db.deleteUser(anna._id);
+
+		expect(await db.getUserByEmail('anna@example.com')).toBeNull();
+		for (const sammlung of ['modules', 'deadlines', 'sessions', 'importe']) {
+			expect(fake.speicher[sammlung].filter((d) => d.userId === anna._id)).toEqual([]);
+			expect(fake.speicher[sammlung].some((d) => d.userId === ben._id)).toBe(true);
+		}
+		expect(await db.getUserByEmail('ben@example.com')).not.toBeNull();
+		// Der Monatszähler gehört niemandem und bleibt
+		expect(fake.speicher.importe.some((d) => d._id === 'monat:2026-12')).toBe(true);
+	});
+
+	it('die neuen Funktionen verlangen eine userId', async () => {
+		await expect(db.updateUserName('', 'x')).rejects.toThrow('userId');
+		await expect(db.updatePasswordHash(undefined, 'x')).rejects.toThrow('userId');
+		await expect(db.deleteOtherSessions(null, 'x')).rejects.toThrow('userId');
+		await expect(db.deleteUser({ $ne: '' })).rejects.toThrow('userId');
+	});
+});

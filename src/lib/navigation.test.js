@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { NAV_EINTRAEGE, istAktiv } from './navigation.js';
+import { NAV_EINTRAEGE, EINSTELLUNGEN, istAktiv } from './navigation.js';
 
 describe('istAktiv', () => {
 	it('Dashboard ist nur auf der Startseite aktiv', () => {
@@ -33,9 +33,12 @@ describe('istAktiv', () => {
 			'/module',
 			'/module/abc',
 			'/noten',
-			'/noten/nachtragen'
+			'/noten/nachtragen',
+			'/einstellungen'
 		]) {
-			const aktive = NAV_EINTRAEGE.filter((eintrag) => istAktiv(eintrag.pfad, pfad));
+			const aktive = [...NAV_EINTRAEGE, EINSTELLUNGEN].filter((eintrag) =>
+				istAktiv(eintrag.pfad, pfad)
+			);
 			expect(aktive).toHaveLength(1);
 		}
 	});

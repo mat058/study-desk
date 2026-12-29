@@ -7,6 +7,9 @@ import {
 	bewertungVon,
 	pruefeRegistrierung,
 	pruefeLogin,
+	pruefeName,
+	pruefePasswortwechsel,
+	pruefeKontoLoeschen,
 	pruefeModulNote,
 	pruefeNachtrag,
 	pruefeNotenModul,
@@ -824,5 +827,74 @@ describe('pruefeAssessmentBis', () => {
 		});
 		expect(pruefeAssessmentBis({ assessmentBis: '' }).ok).toBe(true);
 		expect(pruefeAssessmentBis({ assessmentBis: 'irgendwann' }).ok).toBe(false);
+	});
+});
+
+describe('pruefeName (Einstellungen, D59)', () => {
+	it('gibt den getrimmten Namen zurück', () => {
+		expect(pruefeName({ name: '  Anna Muster ' })).toEqual({
+			ok: true,
+			fehler: {},
+			werte: { name: 'Anna Muster' }
+		});
+	});
+
+	it('lehnt leer und über 100 Zeichen ab', () => {
+		expect(pruefeName({ name: '   ' }).fehler.name).toBeTruthy();
+		expect(pruefeName({ name: 'a'.repeat(101) }).fehler.name).toBeTruthy();
+	});
+});
+
+describe('pruefePasswortwechsel (D59)', () => {
+	const gueltig = {
+		aktuellesPasswort: 'altes-passwort',
+		neuesPasswort: 'neues-passwort',
+		neuesPasswortWiederholung: 'neues-passwort'
+	};
+	const fehlerVon = (daten) => pruefePasswortwechsel({ ...gueltig, ...daten }).fehler;
+
+	it('nimmt gültige Angaben an', () => {
+		expect(pruefePasswortwechsel(gueltig).ok).toBe(true);
+	});
+
+	it('gibt Passwörter nie in werte zurück', () => {
+		expect(pruefePasswortwechsel(gueltig).werte).toEqual({});
+		expect(pruefePasswortwechsel({}).werte).toEqual({});
+	});
+
+	it('verlangt das aktuelle Passwort', () => {
+		expect(fehlerVon({ aktuellesPasswort: '' }).aktuellesPasswort).toBeTruthy();
+		expect(fehlerVon({ aktuellesPasswort: 'a'.repeat(129) }).aktuellesPasswort).toBeTruthy();
+	});
+
+	it('wendet auf das neue Passwort dieselben Regeln an wie die Registrierung', () => {
+		for (const neu of ['', 'kurz', 'a'.repeat(129)]) {
+			const registrierung = pruefeRegistrierung({ passwort: neu });
+			const wechsel = fehlerVon({ neuesPasswort: neu, neuesPasswortWiederholung: neu });
+			expect(wechsel.neuesPasswort).toBe(registrierung.fehler.passwort);
+		}
+	});
+
+	it('verlangt eine passende Wiederholung', () => {
+		expect(fehlerVon({ neuesPasswortWiederholung: '' }).neuesPasswortWiederholung).toBeTruthy();
+		expect(
+			fehlerVon({ neuesPasswortWiederholung: 'anders-12' }).neuesPasswortWiederholung
+		).toBeTruthy();
+	});
+
+	it('lehnt das alte Passwort als neues ab', () => {
+		const fehler = fehlerVon({
+			neuesPasswort: 'altes-passwort',
+			neuesPasswortWiederholung: 'altes-passwort'
+		});
+		expect(fehler.neuesPasswort).toBeTruthy();
+	});
+});
+
+describe('pruefeKontoLoeschen (D59)', () => {
+	it('verlangt das Passwort und gibt es nicht zurück', () => {
+		expect(pruefeKontoLoeschen({}).fehler.passwortLoeschen).toBeTruthy();
+		const ergebnis = pruefeKontoLoeschen({ passwortLoeschen: 'geheim-123' });
+		expect(ergebnis).toEqual({ ok: true, fehler: {}, werte: {} });
 	});
 });
