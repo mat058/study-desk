@@ -40,3 +40,31 @@ node --env-file=.env scripts/pruefe-db.js
 - Schritte: Modul anlegen, lesen, ändern, Abgabe anlegen, fremde userId bekommt `null`, ungültige ID ergibt `null`, Modul löschen löscht die Abgabe mit, 25 gleichzeitige Import-Reservierungen (genau 20 gelingen, 10f), Aufräumen.
 - Ausgabe pro Schritt `OK` oder `FEHLER`; nach dem ersten Fehler werden die weiteren Schritte übersprungen, aufgeräumt wird immer. Zugangsdaten werden aus Fehlermeldungen entfernt. Exit-Code 1 bei einem Fehler.
 - `db.js` importiert `$app/env/private` (gibt es nur in SvelteKit). Ein Node-Hook im Skript leitet diesen Import auf `scripts/pruefe-db-env.js` um, das `DB_URI` und `DB_NAME` aus der Umgebung liest. Braucht Node 22.15 oder neuer.
+
+## loesche-test-user.js
+
+Löscht die genannten Test-Konten samt Modulen, Terminen, Sessions und Import-Zählern (#117). Der Monatszähler der Importe bleibt.
+
+```bash
+node --env-file=.env scripts/loesche-test-user.js ap10n-test@example.com
+```
+
+Nimmt nur Adressen mit `@example.com` oder `@test.com`; echte Konten lassen sich damit **nicht** löschen. Das folgt mit 10o «Einstellungen» in der App (#117). Die Löschregel steht in `scripts/konto-loeschen.js` (mit Vitest-Test).
+
+## kopiere-db.js
+
+Einmaliges Skript für den Umzug der Datenbank (`docs/05-validate/2026-12-29_db-umzug.md`). Liest nur aus der alten Datenbank und bricht ab, wenn die neue schon Daten enthält.
+
+## messe-tempo.js
+
+Misst die Antwortzeit von Dashboard, Termine, Modul und Statuswechsel an einer **laufenden** App (#78), je 10 Aufrufe, Median. Braucht keine Umgebungsdatei, nur die App:
+
+```bash
+npm run build && npx vite preview --host 127.0.0.1 --port 5174
+node scripts/messe-tempo.js einrichten /tmp/mess-zustand.json   # einmal: Test-Konto ap10n-test@example.com
+node scripts/messe-tempo.js messen /tmp/mess-zustand.json
+```
+
+Die Zustandsdatei enthält Passwort und Session des Test-Kontos und gehört nicht ins Repo. Messwerte: `docs/05-validate/2026-12-29_tempo-messung.md`.
+
+Für Netlify-Previews (nur angemeldet erreichbar) gibt es `messe-tempo-browser.js`: in die Konsole der DevTools einfügen. Anleitung in derselben Messdatei.

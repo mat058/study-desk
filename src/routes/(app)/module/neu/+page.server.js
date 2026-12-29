@@ -11,6 +11,7 @@ import { pruefeModul } from '#lib/validierung.js';
 import { aktuellesSemester } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
 import { istKuerzelFrei, modulMitTerminenMeldung } from '#lib/module.js';
+import { nachtragFehler } from '#lib/noten.js';
 import {
 	MAX_ZEILEN,
 	bereinigeVorschlaege,
@@ -79,10 +80,15 @@ export const actions = {
 
 		// Das Kürzel muss pro Semester eindeutig sein. Die Prüfung steht hier und nicht als DB-Index;
 		// zwei gleichzeitige Absendungen könnten sie theoretisch umgehen (bekannte Grenze, D37).
-		const bestehende = await db.getModules(userId);
+		// Eine Abfrage für beide Prüfungen: Das Kürzel zählt nur unter den normalen Modulen
+		const alle = await db.getAlleModule(userId);
+		const bestehende = alle.filter((modul) => !modul.nurNote);
 		if (!fehler.kuerzel && !istKuerzelFrei(bestehende, werte.kuerzel, werte.semester)) {
 			fehler.kuerzel = `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.`;
 		}
+		// Ein schon nachgetragenes Modul würde im Schnitt doppelt zählen (#110)
+		const nachtrag = nachtragFehler(alle, werte.name, werte.semester);
+		if (!fehler.name && nachtrag) fehler.name = nachtrag;
 
 		// Alles oder nichts: Bei einem Fehler wird weder das Modul noch ein Termin gespeichert
 		if (Object.keys(fehler).length > 0 || !termine.ok) {

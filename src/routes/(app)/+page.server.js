@@ -16,14 +16,16 @@ import {
 import { schnitt, formatiereSchnitt } from '#lib/noten.js';
 
 // Dashboard (Mockup M03, Leer-Zustand M19; #26, #32, #16).
-// Zwei Datenbank-Aufrufe; alle Zahlen rechnet dashboard.js im Code (in Zürcher Zeit).
+// Zwei Datenbank-Aufrufe, gleichzeitig (#78); alle Zahlen rechnet dashboard.js im Code (in Zürcher Zeit).
 export async function load({ locals }) {
 	const userId = locals.user.id;
 	// Eine Abfrage für beides (#78): Für den Schnitt zählen auch die nachgetragenen Module,
 	// überall sonst auf dem Dashboard nicht.
-	const alleModule = await db.getAlleModule(userId);
+	const [alleModule, abgaben] = await Promise.all([
+		db.getAlleModule(userId),
+		db.getDeadlines(userId)
+	]);
 	const module = alleModule.filter((modul) => !modul.nurNote);
-	const abgaben = await db.getDeadlines(userId);
 
 	const jetzt = new Date();
 	const semester = aktuellesSemester(heuteZuerich(jetzt));

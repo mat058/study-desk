@@ -13,6 +13,7 @@ import {
 	loeschMeldung,
 	MODUL_NICHT_GEFUNDEN
 } from '#lib/module.js';
+import { nachtragFehler } from '#lib/noten.js';
 
 // Modul bearbeiten und löschen (Mockup M09 und M14, US-05)
 
@@ -25,7 +26,13 @@ function nichtGefunden(cookies) {
 }
 
 export async function load({ locals, params }) {
-	const modul = await db.getModule(locals.user.id, params.id);
+	// Drei unabhängige Abfragen gleichzeitig (#78), jede nach userId gefiltert
+	const [modul, uebrig, abgabenAnzahl] = await Promise.all([
+		db.getModule(locals.user.id, params.id),
+		uebrigeImporte(locals.user.id),
+		// Für die Rückfrage vor dem Löschen (D30): Wie viele Abgaben gehen mit?
+		db.countDeadlinesOfModule(locals.user.id, params.id)
+	]);
 	if (!modul) error(404, 'Modul nicht gefunden');
 
 	const { _id, name, kuerzel, semester, ects, dozierende, farbe } = modul;
@@ -45,9 +52,8 @@ export async function load({ locals, params }) {
 			notizen,
 			leistungsnachweise
 		},
-		pdf: { verfuegbar: istKiVerfuegbar(), uebrig: await uebrigeImporte(locals.user.id) },
-		// Für die Rückfrage vor dem Löschen (D30): Wie viele Abgaben gehen mit?
-		abgabenAnzahl: await db.countDeadlinesOfModule(locals.user.id, params.id),
+		pdf: { verfuegbar: istKiVerfuegbar(), uebrig },
+		abgabenAnzahl,
 		// Das gespeicherte Semester bleibt wählbar, auch wenn es weit zurückliegt
 		semesterOptionen: semesterOptionen(aktuellesSemester(heuteZuerich()), semester)
 	};
@@ -70,7 +76,8 @@ export const actions = {
 	},
 
 	speichern: async ({ request, cookies, locals, params }) => {
-		const bestehende = await db.getModules(locals.user.id);
+		const alle = await db.getAlleModule(locals.user.id);
+		const bestehende = alle.filter((modul) => !modul.nurNote);
 		if (!bestehende.some((modul) => modul._id === params.id)) nichtGefunden(cookies);
 
 		const daten = Object.fromEntries(await request.formData());
@@ -78,14 +85,15 @@ export const actions = {
 		const meldung = 'Noch nichts gespeichert: Bitte die rot markierten Felder korrigieren.';
 		if (!ok) return fail(400, { fehler, werte, meldung });
 
+		const doppelt = {};
 		// Eigene ID ausnehmen: Das Modul darf sein eigenes Kürzel behalten
 		if (!istKuerzelFrei(bestehende, werte.kuerzel, werte.semester, params.id)) {
-			return fail(400, {
-				fehler: { kuerzel: `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.` },
-				werte,
-				meldung
-			});
+			doppelt.kuerzel = `Kürzel ${werte.kuerzel} existiert in ${werte.semester} bereits.`;
 		}
+		// Auch über neuen Namen oder neues Semester darf kein Nachtrag doppelt entstehen (#110)
+		const nachtrag = nachtragFehler(alle, werte.name, werte.semester);
+		if (nachtrag) doppelt.name = nachtrag;
+		if (Object.keys(doppelt).length > 0) return fail(400, { fehler: doppelt, werte, meldung });
 
 		const modul = await db.updateModule(locals.user.id, params.id, werte);
 		if (!modul) nichtGefunden(cookies);

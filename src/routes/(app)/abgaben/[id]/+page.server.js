@@ -33,11 +33,13 @@ function ziel(url, moduleId, module) {
 
 export async function load({ locals, params, url }) {
 	const userId = locals.user.id;
+	const [abgabe, module] = await Promise.all([
+		db.getDeadline(userId, params.id),
+		db.getModules(userId)
+	]);
 	// Fremde oder ungültige ID ergibt null → 404 (US-03)
-	const abgabe = await db.getDeadline(userId, params.id);
 	if (!abgabe) error(404, 'Termin nicht gefunden');
 
-	const module = await db.getModules(userId);
 	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz } = abgabe;
 	const { ort, gewichtung, bewertung, note, bestanden, hinweis } = abgabe;
 	return {

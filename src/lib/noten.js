@@ -68,6 +68,14 @@ export function istNameFrei(module, name, semester, eigeneId = null) {
 	);
 }
 
+// Die Gegenrichtung beim Anlegen und Bearbeiten eines normalen Moduls (#110): Fehlertext, wenn es
+// schon nachgetragen ist, sonst ''. Zwei normale Module mit gleichem Namen bleiben erlaubt.
+export function nachtragFehler(module, name, semester) {
+	const nachtraege = module.filter((modul) => modul.nurNote);
+	if (istNameFrei(nachtraege, name, semester)) return '';
+	return `«${name.trim()}» ist im ${semester} schon nachgetragen. Lösche den Nachtrag zuerst unter «Noten».`;
+}
+
 // Nur die Felder, die die Seite braucht (keine userId an den Browser)
 function fuerSeite({ _id, name, kuerzel, farbe, ects, note, nurNote }) {
 	return { _id, name, kuerzel, farbe, ects, note, nurNote: nurNote === true };

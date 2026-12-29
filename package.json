@@ -24,7 +24,7 @@
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.25.0",
-		"mongodb": "^7.0.0"
+		"mongodb": "^7.10.1"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",

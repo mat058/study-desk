@@ -41,10 +41,15 @@ async function verbinden() {
 		const db = client.db(DB_NAME);
 		// Ein client.connect() ist hier nicht nötig: Der Treiber verbindet sich
 		// selbst beim ersten Befehl, hier also beim ersten createIndex.
-		// Indizes anlegen (tut nichts, wenn es sie schon gibt):
-		await db.collection('users').createIndex({ email: 1 }, { unique: true });
-		// TTL-Index: MongoDB löscht abgelaufene Sessions von selbst (etwa im Minutentakt)
-		await db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+		// Indizes anlegen (tut nichts, wenn es sie schon gibt), alle gleichzeitig (#78):
+		await Promise.all([
+			db.collection('users').createIndex({ email: 1 }, { unique: true }),
+			// TTL-Index: MongoDB löscht abgelaufene Sessions von selbst (etwa im Minutentakt)
+			db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+			// Fast jede Abfrage filtert nach userId, die Termine oft zusätzlich nach Modul
+			db.collection('modules').createIndex({ userId: 1 }),
+			db.collection('deadlines').createIndex({ userId: 1, moduleId: 1 })
+		]);
 		return db;
 	} catch (fehler) {
 		await client.close();

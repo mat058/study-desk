@@ -10,7 +10,8 @@ import {
 	formatiereSchnitt,
 	formatiereZahl,
 	formatierePlusMinus,
-	istNameFrei
+	istNameFrei,
+	nachtragFehler
 } from './noten.js';
 
 let naechsteId = 0;
@@ -167,5 +168,26 @@ describe('istNameFrei', () => {
 		expect(istNameFrei(liste, ' recht ', 'FS26')).toBe(false);
 		expect(istNameFrei(liste, 'Recht', 'HS26')).toBe(true);
 		expect(istNameFrei(liste, 'Recht', 'FS26', '1')).toBe(true);
+	});
+});
+
+describe('nachtragFehler (#110)', () => {
+	const liste = [
+		{ _id: '1', name: 'Recht', semester: 'FS26', nurNote: true },
+		{ _id: '2', name: 'Prototyping', semester: 'HS26' }
+	];
+
+	it('meldet ein nachgetragenes Modul mit gleichem Namen im gleichen Semester', () => {
+		expect(nachtragFehler(liste, ' recht ', 'FS26')).toBe(
+			'«recht» ist im FS26 schon nachgetragen. Lösche den Nachtrag zuerst unter «Noten».'
+		);
+	});
+
+	it('lässt denselben Namen in einem anderen Semester zu', () => {
+		expect(nachtragFehler(liste, 'Recht', 'HS26')).toBe('');
+	});
+
+	it('lässt zwei normale Module mit gleichem Namen zu', () => {
+		expect(nachtragFehler(liste, 'Prototyping', 'HS26')).toBe('');
 	});
 });
