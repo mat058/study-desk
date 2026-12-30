@@ -57,3 +57,25 @@ export function zielProzent(minuten, zielStunden) {
 	if (zielStunden === null) return null;
 	return Math.round((minuten / (zielStunden * 60)) * 100);
 }
+
+// Ab dieser gezählten Zeit wurde der Timer wohl vergessen: nie still speichern
+export const KORREKTUR_AB_MS = 12 * 60 * 60 * 1000;
+
+// Gezählte Zeit eines Timers: bisherige plus die seit dem letzten Start (pausiert: nur die bisherige)
+export function timerDauerMs({ bisherMs, laeuftSeit }, jetzt = new Date()) {
+	return bisherMs + (laeuftSeit ? Math.max(0, jetzt - laeuftSeit) : 0);
+}
+
+// '00:42:18' (Mockup M11)
+export function uhrText(ms) {
+	const sekunden = Math.floor(ms / 1000);
+	const teile = [Math.floor(sekunden / 3600), Math.floor(sekunden / 60) % 60, sekunden % 60];
+	return teile.map((teil) => String(teil).padStart(2, '0')).join(':');
+}
+
+// Vorausgefüllte Felder, wenn die Dauer zu korrigieren ist; sonst null
+export function korrekturWerte(ms) {
+	if (ms < KORREKTUR_AB_MS) return null;
+	const minuten = Math.min(Math.floor(ms / 60000), 24 * 60);
+	return { stunden: String(Math.floor(minuten / 60)), minuten: String(minuten % 60) };
+}

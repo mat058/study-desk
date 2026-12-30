@@ -5,7 +5,10 @@ import {
 	neusteZuerst,
 	waehlbareModule,
 	wochenSummen,
-	zielProzent
+	zielProzent,
+	timerDauerMs,
+	uhrText,
+	korrekturWerte
 } from './lernzeit.js';
 
 describe('dauerText', () => {
@@ -97,5 +100,31 @@ describe('zielProzent', () => {
 		expect(zielProzent(300, null)).toBeNull();
 		expect(zielProzent(380, 10)).toBe(63);
 		expect(zielProzent(900, 10)).toBe(150);
+	});
+});
+
+describe('Timer (US-33)', () => {
+	const start = new Date('2026-12-30T13:05:00Z');
+	const nach = (sekunden) => new Date(start.getTime() + sekunden * 1000);
+
+	it('zählt die laufende Zeit zur bisherigen dazu', () => {
+		expect(timerDauerMs({ bisherMs: 5000, laeuftSeit: start }, nach(10))).toBe(15000);
+	});
+
+	it('steht pausiert still', () => {
+		expect(timerDauerMs({ bisherMs: 5000, laeuftSeit: null }, nach(999))).toBe(5000);
+	});
+
+	it('zeigt die Uhr wie im Mockup, auch über 24 Stunden', () => {
+		expect(uhrText(0)).toBe('00:00:00');
+		expect(uhrText((42 * 60 + 18) * 1000 + 999)).toBe('00:42:18');
+		expect(uhrText(25 * 60 * 60 * 1000)).toBe('25:00:00');
+	});
+
+	it('verlangt ab 12 Stunden eine Korrektur, vorausgefüllt und höchstens 24 h', () => {
+		const stunde = 60 * 60 * 1000;
+		expect(korrekturWerte(12 * stunde - 1)).toBeNull();
+		expect(korrekturWerte(12.5 * stunde)).toEqual({ stunden: '12', minuten: '30' });
+		expect(korrekturWerte(40 * stunde)).toEqual({ stunden: '24', minuten: '0' });
 	});
 });

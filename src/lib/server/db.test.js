@@ -25,8 +25,11 @@ vi.mock('mongodb', async (importOriginal) => {
 
 	// Gleichheit wie bei MongoDB-Filtern; ObjectId und Text werden gleich behandelt.
 	// Dazu «kleiner als» und «grösser als» für die Import-Zähler.
+	const lies = (dokument, pfad) => pfad.split('.').reduce((teil, name) => teil?.[name], dokument);
+
 	const passt = (dokument, filter) =>
 		Object.entries(filter).every(([feld, wert]) => {
+			if (feld.includes('.')) return String(lies(dokument, feld)) === String(wert);
 			if (wert?.$lt !== undefined) return dokument[feld] < wert.$lt;
 			if (wert?.$gt !== undefined) return dokument[feld] > wert.$gt;
 			if (wert?.$ne !== undefined) return dokument[feld] !== wert.$ne;
@@ -35,7 +38,14 @@ vi.mock('mongodb', async (importOriginal) => {
 		});
 
 	const aendere = (dokument, { $set = {}, $inc = {}, $unset = {} }) => {
-		Object.assign(dokument, $set);
+		for (const [pfad, wert] of Object.entries($set)) {
+			const namen = pfad.split('.');
+			const letzter = namen.pop();
+			// Verschachtelte Objekte kopieren, damit früher gelesene Dokumente unverändert bleiben
+			let ziel = dokument;
+			for (const name of namen) ziel = ziel[name] = { ...ziel[name] };
+			ziel[letzter] = wert;
+		}
 		for (const feld of Object.keys($unset)) delete dokument[feld];
 		for (const [feld, wert] of Object.entries($inc)) dokument[feld] = (dokument[feld] ?? 0) + wert;
 	};
@@ -87,11 +97,12 @@ vi.mock('mongodb', async (importOriginal) => {
 			this.liste.push({ ...dokument, _id });
 			return { insertedId: _id };
 		}
-		async findOneAndUpdate(filter, aenderung) {
+		async findOneAndUpdate(filter, aenderung, optionen = {}) {
 			const treffer = this.liste.find((d) => passt(d, filter));
 			if (!treffer) return null;
+			const vorher = { ...treffer };
 			aendere(treffer, aenderung);
-			return { ...treffer };
+			return optionen.returnDocument === 'before' ? vorher : { ...treffer };
 		}
 		async updateOne(filter, aenderung, { upsert = false } = {}) {
 			const treffer = this.liste.find((d) => passt(d, filter));
@@ -989,5 +1000,75 @@ describe('Wochenziel (US-35)', () => {
 		await db.setzeWochenziel(anna._id, null);
 		expect((await db.getKontoEinstellungen(anna._id)).wochenzielStunden).toBeNull();
 		await expect(db.setzeWochenziel('', 1)).rejects.toThrow('userId');
+	});
+});
+
+describe('Lern-Timer (US-33, D64)', () => {
+	let anna;
+	let ben;
+	let modul;
+	const t0 = new Date('2026-12-30T13:00:00Z');
+	const spaeter = (sekunden) => new Date(t0.getTime() + sekunden * 1000);
+
+	beforeEach(async () => {
+		fake.speicher = {};
+		anna = await db.createUser({ name: 'Anna', email: 'anna@example.com', passwordHash: 'h' });
+		ben = await db.createUser({ name: 'Ben', email: 'ben@example.com', passwordHash: 'h' });
+		modul = await neuesModul(anna._id);
+	});
+
+	it('pro Konto läuft nur einer, nur am eigenen Modul', async () => {
+		expect(await db.starteTimer(ben._id, modul._id, t0)).toBe(false);
+		expect(await db.starteTimer(anna._id, modul._id, t0)).toBe(true);
+		const ersterId = (await db.getTimer(anna._id)).id;
+		expect(await db.starteTimer(anna._id, modul._id, spaeter(60))).toBe(false);
+		expect((await db.getTimer(anna._id)).id).toBe(ersterId);
+		expect(await db.getTimer(ben._id)).toBeNull();
+	});
+
+	it('Pause hält die Zeit an, Weiter zählt wieder', async () => {
+		await db.starteTimer(anna._id, modul._id, t0);
+		const { id } = await db.getTimer(anna._id);
+		await db.pausiereTimer(anna._id, id, spaeter(60));
+		await db.pausiereTimer(anna._id, id, spaeter(500));
+		expect(await db.getTimer(anna._id)).toMatchObject({ bisherMs: 60000, laeuftSeit: null });
+		await db.setzeTimerFort(anna._id, id, spaeter(600));
+		await db.setzeTimerFort(anna._id, id, spaeter(900));
+		expect((await db.getTimer(anna._id)).laeuftSeit).toEqual(spaeter(600));
+	});
+
+	it('Stoppen gibt den Timer nur einmal her', async () => {
+		await db.starteTimer(anna._id, modul._id, t0);
+		const { id } = await db.getTimer(anna._id);
+		expect(await db.nimmTimer(ben._id, id)).toBeNull();
+		expect(await db.nimmTimer(anna._id, 'falsch')).toBeNull();
+		expect(await db.nimmTimer(anna._id, id)).toMatchObject({ moduleId: modul._id });
+		expect(await db.nimmTimer(anna._id, id)).toBeNull();
+		expect(await db.getTimer(anna._id)).toBeNull();
+	});
+
+	it('lässt sich nach einem Fehler zurücksetzen, aber nie über einen neuen', async () => {
+		await db.starteTimer(anna._id, modul._id, t0);
+		const alt = await db.nimmTimer(anna._id, (await db.getTimer(anna._id)).id);
+		await db.setzeTimerZurueck(anna._id, alt);
+		expect((await db.getTimer(anna._id)).id).toBe(alt.id);
+		await db.nimmTimer(anna._id, alt.id);
+		await db.starteTimer(anna._id, modul._id, spaeter(5));
+		await db.setzeTimerZurueck(anna._id, alt);
+		expect((await db.getTimer(anna._id)).id).not.toBe(alt.id);
+	});
+
+	it('verschwindet mit seinem Modul', async () => {
+		await db.starteTimer(anna._id, modul._id, t0);
+		await db.deleteModule(anna._id, modul._id);
+		expect(await db.getTimer(anna._id)).toBeNull();
+	});
+
+	it('steht nicht im angemeldeten User und verlangt eine userId', async () => {
+		await db.starteTimer(anna._id, modul._id, t0);
+		expect(await db.getUserById(anna._id)).not.toHaveProperty('timer');
+		await expect(db.getTimer('')).rejects.toThrow('userId');
+		await expect(db.starteTimer(undefined, modul._id, t0)).rejects.toThrow('userId');
+		await expect(db.nimmTimer({ $ne: '' }, 'x')).rejects.toThrow('userId');
 	});
 });

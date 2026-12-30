@@ -4,6 +4,7 @@ import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konsta
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 import { vergleicheNachFrist } from '#lib/datum.js';
 import { loescheKonto } from '#lib/server/konto-loeschen.js';
+import { timerDauerMs } from '#lib/lernzeit.js';
 
 // Der einzige Ort mit Datenbankzugriff (siehe CLAUDE.md).
 // Regeln, die für ALLE Funktionen gelten:
@@ -233,7 +234,7 @@ async function getUserById(id) {
 	if (!oid) return null;
 	const sammlung = await users();
 	// Ausgeschlossene Felder (Passwort-Hash, Abo-Token) kommen gar nicht erst aus der Datenbank
-	const projection = { passwordHash: 0, icsToken: 0 };
+	const projection = { passwordHash: 0, icsToken: 0, timer: 0 };
 	return alsText(await sammlung.findOne({ _id: oid }, { projection }));
 }
 
@@ -398,6 +399,7 @@ async function deleteModule(userId, id) {
 	if (!modul) return null;
 	const lernSammlung = await lernzeiten();
 	await lernSammlung.deleteMany({ userId, moduleId: id });
+	await aendereKonto(userId, { 'timer.moduleId': id }, { $unset: { timer: '' } });
 	const abgabenSammlung = await deadlines();
 	const abgaben = await abgabenSammlung.deleteMany({ userId, moduleId: id });
 	await modulSammlung.deleteOne({ _id: oid, userId });
@@ -537,7 +539,7 @@ async function setzeAssessmentBis(userId, assessmentBis) {
 // Hash brächte nichts: Wer die Datenbank lesen kann, sieht die Termine ohnehin.
 
 // Ändert das Konto des Users, aber nur, wenn `bedingung` zutrifft
-async function aendereAbo(userId, bedingung, aenderung) {
+async function aendereKonto(userId, bedingung, aenderung) {
 	pruefeUserId(userId);
 	const oid = alsObjectId(userId);
 	if (!oid) return;
@@ -547,16 +549,16 @@ async function aendereAbo(userId, bedingung, aenderung) {
 
 // Legt nur an, wenn noch keiner da ist: So ersetzt ein zweiter Tab keinen schon abonnierten Link
 async function erstelleIcsToken(userId, token) {
-	await aendereAbo(userId, { icsToken: { $exists: false } }, { $set: { icsToken: token } });
+	await aendereKonto(userId, { icsToken: { $exists: false } }, { $set: { icsToken: token } });
 }
 
 // Ersetzt nur einen vorhandenen: So belebt ein veralteter Tab kein beendetes Abo
 async function erneuereIcsToken(userId, token) {
-	await aendereAbo(userId, { icsToken: { $exists: true } }, { $set: { icsToken: token } });
+	await aendereKonto(userId, { icsToken: { $exists: true } }, { $set: { icsToken: token } });
 }
 
 async function loescheIcsToken(userId) {
-	await aendereAbo(userId, {}, { $unset: { icsToken: '' } });
+	await aendereKonto(userId, {}, { $unset: { icsToken: '' } });
 }
 
 // Zu welchem Konto gehört der Link? Liefert nur die userId oder null. Wie die Anmeldung eine
@@ -736,6 +738,83 @@ async function countLernzeitenOfModule(userId, moduleId) {
 }
 
 // ---------------------------------------------------------------------------
+// Lern-Timer (US-33, D64)
+// ---------------------------------------------------------------------------
+
+// Der laufende Timer steht als Feld `timer` am Konto, so kann es nur einen geben:
+// { id, moduleId, gestartetAm, laeuftSeit (null = pausiert), bisherMs }
+// Jede Änderung nennt die `id`: Ein alter Tab trifft keinen später gestarteten Timer.
+
+async function getTimer(userId) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return null;
+	const sammlung = await users();
+	const user = await sammlung.findOne({ _id: oid }, { projection: { passwordHash: 0 } });
+	return user?.timer ?? null;
+}
+
+// false, wenn schon einer läuft oder das Modul nicht dem User gehört. Prüfen und Anlegen passieren
+// in EINEM Befehl, zwei gleichzeitige Klicks starten also nur einen.
+async function starteTimer(userId, moduleId, jetzt = new Date()) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid || !(await modulGehoertUser(userId, moduleId))) return false;
+	const id = new ObjectId().toString();
+	const timer = { id, moduleId, gestartetAm: jetzt, laeuftSeit: jetzt, bisherMs: 0 };
+	const sammlung = await users();
+	const vorher = await sammlung.findOneAndUpdate(
+		{ _id: oid, timer: { $exists: false } },
+		{ $set: { timer } }
+	);
+	return vorher !== null;
+}
+
+async function pausiereTimer(userId, timerId, jetzt = new Date()) {
+	const timer = await getTimer(userId);
+	if (timer?.id !== timerId || !timer.laeuftSeit) return;
+	// `laeuftSeit` in der Bedingung: Dieselbe Strecke wird nie zweimal gezählt
+	await aendereKonto(
+		userId,
+		{ 'timer.id': timerId, 'timer.laeuftSeit': timer.laeuftSeit },
+		{
+			$set: {
+				'timer.bisherMs': timerDauerMs(timer, jetzt),
+				'timer.laeuftSeit': null
+			}
+		}
+	);
+}
+
+async function setzeTimerFort(userId, timerId, jetzt = new Date()) {
+	await aendereKonto(
+		userId,
+		{ 'timer.id': timerId, 'timer.laeuftSeit': null },
+		{ $set: { 'timer.laeuftSeit': jetzt } }
+	);
+}
+
+// Entfernt den Timer und gibt ihn zurück; null, wenn er schon weg ist. So bekommt ihn bei einem
+// Doppelklick nur eine Anfrage.
+async function nimmTimer(userId, timerId) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid || typeof timerId !== 'string') return null;
+	const sammlung = await users();
+	const vorher = await sammlung.findOneAndUpdate(
+		{ _id: oid, 'timer.id': timerId },
+		{ $unset: { timer: '' } },
+		{ returnDocument: 'before' }
+	);
+	return vorher?.timer ?? null;
+}
+
+// Legt einen genommenen Timer zurück, falls inzwischen kein neuer läuft
+async function setzeTimerZurueck(userId, timer) {
+	await aendereKonto(userId, { timer: { $exists: false } }, { $set: { timer } });
+}
+
+// ---------------------------------------------------------------------------
 // Zähler für den PDF-Import (Collection «importe», D47)
 // ---------------------------------------------------------------------------
 
@@ -850,6 +929,12 @@ export default {
 	updateLernzeit,
 	deleteLernzeit,
 	countLernzeitenOfModule,
+	getTimer,
+	starteTimer,
+	pausiereTimer,
+	setzeTimerFort,
+	nimmTimer,
+	setzeTimerZurueck,
 	reserviereImport,
 	gibImportZurueck,
 	countImporte
