@@ -221,7 +221,9 @@ function bereinigeEintrag(eintrag) {
 			passfailMitProzent ||
 			unpassend,
 		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS),
-		wochenDatum
+		wochenDatum,
+		// In der Vorschau selbst geändert, dann lässt die gemeinsame Frist die Übung in Ruhe (D67)
+		einzeln: false
 	};
 }
 
@@ -384,6 +386,40 @@ export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
 	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
 }
 
+// Die Checkbox über den Übungen (D67). `nummern` sind die Zeilen der Gruppe, `angekreuzt` die Häkchen
+// aller Zeilen. Duplikate wählt sie nie mit an (angekreuztNachSammelKnopf), darum gilt: Sind alle
+// übrigen gewählt, wählt der nächste Klick alle ab.
+export function gruppenStand(zeilen, nummern, angekreuzt) {
+	const gewaehlt = nummern.filter((nummer) => angekreuzt[nummer]).length;
+	return {
+		gewaehlt,
+		alle: gewaehlt === nummern.length,
+		teilweise: gewaehlt > 0 && gewaehlt < nummern.length,
+		// Nur Duplikate und keines angekreuzt: Ein Klick könnte nichts ändern
+		gesperrt:
+			gewaehlt === 0 &&
+			nummern.every((nummer) => zeilen[nummer].duplikat || zeilen[nummer].vielleicht)
+	};
+}
+
+export function klickeGruppe(zeilen, nummern, angekreuzt) {
+	const waehlbar = nummern.filter(
+		(nummer) => !zeilen[nummer].duplikat && !zeilen[nummer].vielleicht
+	);
+	const alleGewaehlt = waehlbar.every((nummer) => angekreuzt[nummer]);
+	const neu = [...angekreuzt];
+	for (const nummer of nummern) {
+		neu[nummer] = angekreuztNachSammelKnopf(zeilen[nummer], !alleGewaehlt, angekreuzt[nummer]);
+	}
+	return neu;
+}
+
+// Folgt diese Übung der gemeinsamen Frist? Nur mit einem Datum aus der Woche und solange niemand ihr
+// Datum oder ihre Uhrzeit selbst geändert hat (D67). `typ` ist der Stand im Formular.
+export function folgtDerFrist({ wochenDatum, einzeln }, typ) {
+	return Boolean(wochenDatum) && typ === 'uebung' && !einzeln;
+}
+
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
 export function leseZeilen(formular) {
 	const anzahl = Math.min(Number.parseInt(formular.get('anzahl'), 10) || 0, MAX_ZEILEN);
@@ -411,7 +447,8 @@ export function leseZeilen(formular) {
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
 			duplikat: formular.get(`duplikat-${i}`) === 'true',
 			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
-			wochenDatum: istEchtesDatum(feld('wochenDatum')) ? feld('wochenDatum') : ''
+			wochenDatum: istEchtesDatum(feld('wochenDatum')) ? feld('wochenDatum') : '',
+			einzeln: formular.get(`einzeln-${i}`) === 'true'
 		});
 	}
 	return zeilen;

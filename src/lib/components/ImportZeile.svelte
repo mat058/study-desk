@@ -84,6 +84,11 @@
 		...(termin === 'Ohne Datum' ? [OHNE_DATUM] : [])
 	]);
 
+	// Wer Datum oder Uhrzeit einer Übung selbst ändert, nimmt sie von der gemeinsamen Frist aus (D67)
+	// svelte-ignore state_referenced_locally
+	let einzeln = $state(zeile.einzeln === true);
+	const TERMIN_FELDER = ['terminArt', 'datum', 'zeit', 'monat', 'jahr'];
+
 	// Zugeklappt höchstens ein Etikett, das Wichtigste zuerst. «Ohne Datum» steht schon beim Datum.
 	let etikett = $derived.by(() => {
 		if (hatFehler) return { text: 'Fehler', variante: 'ueberfaellig' };
@@ -91,16 +96,21 @@
 			[zeile.duplikat, 'Schon vorhanden'],
 			[zeile.vielleicht, 'Vielleicht vorhanden'],
 			[zeile.doppelt, 'Doppelt'],
+			[einzeln, 'einzeln geändert', 'tief'],
 			[vergangen, 'Vergangen'],
 			[zeile.unsicher, 'Unsicher']
 		].find(([trifft]) => trifft);
-		return kurz ? { text: kurz[1], variante: 'mittel' } : null;
+		return kurz ? { text: kurz[1], variante: kurz[2] ?? 'mittel' } : null;
 	});
 
 	// Die Feldnamen heissen «feld-nummer»
 	function eingabe(ereignis) {
 		const { name, value } = ereignis.target;
-		stand[name.slice(0, -`-${nummer}`.length)] = value;
+		const feld = name.slice(0, -`-${nummer}`.length);
+		stand[feld] = value;
+		// CustomEvent kommt von der Leiste «Abgabe jeweils», alles andere vom Menschen
+		const selbst = !(ereignis instanceof CustomEvent);
+		if (selbst && stand.typ === 'uebung' && TERMIN_FELDER.includes(feld)) einzeln = true;
 	}
 </script>
 
@@ -173,6 +183,7 @@
 	<input type="hidden" name="duplikat-{nummer}" value={zeile.duplikat} />
 	<input type="hidden" name="hinweis-{nummer}" value={zeile.hinweis} />
 	<input type="hidden" name="wochenDatum-{nummer}" value={zeile.wochenDatum} />
+	<input type="hidden" name="einzeln-{nummer}" value={einzeln} />
 </div>
 
 <style>

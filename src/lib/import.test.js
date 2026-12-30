@@ -13,7 +13,10 @@ import {
 	importMeldung,
 	leseFrist,
 	limitKontoMeldung,
-	VERGANGEN
+	VERGANGEN,
+	gruppenStand,
+	klickeGruppe,
+	folgtDerFrist
 } from './import.js';
 
 const HEUTE = '2026-12-24';
@@ -95,7 +98,8 @@ describe('bereinigeVorschlaege', () => {
 				ort: '',
 				bewertung: '',
 				gewichtung: '',
-				wochenDatum: ''
+				wochenDatum: '',
+				einzeln: false
 			}
 		]);
 	});
@@ -791,5 +795,58 @@ describe('limitKontoMeldung (D67)', () => {
 		expect(limitKontoMeldung(heute)).toBe(
 			`Du hast diesen Monat alle 20 Importe gebraucht. ${ende}`
 		);
+	});
+});
+
+describe('Gruppen-Checkbox der Übungen (D67)', () => {
+	// Zeile 0 ist kein Teil der Gruppe, Zeile 3 gibt es schon
+	const zeilen = [{}, {}, {}, { duplikat: true }];
+	const nummern = [1, 2, 3];
+
+	it('zeigt «teilweise», solange nur einige gewählt sind', () => {
+		expect(gruppenStand(zeilen, nummern, [true, true, true, false])).toMatchObject({
+			gewaehlt: 2,
+			alle: false,
+			teilweise: true
+		});
+	});
+
+	it('wählt alle ab, wenn alle ausser den Duplikaten gewählt sind, und dann wieder an', () => {
+		const ab = klickeGruppe(zeilen, nummern, [true, true, true, false]);
+		expect(ab).toEqual([true, false, false, false]);
+		expect(klickeGruppe(zeilen, nummern, ab)).toEqual([true, true, true, false]);
+	});
+
+	it('ergänzt eine abgewählte Übung und behält ein von Hand angekreuztes Duplikat', () => {
+		expect(klickeGruppe(zeilen, nummern, [false, true, false, true])).toEqual([
+			false,
+			true,
+			true,
+			true
+		]);
+	});
+
+	it('ist gesperrt, wenn es nur Duplikate gibt', () => {
+		const nur = [{ duplikat: true }, { vielleicht: true }];
+		expect(gruppenStand(nur, [0, 1], [false, false]).gesperrt).toBe(true);
+		expect(gruppenStand(nur, [0, 1], [true, false]).gesperrt).toBe(false);
+	});
+});
+
+describe('einzeln geänderte Übungen (D67)', () => {
+	it('folgen der gemeinsamen Frist nicht mehr', () => {
+		const uebung = { wochenDatum: '2027-03-07', einzeln: false };
+		expect(folgtDerFrist(uebung, 'uebung')).toBe(true);
+		expect(folgtDerFrist({ ...uebung, einzeln: true }, 'uebung')).toBe(false);
+		expect(folgtDerFrist(uebung, 'abgabe')).toBe(false);
+		expect(folgtDerFrist({ wochenDatum: '' }, 'uebung')).toBe(false);
+	});
+
+	it('bleiben nach einer Fehlermeldung geschützt (verstecktes Feld)', () => {
+		const daten = new FormData();
+		daten.set('anzahl', '2');
+		daten.set('einzeln-0', 'true');
+		daten.set('einzeln-1', 'false');
+		expect(leseZeilen(daten).map((z) => z.einzeln)).toEqual([true, false]);
 	});
 });
