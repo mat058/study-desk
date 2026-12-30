@@ -86,6 +86,7 @@ _US-36 bis US-38 ergänzt am 29.12.2026 (D59, #118)._
 - [ ] Space zeigt Moduldaten, alle Leistungsnachweise/Deadlines des Moduls (nach Datum sortiert) und Notizen
 - [ ] Von der Modulliste und von jeder Abgabe aus mit einem Klick erreichbar
 - [ ] Direkt im Space kann eine neue Abgabe für dieses Modul erfasst werden (Modul vorausgewählt)
+- Nachtrag D68 (30.12.): Der Modul-Space zeigt Termine und Leistungsnachweise in zwei Blöcken; Note bzw. Ergebnis trägt man am Nachweis ein.
 
 **US-07** – Als **Julian** möchte ich **ein abgeschlossenes Semester archivieren**, damit **mein aktueller Überblick nicht überladen ist**.
 - [ ] Archivierte Module/Abgaben erscheinen nicht mehr in Dashboard, Kalender und Deadline-Liste
@@ -145,6 +146,7 @@ _Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Te
 **US-17** – Als **Julian** möchte ich **eine Modulbeschreibung als PDF hochladen**, damit **Modul, ECTS und Leistungsnachweise mit Gewichtung automatisch erfasst werden**.
 - [x] Erkennung mit KI (D47): Modulname/Kürzel, ECTS, Leistungsnachweise mit Gewichtung in % (10g Teil B, D54)
 - [x] Funktioniert mit den ZHAW-Modulbeschreibungen (getestet: 3Pt, 3DA, 3ITPM)
+- Nachtrag D68 (30.12.): Leistungsnachweise werden nicht mehr Terminen zugeordnet; eine Gewichtung am Termin steht nur im Hinweis.
 
 **US-18** – Als **Leonie** möchte ich **ein Semesterprogramm als PDF hochladen**, damit **alle Termine (Prüfungen, Abgaben, Übungen) automatisch als Deadlines angelegt werden**.
 - [ ] Erkennt Wochen mit Datum und Einträge wie «Prüfung», «Abgabe», «Übung», «Präsentation»
@@ -207,6 +209,7 @@ _Umgesetzt in 10p (29.12.2026, D60, #43): nur von StudyDesk zum Kalender; unerle
 - [x] Archivierte Semester zählen im Gesamtschnitt mit (10k: alle Semester zählen, auch nachgetragene)
 
 _Umgesetzt in 10k (24.12.2026, D56, #105)._
+- Nachtrag D68 (30.12.): Aus den Nachweis-Noten rechnet das Modul eine vorläufige bzw. berechnete Note; in den Schnitt zählt sie erst nach «Als Modulnote übernehmen».
 
 **US-32** – Als **Julian** möchte ich **meine Plus-/Minus-Notenpunkte sehen**, damit **ich weiss, wie viel Puffer ich habe**.
 - [x] Notenpunkte pro Modul = (Note − 4) × ECTS (bestätigt durch Studienordnung ZHAW SML § 13 Abs. 3)

@@ -53,16 +53,16 @@ Branch `feat/leistungsnachweise` von `origin/main` (#135 ist gemergt). Issue anl
 - Plan-Modus mit Opus, Umsetzung Sonnet. `pr-reviewer` vor dem PR.
 - **Reihenfolge:** D zuerst (klein, eigener Commit), dann A, B und C. Nach A und B je committen.
 - **Notbremse:** Ist der PR bis Freitag, 1. Januar, abends nicht fertig und von Matteo geprüft, wird er nicht gemergt. Dann friert `main` mit #135 ein.
-- **Abweichungen:** _keine_
+- **Abweichungen:** Exploration mit Opus, Plantext schon mit Sonnet (Modellwechsel im Plan-Modus). Feste Spaltenbreiten erst ab 1100 px; darunter hat jede Tabelle eigene Spalten.
 
 ## Akzeptanzkriterien
-- [ ] Mit den A2-PDFs: drei Nachweise (60 %, 40 %, Übungen Pass/Fail), jeder genau einmal, unabhängig von den Terminen
-- [ ] Note 5 bei der Prüfung ergibt «Vorläufige Note 5.0 aus 60 % der Gewichtung», nach dem Bearbeiten des Moduls ist sie noch da
-- [ ] Sind alle Noten eingetragen und die Gewichte 100 %, übernimmt erst der Knopf die Modulnote
-- [ ] Seite «Noten» zeigt ohne Knopfdruck dieselben Zahlen wie vorher
-- [ ] Dashboard ohne Termin in den nächsten 14 Tagen zeigt die nächsten fünf
-- [ ] Kein bestehender Termin verliert Daten
+- [x] Mit den A2-PDFs: drei Nachweise (60 %, 40 %, Übungen Pass/Fail), jeder genau einmal, unabhängig von den Terminen
+- [x] Note 5 bei der Prüfung ergibt «Vorläufige Note 5.0 aus 60 % der Gewichtung», nach dem Bearbeiten des Moduls ist sie noch da
+- [x] Sind alle Noten eingetragen und die Gewichte 100 %, übernimmt erst der Knopf die Modulnote
+- [x] Seite «Noten» zeigt ohne Knopfdruck dieselben Zahlen wie vorher
+- [x] Dashboard ohne Termin in den nächsten 14 Tagen zeigt die nächsten fünf
+- [x] Kein bestehender Termin verliert Daten
 - [ ] `pruefe-db.js` ohne Fehler (Matteo)
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Umgesetzt am 30.12. wie oben, mit den zwei Nachträgen von Matteo (Dashboard, «Berechnete Note»). Geprüft mit Unit-Tests und Headless-Chrome; der Import mit den erfundenen A2-PDFs ergab drei Nachweise je einmal. Im Browser fiel auf, dass die Tabellen bei 768 px unlesbar waren; behoben. Offen bei Matteo: `pruefe-db.js`, Test auf der Preview, Demo-Konto neu einfüllen.
