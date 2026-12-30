@@ -32,7 +32,12 @@ Branch `feat/leistungsnachweise` von `origin/main` (#135 ist gemergt). Issue anl
 **C Darstellung**
 10. Die Übungen stehen als aufklappbare Gruppe in derselben Karte wie die anderen Termine, mit gleichen Spaltenbreiten. Heute sind Typ, Datum, Prio und Status versetzt. Auf dem Handy bleibt die Darstellung wie heute.
 
-**D Daten, Tests, Doku**
+**D Dashboard: «Nächste Termine» nie unnötig leer** (Wunsch Matteo, 22:59)
+
+- Heute zeigt der Block die Termine der nächsten 14 Tage, sonst «Keine Termine in den nächsten 2 Wochen.» Neu: Liegt in den 14 Tagen nichts, zeigt er die **nächsten fünf** kommenden Termine, egal wie weit weg (`naechsteAbgaben` in `src/lib/dashboard.js`, auf Basis von `kommendeAbgaben`). Gibt es in den 14 Tagen mindestens einen, bleibt alles wie heute.
+- Gibt es gar keine kommenden Termine, steht «Keine kommenden Termine.» Überfälliges und Termine ohne Datum gehören weiterhin nicht in den Block. Tests: keiner, einer und mehr als fünf ausserhalb der 14 Tage, einer innerhalb.
+
+**E Daten, Tests, Doku**
 11. Seed-Daten: Zwei bis drei Module bekommen Leistungsnachweise, eines davon mit einer Note, damit Demo-Konto und Testkonten den Block gefüllt zeigen. **Aufgaben und Lösungen A5 bis A10 im Testplan dürfen sich dadurch nicht ändern** (Schnitt 4.66, Minuscredits 3).
 12. `scripts/pruefe-db.js`: Note an einem Nachweis speichern, lesen, Modul bearbeiten, Note noch da. Matteo führt es aus.
 13. Browser: 390, 1100, 1440 px, Tastatur, ohne JavaScript.
@@ -43,7 +48,7 @@ Branch `feat/leistungsnachweise` von `origin/main` (#135 ist gemergt). Issue anl
 
 ## Modell und Werkzeuge
 - Plan-Modus mit Opus, Umsetzung Sonnet. `pr-reviewer` vor dem PR.
-- **Reihenfolge:** A, dann B, dann C. Nach A und B je committen.
+- **Reihenfolge:** D zuerst (klein, eigener Commit), dann A, B und C. Nach A und B je committen.
 - **Notbremse:** Ist der PR bis Freitag, 1. Januar, abends nicht fertig und von Matteo geprüft, wird er nicht gemergt. Dann friert `main` mit #135 ein.
 - **Abweichungen:** _keine_
 
@@ -51,6 +56,7 @@ Branch `feat/leistungsnachweise` von `origin/main` (#135 ist gemergt). Issue anl
 - [ ] Mit den A2-PDFs: drei Nachweise (60 %, 40 %, Übungen Pass/Fail), jeder genau einmal, unabhängig von den Terminen
 - [ ] Note 5 bei der Prüfung ergibt «Vorläufige Note 5.0 aus 60 % der Gewichtung», nach dem Bearbeiten des Moduls ist sie noch da
 - [ ] Seite «Noten» zeigt dieselben Zahlen wie vorher
+- [ ] Dashboard ohne Termin in den nächsten 14 Tagen zeigt die nächsten fünf
 - [ ] Kein bestehender Termin verliert Daten
 - [ ] `pruefe-db.js` ohne Fehler (Matteo)
 
