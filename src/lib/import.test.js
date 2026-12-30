@@ -850,3 +850,35 @@ describe('einzeln geänderte Übungen (D67)', () => {
 		expect(leseZeilen(daten).map((z) => z.einzeln)).toEqual([true, false]);
 	});
 });
+
+describe('Review 10v', () => {
+	const uebung = (zusatz) => ({ typ: 'uebung', ...zusatz });
+
+	it('die Gruppen-Checkbox wählt eine doppelte Übung nicht mit an', () => {
+		const zeilen = [uebung(), uebung({ doppelt: true })];
+		expect(klickeGruppe(zeilen, [0, 1], [false, false])).toEqual([true, false]);
+		expect(klickeGruppe(zeilen, [0, 1], [true, false])).toEqual([false, false]);
+	});
+
+	const woche8 = {
+		uebernehmen: true,
+		typ: 'praesenz',
+		titel: 'Präsenzpflicht (Woche 8)',
+		datum: '',
+		terminArt: 'datum',
+		wochenDatum: '2026-11-02'
+	};
+
+	it.each([
+		['eine andere Woche zählt nicht', 'Kick-off', '2026-09-14', {}],
+		['derselbe Titel in derselben Woche', woche8.titel, '2026-11-03', { duplikat: true }],
+		['ein anderer Titel in derselben Woche', 'Kick-off', '2026-11-03', { vielleicht: true }]
+	])('ganze Woche: %s', (_name, titel, datum, erwartet) => {
+		const [zeile] = ergaenzeGruende([woche8], [{ typ: 'praesenz', titel, datum }], HEUTE);
+		expect({ duplikat: zeile.duplikat, vielleicht: Boolean(zeile.vielleicht) }).toEqual({
+			duplikat: false,
+			vielleicht: false,
+			...erwartet
+		});
+	});
+});

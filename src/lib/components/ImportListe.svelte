@@ -120,6 +120,7 @@
 								checked={gruppe.alle}
 								indeterminate={gruppe.teilweise}
 								disabled={gruppe.gesperrt}
+								aria-describedby={gruppe.teilweise ? 'gruppenstand' : undefined}
 								onchange={klickeAlle}
 							/>
 							<span class="nur-screenreader">Alle Übungen übernehmen</span>
@@ -128,7 +129,9 @@
 					<span class="symbol"><Icon name="pencil" groesse={18} /></span>
 					<span class="titel">{uebungen.length} Übungen</span>
 					{#if mitJs && gruppe.teilweise}
-						<span class="stand">{gruppe.gewaehlt} von {uebungen.length} gewählt</span>
+						<span class="stand" id="gruppenstand"
+							>{gruppe.gewaehlt} von {uebungen.length} gewählt</span
+						>
 					{/if}
 				</div>
 				<div class="gruppeninhalt">

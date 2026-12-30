@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// «Termin bearbeiten»: Die ganze Woche bleibt nur, solange Datum und Typ gleich sind (D67).
+// «Termin bearbeiten»: Die ganze Woche bleibt nur, solange Datum, Uhrzeit und Typ gleich sind (D67).
 const db = {
 	getDeadline: vi.fn(),
 	getModules: vi.fn(),
@@ -16,6 +16,7 @@ const gespeichert = {
 	titel: 'P',
 	typ: 'praesenz',
 	datum: '2026-11-06',
+	zeit: '23:59',
 	ganzeWoche: true
 };
 
@@ -57,6 +58,7 @@ describe('speichern bei ganzer Woche', () => {
 	it.each([
 		['Datum geändert', { datum: '2026-11-03' }],
 		['Datum geleert', { datum: '' }],
+		['Uhrzeit eingetragen (nur der Freitag)', { zeit: '09:15' }],
 		['Typ gewechselt', { typ: 'abgabe' }],
 		['nur noch Monat', { terminArt: 'monat', datum: '', monat: '11', jahr: '2026' }]
 	])('%s: fällt weg', async (_name, felder) => {

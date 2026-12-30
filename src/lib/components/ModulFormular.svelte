@@ -247,7 +247,7 @@
 		</div>
 
 		{#if zeilen.length > 0}
-			<section class="formularkarte termine">
+			<section class="formularkarte termine" aria-label="Termine">
 				<ImportListe {zeilen} {gekuerzt} {frist} bind:anzahl />
 			</section>
 		{/if}

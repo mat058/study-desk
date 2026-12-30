@@ -338,13 +338,22 @@ function ordneGespeicherteZu(zeilen, vorhandene) {
 			// Ein halber Monat ist ein Eingabefehler; eine wiederholte Zeile soll keiner anderen
 			// den ähnlichen Termin wegnehmen
 			if (treffer.has(i) || istHalberMonat(zeile) || (!sicher && wiederholt.has(i))) return;
-			const abgabe = [...frei].find((kandidat) => passt(zeile, kandidat));
+			const abgabe = [...frei].find(
+				(kandidat) => inDerWoche(zeile, kandidat.datum) && passt(zeile, kandidat)
+			);
 			if (!abgabe) return;
 			frei.delete(abgabe);
 			treffer.set(i, { abgabe, sicher });
 		});
 	}
 	return treffer;
+}
+
+// Eine Präsenzpflicht für die ganze Woche hat noch kein Datum, und «kein Datum» passt sonst auf
+// jedes. Ein genaues gespeichertes Datum muss darum in ihrer Woche liegen.
+function inDerWoche(zeile, datum) {
+	if (!istGanzeWoche(zeile) || terminArt(datum) !== 'datum') return true;
+	return arbeitswoche(zeile.wochenDatum).includes(datum);
 }
 
 // Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
@@ -383,7 +392,12 @@ export function waehleVor(zeilen) {
 // «Alle» lässt Einträge aus, die es im Modul (vielleicht) schon gibt, sonst würden sie mit einem
 // Klick doppelt gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
 export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
-	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
+	return ankreuzen && istDuplikat(zeile) ? bisher : ankreuzen;
+}
+
+// Schon gespeichert, vielleicht gespeichert oder doppelt in derselben Liste
+function istDuplikat({ duplikat, vielleicht, doppelt }) {
+	return Boolean(duplikat || vielleicht || doppelt);
 }
 
 // Die Checkbox über den Übungen (D67). `nummern` sind die Zeilen der Gruppe, `angekreuzt` die Häkchen
@@ -396,16 +410,12 @@ export function gruppenStand(zeilen, nummern, angekreuzt) {
 		alle: gewaehlt === nummern.length,
 		teilweise: gewaehlt > 0 && gewaehlt < nummern.length,
 		// Nur Duplikate und keines angekreuzt: Ein Klick könnte nichts ändern
-		gesperrt:
-			gewaehlt === 0 &&
-			nummern.every((nummer) => zeilen[nummer].duplikat || zeilen[nummer].vielleicht)
+		gesperrt: gewaehlt === 0 && nummern.every((nummer) => istDuplikat(zeilen[nummer]))
 	};
 }
 
 export function klickeGruppe(zeilen, nummern, angekreuzt) {
-	const waehlbar = nummern.filter(
-		(nummer) => !zeilen[nummer].duplikat && !zeilen[nummer].vielleicht
-	);
+	const waehlbar = nummern.filter((nummer) => !istDuplikat(zeilen[nummer]));
 	const alleGewaehlt = waehlbar.every((nummer) => angekreuzt[nummer]);
 	const neu = [...angekreuzt];
 	for (const nummer of nummern) {

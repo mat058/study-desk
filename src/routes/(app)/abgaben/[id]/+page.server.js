@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeAbgabe } from '#lib/validierung.js';
-import { terminArt } from '#lib/datum.js';
+import { formatiereWoche, terminArt } from '#lib/datum.js';
 import {
 	modulOptionen,
 	abgabeGespeichert,
@@ -42,7 +42,7 @@ export async function load({ locals, params, url }) {
 	if (!abgabe) error(404, 'Termin nicht gefunden');
 
 	const { _id, moduleId, titel, typ, datum, zeit, prioritaet, status, notiz } = abgabe;
-	const { ort, gewichtung, bewertung, note, bestanden, hinweis } = abgabe;
+	const { ort, gewichtung, bewertung, note, bestanden, hinweis, ganzeWoche } = abgabe;
 	return {
 		abgabe: {
 			_id,
@@ -60,6 +60,8 @@ export async function load({ locals, params, url }) {
 			note,
 			bestanden,
 			hinweis,
+			// Nur zum Anzeigen: Ob es dabei bleibt, entscheidet bleibtGanzeWoche
+			woche: ganzeWoche === true ? formatiereWoche(datum) : '',
 			terminArt: terminArt(datum)
 		},
 		modulOptionen: modulOptionen(module),

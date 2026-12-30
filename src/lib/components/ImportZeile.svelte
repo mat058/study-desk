@@ -22,7 +22,7 @@
 	} from '#lib/datum.js';
 	import { OHNE_DATUM, VERGANGEN, istGanzeWoche } from '#lib/import.js';
 
-	// angekreuzt gehört der Liste (bind:), damit «Alle / Keine» und die Zahl im Knopf stimmen.
+	// angekreuzt gehört der Liste (bind:), damit die Gruppen-Checkbox und die Zahl im Knopf stimmen.
 	// onunvollstaendig: Die Liste klappt die Gruppe auf, bevor der Fokus auf das Feld springt
 	let { zeile, nummer, angekreuzt = $bindable(), onunvollstaendig } = $props();
 
@@ -96,7 +96,7 @@
 			[zeile.duplikat, 'Schon vorhanden'],
 			[zeile.vielleicht, 'Vielleicht vorhanden'],
 			[zeile.doppelt, 'Doppelt'],
-			[einzeln, 'einzeln geändert', 'tief'],
+			[einzeln && stand.typ === 'uebung', 'einzeln geändert', 'tief'],
 			[vergangen, 'Vergangen'],
 			[zeile.unsicher, 'Unsicher']
 		].find(([trifft]) => trifft);
@@ -110,7 +110,8 @@
 		stand[feld] = value;
 		// CustomEvent kommt von der Leiste «Abgabe jeweils», alles andere vom Menschen
 		const selbst = !(ereignis instanceof CustomEvent);
-		if (selbst && stand.typ === 'uebung' && TERMIN_FELDER.includes(feld)) einzeln = true;
+		// Bei jedem Typ: Der Typ kann auch erst nachher auf «Übung» wechseln
+		if (selbst && TERMIN_FELDER.includes(feld)) einzeln = true;
 	}
 </script>
 
@@ -160,7 +161,7 @@
 				}}
 			/>
 			{#if wochenFreitag}
-				<p class="info">Ohne Datum gilt die ganze Woche.</p>
+				<p class="info">Ohne Datum gilt die ganze Woche, ohne Uhrzeit.</p>
 			{:else if zeile.wochenDatum && art === 'datum' && stand.datum === zeile.wochenDatum}
 				<p class="info">Datum aus der Woche abgeleitet</p>
 			{/if}

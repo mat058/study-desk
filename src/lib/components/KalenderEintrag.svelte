@@ -69,7 +69,9 @@
 	{/if}
 	<span class="text">{abgabe.modul.kuerzel} · {abgabe.titel}</span>
 	<span class="nur-screenreader">
-		, {labelFuer(TYPEN, abgabe.typ)}, {abgabe.statusLabel}{zustandText ? `, ${zustandText}` : ''}
+		, {labelFuer(TYPEN, abgabe.typ)}, {abgabe.statusLabel}{zustandText
+			? `, ${zustandText}`
+			: ''}{abgabe.ganzeWoche ? ', ganze Woche' : ''}
 	</span>
 </button>
 
