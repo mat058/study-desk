@@ -11,8 +11,7 @@ import {
 	leseZeilen,
 	pruefeZeilen,
 	importMeldung,
-	leseFrist,
-	haekchenNachFrist
+	leseFrist
 } from './import.js';
 
 const HEUTE = '2026-12-24';
@@ -154,14 +153,14 @@ describe('ergaenzeGruende und waehleVor', () => {
 			true
 		],
 		['unsicher', { unsicher: true }, ['Unsicher erkannt'], true],
-		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit'], false],
+		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit'], true],
 		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, [], true],
 		['nur Monat, laufender Monat', { datum: '2026-12', zeit: '' }, [], true],
 		[
 			'nur Monat, vorbei',
 			{ datum: '2026-11', zeit: '' },
 			['Datum liegt in der Vergangenheit'],
-			false
+			true
 		],
 		[
 			'Prüfung ohne Datum und Uhrzeit',
@@ -711,27 +710,5 @@ describe('leseFrist (gemeinsame Frist der Übungen)', () => {
 		expect(leseFrist(formular({}))).toEqual(standard);
 		const unsinn = { 'frist-wochentag': '9', 'frist-zeit': '25:00', 'frist-woche': '5' };
 		expect(leseFrist(formular(unsinn))).toEqual(standard);
-	});
-});
-
-describe('haekchenNachFrist (10l)', () => {
-	const zeile = {};
-	const VERGANGEN = '2026-12-20';
-	const FAELLIG = '2026-12-29';
-
-	it('kreuzt an, was durch das neue Datum nicht mehr vergangen ist, und umgekehrt', () => {
-		expect(haekchenNachFrist(zeile, false, VERGANGEN, FAELLIG, HEUTE)).toBe(true);
-		expect(haekchenNachFrist(zeile, true, FAELLIG, VERGANGEN, HEUTE)).toBe(false);
-	});
-
-	it('lässt das Häkchen, wenn sich an «vergangen» nichts ändert', () => {
-		expect(haekchenNachFrist(zeile, true, VERGANGEN, '2026-12-13', HEUTE)).toBe(true);
-		expect(haekchenNachFrist(zeile, false, FAELLIG, '2026-12-30', HEUTE)).toBe(false);
-		// Heute ist noch nicht vergangen
-		expect(haekchenNachFrist(zeile, false, VERGANGEN, HEUTE, HEUTE)).toBe(true);
-	});
-
-	it.each(['duplikat', 'vielleicht', 'doppelt'])('%s bleibt abgewählt', (merkmal) => {
-		expect(haekchenNachFrist({ [merkmal]: true }, false, VERGANGEN, FAELLIG, HEUTE)).toBe(false);
 	});
 });

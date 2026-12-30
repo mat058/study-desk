@@ -155,6 +155,7 @@ export function pruefeModul(daten) {
 		semester: text(daten.semester).toUpperCase(),
 		ects: text(String(daten.ects ?? '')),
 		dozierende: text(daten.dozierende),
+		dozierendeEmail: text(daten.dozierendeEmail),
 		farbe: text(daten.farbe),
 		// Infos zum Modul (US-17): alle freiwillig
 		sprache: text(daten.sprache),
@@ -180,6 +181,15 @@ export function pruefeModul(daten) {
 
 	if (werte.dozierende.length > 200) {
 		fehler.dozierende = 'Maximal 200 Zeichen erlaubt.';
+	}
+
+	// Freiwillig, genau eine Adresse (D63). Sie steht nie im PDF.
+	const email = werte.dozierendeEmail;
+	if (
+		email !== '' &&
+		(email.length > EMAIL_MAX || !EMAIL_FORM.test(email) || email.includes(','))
+	) {
+		fehler.dozierendeEmail = 'Bitte eine gültige E-Mail-Adresse eingeben.';
 	}
 
 	if (!WERTE.farbe.includes(werte.farbe)) {

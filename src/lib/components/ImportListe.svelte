@@ -6,14 +6,9 @@
 <script>
 	import ImportZeile from '#lib/components/ImportZeile.svelte';
 	import UebungenFrist from '#lib/components/UebungenFrist.svelte';
-	import {
-		MAX_ZEILEN,
-		STANDARD_FRIST,
-		angekreuztNachSammelKnopf,
-		haekchenNachFrist
-	} from '#lib/import.js';
+	import { MAX_ZEILEN, STANDARD_FRIST, angekreuztNachSammelKnopf } from '#lib/import.js';
 	import { teileUebungen } from '#lib/abgaben.js';
-	import { fristAusWoche, heuteZuerich } from '#lib/datum.js';
+	import { fristAusWoche } from '#lib/datum.js';
 
 	// anzahl: angekreuzte Zeilen, für den Knopf der Seite (bind:)
 	// frist: Einstellung der Leiste nach einer Fehlermeldung (leseFrist)
@@ -36,9 +31,6 @@
 		uebungen.some((nummer) => Object.keys(zeilen[nummer].fehler ?? {}).length > 0)
 	);
 	let behaelter;
-	// Wo jemand selbst geklickt hat, ändert die gemeinsame Frist kein Häkchen mehr
-	const vonHand = new Set();
-
 	// svelte-ignore state_referenced_locally
 	let angekreuzt = $state(zeilen.map((zeile) => zeile.uebernehmen));
 	$effect(() => {
@@ -54,7 +46,6 @@
 
 	function waehle(nummern, wert) {
 		for (const nummer of nummern) {
-			vonHand.add(nummer);
 			angekreuzt[nummer] = angekreuztNachSammelKnopf(zeilen[nummer], wert, angekreuzt[nummer]);
 		}
 	}
@@ -66,7 +57,6 @@
 	// Tag und Woche ändern nur das Datum, die Uhrzeit nur die Uhrzeit.
 	function uebernimmFrist(geaendert, wert) {
 		einstellung[geaendert] = wert;
-		const heute = heuteZuerich();
 		zeilen.forEach((zeile, nummer) => {
 			const { wochenDatum } = zeile;
 			if (!wochenDatum || feld(`typ-${nummer}`).value !== 'uebung') return;
@@ -74,10 +64,6 @@
 			const ziel = feld(geaendert === 'zeit' ? `zeit-${nummer}` : `datum-${nummer}`);
 			const neu =
 				geaendert === 'zeit' ? zeit : fristAusWoche(wochenDatum, wochentag, wochenSpaeter);
-			// Bei «Nur Monat» ist das Datumsfeld gesperrt und zählt nicht
-			if (geaendert !== 'zeit' && !ziel.disabled && !vonHand.has(nummer)) {
-				angekreuzt[nummer] = haekchenNachFrist(zeile, angekreuzt[nummer], ziel.value, neu, heute);
-			}
 			ziel.value = neu;
 			ziel.dispatchEvent(new Event('input', { bubbles: true }));
 		});
@@ -122,14 +108,7 @@
 	</ul>
 {/snippet}
 
-<div
-	bind:this={behaelter}
-	{@attach fokussiereFehler}
-	onchange={(ereignis) => {
-		const treffer = /^uebernehmen-(\d+)$/.exec(ereignis.target.name);
-		if (treffer) vonHand.add(Number(treffer[1]));
-	}}
->
+<div bind:this={behaelter} {@attach fokussiereFehler}>
 	{#if rest.length > 0}
 		{@render liste(rest)}
 	{/if}

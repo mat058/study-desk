@@ -36,6 +36,7 @@ export async function load({ locals, params }) {
 	if (!modul) error(404, 'Modul nicht gefunden');
 
 	const { _id, name, kuerzel, semester, ects, dozierende, farbe } = modul;
+	const { dozierendeEmail } = modul;
 	// Alten Modulen fehlen die Felder aus US-17; das Formular zeigt sie dann leer
 	const { sprache, praesenz, notizen, leistungsnachweise } = modul;
 	return {
@@ -46,6 +47,7 @@ export async function load({ locals, params }) {
 			semester,
 			ects,
 			dozierende,
+			dozierendeEmail,
 			farbe,
 			sprache,
 			praesenz,

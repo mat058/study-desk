@@ -206,8 +206,8 @@ function bereinigeEintrag(eintrag) {
 
 // Schreibt zu jeder Zeile, warum man sie genauer ansehen soll (leer = nichts auffällig).
 // `vorhandene` sind die Abgaben, die im Modul schon gespeichert sind; `heute` ist 'YYYY-MM-DD'.
-// `abwaehlen` steht bei sicheren und möglichen Duplikaten und vergangenen Terminen, alles andere ist
-// vorausgewählt. `vielleicht` = gleicher Typ und passender Termin, aber anderer Titel.
+// `abwaehlen` steht nur bei sicheren und möglichen Duplikaten, alles andere ist vorausgewählt.
+// `vielleicht` = gleicher Typ und passender Termin, aber anderer Titel.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
 	const treffer = ordneGespeicherteZu(zeilen, vorhandene);
 	const wiederholt = findeWiederholte(zeilen);
@@ -225,7 +225,8 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		if (vergangen) gruende.push(VERGANGEN);
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
 		const vielleicht = Boolean(aehnlich);
-		const abwaehlen = duplikat || vielleicht || doppelt || vergangen;
+		// Auch Vergangenes ist vorgewählt (D63); abgewählt bleibt nur, was sonst doppelt würde
+		const abwaehlen = duplikat || vielleicht || doppelt;
 		return { ...zeile, duplikat, vielleicht, doppelt, vergangen, abwaehlen, gruende };
 	});
 }
@@ -358,16 +359,6 @@ export function waehleVor(zeilen) {
 // Klick doppelt gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
 export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
 	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
-}
-
-// Häkchen einer Übung, nachdem die gemeinsame Frist ihr Datum geändert hat (10l). Abgewählt ist in der
-// Vorschau, was vergangen ist: Ändert sich genau das, folgt das Häkchen. Duplikate, «Vielleicht» und
-// «Doppelt» bleiben, wie sie sind. Von Hand gesetzte Häkchen lässt ImportListe weg.
-export function haekchenNachFrist(zeile, angekreuzt, altesDatum, neuesDatum, heute) {
-	if (zeile.duplikat || zeile.vielleicht || zeile.doppelt) return angekreuzt;
-	const vergangen = (datum) => datum !== '' && fristDatum(datum) < heute;
-	const nachher = vergangen(neuesDatum);
-	return vergangen(altesDatum) === nachher ? angekreuzt : !nachher;
 }
 
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …

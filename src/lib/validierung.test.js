@@ -933,3 +933,20 @@ describe('pruefeMinusGrenzen (D60)', () => {
 		}
 	});
 });
+
+describe('pruefeModul: E-Mail der Dozierenden (10r)', () => {
+	const mit = (dozierendeEmail) => pruefeModul({ ...gueltigesModul, dozierendeEmail });
+
+	it('ist freiwillig: ohne Feld oder leer ist gültig', () => {
+		expect(pruefeModul(gueltigesModul).werte.dozierendeEmail).toBe('');
+		expect(mit('  ').ok).toBe(true);
+	});
+
+	it('übernimmt eine Adresse ohne Ränder', () => {
+		expect(mit(' anna.muster@zhaw.ch ').werte.dozierendeEmail).toBe('anna.muster@zhaw.ch');
+	});
+
+	it.each(['anna', 'a@b', 'a@b.ch, c@d.ch', `${'x'.repeat(250)}@b.ch`])('lehnt «%s» ab', (wert) => {
+		expect(mit(wert).fehler.dozierendeEmail).toBeDefined();
+	});
+});

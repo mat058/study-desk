@@ -81,3 +81,8 @@ export function modulMitTerminenMeldung(kuerzel, anzahl) {
 	if (anzahl === 0) return speichernMeldung(kuerzel);
 	return `Modul «${kuerzel}» mit ${anzahl} ${anzahl === 1 ? 'Termin' : 'Terminen'} gespeichert.`;
 }
+
+// Link für «E-Mail schreiben». Kodiert, damit eine Eingabe wie «a@b.ch?bcc=…» nichts anhängen kann.
+export function mailtoAdresse(email) {
+	return `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
+}

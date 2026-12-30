@@ -9,7 +9,8 @@ import {
 	modulMitTerminenMeldung,
 	summeGewichtung,
 	loeschMeldung,
-	sichereFarbe
+	sichereFarbe,
+	mailtoAdresse
 } from './module.js';
 
 const module = [
@@ -128,5 +129,15 @@ describe('modulMitTerminenMeldung', () => {
 		expect(modulMitTerminenMeldung('DA', 3)).toBe('Modul «DA» mit 3 Terminen gespeichert.');
 		expect(modulMitTerminenMeldung('DA', 1)).toBe('Modul «DA» mit 1 Termin gespeichert.');
 		expect(modulMitTerminenMeldung('DA', 0)).toBe('Modul «DA» gespeichert.');
+	});
+});
+
+describe('mailtoAdresse', () => {
+	it('lässt das @ stehen', () => {
+		expect(mailtoAdresse('anna.muster@zhaw.ch')).toBe('mailto:anna.muster@zhaw.ch');
+	});
+
+	it('kodiert Zeichen, die sonst Betreff oder Kopie anhängen würden', () => {
+		expect(mailtoAdresse('a@b.ch?bcc=x@y.ch')).toBe('mailto:a@b.ch%3Fbcc%3Dx%40y.ch');
 	});
 });

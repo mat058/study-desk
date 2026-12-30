@@ -7,7 +7,7 @@
 	To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
 <script>
-	import { sichereFarbe } from '#lib/module.js';
+	import { sichereFarbe, mailtoAdresse } from '#lib/module.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import UebungenGruppe from '#lib/components/UebungenGruppe.svelte';
@@ -44,6 +44,11 @@
 		<p class="unterzeile">{unterzeile}</p>
 		{#if data.modul.dozierende}
 			<p class="dozierende">{data.modul.dozierende}</p>
+		{/if}
+		{#if data.modul.dozierendeEmail}
+			<p class="dozierende">
+				<a href={mailtoAdresse(data.modul.dozierendeEmail)}>{data.modul.dozierendeEmail}</a>
+			</p>
 		{/if}
 	</div>
 	<div class="knoepfe">
