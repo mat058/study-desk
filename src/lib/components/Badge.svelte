@@ -1,9 +1,9 @@
 <!--
 	Kleines Etikett (Mockup M04): Modul-Kürzel, Priorität, «Überfällig».
-	variante: 'modul' | 'hoch' | 'mittel' | 'tief' | 'ueberfaellig' | 'heute' | 'ohne-termin' | 'vorbei'
+	variante: 'modul' | 'hoch' | 'mittel' | 'tief' | 'ueberfaellig' | 'heute' | 'ohne-termin'
 	style:--badge-farbe setzt eine CSS-Variable nur für dieses Element; {@render children()} zeigt den Text,
 	der zwischen <Badge> und </Badge> steht.
-	farbe: nur bei 'modul' – Rand und heller Hintergrund in der Modulfarbe. Der Text bleibt dunkel,
+	farbe: nur bei 'modul' – heller Hintergrund in der Modulfarbe (D66). Der Text bleibt dunkel,
 	damit er auf jeder der sieben Farben gut lesbar ist (Kontrast), die Farbe ist nur Zusatz.
 -->
 <script>
@@ -21,7 +21,7 @@
 		display: inline-block;
 		padding: 1px var(--abstand-2);
 		border: 1px solid transparent;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		font-size: 12px;
 		font-weight: 600;
 		line-height: 1.5;
@@ -29,7 +29,6 @@
 	}
 
 	.modul {
-		border-color: var(--badge-farbe);
 		background: color-mix(in srgb, var(--badge-farbe) 15%, white);
 		color: var(--farbe-text);
 	}
@@ -52,8 +51,7 @@
 		color: var(--farbe-akzent-dunkel);
 	}
 
-	.tief,
-	.vorbei {
+	.tief {
 		background: var(--farbe-neutral-bg);
 		color: var(--farbe-text);
 	}

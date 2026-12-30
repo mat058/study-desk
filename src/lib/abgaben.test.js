@@ -37,7 +37,8 @@ import {
 	teileUebungen,
 	uebungenText,
 	kopfzeileEintraege,
-	anzahlFilter
+	anzahlFilter,
+	istRueckstand
 } from './abgaben.js';
 import { TYPEN, istEreignis, istBewertbar, hatErgebnis } from './konstanten.js';
 
@@ -1236,6 +1237,54 @@ describe('nur im Kalender (Präsenzpflicht, 10r)', () => {
 	it('der Toast sagt, wo der Eintrag steht', () => {
 		expect(abgabeGespeichert({ titel: 'P', datum: '', typ: 'praesenz' })).toContain(
 			'Er steht im Kalender.'
+		);
+	});
+});
+
+// --- 10t: «Überfällig» und «Verpasst» (D66) ---
+
+describe('Rückstand: überfällig und verpasst', () => {
+	const termin = (_id, typ, datum, status = 'offen') => ({
+		_id,
+		typ,
+		datum,
+		zeit: '',
+		status,
+		titel: _id,
+		moduleId: 'm1'
+	});
+	const liste = [
+		termin('abgabe', 'abgabe', '2026-11-30'),
+		termin('uebung', 'uebung', '2026-11-30', 'in-arbeit'),
+		termin('pruefung', 'pruefung', '2026-11-30'),
+		termin('praesentation', 'praesentation', '2026-11-30'),
+		termin('praesenz', 'praesenz', '2026-11-30'),
+		termin('erledigt', 'pruefung', '2026-11-30', 'erledigt'),
+		termin('kommend', 'abgabe', '2026-12-05'),
+		termin('ohne-datum', 'pruefung', '')
+	];
+	const ids = (zeilen) => zeilen.map((zeile) => zeile._id);
+	const rueckstand = ['abgabe', 'uebung', 'pruefung', 'praesentation'];
+
+	it('gilt für Aufgaben und verpasste Ereignisse, nie für die Präsenzpflicht', () => {
+		expect(ids(liste.filter((eintrag) => istRueckstand(eintrag, JETZT)))).toEqual(rueckstand);
+	});
+
+	it('der Status-Filter «Überfällig» zeigt genau diese', () => {
+		expect(waehleStatusFilter('ueberfaellig')).toBe('ueberfaellig');
+		expect(ids(filtereAbgaben(liste, { status: 'ueberfaellig' }, JETZT))).toEqual(rueckstand);
+	});
+
+	it('die Zeile trägt das Merkmal für Farbe und Etikett', () => {
+		const zeilen = liste.map((eintrag) => bereiteZeileAuf(eintrag, new Map(), JETZT));
+		expect(ids(zeilen.filter((zeile) => zeile.rueckstand))).toEqual(rueckstand);
+	});
+
+	it('unter «Überfällig» verschwindet die Zeile erst mit «Erledigt»', () => {
+		const filter = { status: 'ueberfaellig', modulId: 'alle' };
+		expect(statusMeldung('Übung 4', 'in-arbeit', filter)).toBe('«Übung 4» ist jetzt «In Arbeit».');
+		expect(statusMeldung('Übung 4', 'erledigt', filter)).toBe(
+			'«Übung 4» ist jetzt «Erledigt» – zu sehen unter Status «Alle».'
 		);
 	});
 });

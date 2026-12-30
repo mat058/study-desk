@@ -43,7 +43,7 @@
 	</form>
 
 	{#snippet fuss()}
-		Noch kein Konto? <a href="/registrieren">Registrieren</a>
+		Noch kein Konto? <a class="im-text" href="/registrieren">Registrieren</a>
 	{/snippet}
 </AuthKarte>
 

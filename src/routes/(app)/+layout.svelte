@@ -75,7 +75,7 @@
 		left: var(--abstand-2);
 		z-index: 10;
 		padding: var(--abstand-2) var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		transform: translateY(-200%);
 	}

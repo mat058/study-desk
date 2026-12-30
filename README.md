@@ -123,6 +123,9 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   | ![Abgaben Kanban](docs/03-decide/mockup/2026-11-24_m05-abgaben-kanban.png) | ![Abgabe-Formular](docs/03-decide/mockup/2026-11-24_m06-abgabe-formular.png) |
 
   Dashboard beantwortet die Kernfrage nach dem Login; die Abgaben lassen sich oben rechts zwischen Liste und Kanban umschalten; das Formular liegt als Modal über der Liste und ist für Erfassen und Bearbeiten dasselbe. Alle Screens: [docs/03-decide/mockup/](docs/03-decide/mockup/)
+- **Mockup-Iteration Facelift (30.12., D66):** Neben der neuen Landingpage wirkte die App alt. In Figma entstanden mit Claude vier Looks derselben Seiten mit fiktiven Daten (A Nebel, B Klar, C Wald, D Weich). Ich habe D als Basis gewählt und angepasst (fünf kleine Blöcke, Modulkarten in Modulfarbe, weniger Text); das Ergebnis ist die Fassung E. Alle Seiten: [`docs/03-decide/mockup-facelift/`](docs/03-decide/mockup-facelift/).
+
+  ![Vergleich der vier Ideen für das Facelift](docs/03-decide/mockup-facelift/2026-12-30_facelift_00-vier-ideen.png)
 - **Eigener Anteil am Mockup (24.11.):** Die Umsetzung in Figma hat Claude nach meinen Vorgaben gemacht (D20). Von mir stammen:
   - Variantenwahl (Sidebar, Liste + Kanban mit Umschalter), Vereinfachungen und Desktop-first (D16–D19) sowie der Auftrag, das Mockup mit KI umzusetzen (D20)
   - **Noten-Overlay M15:** meine Idee, Leistungsnachweise (LN, MEP …) in einem Popup hinzuzufügen und zu löschen und statt des festen Hinweises «Für eine 4 brauchst du …» eine **Wunschnote** zu wählen, aus der die nötige Note berechnet wird
@@ -141,10 +144,26 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
 ### 3.4 Prototype
 
 #### 3.4.1. Entwurf (Design)
+
 Beschreibt die Gestaltung und Interaktion.
 > **Hinweis:** Hier wird der **Prototyp** beschrieben, nicht das **Mockup**.
 - **Informationsarchitektur:** Zwei Bereiche: Login und Registrieren ohne Navigation, alle übrigen Seiten mit einer Sidebar links. Die Sidebar zeigt die Hauptbereiche Dashboard, Abgaben (seit D49 «Termine»), Module und seit 10k «Noten»; seit 10p dazu «Kalender» (direkt unter «Termine») und als letzter Eintrag «Einstellungen» (D60). Unten stehen der Name des angemeldeten Users und «Abmelden». Weitere Bereiche (Lernzeit) erscheinen erst, wenn es ihre Seite gibt – keine toten Links (D26, D33). Ein Archiv ist bewusst nicht geplant (D63). Der Kalender ist seit 10i eine Ansicht der Termine (D50); seit 10p führt ein eigener Sidebar-Eintrag direkt dorthin (`/abgaben?ansicht=kalender`, keine neue Seite). Er ist der einzige Weg dorthin: Der Umschalter auf «Termine» hat nur noch «Liste | Kanban», und der Kalender zeigt keinen (D60). Unterseiten gehören zu ihrem Bereich: Auf `/module/123` ist «Module» markiert.
 - **User Interface Design:** _[weitere Screens folgen mit AP 4–7]_
+  - *Aktueller Look (10t, D66):* Die Bilder unter diesem Punkt zeigen den Stand vor dem Einfrieren; die Bilder weiter unten belegen die einzelnen Schritte davor und haben noch den alten Look. Helle grüne Fläche, weisse Karten mit Schatten, eine am Rand anliegende Sidebar mit geraden Ecken (scrollt in niedrigen Fenstern), runde Knöpfe. Das Dashboard hat fünf Blöcke, die alle Links sind: «Überfällig» (rot nur ab 1, führt zur Liste mit Status «Überfällig»), «Diese Woche», «Fortschritt» (Kanban), «Lernzeit» und «Notenschnitt». Vergangene, nicht erledigte Prüfungen und Präsentationen heissen «Verpasst» und zählen mit. Unter «Alle» ist nur das neueste Semester offen; Kürzel, ECTS und Dozierende stehen im Modul unter «Infos zum Modul». Kontraste nachgerechnet (Text mindestens 4.8:1 auch auf allen sieben Modulfarben).
+
+    ![Dashboard mit fünf Blöcken und farbigen Modulkarten](docs/04-prototype/screenshots/2026-12-30_10t_01-dashboard.jpg)
+    ![Termine als Liste mit «Verpasst» und «Überfällig»](docs/04-prototype/screenshots/2026-12-30_10t_02-liste.jpg)
+    ![Status-Filter «Überfällig», Ziel des ersten Blocks](docs/04-prototype/screenshots/2026-12-30_10t_03-ueberfaellig.jpg)
+    ![Kanban](docs/04-prototype/screenshots/2026-12-30_10t_04-kanban.jpg)
+    ![Kalender](docs/04-prototype/screenshots/2026-12-30_10t_05-kalender.jpg)
+    ![Module unter «Alle»: älteres Semester zugeklappt](docs/04-prototype/screenshots/2026-12-30_10t_06-module.jpg)
+    ![Modul mit «Infos zum Modul»](docs/04-prototype/screenshots/2026-12-30_10t_07-modul.jpg)
+    ![Lernzeit](docs/04-prototype/screenshots/2026-12-30_10t_08-lernzeit.jpg)
+    ![Noten](docs/04-prototype/screenshots/2026-12-30_10t_09-noten.jpg)
+    <p>
+      <img src="docs/04-prototype/screenshots/2026-12-30_10t_10-dashboard-390.jpg" alt="Handy-Breite: Dashboard" width="240">
+      <img src="docs/04-prototype/screenshots/2026-12-30_10t_11-liste-390.jpg" alt="Handy-Breite: Termine als Karten" width="240">
+    </p>
   - *Sidebar (AP 2):* Dunkelgrün wie im Mockup M03, Icons von Lucide ohne Hintergrund-Kachel (Mockup-Befund 2), aktiver Bereich mit Akzentgrün hinterlegt und fett, damit er nicht nur über die Farbe erkennbar ist. Der aktive Bereich stimmt auf jeder Seite (Befund 2a), weil er aus der Adresse abgeleitet wird:
 
     ![Sidebar auf dem Dashboard](docs/04-prototype/screenshots/2026-11-29_ap2_sidebar-dashboard.png)
@@ -357,7 +376,7 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
   - Stand 10a: kein Drag & Drop, keine neue Datenbankfunktion, kein neues Datenfeld. Entscheide in D43.
   - *Stand 10j (D52), ersetzt den Status-Knopf oben:* Die Status-Auswahl ist ein natives `popover`-Menü. Ereignisse (Prüfung, Präsentation, Präsenzpflicht) nehmen «In Arbeit» weder per Menü noch per Ziehen oder manipulierter Anfrage an ([`statiFuer`, `gueltigerStatus`, `pruefeStatuswechsel`](src/lib/abgaben.js)).
   - *Ziehen ohne Bibliothek:* natives HTML-Drag-and-drop, nur mit Mauszeiger (`pointer: fine`). Nicht erlaubte Spalten werden grau. Die Karte wandert sofort und ruft dann mit `fetch` dieselbe Action `?/status` auf; bei einem Netz- oder Serverfehler springt sie zurück und eine rote Meldung erscheint ([`verschiebe`](src/lib/components/AbgabenKanban.svelte)).
-  - *«Vorbei» statt «Überfällig»:* [`deadlineZustand`](src/lib/abgaben.js) liefert für vergangene Ereignisse `vorbei`; Dashboard, Liste, Kanban und Modul-Space zählen sie nicht als überfällig.
+  - *«Verpasst» (seit 10t, D66; vorher grau «Vorbei»):* [`deadlineZustand`](src/lib/abgaben.js) liefert für vergangene Ereignisse `vorbei`; [`istRueckstand`](src/lib/abgaben.js) zählt Prüfungen und Präsentationen davon wie Überfälliges, die Präsenzpflicht nicht.
 - **Nachweise:**
   - **Stand 10j (D52):**
     - Status-Auswahl, «Vorbei» und Zahnrad in der Liste: ![Status-Auswahl](docs/04-prototype/screenshots/2026-12-23_10j_08-status-auswahl.jpg)
@@ -427,6 +446,7 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
     - Fehler beim Feld, Eingaben bleiben: ![Note 6,1 abgelehnt](docs/04-prototype/screenshots/2026-12-23_10j_13-details-fehler.jpg)
     - Gespeichert, Ergebnis in der Zeile: ![Note in der Zeile](docs/04-prototype/screenshots/2026-12-23_10j_14-zeile-note.jpg)
     - Handy (375 px, ohne JavaScript; darum sind «Note» und «Ergebnis» beide sichtbar): ![Details auf dem Handy](docs/04-prototype/screenshots/2026-12-23_10j_15-details-375px.jpg)
+- **Ausblick, bewusst nicht gebaut:** eine einzige Ablage für alle Unterlagen statt der zwei Felder «Modulbeschreibung» und «Semesterprogramm»; die KI erkennt die Art selbst (Idee von Matteo, 30.12.2026). Nicht gebaut, weil der Import kurz vor dem Usability-Test stabil bleiben soll. Aufgabe A2 zeigt, ob die zwei Felder stören; bis dahin sagt der Hinweis, dass ein PDF genügt. Das Rezept liegt zurückgestellt bereit ([10u](docs/prompts/10u_eine-pdf-ablage.md)).
 - **Nachweise:** Die Bilder zeigen ein [frei erfundenes Semesterprogramm](docs/05-validate/materials/2026-12-23_semesterprogramm-fiktiv-fs27.pdf); die echten PDFs gehören der ZHAW und liegen nicht im Repository.
   - **Wöchentliche Übungen (10l)**, mit einem [zweiten erfundenen Programm](docs/05-validate/materials/2026-12-24_semesterprogramm-fiktiv-uebungen-fs27.pdf):
     - Gemeinsame Frist «Dienstag, 23:59, nächste Woche»: ![Leiste und zugeklappte Gruppe](docs/04-prototype/screenshots/2026-12-24_10l_01-vorschau-frist.jpg)
@@ -563,7 +583,7 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
   - *Daten:* Collection `lernzeiten` (`userId`, `moduleId`, `datum`, `minuten`, `notiz`, `art`, `createdAt`), Index auf `userId` und `datum`. Zugriff nur in [`db.js`](src/lib/server/db.js), alles nach `userId`.
   - *Timer:* Der Start steht **in der Datenbank** (Feld `users.timer`), die Dauer rechnet der Server, der Browser zählt nur mit ([`LernTimer.svelte`](src/lib/components/LernTimer.svelte)). Stopp entfernt den Timer in einem Befehl, ein Doppelklick speichert darum nur einmal. Unter 1 Minute wird nichts gespeichert, ab 12 Stunden erst nach Korrektur der Dauer. Start, Pause und Stopp gehen ohne JavaScript.
   - *Woche:* Montag bis Sonntag in Zürcher Zeit wie auf dem Dashboard; eine Session zählt am Tag ihres Starts ([`lernzeit.js`](src/lib/lernzeit.js)). Wählbar sind die Module des laufenden Semesters.
-  - *Dashboard:* Karte «Lernzeit diese Woche» mit Total, Ziel und Link unter den vier Kennzahlen, über die ganze Breite, damit keine Lücke entsteht ([`LernzeitKarte.svelte`](src/lib/components/LernzeitKarte.svelte)). Ohne Module und Sessions entfällt sie.
+  - *Dashboard (seit 10t, D66):* Die Lernzeit ist einer der fünf Blöcke, mit Total und, wenn ein Ziel gesetzt ist, Balken und Prozent ([`KpiKarte.svelte`](src/lib/components/KpiKarte.svelte)).
   - *Mitgezogen:* Modul löschen nimmt die Sessions mit (die Rückfrage nennt sie), Kontolöschung, `/datenschutz`, Demo-Daten, `pruefe-db.js`.
 - **Nachweise:** Screenshots mit erfundenen Daten:
   - Laufender Timer und Woche: ![Lernzeit](docs/04-prototype/screenshots/2026-12-30_10s_01-lernzeit-timer.jpg)

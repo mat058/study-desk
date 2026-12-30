@@ -18,11 +18,21 @@
 	--farbe-akzent-dunkel: #285e45; /* Hover-Zustand von Primär-Buttons */
 	--farbe-text-auf-akzent: #ffffff; /* Text auf Primär-Buttons */
 	--farbe-icon: #a3d1b9;
-	--farbe-flaeche: #f4f4f5;
+	--farbe-flaeche: #e6eeea;
 	--farbe-karte: #ffffff;
-	--farbe-text: #18181b;
-	--farbe-text-gedaempft: #52525b;
-	--farbe-rand: #d4d4d8;
+	--farbe-text: #17211c;
+	--farbe-text-gedaempft: #4d5a53;
+	/* Linien zwischen Zeilen; Felder und Knöpfe haben den kräftigeren Feldrand (D66) */
+	--farbe-rand: #e3e9e6;
+	--farbe-feldrand: #cfd8d3;
+	/* Links direkt auf der Fläche: der Akzent erreicht dort nur 4.48:1, dieses Grün 6.4:1 */
+	--farbe-link: #285e45;
+	/* Kennzahl-Blöcke auf Dashboard, im Modul und bei den Noten */
+	--farbe-block-rot: #fdeeee;
+	--farbe-block-blau: #e8f0fd;
+	--farbe-block-gruen: #e0f1e8;
+	--farbe-block-gelb: #fdf1d8;
+	--farbe-block-violett: #f0eafd;
 	--farbe-fehler: #b91c1c;
 	--farbe-fehler-bg: #fee2e2;
 	--farbe-erfolg: #166534;
@@ -31,7 +41,7 @@
 	--farbe-warnung: #92400e;
 	--farbe-warnung-bg: #fef3c7;
 	/* Neutrale Badges (Priorität «Tief», Status «Offen») */
-	--farbe-neutral-bg: #e4e4e7;
+	--farbe-neutral-bg: #dbe6e0;
 
 	/* Bild «PDF wird Kalender» auf der Landingpage: je Termin eine kräftige Farbe (weisse Zahl
 	   darauf, Kontrast > 4.5:1) und ein heller Ton für die Zeile im PDF */
@@ -46,7 +56,7 @@
 	--farbe-sidebar-text: #ffffff;
 	--farbe-sidebar-text-gedaempft: #a9c5b6; /* «Abmelden» unter dem Namen */
 	--farbe-sidebar-hover: rgba(255, 255, 255, 0.08);
-	--sidebar-breite: 232px;
+	--sidebar-breite: 256px;
 	/* Breite der Formularseiten (Modul, Termin, Import), Titel und Karte mittig */
 	--formular-breite: 800px;
 	/* Höhe der Kopfzeile auf dem Handy (Menü-Button 40 px + 2 × 8 px Abstand, siehe Sidebar.svelte).
@@ -58,7 +68,10 @@
 
 	/* Radius und Abstände (Raster 4 px) */
 	--radius-klein: 6px;
-	--radius-gross: 8px;
+	--radius-feld: 12px;
+	--radius-karte: 20px;
+	--radius-knopf: 999px;
+	--schatten-karte: 0 1px 2px rgba(15, 42, 30, 0.06), 0 6px 20px rgba(15, 42, 30, 0.07);
 	--abstand-1: 4px;
 	--abstand-2: 8px;
 	--abstand-3: 12px;
@@ -111,7 +124,8 @@ h3 {
 }
 
 h1 {
-	font-size: 24px;
+	font-size: 28px;
+	letter-spacing: -0.02em;
 }
 
 h2 {
@@ -122,8 +136,33 @@ p {
 	margin: 0;
 }
 
+/* Links, die allein stehen, ohne Unterstrich; mitten im Satz (.im-text) mit, damit man sie nicht
+   nur an der Farbe erkennt */
 a {
-	color: var(--farbe-akzent);
+	color: var(--farbe-link);
+	text-decoration: none;
+}
+
+a:hover,
+a.im-text {
+	text-decoration: underline;
+}
+
+/* Sanfte Übergänge für Knöpfe, Karten und Zeilen; nicht, wenn das System weniger Bewegung wünscht */
+@media (prefers-reduced-motion: no-preference) {
+	a,
+	button,
+	summary,
+	article,
+	section,
+	tr,
+	li {
+		transition:
+			color 150ms,
+			background-color 150ms,
+			border-color 150ms,
+			box-shadow 150ms;
+	}
 }
 
 /* Sichtbarer Fokus für die Tastaturbedienung */

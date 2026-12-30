@@ -79,8 +79,8 @@
 		width: 100%;
 		min-width: 0;
 		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 	}
@@ -104,7 +104,7 @@
 		width: 44px;
 		height: 40px;
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: none;
 		font-size: 20px;
 		cursor: pointer;

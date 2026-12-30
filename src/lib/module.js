@@ -4,14 +4,6 @@
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 import { BEWERTUNGEN } from '#lib/validierung.js';
 
-// Anzahl und ECTS-Summe für die Kopfzeile («HS26 · 5 Module · 21 ECTS»)
-export function modulStatistik(module) {
-	return {
-		anzahl: module.length,
-		ects: module.reduce((summe, modul) => summe + modul.ects, 0)
-	};
-}
-
 // Summe der Gewichtungen aller Leistungsnachweise; null, wenn keine angegeben ist (US-17).
 // Weicht sie von 100 ab, zeigt die Seite einen Hinweis, keinen Fehler.
 export function summeGewichtung(leistungsnachweise = []) {
@@ -27,11 +19,11 @@ export function semesterAuswahl(module) {
 	return semester.sort(vergleicheSemesterNeuesteZuerst);
 }
 
-// Für «Alle Semester»: eine Gruppe pro Semester, neuestes zuerst, mit Anzahl und ECTS (10r)
+// Für «Alle Semester»: eine Gruppe pro Semester, neuestes zuerst, mit Anzahl (10r)
 export function gruppiereNachSemester(module) {
 	return semesterAuswahl(module).map((semester) => {
 		const eigene = module.filter((modul) => modul.semester === semester);
-		return { semester, module: eigene, ...modulStatistik(eigene) };
+		return { semester, module: eigene, anzahl: eigene.length };
 	});
 }
 

@@ -1,12 +1,12 @@
 <!--
-	Dashboard (Mockup M03): Kennzahlen, die Termine der nächsten 14 Tage, überfällige Abgaben (eigener Block, höchstens 3) und die Module des aktuellen Semesters.
+	Dashboard (Mockup M03): fünf Kennzahl-Blöcke (D66), die Termine der nächsten 14 Tage, überfällige Abgaben (eigener Block, höchstens 3) und die Module des aktuellen Semesters.
 	Ohne Module und Abgaben der Leer-Zustand M19 mit Willkommensbox (schliesst #16).
 	Bewusst nicht: «Widgets anpassen» (Erweiterung, kein toter Link, D33/D40).
 -->
 <script>
 	import { vorname } from '#lib/name.js';
+	import { filterAdresse } from '#lib/abgaben.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
-	import LernzeitKarte from '#lib/components/LernzeitKarte.svelte';
 	import ModulKarte from '#lib/components/ModulKarte.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import TypMarke from '#lib/components/TypMarke.svelte';
@@ -16,6 +16,9 @@
 
 	let k = $derived(data.kennzahlen);
 	let istLeer = $derived(!data.hatModule && !data.hatAbgaben);
+	let lernzeit = $derived(data.lernzeit);
+
+	const ueberfaelligAdresse = filterAdresse({ status: 'ueberfaellig' });
 </script>
 
 {#snippet abgabeZeile(abgabe)}
@@ -29,7 +32,7 @@
 		</a>
 		<a class="titel" href="/abgaben/{abgabe._id}">{abgabe.titel}</a>
 		<span class="typ"><TypMarke typ={abgabe.typ} /></span>
-		<span class="relativ" class:rot={abgabe.zustand === 'ueberfaellig'}>{abgabe.relativ}</span>
+		<span class="relativ" class:rot={abgabe.rueckstand}>{abgabe.relativ}</span>
 	</li>
 {/snippet}
 
@@ -48,12 +51,16 @@
 	</div>
 </header>
 
+<!-- Fünf Blöcke, jeder führt zur passenden Seite (D66) -->
 <div class="kennzahlen">
+	<!-- Ohne Rückstand bleibt der Block weiss, sonst sähe «0» nach Fehler aus -->
 	<KpiKarte
 		titel="Überfällig"
 		wert={k.ueberfaellig}
 		untertitel={k.ueberfaelligZeile}
 		warnung={k.ueberfaellig > 0}
+		ton={k.ueberfaellig > 0 ? 'rot' : ''}
+		href={ueberfaelligAdresse}
 	/>
 	<KpiKarte
 		titel="Diese Woche"
@@ -61,24 +68,35 @@
 		zusatz={k.wochenZeitraum}
 		untertitel={k.wochenHinweis.text}
 		warnung={k.wochenHinweis.warnung}
+		ton="blau"
+		href={filterAdresse()}
 	/>
 	<KpiKarte
 		titel="Fortschritt"
 		wert="{k.erledigt} / {k.gesamt}"
 		untertitel="Termine erledigt"
 		anteil={k.gesamt > 0 ? k.erledigt / k.gesamt : 0}
+		ton="gruen"
+		href={filterAdresse({ ansicht: 'kanban' })}
+	/>
+	<KpiKarte
+		titel="Lernzeit diese Woche"
+		wert={lernzeit.total}
+		anteil={lernzeit.ziel ? Math.min(1, lernzeit.ziel.prozent / 100) : null}
+		untertitel={lernzeit.ziel
+			? `${lernzeit.ziel.prozent} % von ${lernzeit.ziel.stunden.toLocaleString('de-CH')} h`
+			: ''}
+		ton="gelb"
+		href="/lernzeit"
 	/>
 	<KpiKarte
 		titel="Notenschnitt"
 		wert={data.notenschnitt}
 		untertitel={data.notenschnitt === '–' ? 'Note eintragen' : 'alle Semester, nach ECTS'}
+		ton="violett"
 		href="/noten"
 	/>
 </div>
-
-{#if data.lernzeit}
-	<LernzeitKarte {...data.lernzeit} />
-{/if}
 
 {#if istLeer}
 	<section class="willkommen">
@@ -117,7 +135,7 @@
 		<div class="kopf">
 			<h2>Überfällig</h2>
 			{#if k.ueberfaellig > data.ueberfaellige.length}
-				<a href="/abgaben">Alle {k.ueberfaellig} überfälligen ansehen</a>
+				<a href={ueberfaelligAdresse}>Alle {k.ueberfaellig} überfälligen ansehen</a>
 			{/if}
 		</div>
 		<ul class="liste">
@@ -146,7 +164,8 @@
 	{#if data.module.length === 0 && data.hatModule}
 		<!-- Module gibt es, aber keines im aktuellen Semester: Hinweis statt nur leerer Karte -->
 		<p class="hinweis">
-			Keine Module im {data.semester} – <a href="/module?semester=alle">alle Module ansehen</a>
+			Keine Module im {data.semester} –
+			<a class="im-text" href="/module?semester=alle">alle Module ansehen</a>
 		</p>
 	{/if}
 </section>
@@ -174,7 +193,7 @@
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
 		border: 1px solid var(--farbe-akzent);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
@@ -197,7 +216,7 @@
 
 	.kennzahlen {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
 	}
@@ -206,8 +225,9 @@
 	.karte {
 		margin-bottom: var(--abstand-6);
 		padding: var(--abstand-6);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -232,7 +252,7 @@
 	}
 
 	.kopf a {
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 		font-weight: 500;
 	}
 
@@ -300,8 +320,8 @@
 		display: grid;
 		place-items: center;
 		min-height: 100px;
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		color: var(--farbe-text-gedaempft);
 		font-weight: 500;
 		text-decoration: none;
@@ -314,17 +334,28 @@
 
 	.neue-karte:hover {
 		border-color: var(--farbe-akzent);
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 	}
 
-	/* Mittlere Breite: Kennzahlen 2 × 2 */
-	@media (max-width: 1100px) {
+	/* Fünf Blöcke nebeneinander werden schmal: kleinerer Abstand, damit die Zeilen darin nicht umbrechen */
+	@media (max-width: 1439px) {
 		.kennzahlen {
-			grid-template-columns: repeat(2, 1fr);
+			gap: var(--abstand-3);
 		}
 	}
 
-	/* Handy: Kennzahlen 2 × 2 kompakt, Buttons untereinander, Liste mit Typ unter dem Titel */
+	/* Mittlere Breite: drei Spalten, der fünfte Block füllt den Rest der zweiten Reihe */
+	@media (max-width: 1279px) {
+		.kennzahlen {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.kennzahlen > :global(:last-child) {
+			grid-column: span 2;
+		}
+	}
+
+	/* Handy: Kennzahlen in zwei Spalten, kompakt, Buttons untereinander, Liste mit Typ unter dem Titel */
 	@media (max-width: 767px) {
 		.knoepfe {
 			flex-direction: column;
@@ -336,6 +367,7 @@
 		}
 
 		.kennzahlen {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: var(--abstand-3);
 		}
 

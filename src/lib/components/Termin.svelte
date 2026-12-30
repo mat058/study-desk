@@ -15,13 +15,12 @@
 {#if art === 'offen'}
 	<Badge variante="ohne-termin">Ohne Datum</Badge>
 {:else}
-	<span class="datum" class:rot={abgabe.zustand === 'ueberfaellig'}>
+	<span class="datum" class:rot={abgabe.rueckstand}>
 		{abgabe.datumKurz}{#if abgabe.zeit !== '' && abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}
 	</span>
-	{#if abgabe.zustand === 'ueberfaellig'}
-		<Badge variante="ueberfaellig">Überfällig</Badge>
-	{:else if abgabe.zustand === 'vorbei'}
-		<Badge variante="vorbei">Vorbei</Badge>
+	{#if abgabe.rueckstand}
+		<!-- Ein Ereignis holt man nicht nach: Es heisst «Verpasst» (D66) -->
+		<Badge variante="ueberfaellig">{abgabe.zustand === 'vorbei' ? 'Verpasst' : 'Überfällig'}</Badge>
 	{:else if abgabe.zustand === 'heute'}
 		<Badge variante="heute">Heute</Badge>
 	{/if}
@@ -34,7 +33,7 @@
 		white-space: nowrap;
 	}
 
-	/* Überfällig: rot und fett, dazu das Badge (nicht nur über die Farbe, Mockup-Befund 5) */
+	/* Überfällig und verpasst: rot und fett, dazu das Badge (nicht nur über die Farbe, Mockup-Befund 5) */
 	.rot {
 		color: var(--farbe-fehler);
 		font-weight: 600;

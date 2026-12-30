@@ -1,5 +1,5 @@
 <!--
-	Modul-Space (Mockup M08, US-06, US-14): Kopf mit Modulfarbe, Mini-Kennzahlen und alle Abgaben des Moduls
+	Modul-Space (Mockup M08, US-06, US-14): Mini-Kennzahlen und alle Abgaben des Moduls
 	mit Status-Button und Notizen.
 	Unter den Terminen stehen die «Infos zum Modul» (US-17).
 	Ein Klick auf den Titel klappt die Details auf (D53). Der Status-Button führt danach wieder hierher (ruecksprungZiel, AP 8).
@@ -7,7 +7,7 @@
 	To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
 <script>
-	import { sichereFarbe, mailtoAdresse, ordneNachweise } from '#lib/module.js';
+	import { ordneNachweise } from '#lib/module.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import UebungenGruppe from '#lib/components/UebungenGruppe.svelte';
@@ -19,12 +19,6 @@
 
 	let { data, form } = $props();
 
-	// «PT · 6 ECTS · HS26» (alles Pflichtfelder)
-	let unterzeile = $derived(
-		[data.modul.kuerzel, `${data.modul.ects} ECTS`, data.modul.semester].join(' · ')
-	);
-
-	let farbe = $derived(sichereFarbe(data.modul.farbe));
 	let hierher = $derived(`/module/${data.modul._id}`);
 	let neueAbgabe = $derived(`/abgaben/neu?modul=${data.modul._id}`);
 	// Ab drei Übungen stehen sie zusammengeklappt unter den anderen Terminen (10l)
@@ -40,18 +34,9 @@
 
 <a class="zurueck" href="/module">← Alle Module</a>
 
-<header style:--modul-farbe={farbe}>
+<header>
 	<div>
 		<h1>{data.modul.name}</h1>
-		<p class="unterzeile">{unterzeile}</p>
-		{#if data.modul.dozierende}
-			<p class="dozierende">{data.modul.dozierende}</p>
-		{/if}
-		{#if data.modul.dozierendeEmail}
-			<p class="dozierende">
-				<a href={mailtoAdresse(data.modul.dozierendeEmail)}>{data.modul.dozierendeEmail}</a>
-			</p>
-		{/if}
 	</div>
 	<div class="knoepfe">
 		<a class="button zweitrangig" href="/module/{data.modul._id}/import">Semesterplan importieren</a
@@ -62,15 +47,17 @@
 </header>
 
 <div class="kennzahlen">
-	<KpiKarte titel="Offen" wert={data.zaehler.offen} untertitel="inkl. in Arbeit" />
+	<KpiKarte titel="Offen" wert={data.zaehler.offen} untertitel="inkl. in Arbeit" ton="blau" />
 	<KpiKarte
 		titel="Überfällig"
 		wert={data.zaehler.ueberfaellig}
 		warnung={data.zaehler.ueberfaellig > 0}
+		ton={data.zaehler.ueberfaellig > 0 ? 'rot' : ''}
 	/>
 	<KpiKarte
 		titel="Erledigt"
 		wert="{data.zaehler.erledigt} / {data.zaehler.gesamt}"
+		ton="gruen"
 		anteil={data.zaehler.gesamt > 0 ? data.zaehler.erledigt / data.zaehler.gesamt : 0}
 	/>
 </div>
@@ -139,14 +126,6 @@
 		align-items: flex-start;
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
-		padding-left: var(--abstand-4);
-		border-left: 6px solid var(--modul-farbe);
-	}
-
-	.unterzeile,
-	.dozierende {
-		margin: var(--abstand-1) 0 0;
-		color: var(--farbe-text-gedaempft);
 	}
 
 	.knoepfe {
@@ -158,7 +137,7 @@
 		display: inline-block;
 		padding: var(--knopf-polster) var(--abstand-4);
 		border: 1px solid var(--farbe-akzent);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;

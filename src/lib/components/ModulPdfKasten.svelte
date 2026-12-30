@@ -54,7 +54,7 @@
 			</div>
 		</div>
 		<p class="hinweis" id="pdf-hinweis">
-			Wird an Claude gesendet, nicht gespeichert · noch {pdf.uebrig}
+			Ein PDF genügt · Wird an Claude gesendet, nicht gespeichert · noch {pdf.uebrig}
 			{pdf.uebrig === 1 ? 'Import' : 'Importe'}
 		</p>
 		{#if ersetztTermine}

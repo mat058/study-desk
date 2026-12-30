@@ -139,7 +139,7 @@
 	.knopf {
 		display: block;
 		padding: var(--abstand-4) var(--abstand-8);
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
@@ -159,7 +159,7 @@
 
 	.symbol {
 		display: block;
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 	}
 
 	h2 {

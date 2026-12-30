@@ -1,7 +1,7 @@
 import db from '#lib/server/db.js';
 import { heuteZuerich, formatiereTagLang } from '#lib/datum.js';
 import { aktuellesSemester } from '#lib/semester.js';
-import { ohneNurKalender, bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
+import { ohneNurKalender, bereiteZeileAuf } from '#lib/abgaben.js';
 import {
 	kennzahlen,
 	kommendeAbgaben,
@@ -10,6 +10,7 @@ import {
 	wochenText,
 	wochenHinweis,
 	relativerTag,
+	rueckstandText,
 	abgabenProModul,
 	modulZeile,
 	UEBERFAELLIG_ANZAHL
@@ -57,33 +58,35 @@ export async function load({ locals }) {
 	);
 
 	// Eine Zeile für beide Listen: Felder für die Seite (ohne userId) plus «heute», «seit 3 Tagen» …
-	const zeile = (abgabe) => ({
-		...bereiteZeileAuf(abgabe, modulNachId, jetzt),
-		relativ: relativerTag(abgabe.datum, jetzt, deadlineZustand(abgabe, jetzt) === 'ueberfaellig')
-	});
+	const zeile = (abgabe) => {
+		const aufbereitet = bereiteZeileAuf(abgabe, modulNachId, jetzt);
+		return {
+			...aufbereitet,
+			relativ: aufbereitet.rueckstand
+				? rueckstandText(abgabe, jetzt)
+				: relativerTag(abgabe.datum, jetzt)
+		};
+	};
 
-	// Lernzeit der Woche (US-35); ohne Module und ohne Sessions gibt es nichts zu zeigen
+	// Lernzeit der Woche (US-35)
 	const lernMinuten = wochenSummen(sessions, [], jetzt).total;
 	const zielStunden = konto.wochenzielStunden;
-	const lernzeit =
-		module.length === 0 && sessions.length === 0
-			? null
-			: {
-					total: dauerText(lernMinuten),
-					ziel:
-						zielStunden === null
-							? null
-							: { stunden: zielStunden, prozent: zielProzent(lernMinuten, zielStunden) }
-				};
+	const lernzeit = {
+		total: dauerText(lernMinuten),
+		ziel:
+			zielStunden === null
+				? null
+				: { stunden: zielStunden, prozent: zielProzent(lernMinuten, zielStunden) }
+	};
 
 	return {
 		lernzeit,
 		datumszeile: `${formatiereTagLang(jetzt)} · ${semester}`,
 		kennzahlen: {
 			ueberfaellig: zahlen.ueberfaellig,
-			// «MA · Übung 4 seit 1 Tag»
+			// «MA · Übung 4 seit 1 Tag» bzw. «DB · Quick Check 2 verpasst»
 			ueberfaelligZeile: erste
-				? `${ersteModul?.kuerzel ?? '?'} · ${erste.titel} ${relativerTag(erste.datum, jetzt, true)}`
+				? `${ersteModul?.kuerzel ?? '?'} · ${erste.titel} ${rueckstandText(erste, jetzt)}`
 				: '',
 			dieseWoche: zahlen.dieseWoche,
 			// Zeitraum und Hinweis kommen vom Server, damit Schwelle und Texte nur in dashboard.js stehen

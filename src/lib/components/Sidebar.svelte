@@ -123,7 +123,7 @@
 		height: 40px;
 		padding: 0;
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: none;
 		color: inherit;
 		cursor: pointer;
@@ -175,7 +175,7 @@
 		align-items: center;
 		gap: var(--abstand-3);
 		padding: var(--abstand-2) var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -188,15 +188,16 @@
 		background: var(--farbe-sidebar-hover);
 	}
 
-	/* Aktiver Eintrag: Akzent-Hintergrund wie im Mockup, dazu fett,
-	   damit er nicht nur über die Farbe erkennbar ist (Barrierefreiheit) */
+	/* Aktiver Eintrag: heller Hintergrund, dazu fett, damit er nicht nur über die Farbe erkennbar ist
+	   (Barrierefreiheit) */
 	.eintrag[aria-current='page'] {
-		background: var(--farbe-akzent);
+		background: var(--farbe-icon);
+		color: var(--farbe-sidebar);
 		font-weight: 700;
 	}
 
 	.eintrag[aria-current='page'] :global(svg) {
-		color: var(--farbe-sidebar-text);
+		color: var(--farbe-sidebar);
 	}
 
 	/* User unten: margin-top auto schiebt ihn ans Ende der Spalte */
@@ -246,5 +247,34 @@
 	form button:hover {
 		color: var(--farbe-sidebar-text);
 		text-decoration: underline;
+	}
+
+	/* Ab 768 px grosszügiger; die Handy-Kopfzeile darunter bleibt kompakt. :global(svg) wegen Icon.svelte */
+	@media (min-width: 768px) {
+		.sidebar {
+			padding: var(--abstand-8) 20px var(--abstand-6);
+		}
+
+		/* Logo bündig mit den Icons der Einträge */
+		.logo {
+			padding-left: 14px;
+			font-size: 22px;
+		}
+
+		.eintrag {
+			padding: 11px 14px;
+			font-size: 15px;
+		}
+
+		.eintrag :global(svg) {
+			flex: none;
+			width: 20px;
+			height: 20px;
+		}
+
+		.avatar {
+			width: 36px;
+			height: 36px;
+		}
 	}
 </style>

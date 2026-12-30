@@ -206,8 +206,8 @@
 		min-width: 44px;
 		min-height: 44px;
 		padding: 0 var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font-weight: 500;
@@ -221,8 +221,10 @@
 	.ohne-datum {
 		margin-bottom: var(--abstand-4);
 		padding: var(--abstand-3);
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		border-radius: var(--radius-karte);
+		background: var(--farbe-karte);
+		box-shadow: var(--schatten-karte);
 	}
 
 	.ohne-datum > summary {
@@ -262,8 +264,8 @@
 	.speichern {
 		min-height: 44px;
 		padding: 0 var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font: inherit;
@@ -274,7 +276,7 @@
 		align-items: center;
 		min-height: 44px;
 		margin-left: auto;
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 		font-weight: 500;
 	}
 
@@ -282,7 +284,7 @@
 		width: min(480px, calc(100vw - 2 * var(--abstand-4)));
 		padding: var(--abstand-6);
 		border: none;
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 		color: var(--farbe-text);
 	}
@@ -331,13 +333,16 @@
 	table {
 		width: 100%;
 		table-layout: fixed;
-		border-collapse: collapse;
+		border-collapse: separate;
+		border-spacing: 0;
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
+		box-shadow: var(--schatten-karte);
+		overflow: hidden;
 	}
 
 	th {
 		padding: var(--abstand-2);
-		border: 1px solid var(--farbe-rand);
 		color: var(--farbe-text-gedaempft);
 		font-size: 12px;
 		text-align: left;
@@ -350,7 +355,7 @@
 	td {
 		height: 6.5rem;
 		padding: var(--abstand-1);
-		border: 1px solid var(--farbe-rand);
+		border-top: 1px solid var(--farbe-rand);
 		vertical-align: top;
 	}
 
@@ -431,6 +436,8 @@
 
 		table {
 			background: transparent;
+			box-shadow: none;
+			overflow: visible;
 		}
 
 		thead {
@@ -441,8 +448,10 @@
 			height: auto;
 			margin-bottom: var(--abstand-3);
 			padding: var(--abstand-3);
-			border-radius: var(--radius-gross);
+			border-top: none;
+			border-radius: var(--radius-karte);
 			background: var(--farbe-karte);
+			box-shadow: var(--schatten-karte);
 		}
 
 		td.leer,

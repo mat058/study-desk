@@ -6,6 +6,7 @@
 	anteil: 0–1 für den Fortschrittsbalken (nur Ansicht, die Zahl steht im Text).
 	von: kleiner Zusatz hinter der Zahl, z. B. «/ 180». href: macht die ganze Karte zum Link.
 	balken: 'akzent' oder 'bernstein' (Minuscredits); der Text darunter sagt dasselbe wie die Farbe.
+	ton: Hintergrundfarbe des Blocks ('rot', 'blau', 'gruen', 'gelb', 'violett'); '' = weiss.
 -->
 <script>
 	let {
@@ -17,11 +18,12 @@
 		anteil = null,
 		von = '',
 		href = '',
-		balken = 'akzent'
+		balken = 'akzent',
+		ton = ''
 	} = $props();
 </script>
 
-<section class="kpi" class:warnung class:klickbar={href}>
+<section class="kpi {ton}" class:warnung class:klickbar={href}>
 	<h2>
 		{#if href}<a {href}>{titel}</a>{:else}{titel}{/if}
 	</h2>
@@ -47,13 +49,34 @@
 		flex-direction: column;
 		gap: var(--abstand-1);
 		padding: var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
 	.klickbar {
 		position: relative;
+	}
+
+	.rot {
+		background: var(--farbe-block-rot);
+	}
+
+	.blau {
+		background: var(--farbe-block-blau);
+	}
+
+	.gruen {
+		background: var(--farbe-block-gruen);
+	}
+
+	.gelb {
+		background: var(--farbe-block-gelb);
+	}
+
+	.violett {
+		background: var(--farbe-block-violett);
 	}
 
 	.klickbar:hover {
@@ -89,6 +112,13 @@
 		font-size: 26px;
 		font-weight: 700;
 		line-height: 1.2;
+	}
+
+	/* Fünf Blöcke nebeneinander sind schmal: seitlich weniger Innenabstand, damit die Zeilen reichen */
+	@media (min-width: 768px) and (max-width: 1439px) {
+		.kpi {
+			padding-inline: var(--abstand-3);
+		}
 	}
 
 	/* Handy: zwei Karten nebeneinander, die Zahl etwas kleiner, damit «4 Abgaben» auf eine Zeile passt */

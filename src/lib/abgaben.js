@@ -57,7 +57,7 @@ export function pruefeStatuswechsel(abgabe, von, ziel) {
 //   'erledigt'     – Status erledigt (dann spielt das Datum keine Rolle mehr)
 //   'ohne-termin'  – Termin noch offen (kein Datum): nie überfällig
 //   'ueberfaellig' – Frist (Datum + Zeit) vorbei, bei einer Aufgabe
-//   'vorbei'       – Zeitpunkt vorbei, bei einem Ereignis: nichts mehr zu tun, darum nie «überfällig» (D52)
+//   'vorbei'       – Zeitpunkt vorbei, bei einem Ereignis (D52); angezeigt als «Verpasst» (D66)
 //   'heute'        – Frist heute, noch nicht vorbei
 //   'offen'        – Frist später
 export function deadlineZustand(abgabe, jetzt = new Date()) {
@@ -70,10 +70,19 @@ export function deadlineZustand(abgabe, jetzt = new Date()) {
 	return 'offen';
 }
 
-// Status-Filter der Liste. `param` kommt aus ?status=… und ist Benutzereingabe:
-// nur 'alle' und 'erledigt' werden übernommen, alles andere ergibt den Standard 'aktiv' (Label «Offen», zeigt auch «In Arbeit», D60).
+// Die eine Regel für «im Rückstand» (D66): eine überfällige Aufgabe oder ein verpasstes Ereignis.
+// Die Präsenzpflicht zählt nie, dort gibt es nichts nachzuholen.
+export function istRueckstand(abgabe, jetzt = new Date()) {
+	const zustand = deadlineZustand(abgabe, jetzt);
+	return zustand === 'ueberfaellig' || (zustand === 'vorbei' && !istNurKalender(abgabe.typ));
+}
+
+// Status-Filter der Liste. `param` kommt aus ?status=… und ist Benutzereingabe: nur die Werte dieser
+// Liste werden übernommen, alles andere ergibt den Standard 'aktiv' (Label «Offen», zeigt auch «In Arbeit», D60).
+// «Überfällig» zeigt Überfälliges und Verpasstes (D66).
 export const STATUS_FILTER = [
 	{ wert: 'aktiv', label: 'Offen' },
+	{ wert: 'ueberfaellig', label: 'Überfällig' },
 	{ wert: 'alle', label: 'Alle' },
 	{ wert: 'erledigt', label: 'Erledigt' }
 ];
@@ -152,7 +161,8 @@ function passtZurSuche(abgabe, gesuchterText) {
 
 export function filtereAbgaben(
 	abgaben,
-	{ status = 'aktiv', modulId = 'alle', typ = 'alle', suche = '' } = {}
+	{ status = 'aktiv', modulId = 'alle', typ = 'alle', suche = '' } = {},
+	jetzt = new Date()
 ) {
 	// Einmal vor der Schleife vorbereiten; eine leere Suche lässt alles durch
 	const gesucht = fuerVergleich(normalisiereSuche(suche));
@@ -162,6 +172,7 @@ export function filtereAbgaben(
 		if (gesucht !== '' && !passtZurSuche(abgabe, gesucht)) return false;
 		if (status === 'aktiv') return abgabe.status !== 'erledigt';
 		if (status === 'erledigt') return abgabe.status === 'erledigt';
+		if (status === 'ueberfaellig') return istRueckstand(abgabe, jetzt);
 		return true;
 	});
 }
@@ -234,9 +245,9 @@ export function erledigteTreffer(abgaben, filter) {
 
 // Zahl in der Kopfzeile von Liste und Kanban (D60): «y» sind nur die Einträge, die zum gewählten
 // Status passen. So erklärt sich «x von y» allein durch Modul, Typ und Suche (Kurztest P6, #80).
-export function kopfzeileEintraege(abgaben, filter) {
-	const imStatus = filtereAbgaben(abgaben, { status: filter.status });
-	return zaehleEintraege(filtereAbgaben(abgaben, filter).length, imStatus.length);
+export function kopfzeileEintraege(abgaben, filter, jetzt = new Date()) {
+	const imStatus = filtereAbgaben(abgaben, { status: filter.status }, jetzt);
+	return zaehleEintraege(filtereAbgaben(abgaben, filter, jetzt).length, imStatus.length);
 }
 
 // Ansicht der Abgaben (10a, D43; 10i, D50): 'liste' (Standard), 'kanban' oder 'kalender'. `param` kommt
@@ -384,7 +395,10 @@ export function statusMeldung(titel, neuerStatus, filter) {
 	// Nur Status und Modul an den Filter geben: Das Fake-Objekt hat weder Titel noch Typ, mit aktiver
 	// Suche oder Typ-Filter würde es sonst «herausfallen» und einen falschen Toast auslösen. Ein
 	// Statuswechsel ändert Suche und Typ nicht, nur der Status-Filter kann die Zeile ausblenden.
-	const filterNurStatus = { status: filter.status, modulId: filter.modulId };
+	// «Überfällig» hängt am Datum, das hier fehlt: Aus dieser Liste verschwindet eine Zeile durch den
+	// Statuswechsel nur mit «Erledigt», also gilt dafür dieselbe Prüfung wie bei «Offen»
+	const status = filter.status === 'ueberfaellig' ? 'aktiv' : filter.status;
+	const filterNurStatus = { status, modulId: filter.modulId };
 	const bleibtSichtbar =
 		filtereAbgaben([{ status: neuerStatus, moduleId: filter.modulId }], filterNurStatus).length > 0;
 	const meldung = `«${titel}» ist jetzt «${labelFuer(STATI, neuerStatus)}»`;
@@ -487,6 +501,8 @@ export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 		// Die Werte der Status-Auswahl
 		stati: statiFuer(abgabe.typ),
 		zustand: deadlineZustand(abgabe, jetzt),
+		// Rot und mit Etikett: überfällig oder verpasst
+		rueckstand: istRueckstand(abgabe, jetzt),
 		modul: modul
 			? { _id: modul._id, kuerzel: modul.kuerzel, farbe: modul.farbe, name: modul.name }
 			: { _id: abgabe.moduleId, kuerzel: '?', farbe: '', name: 'Unbekanntes Modul' }

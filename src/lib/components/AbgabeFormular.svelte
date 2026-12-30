@@ -152,8 +152,8 @@
 
 	.abbrechen {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font-weight: 500;

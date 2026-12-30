@@ -66,7 +66,7 @@
 
 	.pdf,
 	.kalender {
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
 		font-size: clamp(10px, 2.3cqi, 16px);

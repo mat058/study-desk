@@ -15,9 +15,6 @@
 <header>
 	<div>
 		<h1>Lernzeit</h1>
-		<p class="unterzeile">
-			Diese Woche {data.total}{#if data.ziel}&nbsp;· Ziel {data.ziel.stunden} h{/if}
-		</p>
 	</div>
 	<a class="button" href="/lernzeit/neu">+ Session nachtragen</a>
 </header>
@@ -55,11 +52,6 @@
 		margin-bottom: var(--abstand-6);
 	}
 
-	.unterzeile {
-		margin-top: var(--abstand-1);
-		color: var(--farbe-text-gedaempft);
-	}
-
 	.oben {
 		display: grid;
 		gap: var(--abstand-4);
@@ -75,8 +67,8 @@
 
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font-weight: 500;
@@ -85,8 +77,9 @@
 
 	.karte {
 		padding: var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 

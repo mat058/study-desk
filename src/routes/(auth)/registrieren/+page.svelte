@@ -50,7 +50,7 @@
 	</form>
 
 	{#snippet fuss()}
-		Schon ein Konto? <a href="/login">Anmelden</a>
+		Schon ein Konto? <a class="im-text" href="/login">Anmelden</a>
 	{/snippet}
 </AuthKarte>
 

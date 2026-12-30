@@ -141,8 +141,9 @@
 <style>
 	.rahmen {
 		overflow-x: auto;
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -247,7 +248,7 @@
 
 	.modul-link {
 		display: inline-block;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 	}
 
 	.modul-link:hover {
@@ -308,8 +309,9 @@
 			gap: var(--abstand-2) var(--abstand-3);
 			margin-bottom: var(--abstand-3);
 			padding: var(--abstand-4);
-			border: 1px solid var(--farbe-rand);
-			border-radius: var(--radius-gross);
+			border: 1px solid transparent;
+			box-shadow: var(--schatten-karte);
+			border-radius: var(--radius-karte);
 			background: var(--farbe-karte);
 			/* Die Kopfzeile der App bleibt oben stehen und würde die angesprungene Karte verdecken */
 			scroll-margin-top: 80px;
@@ -319,13 +321,13 @@
 		tr.offen {
 			margin-bottom: 0;
 			border-bottom: none;
-			border-radius: var(--radius-gross) var(--radius-gross) 0 0;
+			border-radius: var(--radius-karte) var(--radius-karte) 0 0;
 		}
 
 		tr.details-zeile {
 			display: block;
 			border-top: none;
-			border-radius: 0 0 var(--radius-gross) var(--radius-gross);
+			border-radius: 0 0 var(--radius-karte) var(--radius-karte);
 		}
 
 		/* 44 px Trefffläche (WCAG Zielgrösse) */

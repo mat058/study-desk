@@ -70,7 +70,6 @@ export async function load({ locals, url }) {
 	const ziel = konto.wochenzielStunden;
 	return {
 		semester,
-		total: dauerText(woche.total),
 		timer: timerAnsicht(timer, modulNachId),
 		modulOptionen: modulOptionen(semesterModule),
 		ziel: ziel === null ? null : { stunden: ziel, prozent: zielProzent(woche.total, ziel) },

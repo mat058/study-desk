@@ -22,12 +22,12 @@
 		place-items: center;
 		width: 44px;
 		height: 44px;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		color: var(--farbe-text-gedaempft);
 	}
 
 	a:hover {
 		background: var(--farbe-flaeche);
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 	}
 </style>

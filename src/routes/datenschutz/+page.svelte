@@ -65,6 +65,7 @@
 	<p>
 		Dein Konto und alle deine Daten löschst du selbst unter «Einstellungen». Bei Fragen oder wenn du
 		dein Passwort vergessen hast, schreib an Matteo Rotzer, <a
+			class="im-text"
 			href="mailto:rotzemat@students.zhaw.ch">rotzemat@students.zhaw.ch</a
 		>.
 	</p>

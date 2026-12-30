@@ -133,7 +133,7 @@
 		min-width: 10rem;
 		padding: var(--abstand-1);
 		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -151,7 +151,7 @@
 		gap: var(--abstand-2);
 		padding: var(--abstand-2) var(--abstand-3);
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 		background: transparent;
 		color: inherit;
 		font: inherit;

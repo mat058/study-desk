@@ -22,9 +22,10 @@
 	let icon = $derived(TYPEN.find((typ) => typ.wert === abgabe.typ)?.icon ?? '');
 	let fensterId = $derived(`fenster-${abgabe._id}`);
 	// Was Farbe und Zeichen zeigen, auch als Text für Screenreader. «Erledigt» steht schon im Status.
-	let zustandText = $derived(
-		{ ueberfaellig: 'Überfällig', vorbei: 'Vorbei' }[abgabe.zustand] ?? ''
-	);
+	let zustandText = $derived.by(() => {
+		if (!abgabe.rueckstand) return '';
+		return abgabe.zustand === 'vorbei' ? 'Verpasst' : 'Überfällig';
+	});
 
 	let knopf;
 	let fenster;
@@ -48,14 +49,14 @@
 	bind:this={knopf}
 	type="button"
 	id="termin-{abgabe._id}"
-	class="eintrag {abgabe.zustand}"
+	class="eintrag {abgabe.rueckstand ? 'ueberfaellig' : abgabe.zustand}"
 	class:uebung={abgabe.typ === 'uebung'}
 	style:--farbe={sichereFarbe(abgabe.modul.farbe)}
 	popovertarget={fensterId}
 	title="{abgabe.modul.kuerzel} · {abgabe.titel} ({abgabe.statusLabel})"
 >
 	<Icon name={icon} groesse={14} />
-	{#if abgabe.zustand === 'ueberfaellig'}
+	{#if abgabe.rueckstand}
 		<Icon name="circle-alert" groesse={14} />
 	{:else if abgabe.zustand === 'erledigt'}
 		<span aria-hidden="true">✓</span>
@@ -152,6 +153,7 @@
 		font-weight: 600;
 	}
 
+	/* Vergangene Präsenzpflicht: nur ausgegraut */
 	.erledigt,
 	.vorbei {
 		color: var(--farbe-text-gedaempft);
@@ -165,7 +167,7 @@
 		width: min(20rem, calc(100vw - 16px));
 		padding: var(--abstand-3);
 		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -208,7 +210,7 @@
 		width: 44px;
 		height: 44px;
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: transparent;
 		color: var(--farbe-text-gedaempft);
 		cursor: pointer;

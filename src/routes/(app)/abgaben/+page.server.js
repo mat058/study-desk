@@ -46,9 +46,10 @@ export async function load({ locals, url }) {
 	const filter = leseFilter(url.searchParams, module);
 	// Die Präsenzpflicht steht nur im Kalender (D63)
 	const abgaben = filter.ansicht === 'kalender' ? alleTermine : ohneNurKalender(alleTermine);
-	const sichtbar = filtereAbgaben(abgaben, filter);
-	const modulNachId = new Map(module.map((modul) => [modul._id, modul]));
+	// Ein Zeitpunkt für Filter, Zeilen und Zählung, sonst könnten sie auf der Fristminute abweichen
 	const jetzt = new Date();
+	const sichtbar = filtereAbgaben(abgaben, filter, jetzt);
+	const modulNachId = new Map(module.map((modul) => [modul._id, modul]));
 	// Reihenfolge: erst filtern, dann sortieren. Das Kanban gruppiert danach nach Status – so gilt die
 	// Sortierung innerhalb jeder Spalte
 	const zeilen = sortiereAbgaben(
@@ -106,7 +107,7 @@ export async function load({ locals, url }) {
 		// «7 von 12 Einträgen · HS26» (Mockup-Befund 4), im Kalender «5 Termine im Januar 2027»
 		kopfzeile: kalender
 			? `${kalender.anzahl} ${kalender.anzahl === 1 ? 'Termin' : 'Termine'} im ${kalender.titel}`
-			: `${kopfzeileEintraege(abgaben, filter)} · ${aktuellesSemester(heute)}`,
+			: `${kopfzeileEintraege(abgaben, filter, jetzt)} · ${aktuellesSemester(heute)}`,
 		anzahlFilter: anzahlFilter(filter),
 		hatAbgaben: abgaben.length > 0,
 		hatModule: module.length > 0,

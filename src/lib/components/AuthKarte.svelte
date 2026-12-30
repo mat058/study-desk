@@ -22,7 +22,7 @@
 		width: 100%;
 		max-width: 400px;
 		padding: var(--abstand-8);
-		border-radius: 12px;
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 	}

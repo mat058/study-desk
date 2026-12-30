@@ -12,8 +12,6 @@
 			? gruppiereNachSemester(data.module)
 			: [{ semester: '', module: data.module }]
 	);
-
-	let semesterText = $derived(data.gewaehlt === 'alle' ? 'Alle Semester' : data.gewaehlt);
 </script>
 
 <svelte:head>
@@ -23,12 +21,6 @@
 <header>
 	<div>
 		<h1>Module</h1>
-		{#if data.hatModule}
-			<p class="unterzeile">
-				{semesterText} · {data.statistik.anzahl}
-				{data.statistik.anzahl === 1 ? 'Modul' : 'Module'} · {data.statistik.ects} ECTS
-			</p>
-		{/if}
 	</div>
 
 	<div class="aktionen">
@@ -53,22 +45,35 @@
 	</div>
 </header>
 
+{#snippet raster(gruppe, mitNeu)}
+	<div class="raster">
+		{#each gruppe.module as modul (modul._id)}
+			<ModulKarte {modul} zeile={modul.zeile} ebene={gruppe.semester ? 3 : 2} />
+		{/each}
+		{#if mitNeu}
+			<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
+		{/if}
+	</div>
+{/snippet}
+
 {#if data.hatModule}
 	{#each gruppen as gruppe, i (gruppe.semester)}
 		{#if gruppe.semester}
-			<h2 class="semester">
-				{gruppe.semester}
-				<span>{gruppe.anzahl} {gruppe.anzahl === 1 ? 'Modul' : 'Module'} · {gruppe.ects} ECTS</span>
-			</h2>
+			<!-- Nur das neuste Semester ist offen (D66); <details> geht ohne JavaScript. Darin steht auch
+			     «+ Modul hinzufügen», sonst wäre es in einer zugeklappten Gruppe unsichtbar -->
+			<details open={i === 0}>
+				<summary>
+					<span class="pfeil" aria-hidden="true"></span>
+					<h2 class="semester">
+						{gruppe.semester}
+						<span class="anzahl">· {gruppe.anzahl} {gruppe.anzahl === 1 ? 'Modul' : 'Module'}</span>
+					</h2>
+				</summary>
+				{@render raster(gruppe, i === 0)}
+			</details>
+		{:else}
+			{@render raster(gruppe, true)}
 		{/if}
-		<div class="raster">
-			{#each gruppe.module as modul (modul._id)}
-				<ModulKarte {modul} zeile={modul.zeile} ebene={gruppe.semester ? 3 : 2} />
-			{/each}
-			{#if i === gruppen.length - 1}
-				<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
-			{/if}
-		</div>
 	{/each}
 {:else}
 	<LeerZustand
@@ -91,11 +96,6 @@
 		margin-bottom: var(--abstand-6);
 	}
 
-	.unterzeile {
-		margin: var(--abstand-1) 0 0;
-		color: var(--farbe-text-gedaempft);
-	}
-
 	.aktionen {
 		display: flex;
 		align-items: center;
@@ -110,8 +110,8 @@
 
 	select {
 		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font: inherit;
@@ -119,7 +119,7 @@
 
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
@@ -130,20 +130,49 @@
 		background: var(--farbe-akzent-dunkel);
 	}
 
+	details {
+		margin-bottom: var(--abstand-4);
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		gap: var(--abstand-3);
+		min-height: 44px;
+		margin-bottom: var(--abstand-2);
+		list-style: none;
+		cursor: pointer;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Winkel: zeigt nach rechts, offen nach unten */
+	.pfeil {
+		width: 8px;
+		height: 8px;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		transform: rotate(-45deg);
+	}
+
+	details[open] .pfeil {
+		transform: rotate(45deg);
+	}
+
 	.semester {
-		margin: var(--abstand-6) 0 var(--abstand-3);
 		font-size: 18px;
 	}
 
-	.semester:first-of-type {
-		margin-top: 0;
+	.anzahl {
+		color: var(--farbe-text-gedaempft);
+		font-weight: 400;
 	}
 
-	.semester span {
-		margin-left: var(--abstand-2);
-		color: var(--farbe-text-gedaempft);
-		font-size: 13px;
-		font-weight: 400;
+	/* Offen sieht man die Module, die Anzahl braucht es nur zugeklappt */
+	details[open] .anzahl {
+		display: none;
 	}
 
 	/* Karten brechen von selbst um: auf dem Handy eine Spalte, auf dem Desktop drei */
@@ -157,8 +186,8 @@
 		display: grid;
 		place-items: center;
 		min-height: 120px;
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		color: var(--farbe-text-gedaempft);
 		font-weight: 500;
 		text-decoration: none;
@@ -166,6 +195,6 @@
 
 	.neue-karte:hover {
 		border-color: var(--farbe-akzent);
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 	}
 </style>

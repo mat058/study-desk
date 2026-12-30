@@ -53,7 +53,7 @@
 		max-width: 100%;
 		gap: 2px;
 		padding: 3px;
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-neutral-bg);
 	}
 
@@ -63,6 +63,8 @@
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			text-align: center;
+			/* Mehrere Reihen: Pillenform würde einen runden Klumpen ergeben */
+			border-radius: var(--radius-karte);
 		}
 	}
 
@@ -86,7 +88,7 @@
 	span {
 		display: block;
 		padding: var(--segment-polster) var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		color: var(--farbe-text-gedaempft);
 	}
 

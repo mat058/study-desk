@@ -61,11 +61,9 @@
 <header>
 	<div>
 		<h1>{titel}</h1>
-		{#if data.hatAbgaben}
-			<p class="unterzeile">
-				{data.kopfzeile}
-			</p>
-		{/if}
+		<!-- Die Trefferzahl sieht man nicht, Screenreader hören sie nach jedem Filtern (D66). Das Element
+		     bleibt immer da, sonst würde eine Änderung nicht gemeldet -->
+		<p class="nur-screenreader" role="status">{data.hatAbgaben ? data.kopfzeile : ''}</p>
 	</div>
 	<div class="knoepfe">
 		{#if data.hatAbgaben && ansicht !== 'kalender'}
@@ -199,7 +197,15 @@
 		/>
 	{:else if data.abgaben.length === 0}
 		<div class="filter-leer">
-			<p>Keine Einträge für diesen Filter.</p>
+			<!-- Vom Dashboard-Block mit 0 aus: «nichts überfällig» ist eine gute Nachricht, kein Fehler -->
+			<p>
+				{data.filter.status === 'ueberfaellig' &&
+				!data.filter.modulId &&
+				!data.filter.typ &&
+				!data.filter.suche
+					? 'Nichts überfällig.'
+					: 'Keine Einträge für diesen Filter.'}
+			</p>
 			{#if data.erledigteTreffer}
 				<p><a href={data.erledigteTreffer.adresse}>{data.erledigteTreffer.text}</a></p>
 			{/if}
@@ -234,13 +240,13 @@
 		display: inline-flex;
 		gap: 2px;
 		padding: 3px;
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-neutral-bg);
 	}
 
 	.umschalter a {
 		padding: var(--segment-polster) var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		color: var(--farbe-text-gedaempft);
 		text-decoration: none;
 	}
@@ -257,14 +263,9 @@
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 	}
 
-	.unterzeile {
-		margin: var(--abstand-1) 0 0;
-		color: var(--farbe-text-gedaempft);
-	}
-
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
@@ -300,7 +301,7 @@
 	}
 
 	.zuruecksetzen {
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 		font-weight: 500;
 		white-space: nowrap;
 	}
@@ -394,8 +395,8 @@
 			align-items: center;
 			gap: var(--abstand-2);
 			min-height: 44px;
-			border: 1px solid var(--farbe-rand);
-			border-radius: var(--radius-klein);
+			border: 1px solid var(--farbe-feldrand);
+			border-radius: var(--radius-knopf);
 			background: var(--farbe-karte);
 			font-weight: 500;
 			cursor: pointer;
@@ -430,8 +431,8 @@
 
 	.zweitrangig {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font: inherit;
@@ -445,8 +446,8 @@
 
 	.filter-leer {
 		padding: var(--abstand-6);
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		text-align: center;
 	}
 
@@ -456,7 +457,7 @@
 	}
 
 	.filter-leer a {
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 		font-weight: 500;
 	}
 </style>

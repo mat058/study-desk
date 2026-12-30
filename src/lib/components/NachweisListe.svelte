@@ -36,8 +36,9 @@
 	ul {
 		margin: 0;
 		padding: 0 var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		list-style: none;
 	}
@@ -68,7 +69,7 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 		font-weight: 500;
 		white-space: nowrap;
 	}
