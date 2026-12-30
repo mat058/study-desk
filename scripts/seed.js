@@ -31,7 +31,7 @@ const { pruefeModul, pruefeAbgabe } = await import('../src/lib/validierung.js');
 const { istKuerzelFrei } = await import('../src/lib/module.js');
 const { SEMESTER, MODULE, ABGABEN, DEMO_EMAIL, DEMO_NAME, pruefeDemoPasswort } =
 	await import('./seed-daten.js');
-const { LERNZEITEN } = await import('./seed-daten.js');
+const { LERNZEITEN, NACHWEISE, NACHWEIS_NOTEN, nachweisFelder } = await import('./seed-daten.js');
 const { MODULNOTEN, NACHGETRAGEN, NACHGETRAGEN_ECTS, ASSESSMENT_BIS } =
 	await import('./seed-daten.js');
 const { istNameFrei } = await import('../src/lib/noten.js');
@@ -76,7 +76,11 @@ async function demoKonto() {
 async function legeModuleAn(userId) {
 	const bestehende = await db.getModules(userId);
 	for (const eintrag of MODULE) {
-		const { ok, fehler, werte } = pruefeModul({ ...eintrag, semester: SEMESTER });
+		const { ok, fehler, werte } = pruefeModul({
+			...eintrag,
+			semester: SEMESTER,
+			...nachweisFelder(NACHWEISE[eintrag.kuerzel])
+		});
 		if (!ok) {
 			throw new Error(`Seed-Modul ${eintrag.kuerzel} ist ungültig: ${JSON.stringify(fehler)}`);
 		}
@@ -133,6 +137,17 @@ async function legeLernzeitenAn(userId, module) {
 		const datum = datumPlusTage(heute, tage);
 		await db.createLernzeit(userId, { moduleId: modul._id, datum, minuten, notiz, art });
 		console.log(`angelegt      Lernsession ${kuerzel} (${datum}, ${minuten} min)`);
+	}
+}
+
+// Noten an Leistungsnachweisen; überschreibt nichts, was schon eingetragen ist
+async function legeNachweisNotenAn(userId, module) {
+	for (const { kuerzel, index, note } of NACHWEIS_NOTEN) {
+		const modul = module.find((m) => m.kuerzel === kuerzel && m.semester === SEMESTER);
+		const nachweis = modul?.leistungsnachweise?.[index];
+		if (!nachweis || typeof nachweis.note === 'number') continue;
+		await db.setzeNachweisNote(userId, modul._id, index, nachweis.name, { note });
+		console.log(`angelegt      Note ${note} bei «${nachweis.name}» (${kuerzel})`);
 	}
 }
 
@@ -217,6 +232,7 @@ async function main() {
 	const module = await legeModuleAn(user._id);
 	await legeAbgabenAn(user._id, module);
 	await legeNotenAn(user._id, module);
+	await legeNachweisNotenAn(user._id, module);
 	await legeLernzeitenAn(user._id, module);
 	return 0;
 }
