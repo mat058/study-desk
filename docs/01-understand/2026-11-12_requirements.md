@@ -92,13 +92,15 @@ _US-36 bis US-38 ergänzt am 29.12.2026 (D59, #118)._
 - [ ] Archivierte Daten sind nur noch lesbar (keine Bearbeiten-Buttons)
 - [ ] Archivieren lässt sich rückgängig machen
 
+*Bewusst weggelassen (30.12.2026, D63):* Der Semesterfilter unter «Module» hält den Überblick frei.
+
 **US-08** – Als **Julian** möchte ich **frühere Semester in einer History ansehen**, damit **ich nachschauen kann, was ich wann gemacht habe**.
-- [ ] Seite «Archiv» listet Semester mit ihren Modulen (und Noten, falls E6 umgesetzt)
+- [x] Frühere Semester sind mit ihren Modulen sichtbar: «Module» → «Alle», nach Semester gruppiert; Noten unter «Noten» (10r, D63; statt einer Seite «Archiv»)
 
 ### E3 – Leistungsnachweise & Deadlines verwalten
 **US-09** – Als **Julian** möchte ich **einen Termin mit Typ, Titel, Modul und Datum erfassen**, damit **ich ihn nicht mehr in Moodle suchen muss**.
 - [ ] Pflichtfelder: Titel, Modul; Typ (Abgabe / Prüfung / Präsentation / Übung / Präsenzpflicht, seit D52) und Priorität (hoch/mittel/tief) mit Standardwert
-- [ ] «Wann?»: Datum oder nur Monat, beides freiwillig (leer = «Ohne Datum»); die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen «Uhrzeit offen»)
+- [ ] «Wann?»: Datum oder nur Monat, beides freiwillig (leer = «Ohne Datum»); die Uhrzeit ist freiwillig (ohne Angabe 23:59, bei Prüfungen beim Erfassen von Hand Pflicht)
 - [ ] Freiwillig: Ort, Bewertung (Note mit Gewichtung 0–100 % und Note 1.0–6.0, oder Pass/Fail), Notiz
 - _Geändert am 23.12.2026 (D48, D49, D51), vorher: «Pflichtfelder Titel, Modul, Deadline»_
 - [ ] Fehlt ein Pflichtfeld → Fehlermeldung beim Feld, Eingaben bleiben erhalten
@@ -183,7 +185,7 @@ _Stand 10p (D60): Dashboard markiert die laufende Woche mit roter Zahl (ohne Tex
 _Umgesetzt am 24.12.2026 als Monatsansicht; die Wochenansicht wurde bewusst weggelassen (D50)._
 
 **US-27** – Als **Julian** möchte ich **meine Deadlines als Kalender-Abo (.ics) in Apple/Google Kalender einbinden**, damit **ich sie nicht doppelt erfassen muss**.
-- [ ] Persönlicher Abo-Link in den Einstellungen; Änderungen erscheinen im Kalender nach Aktualisierung (gebaut; Test mit dem Abo auf der Live-App offen)
+- [x] Persönlicher Abo-Link in den Einstellungen; Änderungen erscheinen im Kalender nach Aktualisierung (auf der Live-App mit Apple Kalender getestet, 30.12.2026)
 
 _Umgesetzt in 10p (29.12.2026, D60, #43): nur von StudyDesk zum Kalender; unerledigte Termine mit genauem Datum._
 

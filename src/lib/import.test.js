@@ -11,8 +11,7 @@ import {
 	leseZeilen,
 	pruefeZeilen,
 	importMeldung,
-	leseFrist,
-	haekchenNachFrist
+	leseFrist
 } from './import.js';
 
 const HEUTE = '2026-12-24';
@@ -154,14 +153,14 @@ describe('ergaenzeGruende und waehleVor', () => {
 			true
 		],
 		['unsicher', { unsicher: true }, ['Unsicher erkannt'], true],
-		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit'], false],
-		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, ['Uhrzeit offen'], true],
+		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit'], true],
+		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, [], true],
 		['nur Monat, laufender Monat', { datum: '2026-12', zeit: '' }, [], true],
 		[
 			'nur Monat, vorbei',
 			{ datum: '2026-11', zeit: '' },
 			['Datum liegt in der Vergangenheit'],
-			false
+			true
 		],
 		[
 			'Prüfung ohne Datum und Uhrzeit',
@@ -714,24 +713,38 @@ describe('leseFrist (gemeinsame Frist der Übungen)', () => {
 	});
 });
 
-describe('haekchenNachFrist (10l)', () => {
-	const zeile = {};
-	const VERGANGEN = '2026-12-20';
-	const FAELLIG = '2026-12-29';
+// --- 10r: Präsenzpflicht aus einer Woche (D63) ---
 
-	it('kreuzt an, was durch das neue Datum nicht mehr vergangen ist, und umgekehrt', () => {
-		expect(haekchenNachFrist(zeile, false, VERGANGEN, FAELLIG, HEUTE)).toBe(true);
-		expect(haekchenNachFrist(zeile, true, FAELLIG, VERGANGEN, HEUTE)).toBe(false);
+describe('Präsenzpflicht aus einer Woche', () => {
+	const ausWoche = {
+		titel: 'Präsenzpflicht',
+		typ: 'praesenz',
+		datum: '2026-11-08',
+		zeit: '',
+		woche: '8',
+		datumAusWoche: true,
+		unsicher: true
+	};
+
+	it('bleibt ohne Datum, merkt sich die Woche und heisst «(Woche n)»', () => {
+		expect(zeile(ausWoche)).toMatchObject({
+			titel: 'Präsenzpflicht (Woche 8)',
+			datum: '',
+			wochenDatum: '2026-11-08'
+		});
 	});
 
-	it('lässt das Häkchen, wenn sich an «vergangen» nichts ändert', () => {
-		expect(haekchenNachFrist(zeile, true, VERGANGEN, '2026-12-13', HEUTE)).toBe(true);
-		expect(haekchenNachFrist(zeile, false, FAELLIG, '2026-12-30', HEUTE)).toBe(false);
-		// Heute ist noch nicht vergangen
-		expect(haekchenNachFrist(zeile, false, VERGANGEN, HEUTE, HEUTE)).toBe(true);
+	it('behält ein festes Datum aus dem Dokument', () => {
+		const fest = { ...ausWoche, datum: '2027-01-12', datumAusWoche: false };
+		expect(zeile(fest)).toMatchObject({ datum: '2027-01-12', wochenDatum: '' });
 	});
 
-	it.each(['duplikat', 'vielleicht', 'doppelt'])('%s bleibt abgewählt', (merkmal) => {
-		expect(haekchenNachFrist({ [merkmal]: true }, false, VERGANGEN, FAELLIG, HEUTE)).toBe(false);
+	it('wird beim zweiten Import erkannt, auch wenn er inzwischen ein Datum hat', () => {
+		const vorhanden = {
+			titel: 'Präsenzpflicht (Woche 8)',
+			typ: 'praesenz',
+			datum: '2026-11-03'
+		};
+		expect(vorschau([eintrag(ausWoche)], [vorhanden])[0].uebernehmen).toBe(false);
 	});
 });

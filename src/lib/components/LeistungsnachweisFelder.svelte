@@ -1,7 +1,8 @@
 <!--
-	Die Leistungsnachweise im Modul-Formular (US-17): eine Gruppe pro Nachweis und immer eine leere
-	darunter. So geht Hinzufügen auch ohne JavaScript, und eine geleerte Gruppe wird beim Speichern
-	entfernt (pruefeModul). Die Feldnamen heissen ln-name-0, ln-form-0, …
+	Die Leistungsnachweise im Modul-Formular (US-17): eine Gruppe pro Nachweis, ohne Nachweis eine leere.
+	Weitere kommen mit «+ Weiterer Leistungsnachweis»; ohne JavaScript steht dafür eine leere Gruppe in
+	<noscript>. Eine geleerte Gruppe wird beim Speichern entfernt (pruefeModul). Die Feldnamen heissen
+	ln-name-0, ln-form-0, …
 -->
 <script>
 	import Feld from '#lib/components/Feld.svelte';
@@ -13,7 +14,7 @@
 	let { werte = [], fehler = {} } = $props();
 
 	// svelte-ignore state_referenced_locally
-	let anzahl = $state(Math.min(werte.length + 1, MAX_LEISTUNGSNACHWEISE));
+	let anzahl = $state(Math.min(Math.max(werte.length, 1), MAX_LEISTUNGSNACHWEISE));
 	// svelte-ignore state_referenced_locally
 	let summe = $state(summeGewichtung(werte));
 
@@ -34,55 +35,64 @@
 	}
 </script>
 
+{#snippet gruppe(i)}
+	<fieldset class="nachweis">
+		<legend class="nur-screenreader">Leistungsnachweis {i + 1}</legend>
+		<div class="zeile">
+			<Feld
+				name="ln-name-{i}"
+				label="Bezeichnung"
+				maxlength="100"
+				placeholder={i === 0 ? 'Modulendprüfung' : undefined}
+				wert={werte[i]?.name}
+				fehler={fehler[`ln-name-${i}`]}
+			/>
+			<Feld
+				name="ln-form-{i}"
+				label="Form"
+				maxlength="100"
+				placeholder={i === 0 ? 'schriftlich, open book' : undefined}
+				wert={werte[i]?.form}
+				fehler={fehler[`ln-form-${i}`]}
+			/>
+		</div>
+		<div class="zeile drei">
+			<AuswahlFeld
+				name="ln-bewertung-{i}"
+				label="Bewertung"
+				optionen={BEWERTUNGEN}
+				wert={werte[i]?.bewertung ?? ''}
+				fehler={fehler[`ln-bewertung-${i}`]}
+			/>
+			<Feld
+				name="ln-gewichtung-{i}"
+				label="Gewicht in %"
+				inputmode="numeric"
+				wert={werte[i]?.gewichtung}
+				fehler={fehler[`ln-gewichtung-${i}`]}
+			/>
+			<Feld
+				name="ln-dauer-{i}"
+				label="Dauer in Min."
+				inputmode="numeric"
+				wert={werte[i]?.dauer}
+				fehler={fehler[`ln-dauer-${i}`]}
+			/>
+		</div>
+	</fieldset>
+{/snippet}
+
 <fieldset class="alle" oninput={rechne}>
 	<legend>Leistungsnachweise</legend>
 
 	{#each { length: anzahl }, i (i)}
-		<fieldset class="nachweis">
-			<legend class="nur-screenreader">Leistungsnachweis {i + 1}</legend>
-			<div class="zeile">
-				<Feld
-					name="ln-name-{i}"
-					label="Bezeichnung"
-					maxlength="100"
-					placeholder={i === 0 ? 'Modulendprüfung' : undefined}
-					wert={werte[i]?.name}
-					fehler={fehler[`ln-name-${i}`]}
-				/>
-				<Feld
-					name="ln-form-{i}"
-					label="Form"
-					maxlength="100"
-					placeholder={i === 0 ? 'schriftlich, open book' : undefined}
-					wert={werte[i]?.form}
-					fehler={fehler[`ln-form-${i}`]}
-				/>
-			</div>
-			<div class="zeile drei">
-				<AuswahlFeld
-					name="ln-bewertung-{i}"
-					label="Bewertung"
-					optionen={BEWERTUNGEN}
-					wert={werte[i]?.bewertung ?? ''}
-					fehler={fehler[`ln-bewertung-${i}`]}
-				/>
-				<Feld
-					name="ln-gewichtung-{i}"
-					label="Gewicht in %"
-					inputmode="numeric"
-					wert={werte[i]?.gewichtung}
-					fehler={fehler[`ln-gewichtung-${i}`]}
-				/>
-				<Feld
-					name="ln-dauer-{i}"
-					label="Dauer in Min."
-					inputmode="numeric"
-					wert={werte[i]?.dauer}
-					fehler={fehler[`ln-dauer-${i}`]}
-				/>
-			</div>
-		</fieldset>
+		{@render gruppe(i)}
 	{/each}
+
+	<!-- Ohne JavaScript: eine leere Gruppe zum Hinzufügen (ohne Nachweis steht oben schon eine) -->
+	{#if werte.length > 0 && werte.length < MAX_LEISTUNGSNACHWEISE}
+		<noscript>{@render gruppe(werte.length)}</noscript>
+	{/if}
 
 	<p class="hinweis" role="status">
 		{summe !== null && summe !== 100 ? `Die Gewichtungen ergeben ${summe} % statt 100 %.` : ''}

@@ -3,6 +3,7 @@ import {
 	pruefeSession,
 	pruefeWochenziel,
 	pruefeModul,
+	pruefeNeuesDatum,
 	pruefeAbgabe,
 	pruefeBewertung,
 	pruefeAngaben,
@@ -993,4 +994,38 @@ describe('pruefeWochenziel', () => {
 			expect(pruefe(wert).fehler.wochenziel, wert).toBeTruthy();
 		}
 	});
+});
+
+describe('pruefeModul: E-Mail der Dozierenden (10r)', () => {
+	const mit = (dozierendeEmail) => pruefeModul({ ...gueltigesModul, dozierendeEmail });
+
+	it('ist freiwillig: ohne Feld oder leer ist gültig', () => {
+		expect(pruefeModul(gueltigesModul).werte.dozierendeEmail).toBe('');
+		expect(mit('  ').ok).toBe(true);
+	});
+
+	it('übernimmt eine Adresse ohne Ränder', () => {
+		expect(mit(' anna.muster@zhaw.ch ').werte.dozierendeEmail).toBe('anna.muster@zhaw.ch');
+	});
+
+	it.each(['anna', 'a@b', 'a@b.ch, c@d.ch', `${'x'.repeat(250)}@b.ch`])('lehnt «%s» ab', (wert) => {
+		expect(mit(wert).fehler.dozierendeEmail).toBeDefined();
+	});
+});
+
+describe('pruefeNeuesDatum (10r, Kalender «Ohne Datum»)', () => {
+	it('setzt ohne Uhrzeit 23:59, bei Prüfungen bleibt sie leer', () => {
+		expect(pruefeNeuesDatum('2027-01-15', 'abgabe').werte).toEqual({
+			datum: '2027-01-15',
+			zeit: '23:59'
+		});
+		expect(pruefeNeuesDatum('2027-01-15', 'pruefung').werte.zeit).toBe('');
+	});
+
+	it.each(['', '2027-02-30', '0202-01-01', '2027-01', 'morgen', undefined])(
+		'lehnt «%s» ab',
+		(datum) => {
+			expect(pruefeNeuesDatum(datum, 'abgabe').fehler).toBeTruthy();
+		}
+	);
 });

@@ -48,7 +48,7 @@ Regeln:
 - Nennt das Dokument nur einen Monat, ohne Tag und ohne Woche («im Mai 2027»): datum = JJJJ-MM, unsicher true.
 - Gibt es für dieselbe Leistung mehrere Termine für parallele Klassen oder Gruppen: Mach daraus einen einzigen Eintrag pro Woche, lass das Datum leer, setze unsicher auf true und nenne die möglichen Termine im Hinweis.
 - Erstreckt sich eine Leistung über mehrere Wochen ohne festes Datum: ein einziger Eintrag, Datum leer, unsicher true, Zeitraum im Hinweis.
-- Schliesse Präsenzpflicht nie aus der Wichtigkeit eines Termins. Steht sie ausdrücklich bei einer Prüfung, Übung, Präsentation oder Abgabe: kein zweiter Eintrag, sondern bei dieser Leistung «Präsenzpflicht» in den Hinweis.
+- Schliesse Präsenzpflicht nie aus der Wichtigkeit eines Termins. Verlangt das Dokument die Anwesenheit ausdrücklich für eine bestimmte Woche oder einen bestimmten Termin, gib dafür immer einen eigenen Eintrag mit typ praesenz und titel «Präsenzpflicht», auch wenn dort eine Prüfung, Übung, Präsentation oder Abgabe steht; diese bleibt ein eigener Eintrag. Steht nur die Woche da, gilt die Wochen-Regel (datumAusWoche true, woche ausfüllen). Nie ein praesenz-Eintrag pro Lektion und keiner, wenn die Pflicht nur allgemein für den ganzen Unterricht gilt.
 - Ist etwas freiwillig, setze «(fakultativ)» ans Ende des Titels.
 - Ein Termin mit festem Datum im Dokument ist nicht unsicher, auch wenn die Uhrzeit fehlt.
 
@@ -97,8 +97,8 @@ ${TERMIN_REGELN}
 
 Zusätzlich für eintraege:
 - Jede Leistung kommt nur einmal vor, auch wenn sie in beiden Dokumenten steht.
-- Die Modulendprüfung ist immer ein Eintrag vom Typ pruefung, ohne Datum, wenn keines genannt ist.
-- Jeder andere Leistungsnachweis, zu dem es noch keinen Eintrag gibt: genau ein Eintrag mit leerem Datum. Ist er durch Einträge abgedeckt (auch durch mehrere, z. B. Abgabe und Präsentation eines Projekts oder die einzelnen Übungen), kommt keiner dazu.
+- Die Modulendprüfung ist immer ein Eintrag vom Typ pruefung, ohne Datum, wenn keines genannt ist. Ihr titel ist genau der name ihres Leistungsnachweises.
+- Jeder andere Leistungsnachweis, zu dem es noch keinen Eintrag gibt: genau ein Eintrag mit leerem Datum, und sein titel ist genau der name des Leistungsnachweises. Ist er durch Einträge abgedeckt (auch durch mehrere, z. B. Abgabe und Präsentation eines Projekts oder die einzelnen Übungen), kommt keiner dazu.
 - Besteht ein Leistungsnachweis aus mehreren Einträgen, bekommt jeder nur seinen Anteil als gewichtung; ist der Anteil nicht genannt, bleibt sie leer.
 
 erkannt ist nur true, wenn mindestens ein Dokument ein Modul beschreibt (Modulbeschreibung oder Ablauf und Termine). Sonst false, alle Felder leer und leere Listen.`;

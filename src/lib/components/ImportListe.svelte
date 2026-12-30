@@ -6,14 +6,10 @@
 <script>
 	import ImportZeile from '#lib/components/ImportZeile.svelte';
 	import UebungenFrist from '#lib/components/UebungenFrist.svelte';
-	import {
-		MAX_ZEILEN,
-		STANDARD_FRIST,
-		angekreuztNachSammelKnopf,
-		haekchenNachFrist
-	} from '#lib/import.js';
+	import { MAX_ZEILEN, STANDARD_FRIST, angekreuztNachSammelKnopf } from '#lib/import.js';
 	import { teileUebungen } from '#lib/abgaben.js';
-	import { fristAusWoche, heuteZuerich } from '#lib/datum.js';
+	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
+	import { fristAusWoche, WOCHENTAGE } from '#lib/datum.js';
 
 	// anzahl: angekreuzte Zeilen, für den Knopf der Seite (bind:)
 	// frist: Einstellung der Leiste nach einer Fehlermeldung (leseFrist)
@@ -36,9 +32,6 @@
 		uebungen.some((nummer) => Object.keys(zeilen[nummer].fehler ?? {}).length > 0)
 	);
 	let behaelter;
-	// Wo jemand selbst geklickt hat, ändert die gemeinsame Frist kein Häkchen mehr
-	const vonHand = new Set();
-
 	// svelte-ignore state_referenced_locally
 	let angekreuzt = $state(zeilen.map((zeile) => zeile.uebernehmen));
 	$effect(() => {
@@ -54,7 +47,6 @@
 
 	function waehle(nummern, wert) {
 		for (const nummer of nummern) {
-			vonHand.add(nummer);
 			angekreuzt[nummer] = angekreuztNachSammelKnopf(zeilen[nummer], wert, angekreuzt[nummer]);
 		}
 	}
@@ -66,7 +58,6 @@
 	// Tag und Woche ändern nur das Datum, die Uhrzeit nur die Uhrzeit.
 	function uebernimmFrist(geaendert, wert) {
 		einstellung[geaendert] = wert;
-		const heute = heuteZuerich();
 		zeilen.forEach((zeile, nummer) => {
 			const { wochenDatum } = zeile;
 			if (!wochenDatum || feld(`typ-${nummer}`).value !== 'uebung') return;
@@ -74,13 +65,38 @@
 			const ziel = feld(geaendert === 'zeit' ? `zeit-${nummer}` : `datum-${nummer}`);
 			const neu =
 				geaendert === 'zeit' ? zeit : fristAusWoche(wochenDatum, wochentag, wochenSpaeter);
-			// Bei «Nur Monat» ist das Datumsfeld gesperrt und zählt nicht
-			if (geaendert !== 'zeit' && !ziel.disabled && !vonHand.has(nummer)) {
-				angekreuzt[nummer] = haekchenNachFrist(zeile, angekreuzt[nummer], ziel.value, neu, heute);
-			}
 			ziel.value = neu;
 			ziel.dispatchEvent(new Event('input', { bubbles: true }));
 		});
+	}
+
+	// Präsenzpflicht aus einer Woche kommt ohne Datum. Weiss man, wann der Unterricht ist, setzt diese
+	// Auswahl alle auf den Tag in ihrer Woche (D63).
+	// svelte-ignore state_referenced_locally
+	const praesenz = zeilen
+		.map((zeile, nummer) => ({ ...zeile, nummer }))
+		.filter((zeile) => zeile.typ === 'praesenz' && zeile.wochenDatum);
+	const tagOptionen = [
+		{ wert: '', label: 'Keiner (ohne Datum)' },
+		...WOCHENTAGE.map(({ wert, label }) => ({ wert: String(wert), label }))
+	];
+	// Nach einer Fehlermeldung steht die Wahl wieder da: Sie ergibt sich aus den Daten der Zeilen
+	const tage = new Set(
+		praesenz.map(
+			({ datum, wochenDatum }) =>
+				WOCHENTAGE.find(({ wert }) => datum === fristAusWoche(wochenDatum, wert, 0))?.wert
+		)
+	);
+	const gewaehlterTag = tage.size === 1 ? String([...tage][0] ?? '') : '';
+
+	function uebernimmTag(ereignis) {
+		const tag = Number(ereignis.currentTarget.value);
+		for (const { nummer, wochenDatum } of praesenz) {
+			if (feld(`typ-${nummer}`).value !== 'praesenz') continue;
+			const ziel = feld(`datum-${nummer}`);
+			ziel.value = tag ? fristAusWoche(wochenDatum, tag, 0) : '';
+			ziel.dispatchEvent(new Event('input', { bubbles: true }));
+		}
 	}
 
 	// Nach einer Ablehnung steht der Fokus beim ersten fehlerhaften Feld
@@ -122,14 +138,19 @@
 	</ul>
 {/snippet}
 
-<div
-	bind:this={behaelter}
-	{@attach fokussiereFehler}
-	onchange={(ereignis) => {
-		const treffer = /^uebernehmen-(\d+)$/.exec(ereignis.target.name);
-		if (treffer) vonHand.add(Number(treffer[1]));
-	}}
->
+<div bind:this={behaelter} {@attach fokussiereFehler}>
+	{#if mitJs && praesenz.length > 0}
+		<div class="praesenz">
+			<!-- Der Server liest dieses Feld nicht, gespeichert wird das Datum in den Zeilen -->
+			<AuswahlFeld
+				name="praesenz-wochentag"
+				label="Wochentag des Unterrichts (für die Präsenzpflicht)"
+				optionen={tagOptionen}
+				wert={gewaehlterTag}
+				onchange={uebernimmTag}
+			/>
+		</div>
+	{/if}
 	{#if rest.length > 0}
 		{@render liste(rest)}
 	{/if}
@@ -163,6 +184,11 @@
 </div>
 
 <style>
+	.praesenz {
+		padding-block: var(--abstand-3);
+		border-top: 1px solid var(--farbe-rand);
+	}
+
 	.kopf {
 		display: flex;
 		flex-wrap: wrap;

@@ -8,7 +8,8 @@ import {
 	PRIORITAETEN,
 	istEreignis,
 	istBewertbar,
-	hatErgebnis
+	hatErgebnis,
+	istNurKalender
 } from '#lib/konstanten.js';
 import { bewertungVon } from '#lib/validierung.js';
 import {
@@ -90,6 +91,21 @@ export function waehleModulFilter(param, module) {
 // Benutzereingabe: nur bekannte Werte gelten, sonst 'alle'.
 export const TYP_FILTER = [{ wert: 'alle', label: 'Alle Typen' }, ...TYPEN];
 
+// Die Präsenzpflicht gibt es nur im Kalender, darum auch nur dort im Filter
+export function typOptionen(ansicht) {
+	return TYP_FILTER.filter((eintrag) => ansicht === 'kalender' || !istNurKalender(eintrag.wert));
+}
+
+function waehleListenTyp(param) {
+	const typ = waehleTypFilter(param);
+	return istNurKalender(typ) ? 'alle' : typ;
+}
+
+// Alle Termine, die ausserhalb des Kalenders erscheinen (D63)
+export function ohneNurKalender(abgaben) {
+	return abgaben.filter((abgabe) => !istNurKalender(abgabe.typ));
+}
+
 export function waehleTypFilter(param) {
 	return TYP_FILTER.some((eintrag) => eintrag.wert === param) ? param : 'alle';
 }
@@ -155,20 +171,45 @@ export function filtereAbgaben(
 // behalten ihre Reihenfolge. Gibt eine Kopie zurück, die Eingabe bleibt unverändert.
 const PRIO_RANG = { hoch: 0, mittel: 1, tief: 2 };
 
-export function sortiereAbgaben(zeilen, sort) {
+export function sortiereAbgaben(zeilen, sort, umgekehrt = false) {
 	const kopie = [...zeilen];
 	const art = waehleSortierung(sort);
+	// -1 dreht die Sortierung um. «Ohne Datum» steht in beiden Richtungen am Schluss.
+	const richtung = umgekehrt ? -1 : 1;
 	if (art === 'prioritaet') {
 		// Unbekannte Priorität (sollte nie vorkommen) ans Ende
 		const rang = (zeile) => PRIO_RANG[zeile.prioritaet] ?? 3;
-		return kopie.sort((a, b) => rang(a) - rang(b) || vergleicheNachFrist(a, b));
+		return kopie.sort((a, b) => richtung * (rang(a) - rang(b)) || vergleicheNachFrist(a, b));
 	}
 	if (art === 'modul') {
 		return kopie.sort(
-			(a, b) => a.modul.kuerzel.localeCompare(b.modul.kuerzel, 'de-CH') || vergleicheNachFrist(a, b)
+			(a, b) =>
+				richtung * a.modul.kuerzel.localeCompare(b.modul.kuerzel, 'de-CH') ||
+				vergleicheNachFrist(a, b)
 		);
 	}
-	return kopie.sort(vergleicheNachFrist);
+	return kopie.sort((a, b) => {
+		const ohneDatum = a.datum === '' || b.datum === '';
+		return (ohneDatum ? 1 : richtung) * vergleicheNachFrist(a, b);
+	});
+}
+
+// Spaltenköpfe der Liste (10r): pro Spalte die Adresse nach dem Klick und `aria-sort` der aktiven.
+// Ein Klick auf die aktive Spalte dreht um, sonst gilt ihr Standard. Bei der Priorität steht im
+// Standard «hoch» oben, das ist absteigend.
+export function sortierKoepfe(filter) {
+	const koepfe = {};
+	for (const { wert } of SORTIERUNGEN) {
+		const aktiv = (filter.sort ?? 'datum') === wert;
+		// Die Priorität beginnt mit «hoch», also absteigend; die anderen beginnen aufsteigend
+		const standardAbsteigend = wert === 'prioritaet';
+		const absteigend = filter.umgekehrt ? !standardAbsteigend : standardAbsteigend;
+		koepfe[wert] = {
+			adresse: filterAdresse({ ...filter, sort: wert, umgekehrt: aktiv && !filter.umgekehrt }),
+			aria: aktiv ? (absteigend ? 'descending' : 'ascending') : undefined
+		};
+	}
+	return koepfe;
 }
 
 // Kopfzeile (Mockup-Befund 4): «12 Einträge» oder «7 von 12 Einträgen»
@@ -217,8 +258,10 @@ export function leseFilter(params, module) {
 		ansicht,
 		// 10b: Suche und Typ gelten in allen Ansichten, die Sortierung in Liste und Kanban
 		suche: normalisiereSuche(params.get('q')),
-		typ: waehleTypFilter(params.get('typ')),
+		typ: kalender ? waehleTypFilter(params.get('typ')) : waehleListenTyp(params.get('typ')),
 		sort: kalender ? 'datum' : waehleSortierung(params.get('sort')),
+		// Umgekehrt sortieren geht nur über die Spaltenköpfe der Liste (10r)
+		umgekehrt: ansicht === 'liste' && params.get('richtung') === 'um',
 		// '' = aktueller Monat (10i)
 		monat: kalender ? waehleMonat(params.get('monat')) : ''
 	};
@@ -234,6 +277,7 @@ export function filterParameter({
 	suche = '',
 	typ = 'alle',
 	sort = 'datum',
+	umgekehrt = false,
 	monat = ''
 } = {}) {
 	const teile = new URLSearchParams();
@@ -243,6 +287,7 @@ export function filterParameter({
 	if (typ !== 'alle') teile.set('typ', typ);
 	if (suche !== '') teile.set('q', suche);
 	if (ansicht !== 'kalender' && sort !== 'datum') teile.set('sort', sort);
+	if (ansicht === 'liste' && umgekehrt) teile.set('richtung', 'um');
 	if (ansicht !== 'liste') teile.set('ansicht', ansicht);
 	if (ansicht === 'kalender' && monat !== '') teile.set('monat', monat);
 	return teile;
@@ -264,6 +309,8 @@ export function anzahlFilter(filter = {}) {
 	teile.delete('ansicht');
 	teile.delete('monat');
 	teile.delete('q');
+	// Die Richtung gehört zur Sortierung und zählt nicht einzeln
+	teile.delete('richtung');
 	return teile.size;
 }
 
@@ -291,6 +338,8 @@ export function neuerTerminAdresse(filter) {
 // Zusatz im Toast, wenn man nach «+ Termin» in eine Ansicht zurückkommt, die den neuen Termin nicht
 // zeigt (sonst erfasst man ihn leicht ein zweites Mal). Der Kalender-Monat zählt nicht als Filter.
 export function ausgeblendetHinweis(abgabe, filter) {
+	// Ausserhalb des Kalenders sagt schon der Toast, wo die Präsenzpflicht steht
+	if (istNurKalender(abgabe.typ) && filter.ansicht !== 'kalender') return '';
 	return filtereAbgaben([abgabe], filter).length > 0 ? '' : ' Der Filter blendet ihn aus.';
 }
 
@@ -346,9 +395,10 @@ export function statusMeldung(titel, neuerStatus, filter) {
 // sonst fällt ein vergessenes Datum oder das alte Jahr nicht auf. `vorherDatum` ist das bisher
 // gespeicherte Datum (undefined bei neuen Terminen): Ein unverändertes altes Datum wird nicht gemeldet.
 // Ohne Feld `datum` (Angaben im Modul-Space) bleibt es bei der kurzen Bestätigung.
-export function abgabeGespeichert({ titel, datum, status }, vorherDatum, jetzt = new Date()) {
-	if (datum === '') return `Termin «${titel}» gespeichert, noch ohne Datum.`;
-	const gespeichert = `Termin «${titel}» gespeichert.`;
+export function abgabeGespeichert({ titel, datum, status, typ }, vorherDatum, jetzt = new Date()) {
+	const wo = istNurKalender(typ) ? ' Er steht im Kalender.' : '';
+	if (datum === '') return `Termin «${titel}» gespeichert, noch ohne Datum.${wo}`;
+	const gespeichert = `Termin «${titel}» gespeichert.${wo}`;
 	const neuVergangen =
 		datum !== undefined &&
 		datum !== vorherDatum &&

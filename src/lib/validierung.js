@@ -155,6 +155,7 @@ export function pruefeModul(daten) {
 		semester: text(daten.semester).toUpperCase(),
 		ects: text(String(daten.ects ?? '')),
 		dozierende: text(daten.dozierende),
+		dozierendeEmail: text(daten.dozierendeEmail),
 		farbe: text(daten.farbe),
 		// Infos zum Modul (US-17): alle freiwillig
 		sprache: text(daten.sprache),
@@ -180,6 +181,15 @@ export function pruefeModul(daten) {
 
 	if (werte.dozierende.length > 200) {
 		fehler.dozierende = 'Maximal 200 Zeichen erlaubt.';
+	}
+
+	// Freiwillig, genau eine Adresse (D63). Sie steht nie im PDF.
+	const email = werte.dozierendeEmail;
+	if (
+		email !== '' &&
+		(email.length > EMAIL_MAX || !EMAIL_FORM.test(email) || email.includes(','))
+	) {
+		fehler.dozierendeEmail = 'Bitte eine gültige E-Mail-Adresse eingeben.';
 	}
 
 	if (!WERTE.farbe.includes(werte.farbe)) {
@@ -237,7 +247,7 @@ function pruefeFrist(fehler, werte) {
 	}
 
 	// Ohne Uhrzeit gilt 23:59 (US-09) – ausser bei Prüfungen: Dort hat jede ihre eigene Uhrzeit,
-	// ein leeres Feld bleibt leer («Uhrzeit offen») und wird nie still zu 23:59 (D46, D49).
+	// ein leeres Feld bleibt leer und wird nie still zu 23:59 (D46, D49).
 	if (werte.zeit === '' && werte.typ !== 'pruefung') {
 		werte.zeit = STANDARD_ZEIT;
 	}
@@ -246,6 +256,16 @@ function pruefeFrist(fehler, werte) {
 	if (werte.zeit !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(werte.zeit)) {
 		fehler.zeit = 'Bitte eine Uhrzeit im Format HH:MM eingeben.';
 	}
+}
+
+// Nur das Datum eines Termins ohne Datum (10r, Kalender): dieselben Regeln wie im Termin-Formular.
+// Ergebnis: { werte: { datum, zeit }, fehler: Text oder '' }
+export function pruefeNeuesDatum(datum, typ) {
+	const fehler = {};
+	const werte = { terminArt: 'datum', datum: text(datum), zeit: '', typ };
+	pruefeFrist(fehler, werte);
+	if (werte.datum === '') fehler.datum = 'Bitte ein Datum eingeben.';
+	return { fehler: fehler.datum ?? '', werte: { datum: werte.datum, zeit: werte.zeit } };
 }
 
 const NOTE_FEHLER = 'Bitte eine Note von 1.0 bis 6.0 eingeben.';

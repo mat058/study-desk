@@ -86,8 +86,12 @@ async function main() {
 		});
 
 		await schritt('Modul ändern', async () => {
-			const geaendert = await db.updateModule(USER, modul._id, { name: 'Geändert' });
+			const geaendert = await db.updateModule(USER, modul._id, {
+				name: 'Geändert',
+				dozierendeEmail: 'test@example.com'
+			});
 			erwarte(geaendert?.name === 'Geändert', 'Name wurde nicht geändert');
+			erwarte(geaendert?.dozierendeEmail === 'test@example.com', 'E-Mail nicht gespeichert');
 		});
 
 		await schritt('Abgabe zum Modul anlegen', async () => {

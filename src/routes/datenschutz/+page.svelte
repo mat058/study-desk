@@ -18,7 +18,10 @@
 	<h2>Welche Daten gespeichert werden</h2>
 	<ul>
 		<li>Dein Name, deine E-Mail-Adresse und dein Passwort, dieses nur als Hash (scrypt)</li>
-		<li>Deine Module, Termine, Notizen und Noten</li>
+		<li>
+			Deine Module, Termine, Notizen und Noten, falls eingetragen auch Name und E-Mail der
+			Dozierenden
+		</li>
 		<li>Deine Lernsessions, dein Wochenziel und ein laufender Lern-Timer</li>
 		<li>
 			Deine eigenen Minuscredit-Grenzen und, falls erstellt, der Schlüssel deines Kalender-Abos
@@ -42,10 +45,11 @@
 
 	<h2>Kalender-Abo</h2>
 	<p>
-		Das Abo ist freiwillig. Erstellst du unter «Einstellungen» einen Link, kann jeder, der ihn
-		kennt, deine unerledigten Termine mit Datum lesen (Modul-Kürzel, Typ, Titel, Ort, Zeit), aber
-		keine Notizen und Noten. Halte den Link geheim. Er lässt sich jederzeit erneuern oder beenden.
-		Trägst du ihn in Apple oder Google Kalender ein, speichert dieser Anbieter die Termine bei sich.
+		Das Abo ist freiwillig. Erstellst du unter «Einstellungen» oder im Kalender einen Link, kann
+		jeder, der ihn kennt, deine unerledigten Termine mit Datum lesen (Modul-Kürzel, Typ, Titel, Ort,
+		Zeit), aber keine Notizen und Noten. Halte den Link geheim. Er lässt sich jederzeit erneuern
+		oder beenden. Trägst du ihn in Apple oder Google Kalender ein, speichert dieser Anbieter die
+		Termine bei sich.
 	</p>
 
 	<h2>Cookies</h2>

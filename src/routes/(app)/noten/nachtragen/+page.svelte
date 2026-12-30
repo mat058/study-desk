@@ -128,16 +128,18 @@
 				fehler={fehler.semester}
 				onchange={(ereignis) => (semester = ereignis.currentTarget.value)}
 			/>
-			<AuswahlFeld
-				name="assessmentBis"
-				label="Assessment bis und mit"
-				optionen={[
-					{ wert: '', label: 'Noch offen' },
-					...data.semesterOptionen.map((s) => ({ wert: s, label: s }))
-				]}
-				wert={werte.assessmentBis}
-				fehler={fehler.assessmentBis}
-			/>
+			{#if data.frageAssessment}
+				<AuswahlFeld
+					name="assessmentBis"
+					label="Assessment bis und mit"
+					optionen={[
+						{ wert: '', label: 'Noch offen' },
+						...data.semesterOptionen.map((s) => ({ wert: s, label: s }))
+					]}
+					wert={werte.assessmentBis}
+					fehler={fehler.assessmentBis}
+				/>
+			{/if}
 		</div>
 
 		<div class="spalten" aria-hidden="true">

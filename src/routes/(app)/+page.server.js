@@ -1,9 +1,10 @@
 import db from '#lib/server/db.js';
 import { heuteZuerich, formatiereTagLang } from '#lib/datum.js';
 import { aktuellesSemester } from '#lib/semester.js';
-import { bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
+import { ohneNurKalender, bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
 import {
 	kennzahlen,
+	kommendeAbgaben,
 	naechsteAbgaben,
 	ueberfaelligeAbgaben,
 	wochenText,
@@ -21,11 +22,13 @@ export async function load({ locals }) {
 	const userId = locals.user.id;
 	// Eine Abfrage für beides (#78): Für den Schnitt zählen auch die nachgetragenen Module,
 	// überall sonst auf dem Dashboard nicht.
-	const [alleModule, abgaben] = await Promise.all([
+	const [alleModule, alleTermine] = await Promise.all([
 		db.getAlleModule(userId),
 		db.getDeadlines(userId)
 	]);
 	const module = alleModule.filter((modul) => !modul.nurNote);
+	// Die Präsenzpflicht steht nur im Kalender (D63)
+	const abgaben = ohneNurKalender(alleTermine);
 
 	const jetzt = new Date();
 	const semester = aktuellesSemester(heuteZuerich(jetzt));
@@ -44,7 +47,11 @@ export async function load({ locals }) {
 	const naechste = naechsteAbgaben(abgaben, jetzt);
 	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
 	// Frist der nächsten kommenden Abgabe (für «nächste: in 14 Tagen» bei 0 Abgaben in der Woche)
-	const hinweis = wochenHinweis(zahlen.dieseWoche, naechste[0]?.datum ?? null, jetzt);
+	const hinweis = wochenHinweis(
+		zahlen.dieseWoche,
+		kommendeAbgaben(abgaben, jetzt)[0]?.datum ?? null,
+		jetzt
+	);
 
 	// Eine Zeile für beide Listen: Felder für die Seite (ohne userId) plus «heute», «seit 3 Tagen» …
 	const zeile = (abgabe) => ({
@@ -65,9 +72,7 @@ export async function load({ locals }) {
 			wochenZeitraum: wochenText(jetzt),
 			wochenHinweis: hinweis,
 			erledigt: zahlen.erledigt,
-			gesamt: zahlen.gesamt,
-			ohneTermin: zahlen.ohneTermin,
-			vorbei: zahlen.vorbei
+			gesamt: zahlen.gesamt
 		},
 		naechste: naechste.map(zeile),
 		// Die ältesten drei; die Seite zeigt bei mehr einen Link auf /abgaben (Anzahl: kennzahlen.ueberfaellig)

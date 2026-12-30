@@ -11,6 +11,7 @@ const db = vi.hoisted(() => ({
 	getKontoEinstellungen: vi.fn(),
 	setzeMinusGrenzen: vi.fn(),
 	setzeWochenziel: vi.fn(),
+	setzeAssessmentBis: vi.fn(),
 	erstelleIcsToken: vi.fn(),
 	erneuereIcsToken: vi.fn(),
 	loescheIcsToken: vi.fn()
@@ -37,7 +38,8 @@ const FORMULARE = {
 	},
 	loeschen: { passwortLoeschen: 'altes-passwort' },
 	grenzen: { minusAssessment: '8', minusHauptstudium: '' },
-	wochenziel: { wochenziel: '10' }
+	wochenziel: { wochenziel: '10' },
+	assessment: { assessmentBis: 'FS26' }
 };
 
 // Ein abgeschicktes Formular des angemeldeten Users
@@ -56,7 +58,8 @@ const schreibzugriffe = () => [
 	db.updatePasswordHash,
 	db.deleteUser,
 	db.setzeMinusGrenzen,
-	db.setzeWochenziel
+	db.setzeWochenziel,
+	db.setzeAssessmentBis
 ];
 
 describe('Actions unter /einstellungen', () => {
@@ -76,6 +79,22 @@ describe('Actions unter /einstellungen', () => {
 				expect(session.beendeSession).not.toHaveBeenCalled();
 			});
 		}
+	});
+
+	it.each([
+		['noten', '/noten'],
+		['https://example.com', '/einstellungen#noten']
+	])('assessment: speichert und führt bei «%s» nach %s', async (zurueck, ziel) => {
+		await expect(
+			actions.assessment(ereignis({ ...FORMULARE.assessment, zurueck }))
+		).rejects.toMatchObject({ status: 303, location: ziel });
+		expect(db.setzeAssessmentBis).toHaveBeenCalledWith('anna', 'FS26');
+	});
+
+	it('assessment: ein ungültiges Semester wird nicht gespeichert', async () => {
+		const antwort = await actions.assessment(ereignis({ assessmentBis: 'XX' }));
+		expect(antwort.status).toBe(400);
+		expect(db.setzeAssessmentBis).not.toHaveBeenCalled();
 	});
 
 	it('name: speichert für das angemeldete Konto und leitet weiter', async () => {
@@ -178,6 +197,13 @@ describe('Actions unter /einstellungen', () => {
 				expect(zweiter).not.toBe(token);
 			});
 		}
+
+		it.each([
+			['2027-01', '/abgaben?ansicht=kalender&monat=2027-01&abo=1'],
+			['https://example.com', '/einstellungen#kalender-abo']
+		])('führt mit zurueck=«%s» nach %s', async (zurueck, location) => {
+			await expect(actions.aboBeenden(ereignis({ zurueck }))).rejects.toMatchObject({ location });
+		});
 
 		it('aboBeenden: löscht nur den eigenen Link', async () => {
 			await expect(actions.aboBeenden(abgeschickt())).rejects.toMatchObject({ status: 303 });

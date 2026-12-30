@@ -166,7 +166,7 @@ describe('baueKalender', () => {
 
 	it('zeigt «Nur Monat» nur im eigenen Monat und «Termin offen» immer', () => {
 		expect(kalender.nurMonat.sichtbar.map((e) => e.abgabe._id)).toEqual(['monat']);
-		expect(kalender.offen.sichtbar.map((e) => e.abgabe._id)).toEqual(['ohne']);
+		expect(kalender.offen.map((e) => e._id)).toEqual(['ohne']);
 	});
 
 	it('zählt nur die Termine dieses Monats', () => {

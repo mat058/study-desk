@@ -23,9 +23,27 @@
 		zurueck = '',
 		mitModul = true,
 		details = undefined,
-		offenId = ''
+		offenId = '',
+		sortierung = undefined
 	} = $props();
 </script>
+
+<!-- Spaltenkopf zum Sortieren (10r); ohne `sortierung` (Modul-Space) nur Text. Auf dem Handy ist die
+     Kopfzeile unsichtbar, dort darf kein Link den Fokus bekommen -->
+{#snippet kopf(sort, text)}
+	{@const spalte = sortierung?.[sort]}
+	<th scope="col" aria-sort={spalte?.aria}>
+		{#if spalte}
+			<a href={spalte.adresse} data-sveltekit-reset="false" data-sveltekit-replacestate>
+				{text}
+				<span class="pfeil-sort" class:inaktiv={!spalte.aria} aria-hidden="true">
+					{spalte.aria === 'ascending' ? '▲' : spalte.aria === 'descending' ? '▼' : '↕'}
+				</span>
+			</a>
+		{/if}
+		<span class="kopftext" class:mit-link={spalte}>{text}</span>
+	</th>
+{/snippet}
 
 <!-- Rahmen mit waagrechtem Scrollen als Sicherheitsnetz, falls eine Zeile doch zu breit wird -->
 <div class="rahmen">
@@ -34,11 +52,11 @@
 			<tr>
 				<th scope="col">Titel</th>
 				{#if mitModul}
-					<th scope="col">Modul</th>
+					{@render kopf('modul', 'Modul')}
 				{/if}
 				<th scope="col">Typ</th>
-				<th scope="col">Datum</th>
-				<th scope="col">Prio</th>
+				{@render kopf('datum', 'Datum')}
+				{@render kopf('prioritaet', 'Prio')}
 				<th scope="col">Status</th>
 				<th scope="col"><span class="nur-screenreader">Aktion</span></th>
 			</tr>
@@ -148,6 +166,28 @@
 		vertical-align: middle;
 	}
 
+	th a {
+		display: inline-block;
+		padding-block: var(--abstand-1);
+		color: inherit;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	th a:hover {
+		color: var(--farbe-text);
+		text-decoration: underline;
+	}
+
+	/* Zeigt, dass sich auch die anderen Spalten sortieren lassen */
+	.pfeil-sort.inaktiv {
+		opacity: 0.45;
+	}
+
+	.kopftext.mit-link {
+		display: none;
+	}
+
 	tbody tr:last-child td {
 		border-bottom: none;
 	}
@@ -236,6 +276,14 @@
 		tr,
 		td {
 			display: block;
+		}
+
+		th a {
+			display: none;
+		}
+
+		.kopftext.mit-link {
+			display: inline;
 		}
 
 		.rahmen {

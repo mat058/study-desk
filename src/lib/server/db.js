@@ -136,6 +136,7 @@ const MODUL_FELDER = [
 	'semester',
 	'ects',
 	'dozierende',
+	'dozierendeEmail',
 	'farbe',
 	// Infos zum Modul (US-17); alten Modulen fehlen diese Felder, das ist erlaubt
 	'sprache',

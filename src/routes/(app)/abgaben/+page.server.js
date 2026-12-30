@@ -4,13 +4,18 @@ import { setzeFlash } from '#lib/server/flash.js';
 import { aktuellesSemester } from '#lib/semester.js';
 import { heuteZuerich, verschiebeMonat } from '#lib/datum.js';
 import { baueKalender } from '#lib/kalender.js';
+import { pruefeNeuesDatum } from '#lib/validierung.js';
 import {
 	STATUS_FILTER,
-	TYP_FILTER,
+	typOptionen,
+	ohneNurKalender,
 	SORTIERUNGEN,
 	leseFilter,
 	filterAktiv,
 	sortiereAbgaben,
+	sortierKoepfe,
+	abgabeGespeichert,
+	waehleAnsicht,
 	filterAdresse,
 	filtereAbgaben,
 	kopfzeileEintraege,
@@ -29,10 +34,18 @@ import {
 // funktionieren sie ohne JavaScript (normales GET-Formular, Links).
 export async function load({ locals, url }) {
 	const userId = locals.user.id;
-	const [module, abgaben] = await Promise.all([db.getModules(userId), db.getDeadlines(userId)]);
+	// Den Abo-Link braucht nur das Fenster im Kalender (10r)
+	const imKalender = waehleAnsicht(url.searchParams.get('ansicht')) === 'kalender';
+	const [module, alleTermine, konto] = await Promise.all([
+		db.getModules(userId),
+		db.getDeadlines(userId),
+		imKalender ? db.getKontoEinstellungen(userId) : null
+	]);
 
 	// Werte aus der Adresse sind Benutzereingabe: nur bekannte Filter und eigene Module gelten
 	const filter = leseFilter(url.searchParams, module);
+	// Die Präsenzpflicht steht nur im Kalender (D63)
+	const abgaben = filter.ansicht === 'kalender' ? alleTermine : ohneNurKalender(alleTermine);
 	const sichtbar = filtereAbgaben(abgaben, filter);
 	const modulNachId = new Map(module.map((modul) => [modul._id, modul]));
 	const jetzt = new Date();
@@ -40,7 +53,8 @@ export async function load({ locals, url }) {
 	// Sortierung innerhalb jeder Spalte
 	const zeilen = sortiereAbgaben(
 		sichtbar.map((abgabe) => bereiteZeileAuf(abgabe, modulNachId, jetzt)),
-		filter.sort
+		filter.sort,
+		filter.umgekehrt
 	);
 	const heute = heuteZuerich(jetzt);
 	const monat = filter.monat || heute.slice(0, 7);
@@ -50,6 +64,11 @@ export async function load({ locals, url }) {
 
 	return {
 		abgaben: zeilen,
+		sortierung: filter.ansicht === 'liste' ? sortierKoepfe(filter) : undefined,
+		aboLink: konto?.icsToken ? `${url.origin}/abo/${konto.icsToken}.ics` : null,
+		// Nach einer Aktion im Fenster bzw. im Block «Ohne Datum» bleibt er offen
+		aboOffen: url.searchParams.get('abo') === '1',
+		ohneDatumOffen: url.searchParams.get('ohnedatum') === '1',
 		erledigteTreffer: erledigteTreffer(abgaben, filter),
 		filter,
 		kalender,
@@ -96,7 +115,7 @@ export async function load({ locals, url }) {
 			{ wert: 'alle', label: 'Alle Module' },
 			...module.map((modul) => ({ wert: modul._id, label: `${modul.kuerzel} – ${modul.name}` }))
 		],
-		typOptionen: TYP_FILTER,
+		typOptionen: typOptionen(filter.ansicht),
 		sortOptionen: SORTIERUNGEN
 	};
 }
@@ -109,6 +128,33 @@ function nichtGefunden(cookies) {
 }
 
 export const actions = {
+	// «Ohne Datum» im Kalender (10r): Das Datumsfeld neben dem Termin speichert direkt. Danach derselbe
+	// Monat mit denselben Filtern, der Block bleibt offen.
+	datum: async ({ request, cookies, locals }) => {
+		const daten = await request.formData();
+		const userId = locals.user.id;
+		const [abgabe, module] = await Promise.all([
+			db.getDeadline(userId, String(daten.get('id') ?? '')),
+			db.getModules(userId)
+		]);
+		if (!abgabe) nichtGefunden(cookies);
+
+		const { fehler, werte } = pruefeNeuesDatum(daten.get('datum'), abgabe.typ);
+		if (abgabe.datum !== '') {
+			// Zweiter Tab: Ein inzwischen gesetztes Datum nicht überschreiben
+			setzeFlash(cookies, 'fehler', `«${abgabe.titel}» hat inzwischen schon ein Datum.`);
+		} else if (fehler) {
+			setzeFlash(cookies, 'fehler', fehler);
+		} else {
+			if (!(await db.updateDeadline(userId, abgabe._id, werte))) nichtGefunden(cookies);
+			const gespeichert = { titel: abgabe.titel, status: abgabe.status, datum: werte.datum };
+			setzeFlash(cookies, 'erfolg', abgabeGespeichert(gespeichert, ''));
+		}
+
+		const filter = { ...leseFilter(daten, module), ansicht: 'kalender' };
+		redirect(303, `${filterAdresse(filter)}&ohnedatum=1#ohne-datum`);
+	},
+
 	// Status-Auswahl einer Zeile und Ziehen im Kanban (US-12, D52). Das Formular schickt die ID, den
 	// angezeigten Status («von») und den gewünschten («ziel»). Beides prüft pruefeStatuswechsel gegen den
 	// gespeicherten Termin: nur erlaubte Werte, und nichts, wenn die Anzeige veraltet ist. Das Feld
