@@ -141,7 +141,7 @@
 <div bind:this={behaelter} {@attach fokussiereFehler}>
 	{#if mitJs && praesenz.length > 0}
 		<div class="praesenz">
-			<!-- Ohne `name` würde nichts fehlen: Gespeichert wird, was in den Zeilen steht -->
+			<!-- Der Server liest dieses Feld nicht, gespeichert wird das Datum in den Zeilen -->
 			<AuswahlFeld
 				name="praesenz-wochentag"
 				label="Wochentag des Unterrichts (für die Präsenzpflicht)"

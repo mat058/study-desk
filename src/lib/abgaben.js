@@ -201,7 +201,9 @@ export function sortierKoepfe(filter) {
 	const koepfe = {};
 	for (const { wert } of SORTIERUNGEN) {
 		const aktiv = (filter.sort ?? 'datum') === wert;
-		const absteigend = (wert === 'prioritaet') !== Boolean(filter.umgekehrt);
+		// Die Priorität beginnt mit «hoch», also absteigend; die anderen beginnen aufsteigend
+		const standardAbsteigend = wert === 'prioritaet';
+		const absteigend = filter.umgekehrt ? !standardAbsteigend : standardAbsteigend;
 		koepfe[wert] = {
 			adresse: filterAdresse({ ...filter, sort: wert, umgekehrt: aktiv && !filter.umgekehrt }),
 			aria: aktiv ? (absteigend ? 'descending' : 'ascending') : undefined

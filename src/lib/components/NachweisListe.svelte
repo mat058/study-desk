@@ -1,5 +1,5 @@
 <!--
-	Leistungsnachweise ohne sicher zugeordneten Termin, am Ende des Blocks «Termine» (10r, D63): So
+	Leistungsnachweise, denen kein Termin sicher zugeordnet ist, am Ende des Blocks «Termine» (10r, D63): So
 	verschwindet keiner, etwa eine Modulendprüfung ohne Datum. «+ Termin» füllt den Namen als Titel
 	vor, danach ist der Nachweis zugeordnet.
 -->
@@ -10,7 +10,7 @@
 	let { nachweise, href } = $props();
 </script>
 
-<h3>Leistungsnachweise ohne Termin</h3>
+<h3>Weitere Leistungsnachweise</h3>
 <ul>
 	{#each nachweise as nachweis, i (i)}
 		<li>

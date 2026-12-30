@@ -79,4 +79,9 @@ Nach dem Merge und Matteos Kontrolle auf der Preview: Tag und Branch für den Us
 - [ ] Tests, Lint und Build grün; ein PR, kein Merge ohne «merge #Nr»
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Teil A bis F am 30.12.2026 umgesetzt (#127, Teil G separat).
+
+- Zuordnung: Ein identischer Name zählt auch bei anderem Typ (im Plan so freigegeben).
+- «+ Termin» bei einem Nachweis füllt auch den Typ vor, wenn der Name ihn verrät.
+- Testplan und Testaufgaben vom 29.12. gegen die neue Oberfläche geprüft: kein Text betroffen, PDFs unverändert.
+- Offen bei Matteo: Preview-Test, `pruefe-db.js`.

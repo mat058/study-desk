@@ -28,7 +28,6 @@
 	} = $props();
 </script>
 
-<!-- Rahmen mit waagrechtem Scrollen als Sicherheitsnetz, falls eine Zeile doch zu breit wird -->
 <!-- Spaltenkopf zum Sortieren (10r); ohne `sortierung` (Modul-Space) nur Text. Auf dem Handy ist die
      Kopfzeile unsichtbar, dort darf kein Link den Fokus bekommen -->
 {#snippet kopf(sort, text)}
@@ -37,15 +36,16 @@
 		{#if spalte}
 			<a href={spalte.adresse} data-sveltekit-reset="false" data-sveltekit-replacestate>
 				{text}
-				{#if spalte.aria}
-					<span aria-hidden="true">{spalte.aria === 'ascending' ? '▲' : '▼'}</span>
-				{/if}
+				<span class="pfeil-sort" class:inaktiv={!spalte.aria} aria-hidden="true">
+					{spalte.aria === 'ascending' ? '▲' : spalte.aria === 'descending' ? '▼' : '↕'}
+				</span>
 			</a>
 		{/if}
 		<span class="kopftext" class:mit-link={spalte}>{text}</span>
 	</th>
 {/snippet}
 
+<!-- Rahmen mit waagrechtem Scrollen als Sicherheitsnetz, falls eine Zeile doch zu breit wird -->
 <div class="rahmen">
 	<table class:ohne-modul={!mitModul}>
 		<thead>
@@ -177,6 +177,11 @@
 	th a:hover {
 		color: var(--farbe-text);
 		text-decoration: underline;
+	}
+
+	/* Zeigt, dass sich auch die anderen Spalten sortieren lassen */
+	.pfeil-sort.inaktiv {
+		opacity: 0.45;
 	}
 
 	.kopftext.mit-link {

@@ -36,7 +36,11 @@
 
 	// Nur die Auswahlfelder; die Checkbox «Filter» hat keinen Namen und die Suche läuft über beiEingabe
 	function beiAuswahl({ target, currentTarget }) {
-		if (target.matches('select')) currentTarget.requestSubmit();
+		if (!target.matches('select')) return;
+		// Eine neu gewählte Sortierung beginnt wieder in ihrer Standard-Richtung
+		const richtung = currentTarget.querySelector('input[name="richtung"]');
+		if (target.name === 'sort' && richtung) richtung.disabled = true;
+		currentTarget.requestSubmit();
 	}
 
 	// «Filter zurücksetzen» bleibt immer im Layout, damit nichts springt. Bei leerem Ergebnis zeigt der

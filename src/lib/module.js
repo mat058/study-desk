@@ -121,7 +121,7 @@ const TYP_WOERTER = [
 	['abgabe', /arbeit|bericht|abgabe/]
 ];
 
-function typAusName(name) {
+export function typAusName(name) {
 	const text = woerter(name).join(' ');
 	return TYP_WOERTER.find(([, muster]) => muster.test(text))?.[0] ?? '';
 }
@@ -144,22 +144,30 @@ function aehnlich(nachweis, termin) {
 }
 
 // Ergebnis: { zuTermin: Map Termin-ID → Nachweis, ohne: [Nachweise ohne sicheren Termin] }.
-// Erst die identischen Namen, dann die ähnlichen, und immer nur eindeutig eins zu eins.
+// Erst die identischen Namen (hier zählt der Typ nicht), dann die ähnlichen.
 export function ordneNachweise(nachweise = [], termine = []) {
 	const zuTermin = new Map();
 	let ohne = [...nachweise];
 	for (const passt of [gleicherName, aehnlich]) {
 		const frei = termine.filter((termin) => !zuTermin.has(termin._id));
-		const kandidaten = ohne.map((nachweis) => frei.filter((termin) => passt(nachweis, termin)));
-		ohne = ohne.filter((nachweis, i) => {
-			const [termin, weiterer] = kandidaten[i];
-			const umstritten = kandidaten.some((liste, j) => j !== i && liste.includes(termin));
-			if (!termin || weiterer || umstritten) return true;
-			zuTermin.set(termin._id, nachweis);
-			return false;
-		});
+		const nichtZugeordnet = [];
+		for (const nachweis of ohne) {
+			const termin = eindeutigerTermin(nachweis, ohne, frei, passt);
+			if (termin) zuTermin.set(termin._id, nachweis);
+			else nichtZugeordnet.push(nachweis);
+		}
+		ohne = nichtZugeordnet;
 	}
 	return { zuTermin, ohne };
+}
+
+// Nur eins zu eins: genau ein passender Termin, und kein anderer Nachweis will denselben
+function eindeutigerTermin(nachweis, alle, termine, passt) {
+	const passende = termine.filter((termin) => passt(nachweis, termin));
+	if (passende.length !== 1) return undefined;
+	const [termin] = passende;
+	const umstritten = alle.some((anderer) => anderer !== nachweis && passt(anderer, termin));
+	return umstritten ? undefined : termin;
 }
 
 // «schriftlich · Note · 60 % · 90 Min.»; nur was angegeben ist, 0 % zählt als Angabe
