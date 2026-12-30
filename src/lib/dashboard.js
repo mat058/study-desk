@@ -12,7 +12,7 @@ import {
 	fristDatum,
 	MONATE
 } from '#lib/datum.js';
-import { deadlineZustand } from '#lib/abgaben.js';
+import { deadlineZustand, istRueckstand } from '#lib/abgaben.js';
 
 // Ist die Abgabe noch zu tun? (offen oder in Arbeit)
 function istAktiv(abgabe) {
@@ -31,7 +31,7 @@ export function wochenbereich(jetzt = new Date()) {
 }
 
 // Kennzahlen für die vier Karten (Mockup M03).
-//   ueberfaellig        – offen/in Arbeit mit vorbeigegangener Frist
+//   ueberfaellig        – überfällig oder verpasst (istRueckstand, D66)
 //   ersteUeberfaellige  – die älteste davon (für die Zeile «MA · Übung 4 seit 1 Tag») oder null
 //   dieseWoche          – offen/in Arbeit, noch nicht überfällig, Frist bis Sonntag
 //   erledigt / gesamt   – Fortschritt; gezählt werden die Abgaben aus `semesterAbgaben`
@@ -85,11 +85,15 @@ export function naechsteAbgaben(abgaben, jetzt = new Date()) {
 	return kommendeAbgaben(abgaben, jetzt).filter((abgabe) => fristDatum(abgabe.datum) <= letzterTag);
 }
 
-// Alle überfälligen Abgaben (offen/in Arbeit, Frist vorbei), die ältesten zuerst
+// Alles Überfällige und Verpasste, das Älteste zuerst
 export function ueberfaelligeAbgaben(abgaben, jetzt = new Date()) {
-	return sortiereNachFrist(
-		abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'ueberfaellig')
-	);
+	return sortiereNachFrist(abgaben.filter((abgabe) => istRueckstand(abgabe, jetzt)));
+}
+
+// Was hinter einem Termin im Rückstand steht: «verpasst» bzw. «seit 2 Tagen»
+export function rueckstandText(abgabe, jetzt = new Date()) {
+	if (deadlineZustand(abgabe, jetzt) === 'vorbei') return 'verpasst';
+	return relativerTag(abgabe.datum, jetzt, true);
 }
 
 // Zeitraum der aktuellen Woche für die Karte «Diese Woche»: «Mo 21.–So 27.12.».
@@ -138,8 +142,8 @@ function monatText(datum, jetzt) {
 	return `im ${MONATE[monat - 1]}${abstand >= 12 ? ` ${jahr}` : ''}`;
 }
 
-// Zähler pro Modul: { [moduleId]: { offen, ueberfaellig, erledigt, gesamt, naechste } }
-//   offen        – offen/in Arbeit (inklusive überfällige)
+// Zähler pro Modul: { [moduleId]: { offen, ueberfaellig, verpasst, erledigt, gesamt, naechste } }
+//   offen        – offen/in Arbeit (inklusive überfällige und verpasste)
 //   naechste     – Datum der nächsten offenen Abgabe mit Termin in der Zukunft oder null
 export function abgabenProModul(abgaben, jetzt = new Date()) {
 	const ergebnis = {};
@@ -149,6 +153,7 @@ export function abgabenProModul(abgaben, jetzt = new Date()) {
 			ergebnis[abgabe.moduleId] = {
 				offen: 0,
 				ueberfaellig: 0,
+				verpasst: 0,
 				erledigt: 0,
 				gesamt: 0,
 				naechste: null
@@ -165,6 +170,8 @@ export function abgabenProModul(abgaben, jetzt = new Date()) {
 		stand.offen += 1;
 		if (zustand === 'ueberfaellig') {
 			stand.ueberfaellig += 1;
+		} else if (zustand === 'vorbei' && istRueckstand(abgabe, jetzt)) {
+			stand.verpasst += 1;
 		} else if (zustand !== 'ohne-termin' && zustand !== 'vorbei' && stand.naechste === null) {
 			stand.naechste = abgabe.datum;
 		}
@@ -173,13 +180,13 @@ export function abgabenProModul(abgaben, jetzt = new Date()) {
 }
 
 // Mini-Kennzahlen im Modul-Space (AP 8): offen = noch zu tun und nicht überfällig (inkl. «in Arbeit»),
-// überfällig, erledigt und gesamt. `abgaben` sind nur die Abgaben dieses einen Moduls.
+// überfällig (auch verpasst, D66), erledigt und gesamt. `abgaben` sind nur die Abgaben dieses einen Moduls.
 export function modulKennzahlen(abgaben, jetzt = new Date()) {
 	const zahlen = { offen: 0, ueberfaellig: 0, erledigt: 0, gesamt: abgaben.length };
 	for (const abgabe of abgaben) {
 		const zustand = deadlineZustand(abgabe, jetzt);
 		if (zustand === 'erledigt') zahlen.erledigt += 1;
-		else if (zustand === 'ueberfaellig') zahlen.ueberfaellig += 1;
+		else if (istRueckstand(abgabe, jetzt)) zahlen.ueberfaellig += 1;
 		else zahlen.offen += 1;
 	}
 	return zahlen;
@@ -192,11 +199,15 @@ export function modulZeile(zaehler) {
 		return { text: 'noch keine Termine', art: 'leer', anteil: 0 };
 	}
 	const anteil = zaehler.erledigt / zaehler.gesamt;
-	if (zaehler.ueberfaellig > 0) {
-		// `offen` enthält die überfälligen: abziehen, sonst zählten sie doppelt (wie in modulKennzahlen)
-		const uebrige = zaehler.offen - zaehler.ueberfaellig;
-		const offene = uebrige > 0 ? ` · ${uebrige} offen` : '';
-		return { text: `${zaehler.ueberfaellig} überfällig${offene}`, art: 'warnung', anteil };
+	const { ueberfaellig, verpasst } = zaehler;
+	if (ueberfaellig + verpasst > 0) {
+		// `offen` enthält beide: abziehen, sonst zählten sie doppelt (wie in modulKennzahlen)
+		const uebrige = zaehler.offen - ueberfaellig - verpasst;
+		const teile = [];
+		if (ueberfaellig > 0) teile.push(`${ueberfaellig} überfällig`);
+		if (verpasst > 0) teile.push(`${verpasst} verpasst`);
+		if (uebrige > 0) teile.push(`${uebrige} offen`);
+		return { text: teile.join(' · '), art: 'warnung', anteil };
 	}
 	if (zaehler.offen > 0) {
 		const naechste = zaehler.naechste ? ` · nächste ${formatiereTagMonat(zaehler.naechste)}` : '';

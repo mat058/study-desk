@@ -10,7 +10,8 @@ import {
 	relativerTag,
 	abgabenProModul,
 	modulZeile,
-	modulKennzahlen
+	modulKennzahlen,
+	rueckstandText
 } from './dashboard.js';
 
 // Dienstag, 1.12.2026, 14:00 in Zürich (13:00 UTC)
@@ -216,6 +217,7 @@ describe('abgabenProModul / modulZeile', () => {
 	it('zählt pro Modul und merkt sich die nächste Frist', () => {
 		expect(zaehler.ma).toEqual({
 			offen: 2,
+			verpasst: 0,
 			ueberfaellig: 1,
 			erledigt: 0,
 			gesamt: 2,
@@ -223,6 +225,7 @@ describe('abgabenProModul / modulZeile', () => {
 		});
 		expect(zaehler.pt).toEqual({
 			offen: 2,
+			verpasst: 0,
 			ueberfaellig: 0,
 			erledigt: 1,
 			gesamt: 3,
@@ -230,6 +233,7 @@ describe('abgabenProModul / modulZeile', () => {
 		});
 		expect(zaehler.re).toEqual({
 			offen: 0,
+			verpasst: 0,
 			ueberfaellig: 0,
 			erledigt: 1,
 			gesamt: 1,
@@ -328,37 +332,54 @@ describe('Nur Monat (D49)', () => {
 	});
 });
 
-// --- 10j: «Vorbei» statt «Überfällig» bei Ereignissen (D52) ---
+// --- 10t: verpasste Prüfungen und Präsentationen zählen zu «Überfällig» (D66, ändert D52) ---
 
 describe('Prüfung von gestern', () => {
 	const pruefung = { ...abgabe('p', '2026-11-30'), typ: 'pruefung' };
 
-	it('ist weder überfällig noch kommend noch «diese Woche»', () => {
+	it('steht unter den Überfälligen, nicht unter den kommenden', () => {
 		const k = kennzahlen([pruefung], JETZT);
-		expect(k).toMatchObject({
-			ueberfaellig: 0,
-			dieseWoche: 0,
-			ersteUeberfaellige: null
-		});
-		expect(ueberfaelligeAbgaben([pruefung], JETZT)).toEqual([]);
+		expect(k).toMatchObject({ ueberfaellig: 1, dieseWoche: 0 });
+		expect(k.ersteUeberfaellige._id).toBe('p');
+		expect(ueberfaelligeAbgaben([pruefung], JETZT)).toHaveLength(1);
 		expect(naechsteAbgaben([pruefung], JETZT)).toEqual([]);
 	});
 
-	it('zählt auf der Modulkarte zu «offen» und ist nie die «nächste»', () => {
+	it('steht auf der Modulkarte als «verpasst» und ist nie die «nächste»', () => {
 		const stand = abgabenProModul([pruefung], JETZT).m1;
-		expect(stand).toEqual({ offen: 1, ueberfaellig: 0, erledigt: 0, gesamt: 1, naechste: null });
-		expect(modulZeile(stand)).toMatchObject({ text: '1 offen', art: 'offen' });
+		expect(stand).toMatchObject({ offen: 1, ueberfaellig: 0, verpasst: 1, naechste: null });
+		expect(modulZeile(stand)).toMatchObject({ text: '1 verpasst', art: 'warnung' });
 	});
 
-	it('zählt im Modul-Space zu «offen»', () => {
-		expect(modulKennzahlen([pruefung], JETZT)).toMatchObject({ offen: 1, ueberfaellig: 0 });
+	it('zählt im Modul-Space zu «Überfällig»', () => {
+		expect(modulKennzahlen([pruefung], JETZT)).toMatchObject({ offen: 0, ueberfaellig: 1 });
+	});
+
+	it('ist nach «Erledigt» weg', () => {
+		expect(ueberfaelligeAbgaben([{ ...pruefung, status: 'erledigt' }], JETZT)).toEqual([]);
+	});
+
+	it('heisst «verpasst», eine Aufgabe nennt die Tage', () => {
+		expect(rueckstandText(pruefung, JETZT)).toBe('verpasst');
+		expect(rueckstandText(abgabe('a', '2026-11-29'), JETZT)).toBe('seit 2 Tagen');
+	});
+
+	it('eine vergangene Präsenzpflicht zählt nicht', () => {
+		const praesenz = { ...pruefung, typ: 'praesenz' };
+		expect(ueberfaelligeAbgaben([praesenz], JETZT)).toEqual([]);
+		expect(modulKennzahlen([praesenz], JETZT)).toMatchObject({ offen: 1, ueberfaellig: 0 });
 	});
 });
 
 describe('modulZeile mit Überfälligen (H10)', () => {
 	it('nennt daneben die übrigen offenen, ohne die überfälligen doppelt zu zählen', () => {
-		const zaehler = { offen: 4, ueberfaellig: 1, erledigt: 0, gesamt: 4, naechste: null };
+		const zaehler = { offen: 4, ueberfaellig: 1, verpasst: 0, erledigt: 0, gesamt: 4 };
 		expect(modulZeile(zaehler).text).toBe('1 überfällig · 3 offen');
+	});
+
+	it('nennt Überfälliges und Verpasstes nebeneinander', () => {
+		const zaehler = { offen: 4, ueberfaellig: 1, verpasst: 1, erledigt: 0, gesamt: 4 };
+		expect(modulZeile(zaehler).text).toBe('1 überfällig · 1 verpasst · 2 offen');
 	});
 });
 

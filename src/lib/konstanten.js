@@ -4,7 +4,7 @@
 
 // `icon` ist der Name in Icon.svelte: die eine Zuordnung für alle Ansichten (D49)
 // `ereignis`: findet zu einem Zeitpunkt statt (man geht hin); alles andere ist eine Aufgabe (man erledigt
-// sie bis zu einer Frist). Davon hängen die erlaubten Status und «Vorbei»/«Überfällig» ab (D52).
+// sie bis zu einer Frist). Davon hängen die erlaubten Status und «Verpasst»/«Überfällig» ab (D52).
 export const TYPEN = [
 	{ wert: 'abgabe', label: 'Abgabe', icon: 'file-up' },
 	{ wert: 'pruefung', label: 'Prüfung', icon: 'graduation-cap', ereignis: true },

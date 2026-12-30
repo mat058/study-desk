@@ -29,7 +29,7 @@
 		</a>
 		<a class="titel" href="/abgaben/{abgabe._id}">{abgabe.titel}</a>
 		<span class="typ"><TypMarke typ={abgabe.typ} /></span>
-		<span class="relativ" class:rot={abgabe.zustand === 'ueberfaellig'}>{abgabe.relativ}</span>
+		<span class="relativ" class:rot={abgabe.rueckstand}>{abgabe.relativ}</span>
 	</li>
 {/snippet}
 
