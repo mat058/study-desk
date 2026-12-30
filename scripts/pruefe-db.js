@@ -212,6 +212,22 @@ async function main() {
 				});
 			}
 
+			// Lern-Timer: Die Filter auf 'timer.id' kann nur die echte MongoDB wirklich prüfen
+			const [modulA] = await db.getModules(a._id);
+			await db.setzeTimerFort(a._id, undefined);
+			await db.pausiereTimer(a._id, undefined);
+			erwarte((await db.getTimer(a._id)) === null, 'Weiter ohne id legt einen Timer an');
+			erwarte(await db.starteTimer(a._id, modulA._id), 'Timer startet nicht');
+			erwarte(!(await db.starteTimer(a._id, modulA._id)), 'zweiter Timer möglich');
+			const { id } = await db.getTimer(a._id);
+			await db.pausiereTimer(a._id, id);
+			erwarte((await db.getTimer(a._id)).laeuftSeit === null, 'Pause wirkt nicht');
+			await db.setzeTimerFort(a._id, id);
+			erwarte((await db.getTimer(a._id)).laeuftSeit !== null, 'Weiter wirkt nicht');
+			erwarte((await db.nimmTimer(b._id, id)) === null, 'fremder Timer genommen');
+			erwarte((await db.nimmTimer(a._id, id))?.id === id, 'Timer nicht bekommen');
+			erwarte((await db.nimmTimer(a._id, id)) === null, 'Timer zweimal bekommen');
+
 			erwarte((await db.updatePasswordHash(a._id, 'kein-hash', 'neu')) === 1, 'Hash nicht ersetzt');
 			erwarte((await db.updatePasswordHash(a._id, 'kein-hash', 'x')) === null, 'alter Hash galt');
 

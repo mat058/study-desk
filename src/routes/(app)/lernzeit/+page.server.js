@@ -22,7 +22,8 @@ import { heuteZuerich, jetztZuerich } from '#lib/datum.js';
 // So viele Sessions zeigt die Tabelle ohne «Alle anzeigen»
 const ANZAHL_SESSIONS = 10;
 
-const TIMER_WEG = 'Der Timer läuft nicht mehr.';
+// Meist ein zweiter Klick oder ein zweiter Tab: kein Fehler, darum neutral formuliert
+const TIMER_WEG = 'Der Timer ist schon gestoppt.';
 
 // Was die Seite vom laufenden Timer braucht; die Dauer rechnet der Server
 function timerAnsicht(timer, modulNachId) {
@@ -83,11 +84,13 @@ export async function load({ locals, url }) {
 		})),
 		sessions: (alle ? sortiert : sortiert.slice(0, ANZAHL_SESSIONS)).map(zeile),
 		anzahl: sortiert.length,
+		alle,
 		gekuerzt: !alle && sortiert.length > ANZAHL_SESSIONS
 	};
 }
 
-// Alle Actions führen auf dieselbe Seite zurück, auch ohne JavaScript
+// Alle Actions führen auf dieselbe Seite zurück, auch ohne JavaScript.
+// redirect() wirft eine Ausnahme: Nach zurueck() läuft die Action nicht weiter.
 function zurueck(cookies, art, text) {
 	if (text) setzeFlash(cookies, art, text);
 	redirect(303, '/lernzeit');
@@ -128,22 +131,23 @@ export const actions = {
 		const userId = locals.user.id;
 		const daten = await formular(request);
 		const timer = await db.getTimer(userId);
-		if (!timer || timer.id !== daten.timerId) zurueck(cookies, 'fehler', TIMER_WEG);
+		if (!timer || timer.id !== daten.timerId) zurueck(cookies, 'erfolg', TIMER_WEG);
 
-		const ms = timerDauerMs(timer);
-		let minuten = Math.floor(ms / 60000);
-		if (korrekturWerte(ms)) {
+		let korrigiert = null;
+		if (korrekturWerte(timerDauerMs(timer))) {
 			if (daten.stunden === undefined) {
 				return fail(400, { meldung: 'Bitte zuerst die Dauer prüfen.' });
 			}
 			const { ok, fehler, werte } = pruefeDauer(daten);
 			if (!ok) return fail(400, { fehler, werte });
-			minuten = werte.dauer;
+			korrigiert = werte.dauer;
 		}
 
 		// Ab hier gehört der Timer dieser Anfrage allein
 		const genommen = await db.nimmTimer(userId, timer.id);
-		if (!genommen) zurueck(cookies, 'fehler', TIMER_WEG);
+		if (!genommen) zurueck(cookies, 'erfolg', TIMER_WEG);
+		// Gerechnet wird mit dem entnommenen Stand: Ein zweiter Tab kann eben pausiert haben
+		const minuten = korrigiert ?? Math.floor(timerDauerMs(genommen) / 60000);
 		if (minuten < 1) zurueck(cookies, 'fehler', 'Unter 1 Minute: nichts gespeichert.');
 
 		let session;
@@ -165,7 +169,7 @@ export const actions = {
 	verwerfen: async ({ request, cookies, locals }) => {
 		const { timerId } = await formular(request);
 		const genommen = await db.nimmTimer(locals.user.id, timerId);
-		if (!genommen) zurueck(cookies, 'fehler', TIMER_WEG);
+		if (!genommen) zurueck(cookies, 'erfolg', TIMER_WEG);
 		zurueck(cookies, 'erfolg', 'Timer verworfen.');
 	}
 };

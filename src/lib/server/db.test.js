@@ -29,7 +29,11 @@ vi.mock('mongodb', async (importOriginal) => {
 
 	const passt = (dokument, filter) =>
 		Object.entries(filter).every(([feld, wert]) => {
-			if (feld.includes('.')) return String(lies(dokument, feld)) === String(wert);
+			if (feld.includes('.')) {
+				// Wie MongoDB: null und undefined im Filter treffen auch ein fehlendes Feld
+				if (wert == null) return lies(dokument, feld) == null;
+				return String(lies(dokument, feld)) === String(wert);
+			}
 			if (wert?.$lt !== undefined) return dokument[feld] < wert.$lt;
 			if (wert?.$gt !== undefined) return dokument[feld] > wert.$gt;
 			if (wert?.$ne !== undefined) return dokument[feld] !== wert.$ne;
@@ -1056,6 +1060,13 @@ describe('Lern-Timer (US-33, D64)', () => {
 		await db.starteTimer(anna._id, modul._id, spaeter(5));
 		await db.setzeTimerZurueck(anna._id, alt);
 		expect((await db.getTimer(anna._id)).id).not.toBe(alt.id);
+	});
+
+	it('Pause und Weiter ohne timerId ändern nichts, auch ohne laufenden Timer', async () => {
+		await db.setzeTimerFort(anna._id, undefined, t0);
+		await db.pausiereTimer(anna._id, undefined, t0);
+		expect(await db.getTimer(anna._id)).toBeNull();
+		expect(await db.starteTimer(anna._id, modul._id, t0)).toBe(true);
 	});
 
 	it('verschwindet mit seinem Modul', async () => {

@@ -403,6 +403,10 @@ async function deleteModule(userId, id) {
 	const abgabenSammlung = await deadlines();
 	const abgaben = await abgabenSammlung.deleteMany({ userId, moduleId: id });
 	await modulSammlung.deleteOne({ _id: oid, userId });
+	// Zweiter Durchgang: Ein zweiter Tab kann gestoppt oder gestartet haben, solange es das Modul
+	// noch gab. Ohne Transaktion bleibt nur ein sehr kleines Fenster.
+	await lernSammlung.deleteMany({ userId, moduleId: id });
+	await aendereKonto(userId, { 'timer.moduleId': id }, { $unset: { timer: '' } });
 	return abgaben.deletedCount;
 }
 
@@ -750,7 +754,7 @@ async function getTimer(userId) {
 	const oid = alsObjectId(userId);
 	if (!oid) return null;
 	const sammlung = await users();
-	const user = await sammlung.findOne({ _id: oid }, { projection: { passwordHash: 0 } });
+	const user = await sammlung.findOne({ _id: oid }, { projection: { timer: 1 } });
 	return user?.timer ?? null;
 }
 
@@ -770,7 +774,13 @@ async function starteTimer(userId, moduleId, jetzt = new Date()) {
 	return vorher !== null;
 }
 
+// Ohne echte id würde der Filter 'timer.id': null auch Konten OHNE Timer treffen
+function istTimerId(timerId) {
+	return typeof timerId === 'string' && timerId !== '';
+}
+
 async function pausiereTimer(userId, timerId, jetzt = new Date()) {
+	if (!istTimerId(timerId)) return;
 	const timer = await getTimer(userId);
 	if (timer?.id !== timerId || !timer.laeuftSeit) return;
 	// `laeuftSeit` in der Bedingung: Dieselbe Strecke wird nie zweimal gezählt
@@ -787,6 +797,8 @@ async function pausiereTimer(userId, timerId, jetzt = new Date()) {
 }
 
 async function setzeTimerFort(userId, timerId, jetzt = new Date()) {
+	pruefeUserId(userId);
+	if (!istTimerId(timerId)) return;
 	await aendereKonto(
 		userId,
 		{ 'timer.id': timerId, 'timer.laeuftSeit': null },

@@ -34,7 +34,7 @@
 </div>
 
 <section class="karte">
-	<h2>{data.gekuerzt || data.anzahl <= 10 ? 'Letzte Sessions' : 'Alle Sessions'}</h2>
+	<h2>{data.alle ? 'Alle Sessions' : 'Letzte Sessions'}</h2>
 	{#if data.sessions.length > 0}
 		<SessionTabelle sessions={data.sessions} />
 		{#if data.gekuerzt}

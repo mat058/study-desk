@@ -14,7 +14,8 @@
 	let { timer, modulOptionen, fehler = {}, werte = undefined, meldung = '' } = $props();
 
 	// Seit dem Laden der Seite vergangen. Gemessen wird nur die Differenz, so spielt eine falsch
-	// gestellte Uhr im Gerät keine Rolle.
+	// gestellte Uhr im Gerät keine Rolle. Die zurückgegebene Funktion stoppt den Takt, wenn sich der
+	// Timer ändert oder die Seite verlassen wird.
 	let vergangen = $state(0);
 	$effect(() => {
 		vergangen = 0;
