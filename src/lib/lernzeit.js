@@ -1,6 +1,7 @@
 // Reine Funktionen zur Lernzeit (US-33 bis US-35, D64), getestet in lernzeit.test.js.
 
 import { heuteZuerich, formatiereTagMonat, formatiereDatumKurz } from '#lib/datum.js';
+import { wochenbereich } from '#lib/dashboard.js';
 
 const WOCHENTAGE_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
@@ -33,3 +34,26 @@ export const ARTEN = { manuell: 'Manuell', timer: 'Timer' };
 
 export const SESSION_NICHT_GEFUNDEN =
 	'Session nicht gefunden – vielleicht wurde sie schon gelöscht.';
+
+// Lernzeit der laufenden Woche (Montag bis Sonntag, Zürcher Zeit). `total` zählt alle Sessions,
+// `zeilen` je eine pro übergebenem Modul; `anteil` (0 bis 1) misst am Modul mit der meisten Zeit.
+export function wochenSummen(sessions, module, jetzt = new Date()) {
+	const { montag, sonntag } = wochenbereich(jetzt);
+	const woche = sessions.filter((s) => s.datum >= montag && s.datum <= sonntag);
+	const summe = (liste) => liste.reduce((total, s) => total + s.minuten, 0);
+	const zeilen = module.map((modul) => ({
+		modul,
+		minuten: summe(woche.filter((s) => s.moduleId === modul._id))
+	}));
+	const maximum = Math.max(1, ...zeilen.map((zeile) => zeile.minuten));
+	return {
+		total: summe(woche),
+		zeilen: zeilen.map((zeile) => ({ ...zeile, anteil: zeile.minuten / maximum }))
+	};
+}
+
+// Prozent des Wochenziels (auch über 100); null ohne Ziel
+export function zielProzent(minuten, zielStunden) {
+	if (zielStunden === null) return null;
+	return Math.round((minuten / (zielStunden * 60)) * 100);
+}

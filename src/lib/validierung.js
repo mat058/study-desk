@@ -617,3 +617,20 @@ export function pruefeSession(daten, { modulIds, heute }) {
 	maximal(fehler, 'notiz', werte.notiz, 200);
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
+
+// Wochenziel in Stunden (D64): leer = kein Ziel (null), sonst 1 bis 100 in halben Schritten
+export function pruefeWochenziel(daten) {
+	const fehler = {};
+	const eingabe = text(daten.wochenziel);
+	const zahl = /^\d{1,3}([.,]\d)?$/.test(eingabe) ? Number(eingabe.replace(',', '.')) : NaN;
+	const werte = { wochenziel: null };
+	if (eingabe !== '') {
+		if (zahl >= 1 && zahl <= 100 && Number.isInteger(zahl * 2)) {
+			werte.wochenziel = zahl;
+		} else {
+			werte.wochenziel = eingabe;
+			fehler.wochenziel = 'Bitte eine Zahl von 1 bis 100 eingeben (halbe Stunden möglich).';
+		}
+	}
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}

@@ -116,8 +116,12 @@ async function legeNotenAn(userId, module) {
 	}
 }
 
-// Ein paar Lernsessions; nur, wenn das Konto noch keine hat (kein Duplikat bei mehreren Läufen)
+// Ein paar Lernsessions und ein Wochenziel; nur, wenn das Konto noch keine hat (kein Duplikat bei mehreren Läufen)
 async function legeLernzeitenAn(userId, module) {
+	if ((await db.getKontoEinstellungen(userId)).wochenzielStunden === null) {
+		await db.setzeWochenziel(userId, 10);
+		console.log('angelegt      Wochenziel 10 h');
+	}
 	if ((await db.getLernzeiten(userId)).length > 0) {
 		console.log('übersprungen  Lernsessions: gibt es schon');
 		return;

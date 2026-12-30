@@ -7,7 +7,8 @@ import {
 	pruefeName,
 	pruefePasswortwechsel,
 	pruefeKontoLoeschen,
-	pruefeMinusGrenzen
+	pruefeMinusGrenzen,
+	pruefeWochenziel
 } from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
 
@@ -47,9 +48,12 @@ function aboGespeichert(cookies, meldung) {
 }
 
 export async function load({ locals, url }) {
-	const { minusGrenzen, icsToken } = await db.getKontoEinstellungen(locals.user.id);
+	const { minusGrenzen, icsToken, wochenzielStunden } = await db.getKontoEinstellungen(
+		locals.user.id
+	);
 	const aboLink = icsToken ? `${url.origin}/abo/${icsToken}.ics` : null;
-	return { istDemo: istDemoKonto(locals.user.email), minusGrenzen, aboLink };
+	const istDemo = istDemoKonto(locals.user.email);
+	return { istDemo, minusGrenzen, aboLink, wochenzielStunden };
 }
 
 export const actions = {
@@ -93,6 +97,15 @@ export const actions = {
 		});
 		setzeFlash(event.cookies, 'erfolg', 'Grenzen gespeichert.');
 		redirect(303, '/einstellungen#noten');
+	},
+
+	wochenziel: async (event) => {
+		const { antwort, werte } = await pruefeEingabe(event, 'wochenziel', pruefeWochenziel);
+		if (antwort) return antwort;
+
+		await db.setzeWochenziel(event.locals.user.id, werte.wochenziel);
+		setzeFlash(event.cookies, 'erfolg', 'Wochenziel gespeichert.');
+		redirect(303, '/einstellungen#lernzeit');
 	},
 
 	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).

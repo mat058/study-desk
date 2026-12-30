@@ -1,6 +1,7 @@
 <!-- Lernzeit (Mockup M11): Sessions erfassen und ansehen (US-33 bis US-35) -->
 <script>
 	import SessionTabelle from '#lib/components/SessionTabelle.svelte';
+	import WochenKarte from '#lib/components/WochenKarte.svelte';
 
 	let { data } = $props();
 </script>
@@ -10,9 +11,18 @@
 </svelte:head>
 
 <header>
-	<h1>Lernzeit</h1>
+	<div>
+		<h1>Lernzeit</h1>
+		<p class="unterzeile">
+			Diese Woche {data.total}{#if data.ziel}&nbsp;· Ziel {data.ziel.stunden} h{/if}
+		</p>
+	</div>
 	<a class="button" href="/lernzeit/neu">+ Session nachtragen</a>
 </header>
+
+<div class="oben">
+	<WochenKarte zeilen={data.woche} ziel={data.ziel} semester={data.semester} />
+</div>
 
 <section class="karte">
 	<h2>{data.gekuerzt || data.anzahl <= 10 ? 'Letzte Sessions' : 'Alle Sessions'}</h2>
@@ -34,6 +44,17 @@
 		align-items: flex-start;
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
+	}
+
+	.unterzeile {
+		margin-top: var(--abstand-1);
+		color: var(--farbe-text-gedaempft);
+	}
+
+	.oben {
+		display: grid;
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-4);
 	}
 
 	.button {

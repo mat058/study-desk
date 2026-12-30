@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
 	pruefeSession,
+	pruefeWochenziel,
 	pruefeModul,
 	pruefeAbgabe,
 	pruefeBewertung,
@@ -974,5 +975,22 @@ describe('pruefeSession (US-34)', () => {
 
 	it('begrenzt die Notiz', () => {
 		expect(pruefe({ notiz: 'a'.repeat(201) }).fehler.notiz).toBeTruthy();
+	});
+});
+
+describe('pruefeWochenziel', () => {
+	const pruefe = (wochenziel) => pruefeWochenziel({ wochenziel });
+
+	it('leer heisst kein Ziel; halbe Stunden mit Komma oder Punkt', () => {
+		expect(pruefe('').werte.wochenziel).toBeNull();
+		expect(pruefe('10').werte.wochenziel).toBe(10);
+		expect(pruefe('7,5').werte.wochenziel).toBe(7.5);
+		expect(pruefe('100').ok).toBe(true);
+	});
+
+	it('lehnt 0, mehr als 100, Viertelstunden und Text ab', () => {
+		for (const wert of ['0', '101', '2.25', 'viel', '-3']) {
+			expect(pruefe(wert).fehler.wochenziel, wert).toBeTruthy();
+		}
 	});
 });

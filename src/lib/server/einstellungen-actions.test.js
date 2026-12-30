@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
 	deleteUser: vi.fn(),
 	getKontoEinstellungen: vi.fn(),
 	setzeMinusGrenzen: vi.fn(),
+	setzeWochenziel: vi.fn(),
 	erstelleIcsToken: vi.fn(),
 	erneuereIcsToken: vi.fn(),
 	loescheIcsToken: vi.fn()
@@ -35,7 +36,8 @@ const FORMULARE = {
 		neuesPasswortWiederholung: 'neues-passwort'
 	},
 	loeschen: { passwortLoeschen: 'altes-passwort' },
-	grenzen: { minusAssessment: '8', minusHauptstudium: '' }
+	grenzen: { minusAssessment: '8', minusHauptstudium: '' },
+	wochenziel: { wochenziel: '10' }
 };
 
 // Ein abgeschicktes Formular des angemeldeten Users
@@ -53,7 +55,8 @@ const schreibzugriffe = () => [
 	db.updateUserName,
 	db.updatePasswordHash,
 	db.deleteUser,
-	db.setzeMinusGrenzen
+	db.setzeMinusGrenzen,
+	db.setzeWochenziel
 ];
 
 describe('Actions unter /einstellungen', () => {

@@ -819,7 +819,8 @@ describe('Minuscredit-Grenzen (D60)', () => {
 		expect(await db.getKontoEinstellungen(anna._id)).toEqual({
 			assessmentBis: '',
 			minusGrenzen: { assessment: null, hauptstudium: null },
-			icsToken: null
+			icsToken: null,
+			wochenzielStunden: null
 		});
 	});
 
@@ -974,5 +975,19 @@ describe('Lernzeiten (US-34, D64)', () => {
 		await expect(db.createLernzeit(undefined, {})).rejects.toThrow('userId');
 		await expect(db.updateLernzeit(null, session._id, {})).rejects.toThrow('userId');
 		await expect(db.deleteLernzeit({ $ne: '' }, session._id)).rejects.toThrow('userId');
+	});
+});
+
+describe('Wochenziel (US-35)', () => {
+	it('gilt nur für das eigene Konto und lässt sich leeren', async () => {
+		fake.speicher = {};
+		const anna = await db.createUser({ name: 'A', email: 'a@example.com', passwordHash: 'h' });
+		const ben = await db.createUser({ name: 'B', email: 'b@example.com', passwordHash: 'h' });
+		await db.setzeWochenziel(anna._id, 7.5);
+		expect((await db.getKontoEinstellungen(anna._id)).wochenzielStunden).toBe(7.5);
+		expect((await db.getKontoEinstellungen(ben._id)).wochenzielStunden).toBeNull();
+		await db.setzeWochenziel(anna._id, null);
+		expect((await db.getKontoEinstellungen(anna._id)).wochenzielStunden).toBeNull();
+		await expect(db.setzeWochenziel('', 1)).rejects.toThrow('userId');
 	});
 });

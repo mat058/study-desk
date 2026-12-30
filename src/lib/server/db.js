@@ -493,7 +493,8 @@ async function getKontoEinstellungen(userId) {
 			assessment: user?.minusGrenzen?.assessment ?? null,
 			hauptstudium: user?.minusGrenzen?.hauptstudium ?? null
 		},
-		icsToken: user?.icsToken ?? null
+		icsToken: user?.icsToken ?? null,
+		wochenzielStunden: user?.wochenzielStunden ?? null
 	};
 }
 
@@ -509,6 +510,15 @@ async function setzeMinusGrenzen(userId, { assessment, hauptstudium }) {
 	if (!oid) return;
 	const sammlung = await users();
 	await sammlung.updateOne({ _id: oid }, { $set: { minusGrenzen: { assessment, hauptstudium } } });
+}
+
+// Wochenziel der Lernzeit in Stunden; null = keines (D64)
+async function setzeWochenziel(userId, wochenzielStunden) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid }, { $set: { wochenzielStunden } });
 }
 
 async function setzeAssessmentBis(userId, assessmentBis) {
@@ -823,6 +833,7 @@ export default {
 	setzeAssessmentBis,
 	getKontoEinstellungen,
 	setzeMinusGrenzen,
+	setzeWochenziel,
 	erstelleIcsToken,
 	erneuereIcsToken,
 	loescheIcsToken,
