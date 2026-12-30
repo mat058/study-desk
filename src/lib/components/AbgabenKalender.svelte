@@ -60,7 +60,9 @@
 </div>
 
 {#if kalender.anzahl === 0}
-	<p class="hinweis">Keine Termine {gefiltert ? 'für diesen Filter ' : ''}im {kalender.titel}.</p>
+	<p class="nur-screenreader">
+		Keine Termine {gefiltert ? 'für diesen Filter ' : ''}im {kalender.titel}.
+	</p>
 {/if}
 
 {#if kalender.nurMonat.anzahl > 0}
@@ -149,11 +151,6 @@
 
 	nav a:hover {
 		background: var(--farbe-flaeche);
-	}
-
-	.hinweis {
-		margin-bottom: var(--abstand-3);
-		color: var(--farbe-text-gedaempft);
 	}
 
 	.ohne-datum {

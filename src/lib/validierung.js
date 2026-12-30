@@ -237,7 +237,7 @@ function pruefeFrist(fehler, werte) {
 	}
 
 	// Ohne Uhrzeit gilt 23:59 (US-09) – ausser bei Prüfungen: Dort hat jede ihre eigene Uhrzeit,
-	// ein leeres Feld bleibt leer («Uhrzeit offen») und wird nie still zu 23:59 (D46, D49).
+	// ein leeres Feld bleibt leer und wird nie still zu 23:59 (D46, D49).
 	if (werte.zeit === '' && werte.typ !== 'pruefung') {
 		werte.zeit = STANDARD_ZEIT;
 	}

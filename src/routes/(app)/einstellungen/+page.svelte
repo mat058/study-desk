@@ -9,6 +9,7 @@
 	import Feld from '#lib/components/Feld.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
+	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import { GRENZE_ASSESSMENT, GRENZE_HAUPTSTUDIUM, grenzeFeldText } from '#lib/noten.js';
 
 	// form: Antwort einer Action nach einem Fehler ({ bereich, fehler, werte, meldung })
@@ -49,7 +50,7 @@
 	<h1>Einstellungen</h1>
 	{#if data.istDemo}
 		<p class="hinweis">
-			Das ist das Demo-Konto. Name, Passwort, Grenzen und Konto lassen sich hier nicht ändern.
+			Das ist das Demo-Konto. Name, Passwort, Noten-Angaben und Konto lassen sich hier nicht ändern.
 		</p>
 	{/if}
 
@@ -112,6 +113,20 @@
 
 	<section class="karte" id="noten" aria-labelledby="noten-titel">
 		<h2 id="noten-titel">Noten</h2>
+		<form method="POST" action="?/assessment#noten" novalidate>
+			{#if antwort('assessment')?.meldung}<Meldung>{antwort('assessment').meldung}</Meldung>{/if}
+			<AuswahlFeld
+				name="assessmentBis"
+				label="Assessment bis und mit"
+				optionen={[
+					{ wert: '', label: 'Noch offen' },
+					...data.semesterOptionen.map((s) => ({ wert: s, label: s }))
+				]}
+				wert={data.assessmentBis}
+				fehler={antwort('assessment')?.fehler?.assessmentBis}
+			/>
+			<div class="knopf"><Button disabled={data.istDemo}>Assessment speichern</Button></div>
+		</form>
 		<p class="text">
 			Höchstens erlaubte Minuscredits. Leer gilt der Standard der ZHAW School of Management and Law.
 		</p>

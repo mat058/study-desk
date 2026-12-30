@@ -48,10 +48,6 @@
 		return stand.bewertung === 'note' && stand.gewichtung !== '' ? `${stand.gewichtung} %` : '';
 	});
 
-	// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
-	let uhrzeitOffen = $derived(
-		stand.typ === 'pruefung' && art === 'datum' && stand.datum !== '' && stand.zeit === ''
-	);
 	// Wie das Datum gerade ist: '' bei offenem Termin. Die gemeinsame Frist der Übungen ändert es.
 	let datumImFeld = $derived(
 		art === 'monat'
@@ -63,12 +59,11 @@
 	const heute = heuteZuerich();
 	let vergangen = $derived(datumImFeld !== '' && fristDatum(datumImFeld) < heute);
 
-	// «Ohne Datum», «Vergangenheit» und «Uhrzeit offen» folgen den Feldern, die übrigen Gründe stehen fest
-	const ausDenFeldern = [OHNE_DATUM, VERGANGEN, 'Uhrzeit offen'];
+	// «Ohne Datum» und «Vergangenheit» folgen den Feldern, die übrigen Gründe stehen fest
+	const ausDenFeldern = [OHNE_DATUM, VERGANGEN];
 	let gruende = $derived([
 		...zeile.gruende.filter((grund) => !ausDenFeldern.includes(grund)),
 		...(vergangen ? [VERGANGEN] : []),
-		...(uhrzeitOffen ? ['Uhrzeit offen'] : []),
 		...(termin === 'Ohne Datum' ? [OHNE_DATUM] : [])
 	]);
 
@@ -80,7 +75,6 @@
 			[zeile.vielleicht, 'Vielleicht vorhanden'],
 			[zeile.doppelt, 'Doppelt'],
 			[vergangen, 'Vergangen'],
-			[uhrzeitOffen, 'Uhrzeit offen'],
 			[zeile.unsicher, 'Unsicher']
 		].find(([trifft]) => trifft);
 		return kurz ? { text: kurz[1], variante: 'mittel' } : null;

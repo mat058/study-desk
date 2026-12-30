@@ -1,5 +1,5 @@
 <!--
-	Dashboard (Mockup M03): Kennzahlen, kommende Abgaben (höchstens 5), überfällige Abgaben (eigener Block, höchstens 3) und die Module des aktuellen Semesters.
+	Dashboard (Mockup M03): Kennzahlen, die Termine der nächsten 14 Tage, überfällige Abgaben (eigener Block, höchstens 3) und die Module des aktuellen Semesters.
 	Ohne Module und Abgaben der Leer-Zustand M19 mit Willkommensbox (schliesst #16).
 	Bewusst nicht: «Widgets anpassen» (Erweiterung, kein toter Link, D33/D40).
 -->
@@ -99,15 +99,9 @@
 		</ul>
 	{:else}
 		<p class="leer">
-			{#if !data.hatAbgaben}
-				Noch keine Termine – sie erscheinen hier, sobald du welche erfasst.
-			{:else if k.ohneTermin > 0}
-				Keine kommenden Termine mit Datum ({k.ohneTermin} ohne Datum).
-			{:else if k.ueberfaellig > 0 || k.vorbei > 0}
-				Keine kommenden Termine.
-			{:else}
-				Alles erledigt – keine offenen Termine.
-			{/if}
+			{data.hatAbgaben
+				? 'Keine Termine in den nächsten 2 Wochen.'
+				: 'Noch keine Termine – sie erscheinen hier, sobald du welche erfasst.'}
 		</p>
 	{/if}
 </section>

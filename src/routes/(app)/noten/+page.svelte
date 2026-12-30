@@ -49,7 +49,6 @@
 <header>
 	<div>
 		<h1>Noten</h1>
-		<p class="unterzeile">Schnitt nach ECTS gewichtet · Notenpunkte = Note × ECTS</p>
 	</div>
 	<a class="button" href="/noten/nachtragen">+ Frühere Semester</a>
 </header>
@@ -117,28 +116,21 @@
 		/>
 	</div>
 
-	<!-- Ergänzungen zum Mockup: Die Phase lässt sich auch ohne Nachtragen setzen, die Grenze ändern -->
-	<div class="angaben">
-		<details class="assessment" open={!!form?.fehler?.assessmentBis}>
-			<summary>
-				Assessment bis und mit <strong>{data.assessmentBis || 'noch offen'}</strong> · ändern
-			</summary>
-			<form method="POST" action="?/assessment">
-				<label for="assessmentBis">Letztes Semester im Assessment</label>
-				<select id="assessmentBis" name="assessmentBis">
-					<option value="" selected={data.assessmentBis === ''}>Noch offen</option>
-					{#each data.semesterOptionen as semester (semester)}
-						<option value={semester} selected={semester === data.assessmentBis}>{semester}</option>
-					{/each}
-				</select>
-				<button>Speichern</button>
-				{#if form?.fehler?.assessmentBis}
-					<p class="fehler">{form.fehler.assessmentBis}</p>
-				{/if}
-			</form>
-		</details>
-		<a href="/einstellungen#noten">Grenze ändern</a>
-	</div>
+	<!-- Ergänzung zum Mockup: Die Phase lässt sich auch ohne Nachtragen setzen. Gefragt wird nur, bis sie
+	     gesetzt ist; ändern lässt sie sich danach in den Einstellungen (D63) -->
+	{#if data.assessmentBis === ''}
+		<form method="POST" action="/einstellungen?/assessment" class="assessment">
+			<input type="hidden" name="zurueck" value="noten" />
+			<label for="assessmentBis">Assessment bis und mit</label>
+			<select id="assessmentBis" name="assessmentBis">
+				<option value="">Noch offen</option>
+				{#each data.semesterOptionen as semester (semester)}
+					<option value={semester}>{semester}</option>
+				{/each}
+			</select>
+			<button disabled={data.istDemo}>Speichern</button>
+		</form>
+	{/if}
 
 	<div class="semester">
 		{#each data.semester as eintrag, i (eintrag.semester)}
@@ -158,11 +150,6 @@
 			{@render trennzeile()}
 		{/if}
 	</div>
-
-	<p class="hinweis">
-		Ob Assessment oder Studium bestanden sind, hängt von weiteren Bedingungen ab. Es gilt der
-		Notenausweis der ZHAW.
-	</p>
 {/if}
 
 <style>
@@ -173,11 +160,6 @@
 		align-items: flex-start;
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
-	}
-
-	.unterzeile {
-		margin-top: var(--abstand-1);
-		color: var(--farbe-text-gedaempft);
 	}
 
 	.button {
@@ -200,34 +182,13 @@
 		margin-bottom: var(--abstand-4);
 	}
 
-	.angaben {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: flex-start;
-		column-gap: var(--abstand-4);
-		margin-bottom: var(--abstand-4);
-	}
-
-	.angaben > a {
-		padding: var(--abstand-2) 0;
-	}
-
 	.assessment {
-		color: var(--farbe-text-gedaempft);
-	}
-
-	.assessment summary {
-		padding: var(--abstand-2) 0;
-		cursor: pointer;
-	}
-
-	.assessment form {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--abstand-3);
-		padding: var(--abstand-2) 0;
+		margin-bottom: var(--abstand-4);
+		color: var(--farbe-text-gedaempft);
 	}
 
 	.assessment select {
@@ -247,10 +208,9 @@
 		cursor: pointer;
 	}
 
-	.fehler {
-		flex-basis: 100%;
-		color: var(--farbe-fehler);
-		font-size: 12px;
+	.assessment button:disabled {
+		cursor: default;
+		opacity: 0.6;
 	}
 
 	.semester {
@@ -280,12 +240,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--abstand-2);
-	}
-
-	.hinweis {
-		margin-top: var(--abstand-4);
-		color: var(--farbe-text-gedaempft);
-		font-size: 13px;
 	}
 
 	@media (max-width: 1100px) {

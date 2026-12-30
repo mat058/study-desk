@@ -223,9 +223,6 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
 		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push(VERGANGEN);
-		// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
-		const ohneUhrzeit = zeile.typ === 'pruefung' && zeile.terminArt === 'datum';
-		if (ohneUhrzeit && zeile.datum !== '' && zeile.zeit === '') gruende.push('Uhrzeit offen');
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
 		const vielleicht = Boolean(aehnlich);
 		const abwaehlen = duplikat || vielleicht || doppelt || vergangen;

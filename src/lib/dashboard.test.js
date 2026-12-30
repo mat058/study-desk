@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
 	wochenbereich,
 	kennzahlen,
+	kommendeAbgaben,
 	naechsteAbgaben,
 	ueberfaelligeAbgaben,
 	wochenText,
@@ -78,9 +79,7 @@ describe('kennzahlen', () => {
 			ersteUeberfaellige: null,
 			dieseWoche: 0,
 			erledigt: 0,
-			gesamt: 0,
-			ohneTermin: 0,
-			vorbei: 0
+			gesamt: 0
 		});
 	});
 });
@@ -107,7 +106,7 @@ describe('Sommerzeit und Eingabe', () => {
 });
 
 describe('naechsteAbgaben', () => {
-	it('nur kommende (offen/in Arbeit, Frist nicht vorbei), nach Datum und Zeit, höchstens n', () => {
+	it('nur kommende (offen/in Arbeit, Frist nicht vorbei), nach Datum und Zeit', () => {
 		const liste = [
 			abgabe('spaet', '2026-12-10'),
 			abgabe('erledigt', '2026-12-02', 'erledigt'),
@@ -115,12 +114,7 @@ describe('naechsteAbgaben', () => {
 			abgabe('mittag', '2026-12-02', 'in-arbeit', 'm1', '12:00'),
 			abgabe('alt', '2026-11-28')
 		];
-		expect(naechsteAbgaben(liste, JETZT, 3).map((a) => a._id)).toEqual([
-			'frueh',
-			'mittag',
-			'spaet'
-		]);
-		expect(naechsteAbgaben(liste, JETZT, 2).map((a) => a._id)).toEqual(['frueh', 'mittag']);
+		expect(naechsteAbgaben(liste, JETZT).map((a) => a._id)).toEqual(['frueh', 'mittag', 'spaet']);
 	});
 
 	it('heute später zählt, heute schon vorbei nicht (JETZT = 14:00)', () => {
@@ -129,11 +123,6 @@ describe('naechsteAbgaben', () => {
 			abgabe('spaeter', '2026-12-01', 'offen', 'm1', '18:00')
 		];
 		expect(naechsteAbgaben(liste, JETZT).map((a) => a._id)).toEqual(['spaeter']);
-	});
-
-	it('Standard ist 5 Einträge', () => {
-		const liste = Array.from({ length: 8 }, (_, i) => abgabe(`x${i}`, `2026-12-${10 + i}`));
-		expect(naechsteAbgaben(liste, JETZT)).toHaveLength(5);
 	});
 });
 
@@ -296,13 +285,9 @@ describe('Termin offen', () => {
 
 	it('ist weder überfällig noch kommend oder «diese Woche», zählt aber zu gesamt', () => {
 		const zahlen = kennzahlen([offen], JETZT);
-		expect(zahlen).toMatchObject({ ueberfaellig: 0, dieseWoche: 0, gesamt: 1, ohneTermin: 1 });
+		expect(zahlen).toMatchObject({ ueberfaellig: 0, dieseWoche: 0, gesamt: 1 });
 		expect(naechsteAbgaben([offen], JETZT)).toEqual([]);
 		expect(ueberfaelligeAbgaben([offen], JETZT)).toEqual([]);
-	});
-
-	it('zählt erledigte nicht als «ohne Termin»', () => {
-		expect(kennzahlen([abgabe('e', '', 'erledigt', 'm1', '')], JETZT).ohneTermin).toBe(0);
 	});
 
 	it('zählt im Modul zu «offen»', () => {
@@ -353,7 +338,6 @@ describe('Prüfung von gestern', () => {
 		expect(k).toMatchObject({
 			ueberfaellig: 0,
 			dieseWoche: 0,
-			vorbei: 1,
 			ersteUeberfaellige: null
 		});
 		expect(ueberfaelligeAbgaben([pruefung], JETZT)).toEqual([]);
@@ -369,15 +353,34 @@ describe('Prüfung von gestern', () => {
 	it('zählt im Modul-Space zu «offen»', () => {
 		expect(modulKennzahlen([pruefung], JETZT)).toMatchObject({ offen: 1, ueberfaellig: 0 });
 	});
-
-	it('zählt erledigt nicht als «vorbei»', () => {
-		expect(kennzahlen([{ ...pruefung, status: 'erledigt' }], JETZT).vorbei).toBe(0);
-	});
 });
 
 describe('modulZeile mit Überfälligen (H10)', () => {
 	it('nennt daneben die übrigen offenen, ohne die überfälligen doppelt zu zählen', () => {
 		const zaehler = { offen: 4, ueberfaellig: 1, erledigt: 0, gesamt: 4, naechste: null };
 		expect(modulZeile(zaehler).text).toBe('1 überfällig · 3 offen');
+	});
+});
+
+describe('naechsteAbgaben: 14 Tage (10r)', () => {
+	// JETZT = 1.12.2026: heute zählt mit, der letzte Tag ist der 14.12.
+	const liste = [
+		abgabe('heute', '2026-12-01'),
+		abgabe('letzter', '2026-12-14'),
+		abgabe('zu-spaet', '2026-12-15'),
+		abgabe('monat', '2026-12', 'offen', 'm1', '')
+	];
+
+	it('zeigt alle Termine bis und mit dem 14. Tag', () => {
+		expect(naechsteAbgaben(liste, JETZT).map((a) => a._id)).toEqual(['heute', 'letzter']);
+	});
+
+	it('«Nur Monat» zählt, sobald das Monatsende in den 14 Tagen liegt', () => {
+		const spaet = new Date('2026-12-20T13:00:00Z');
+		expect(naechsteAbgaben(liste, spaet).map((a) => a._id)).toEqual(['monat']);
+	});
+
+	it('kommendeAbgaben kennt auch spätere (für «nächste: in … Tagen»)', () => {
+		expect(kommendeAbgaben(liste, JETZT)).toHaveLength(4);
 	});
 });

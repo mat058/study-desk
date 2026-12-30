@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
 	deleteUser: vi.fn(),
 	getKontoEinstellungen: vi.fn(),
 	setzeMinusGrenzen: vi.fn(),
+	setzeAssessmentBis: vi.fn(),
 	erstelleIcsToken: vi.fn(),
 	erneuereIcsToken: vi.fn(),
 	loescheIcsToken: vi.fn()
@@ -35,7 +36,8 @@ const FORMULARE = {
 		neuesPasswortWiederholung: 'neues-passwort'
 	},
 	loeschen: { passwortLoeschen: 'altes-passwort' },
-	grenzen: { minusAssessment: '8', minusHauptstudium: '' }
+	grenzen: { minusAssessment: '8', minusHauptstudium: '' },
+	assessment: { assessmentBis: 'FS26' }
 };
 
 // Ein abgeschicktes Formular des angemeldeten Users
@@ -53,7 +55,8 @@ const schreibzugriffe = () => [
 	db.updateUserName,
 	db.updatePasswordHash,
 	db.deleteUser,
-	db.setzeMinusGrenzen
+	db.setzeMinusGrenzen,
+	db.setzeAssessmentBis
 ];
 
 describe('Actions unter /einstellungen', () => {
@@ -73,6 +76,22 @@ describe('Actions unter /einstellungen', () => {
 				expect(session.beendeSession).not.toHaveBeenCalled();
 			});
 		}
+	});
+
+	it.each([
+		['noten', '/noten'],
+		['https://example.com', '/einstellungen#noten']
+	])('assessment: speichert und führt bei «%s» nach %s', async (zurueck, ziel) => {
+		await expect(
+			actions.assessment(ereignis({ ...FORMULARE.assessment, zurueck }))
+		).rejects.toMatchObject({ status: 303, location: ziel });
+		expect(db.setzeAssessmentBis).toHaveBeenCalledWith('anna', 'FS26');
+	});
+
+	it('assessment: ein ungültiges Semester wird nicht gespeichert', async () => {
+		const antwort = await actions.assessment(ereignis({ assessmentBis: 'XX' }));
+		expect(antwort.status).toBe(400);
+		expect(db.setzeAssessmentBis).not.toHaveBeenCalled();
 	});
 
 	it('name: speichert für das angemeldete Konto und leitet weiter', async () => {

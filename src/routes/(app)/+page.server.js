@@ -4,6 +4,7 @@ import { aktuellesSemester } from '#lib/semester.js';
 import { bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
 import {
 	kennzahlen,
+	kommendeAbgaben,
 	naechsteAbgaben,
 	ueberfaelligeAbgaben,
 	wochenText,
@@ -44,7 +45,11 @@ export async function load({ locals }) {
 	const naechste = naechsteAbgaben(abgaben, jetzt);
 	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
 	// Frist der nächsten kommenden Abgabe (für «nächste: in 14 Tagen» bei 0 Abgaben in der Woche)
-	const hinweis = wochenHinweis(zahlen.dieseWoche, naechste[0]?.datum ?? null, jetzt);
+	const hinweis = wochenHinweis(
+		zahlen.dieseWoche,
+		kommendeAbgaben(abgaben, jetzt)[0]?.datum ?? null,
+		jetzt
+	);
 
 	// Eine Zeile für beide Listen: Felder für die Seite (ohne userId) plus «heute», «seit 3 Tagen» …
 	const zeile = (abgabe) => ({
@@ -65,9 +70,7 @@ export async function load({ locals }) {
 			wochenZeitraum: wochenText(jetzt),
 			wochenHinweis: hinweis,
 			erledigt: zahlen.erledigt,
-			gesamt: zahlen.gesamt,
-			ohneTermin: zahlen.ohneTermin,
-			vorbei: zahlen.vorbei
+			gesamt: zahlen.gesamt
 		},
 		naechste: naechste.map(zeile),
 		// Die ältesten drei; die Seite zeigt bei mehr einen Link auf /abgaben (Anzahl: kennzahlen.ueberfaellig)

@@ -7,9 +7,12 @@ import {
 	pruefeName,
 	pruefePasswortwechsel,
 	pruefeKontoLoeschen,
-	pruefeMinusGrenzen
+	pruefeMinusGrenzen,
+	pruefeAssessmentBis
 } from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
+import { aktuellesSemester, vergangeneSemester, SEMESTER_AUSWAHL } from '#lib/semester.js';
+import { heuteZuerich } from '#lib/datum.js';
 
 // Einstellungen (D59, D60): Name und Passwort ändern, eigene Minuscredit-Grenzen, Kalender-Abo,
 // Konto löschen.
@@ -47,9 +50,20 @@ function aboGespeichert(cookies, meldung) {
 }
 
 export async function load({ locals, url }) {
-	const { minusGrenzen, icsToken } = await db.getKontoEinstellungen(locals.user.id);
+	const { minusGrenzen, assessmentBis, icsToken } = await db.getKontoEinstellungen(locals.user.id);
 	const aboLink = icsToken ? `${url.origin}/abo/${icsToken}.ics` : null;
-	return { istDemo: istDemoKonto(locals.user.email), minusGrenzen, aboLink };
+	const semesterOptionen = vergangeneSemester(
+		aktuellesSemester(heuteZuerich()),
+		SEMESTER_AUSWAHL,
+		assessmentBis
+	);
+	return {
+		istDemo: istDemoKonto(locals.user.email),
+		minusGrenzen,
+		assessmentBis,
+		semesterOptionen,
+		aboLink
+	};
 }
 
 export const actions = {
@@ -93,6 +107,17 @@ export const actions = {
 		});
 		setzeFlash(event.cookies, 'erfolg', 'Grenzen gespeichert.');
 		redirect(303, '/einstellungen#noten');
+	},
+
+	// «Assessment bis und mit»: hier immer änderbar, auf «Noten» nur, solange es fehlt. `zurueck` führt
+	// dorthin zurück; angenommen wird nur genau dieser Wert, nie eine Adresse aus dem Formular.
+	assessment: async (event) => {
+		const { antwort, daten, werte } = await pruefeEingabe(event, 'assessment', pruefeAssessmentBis);
+		if (antwort) return antwort;
+
+		await db.setzeAssessmentBis(event.locals.user.id, werte.assessmentBis);
+		setzeFlash(event.cookies, 'erfolg', 'Assessment gespeichert.');
+		redirect(303, daten.zurueck === 'noten' ? '/noten' : '/einstellungen#noten');
 	},
 
 	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).

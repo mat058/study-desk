@@ -3,6 +3,7 @@ import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeNachtrag } from '#lib/validierung.js';
 import { istNameFrei } from '#lib/noten.js';
+import { istDemoKonto } from '#lib/demo.js';
 import {
 	aktuellesSemester,
 	vergangeneSemester,
@@ -18,6 +19,8 @@ export async function load({ locals }) {
 	const assessmentBis = await db.getAssessmentBis(locals.user.id);
 	return {
 		semesterOptionen: vergangeneSemester(aktuell, SEMESTER_AUSWAHL, assessmentBis),
+		// Gefragt wird nur, bis es gesetzt ist (D63); im Demo-Konto nie
+		frageAssessment: assessmentBis === '' && !istDemoKonto(locals.user.email),
 		// Vorgabe: das letzte abgeschlossene Semester
 		werte: { semester: vorigesSemester(aktuell), assessmentBis, zeilen: [] }
 	};
@@ -47,7 +50,14 @@ export const actions = {
 		}
 
 		const anzahl = await db.createNotenModule(userId, werte.semester, werte.zeilen);
-		await db.setzeAssessmentBis(userId, werte.assessmentBis);
+		// Nur erstmals setzen: Ein fehlendes oder veraltetes Feld überschreibt so nichts (D63)
+		if (
+			werte.assessmentBis !== '' &&
+			!istDemoKonto(locals.user.email) &&
+			(await db.getAssessmentBis(userId)) === ''
+		) {
+			await db.setzeAssessmentBis(userId, werte.assessmentBis);
+		}
 		setzeFlash(cookies, 'erfolg', `${anzahl} ${anzahl === 1 ? 'Modul' : 'Module'} nachgetragen.`);
 		redirect(303, `/noten?semester=${werte.semester}`);
 	}

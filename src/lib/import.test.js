@@ -155,7 +155,7 @@ describe('ergaenzeGruende und waehleVor', () => {
 		],
 		['unsicher', { unsicher: true }, ['Unsicher erkannt'], true],
 		['vergangen', { datum: '2026-12-23' }, ['Datum liegt in der Vergangenheit'], false],
-		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, ['Uhrzeit offen'], true],
+		['Prüfung ohne Uhrzeit', { typ: 'pruefung', zeit: '' }, [], true],
 		['nur Monat, laufender Monat', { datum: '2026-12', zeit: '' }, [], true],
 		[
 			'nur Monat, vorbei',
