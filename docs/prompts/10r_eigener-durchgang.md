@@ -85,3 +85,4 @@ Teil A bis F am 30.12.2026 umgesetzt (#127, Teil G separat).
 - «+ Termin» bei einem Nachweis füllt auch den Typ vor, wenn der Name ihn verrät.
 - Testplan und Testaufgaben vom 29.12. gegen die neue Oberfläche geprüft: kein Text betroffen, PDFs unverändert.
 - Offen bei Matteo: Preview-Test, `pruefe-db.js`.
+- Teil G am 30.12.2026 umgesetzt (#130, D65): «Semesterprogramm» statt «Semesterplan», nicht in der getesteten Version, Plan mit Sonnet statt Opus.

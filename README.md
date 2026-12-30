@@ -303,6 +303,8 @@ Fasst die technische Realisierung zusammen.
   - *Module nach Semester:* «Alle» gruppiert mit Anzahl und ECTS. Ein eigenes Archiv gibt es nicht. ![Module nach Semester](docs/05-validate/2026-12-30_10r_05-module-nach-semester.jpg)
   - *Geprüft:* 803 Unit-Tests; im Browser bei 390 und 1440 px und ohne JavaScript ([Filter ohne JavaScript](docs/05-validate/2026-12-30_10r_07-filter-ohne-javascript-mobile.jpg)) mit Testkonto; das 3Pt-Programm ergab genau die Präsenztermine der Wochen 8 und 14, ein zweiter Import hakte nichts an. Der Build hatte eine fehlende Angabe in der Tabelle nicht bemerkt, erst der Browser zeigte den Fehler.
 
+- **Landingpage (30.12.2026, D65, [#130](https://github.com/mat058/study-desk/issues/130)):** Unangemeldet führt `/` neu auf `/willkommen` (Details und Bilder in [4.1.9](#419-landingpage)).
+
 ### 3.5 Validate
 
 > **Hinweis:** Die Evaluation muss nachvollziehbar dokumentiert sein. Belegt die beschriebenen Beobachtungen und Resultate durch geeignete Nachweise und verlinkt diese im Feld «Nachweise». Die Materialien können im Repository abgelegt oder im Anhang aufgeführt werden. Personenbezogene Angaben sind zu anonymisieren.
@@ -573,6 +575,20 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
   - Tests: [`dashboard-load.test.js`](src/lib/server/dashboard-load.test.js), [`lernzeit.test.js`](src/lib/lernzeit.test.js), [`lernzeit-actions.test.js`](src/lib/server/lernzeit-actions.test.js), [`db.test.js`](src/lib/server/db.test.js), [`validierung.test.js`](src/lib/validierung.test.js). Im Headless-Chrome gegen eine Speicher-Attrappe statt MongoDB geprüft (30.12.): Neuladen, Pause, Stopp, Korrektur, 390/800/1440 px, ohne JavaScript. Die Prüfung gegen Atlas und auf der Preview steht noch aus.
   - **Grenzen:** Die Rückfrage vor dem Löschen braucht JavaScript (D37). Beim Stoppen wird keine Notiz abgefragt; sie lässt sich nachtragen.
 - **Bezug zur Evaluation:** Nein, aus Epic E7 und Mockup M11 ([#44](https://github.com/mat058/study-desk/issues/44)).
+
+#### 4.1.9 Landingpage
+- **Beschreibung & Nutzen:** Wer nicht angemeldet die Adresse der App öffnet, sieht unter `/willkommen`, was StudyDesk macht: Termine aus dem PDF, Planen, Noten. Vorher stand dort nur das Login-Formular.
+- **Abgrenzung zum Mindestumfang:** Eine öffentliche Seite ausserhalb der Aufgaben der App, mit eigenem responsivem Layout und einem Bild in HTML und CSS.
+- **Umsetzung:**
+  - *Zugriff:* In [`hooks.server.js`](src/hooks.server.js) führt nur das Öffnen von `/` auf die Landingpage, alle anderen geschützten Seiten und abgeschickte Formulare führen weiter auf `/login`, ebenso Abmelden und Konto löschen. Angemeldete kommen von `/willkommen` auf `/` ([`+page.server.js`](src/routes/willkommen/+page.server.js)).
+  - *Seite:* [`+page.svelte`](src/routes/willkommen/+page.svelte) nach Mockup M22. Das Foto bleibt klar, ohne helle Schicht. Damit der dunkle Text trotzdem lesbar ist, richtet sich das Foto am Himmel aus und die Bühne behält ab 900 px die Proportion des Entwurfs.
+  - *Bild «PDF wird Kalender»:* [`PdfZuKalender.svelte`](src/lib/components/PdfZuKalender.svelte), für Screenreader ein einziges Bild mit Beschreibung, ohne Beispielmodule.
+  - *Animation:* Die Zeilen im PDF und die passenden Tage leuchten einmal nacheinander auf; bei `prefers-reduced-motion` steht sofort das fertige Bild da.
+- **Nachweise:**
+  - Desktop (1440 px): ![Landingpage](docs/04-prototype/screenshots/2026-12-30_10rg_01-desktop.jpg)
+  - Handy (390 px): <img src="docs/04-prototype/screenshots/2026-12-30_10rg_02-handy.jpg" alt="Landingpage auf dem Handy" width="280">
+  - Tests: [`willkommen.test.js`](src/lib/server/willkommen.test.js). In Headless-Chrome von 360 bis 2560 px ohne horizontales Scrollen; der Kontrast des Textes auf dem Foto liegt bei mindestens 6.9:1 (5. Perzentil der Fläche hinter dem Text).
+- **Bezug zur Evaluation:** Nein, Wunsch aus dem eigenen Durchgang ([#130](https://github.com/mat058/study-desk/issues/130)). Nicht Teil der getesteten Version.
 
 ### 4.2 Weitere Erweiterungen
 Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartefakte, Verbesserungen der Projektorganisation oder Anpassungen eines KI-Agenten-Workflows.

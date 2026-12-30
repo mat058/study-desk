@@ -182,6 +182,7 @@ Pro Paket: Issue → Branch `feat/<name>` → Plan-Modus → Umsetzung → selbs
 | 10p | Kalender in der Sidebar, Beschriftungen, Notenpunkte, eigene Grenzen, Kalender-Abo (D60), letztes Paket vor dem Einfrieren | #121, #43 | Rezept 10p | README 3.4, 4.1.4, 4.1.7, 8 Screenshots | gemergt (PR #122, 29.12.) nach Matteos Preview-Test; `.ics`-Import in Apple Kalender und Abo auf der Live-App offen |
 | 10q | Befunde der heuristischen Evaluation beheben (D61), nur Fixes | #106 | Rezept 10q | README 3.5 und 4.2.5, Bericht Kap. 5, 3 Bilder | umgesetzt (29.12.), Preview-Test durch Matteo offen |
 | 10r | Punkte aus dem eigenen Durchgang (D63), Teil A bis F; US-07 weggelassen, US-08 über Semester-Gruppen erfüllt | #127, #43 | Rezept 10r | README 3.4, 4.1.7, 7 Bilder | umgesetzt (30.12.), Preview-Test durch Matteo offen |
+| 10r G | Landingpage `/willkommen` (D65) | #130 | Rezept 10r, Teil G | README 3.4, 4.1.9, 2 Bilder | umgesetzt (30.12.), Preview-Test durch Matteo offen |
 | – | Notizen (US-14, #30), Archiv (US-07/08, #27, #28) | #30, #27, #28 | – | – | später/gestrichen: Notizen sind seit AP 6/8 in Formular, Liste und Modul-Space sichtbar; Archiv nicht geplant, weil Produkt-Erweiterungen höchstens 15 Punkte geben (D27) |
 | 11 | Getestete Version: Git-Tag, separat deployt mit eigener DB `studydesk-test` (D30), Version sichtbar | #14 | Link + Tag in der Projektübersicht | Screenshot Startseite mit Version | offen |
 
