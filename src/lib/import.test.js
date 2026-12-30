@@ -11,7 +11,8 @@ import {
 	leseZeilen,
 	pruefeZeilen,
 	importMeldung,
-	leseFrist
+	leseFrist,
+	limitKontoMeldung
 } from './import.js';
 
 const HEUTE = '2026-12-24';
@@ -746,5 +747,16 @@ describe('Präsenzpflicht aus einer Woche', () => {
 			datum: '2026-11-03'
 		};
 		expect(vorschau([eintrag(ausWoche)], [vorhanden])[0].uebernehmen).toBe(false);
+	});
+});
+
+describe('limitKontoMeldung (D67)', () => {
+	it.each([
+		['2026-12-30', 'Ab dem 1. Januar geht es wieder.'],
+		['2027-02-01', 'Ab dem 1. März geht es wieder.']
+	])('%s: nennt den 1. des nächsten Monats', (heute, ende) => {
+		expect(limitKontoMeldung(heute)).toBe(
+			`Du hast diesen Monat alle 20 Importe gebraucht. ${ende}`
+		);
 	});
 });

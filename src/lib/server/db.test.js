@@ -589,7 +589,7 @@ describe('db.js', () => {
 	});
 
 	describe('Import-Zähler', () => {
-		const zeitraum = { semester: 'HS26', monat: '2026-12' };
+		const zeitraum = { monat: '2026-12' };
 		const grenzen = { ...zeitraum, limitKonto: 20, limitMonat: 300 };
 
 		it('erlaubt genau 20 Importe, auch bei gleichzeitigen Anfragen', async () => {
@@ -598,20 +598,28 @@ describe('db.js', () => {
 			);
 			expect(ergebnisse.filter((grund) => grund === null)).toHaveLength(20);
 			expect(ergebnisse.filter((grund) => grund === 'limit-konto')).toHaveLength(5);
-			expect(await db.countImporte('anna', 'HS26')).toBe(20);
+			expect(await db.countImporte('anna', '2026-12')).toBe(20);
 		});
 
-		it('zählt pro Konto und Semester getrennt', async () => {
+		it('zählt pro Konto und Monat getrennt', async () => {
 			await db.reserviereImport('anna', grenzen);
-			expect(await db.countImporte('ben', 'HS26')).toBe(0);
-			expect(await db.countImporte('anna', 'FS27')).toBe(0);
+			expect(await db.countImporte('ben', '2026-12')).toBe(0);
+			expect(await db.countImporte('anna', '2027-01')).toBe(0);
+		});
+
+		it('fängt im neuen Monat bei null an; alte Semester-Zähler stören nicht (D67)', async () => {
+			fake.speicher.importe = [{ _id: 'konto:anna:HS26', userId: 'anna', anzahl: 20 }];
+			expect(await db.countImporte('anna', '2026-12')).toBe(0);
+			for (let i = 0; i < 20; i++) await db.reserviereImport('anna', grenzen);
+			expect(await db.reserviereImport('anna', grenzen)).toBe('limit-konto');
+			expect(await db.reserviereImport('anna', { ...grenzen, monat: '2027-01' })).toBeNull();
 		});
 
 		it('Monatslimit gilt über alle Konten und kostet dem Konto keinen Import', async () => {
 			const knapp = { ...grenzen, limitMonat: 1 };
 			expect(await db.reserviereImport('anna', knapp)).toBeNull();
 			expect(await db.reserviereImport('ben', knapp)).toBe('limit-monat');
-			expect(await db.countImporte('ben', 'HS26')).toBe(0);
+			expect(await db.countImporte('ben', '2026-12')).toBe(0);
 		});
 
 		it('gibImportZurueck gibt Konto und Monat frei, aber nie unter null', async () => {
@@ -619,13 +627,13 @@ describe('db.js', () => {
 			await db.reserviereImport('anna', knapp);
 			await db.gibImportZurueck('anna', zeitraum);
 			await db.gibImportZurueck('anna', zeitraum);
-			expect(await db.countImporte('anna', 'HS26')).toBe(0);
+			expect(await db.countImporte('anna', '2026-12')).toBe(0);
 			expect(await db.reserviereImport('ben', knapp)).toBeNull();
 		});
 
 		it('verlangt eine userId', async () => {
 			await expect(db.reserviereImport('', grenzen)).rejects.toThrow('userId');
-			await expect(db.countImporte(undefined, 'HS26')).rejects.toThrow('userId');
+			await expect(db.countImporte(undefined, '2026-12')).rejects.toThrow('userId');
 		});
 	});
 
@@ -793,7 +801,6 @@ describe('Einstellungen (D59)', () => {
 			await db.createNotenModule(user._id, 'FS26', [{ name: 'Alt', ects: 6, note: 5 }]);
 			await db.createSession(`s-${user._id}`, user._id, new Date(Date.now() + 1000));
 			await db.reserviereImport(user._id, {
-				semester: 'HS26',
 				monat: '2026-12',
 				limitKonto: 10,
 				limitMonat: 100

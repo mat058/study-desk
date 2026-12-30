@@ -19,11 +19,13 @@ import {
 	terminArt,
 	fristDatum,
 	fristAusWoche,
+	verschiebeMonat,
+	MONATE,
 	WOCHENTAGE
 } from '#lib/datum.js';
 import { pruefeAbgabe, datumAusFormular, BEWERTUNGEN } from '#lib/validierung.js';
 
-// 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
+// Pro Konto und Monat: 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
 export const LIMIT_KONTO = 20;
 // Über alle Konten zusammen, weil sich jeder registrieren kann
 export const LIMIT_MONAT = 300;
@@ -50,11 +52,18 @@ export const IMPORT_MELDUNGEN = {
 	'zu-lang': 'Das PDF ist zu lang. Ein Semesterprogramm hat normalerweise nur wenige Seiten.',
 	'kein-semesterprogramm': 'In diesem PDF wurde kein Semesterprogramm erkannt.',
 	'keine-termine': 'In diesem Semesterprogramm wurden keine Termine gefunden.',
-	'limit-konto': `Du hast alle ${LIMIT_KONTO} Importe dieses Semesters gebraucht.`,
 	'limit-monat':
 		'Diesen Monat sind keine Importe mehr möglich. Ab dem nächsten Monat geht es wieder.',
 	'nicht-verfuegbar': 'Der Import ist gerade nicht verfügbar. Bitte versuche es später nochmals.'
 };
+
+// Die Meldung am Konto-Limit nennt den Tag, an dem es wieder geht: den 1. des nächsten Monats (D67).
+// `heute` ist 'YYYY-MM-DD' in Zürcher Zeit.
+export function limitKontoMeldung(heute) {
+	const naechster = verschiebeMonat(heute.slice(0, 7), 1);
+	const monat = MONATE[Number(naechster.slice(5)) - 1];
+	return `Du hast diesen Monat alle ${LIMIT_KONTO} Importe gebraucht. Ab dem 1. ${monat} geht es wieder.`;
+}
 
 // Was sich ohne Inhalt prüfen lässt: Anzahl, Grösse, Name und Typ. Gibt { grund } oder { datei }.
 // Die Ablage im Browser prüft damit sofort, bevor etwas hochgeladen wird.

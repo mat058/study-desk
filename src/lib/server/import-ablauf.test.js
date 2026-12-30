@@ -44,6 +44,12 @@ describe('mitImportLimit', () => {
 		expect(db.gibImportZurueck).toHaveBeenCalledTimes(aufrufe);
 	});
 
+	it('zählt pro Monat, nicht pro Semester (D67)', async () => {
+		db.countImporte.mockResolvedValue(3);
+		expect(await uebrigeImporte('anna')).toBe(17);
+		expect(db.countImporte).toHaveBeenCalledWith('anna', expect.stringMatching(/^\d{4}-\d{2}$/));
+	});
+
 	it('uebrigeImporte wird nie negativ', async () => {
 		db.countImporte.mockResolvedValue(25);
 		expect(await uebrigeImporte('anna')).toBe(0);

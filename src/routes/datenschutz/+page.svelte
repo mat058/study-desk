@@ -26,7 +26,7 @@
 		<li>
 			Deine eigenen Minuscredit-Grenzen und, falls erstellt, der Schlüssel deines Kalender-Abos
 		</li>
-		<li>Wie viele PDF-Importe du pro Semester gemacht hast</li>
+		<li>Wie viele PDF-Importe du pro Monat gemacht hast</li>
 		<li>Deine aktiven Anmeldungen (Sessions) mit Ablaufdatum und der Wahl «Angemeldet bleiben»</li>
 	</ul>
 

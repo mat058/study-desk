@@ -39,7 +39,13 @@ describe('loescheKonto (#117)', () => {
 			lernzeiten: [{ userId: 'anna' }, { userId: 'ben' }],
 			modules: [{ userId: 'anna' }, { userId: 'anna', nurNote: true }, { userId: 'ben' }],
 			deadlines: [{ userId: 'anna' }, { userId: 'ben' }],
-			importe: [{ userId: 'anna' }, { userId: 'ben' }, { _id: 'monat:2026-12', anzahl: 3 }]
+			importe: [
+				// Alter Semester-Zähler (vor D67) und neuer Monats-Zähler: beide gehören zum Konto
+				{ _id: 'konto:anna:HS26', userId: 'anna' },
+				{ _id: 'konto:anna:2026-12', userId: 'anna' },
+				{ userId: 'ben' },
+				{ _id: 'monat:2026-12', anzahl: 3 }
+			]
 		});
 	});
 
@@ -48,7 +54,7 @@ describe('loescheKonto (#117)', () => {
 			deadlines: 1,
 			lernzeiten: 1,
 			modules: 2,
-			importe: 1,
+			importe: 2,
 			sessions: 1
 		});
 		expect(db.daten.users.map((u) => u._id)).toEqual(['ben']);

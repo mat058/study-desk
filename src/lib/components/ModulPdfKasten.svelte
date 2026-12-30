@@ -8,6 +8,8 @@
 	import Meldung from '#lib/components/Meldung.svelte';
 	import PdfAblage from '#lib/components/PdfAblage.svelte';
 	import { MODUL_MELDUNGEN } from '#lib/modul-import.js';
+	import { limitKontoMeldung } from '#lib/import.js';
+	import { heuteZuerich } from '#lib/datum.js';
 
 	// pdf: { verfuegbar, uebrig } vom Server; grund: Schlüssel in MODUL_MELDUNGEN;
 	// gelesen: Die Felder wurden eben ausgefüllt; ersetztTermine: Es steht schon eine Terminliste da
@@ -20,10 +22,12 @@
 </script>
 
 <fieldset class="kasten">
-	<legend>Aus PDF ausfüllen</legend>
+	<legend>Mit KI aus PDF ausfüllen</legend>
 
 	{#if anzeige}
-		<Meldung>{MODUL_MELDUNGEN[anzeige]}</Meldung>
+		<Meldung>
+			{anzeige === 'limit-konto' ? limitKontoMeldung(heuteZuerich()) : MODUL_MELDUNGEN[anzeige]}
+		</Meldung>
 	{/if}
 	<p class="status" role="status">
 		{gelesen
@@ -33,30 +37,12 @@
 
 	{#if !gesperrt}
 		<div class="dateien">
-			<PdfAblage
-				name="beschreibung"
-				titel="Modulbeschreibung"
-				kompakt
-				beschreibung="pdf-hinweis"
-				{onauswahl}
-				{onfehler}
-			/>
-			<PdfAblage
-				name="programm"
-				titel="Semesterprogramm"
-				kompakt
-				beschreibung="pdf-hinweis"
-				{onauswahl}
-				{onfehler}
-			/>
+			<PdfAblage name="beschreibung" titel="Modulbeschreibung" kompakt {onauswahl} {onfehler} />
+			<PdfAblage name="programm" titel="Semesterprogramm" kompakt {onauswahl} {onfehler} />
 			<div class="knopf">
 				<Button formaction="?/lesen">PDFs lesen</Button>
 			</div>
 		</div>
-		<p class="hinweis" id="pdf-hinweis">
-			Ein PDF genügt · Wird an Claude gesendet, nicht gespeichert · noch {pdf.uebrig}
-			{pdf.uebrig === 1 ? 'Import' : 'Importe'}
-		</p>
 		{#if ersetztTermine}
 			<p class="hinweis">Erneutes Lesen ersetzt die Terminliste.</p>
 		{/if}
