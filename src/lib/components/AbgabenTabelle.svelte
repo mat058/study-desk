@@ -23,7 +23,8 @@
 		zurueck = '',
 		mitModul = true,
 		details = undefined,
-		offenId = ''
+		offenId = '',
+		sortierung = undefined
 	} = $props();
 </script>
 
