@@ -258,6 +258,16 @@ function pruefeFrist(fehler, werte) {
 	}
 }
 
+// Nur das Datum eines Termins ohne Datum (10r, Kalender): dieselben Regeln wie im Termin-Formular.
+// Ergebnis: { werte: { datum, zeit }, fehler: Text oder '' }
+export function pruefeNeuesDatum(datum, typ) {
+	const fehler = {};
+	const werte = { terminArt: 'datum', datum: text(datum), zeit: '', typ };
+	pruefeFrist(fehler, werte);
+	if (werte.datum === '') fehler.datum = 'Bitte ein Datum eingeben.';
+	return { fehler: fehler.datum ?? '', werte: { datum: werte.datum, zeit: werte.zeit } };
+}
+
 const NOTE_FEHLER = 'Bitte eine Note von 1.0 bis 6.0 eingeben.';
 
 // Komma oder Punkt, höchstens zwei Nachkommastellen, Schweizer Skala 1 bis 6; sonst null

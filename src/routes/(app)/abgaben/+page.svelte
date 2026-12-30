@@ -6,17 +6,44 @@
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import Feld from '#lib/components/Feld.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { neuerTerminAdresse } from '#lib/abgaben.js';
 
 	let { data } = $props();
 
-	// Handy: Ist der Bereich hinter «Filter» offen? Nach «Anzeigen» klappt er wieder zu. Ohne
-	// JavaScript lädt die Seite neu und er ist von selbst zu.
-	let filterOffen = $state(false);
-	afterNavigate(() => {
-		filterOffen = false;
+	// Filter wirken sofort (10r): Jede Auswahl schickt das Formular ab, die Suche kurz nach dem letzten
+	// Tastendruck. Ohne JavaScript gibt es dafür den Knopf «Anzeigen».
+	const SUCHE_WARTEN_MS = 400;
+	let wartet;
+
+	// Der Text im Suchfeld gehört während des Tippens der Person: Der bereinigte Wert vom Server darf
+	// ihn nicht überschreiben. Nach einem Link («Filter zurücksetzen») gilt wieder die Adresse.
+	// svelte-ignore state_referenced_locally
+	let suche = $state(data.filter.suche);
+	beforeNavigate(({ type }) => {
+		if (type !== 'form') clearTimeout(wartet);
 	});
+	afterNavigate(({ type }) => {
+		if (type !== 'form') suche = data.filter.suche;
+	});
+
+	function beiEingabe({ target, currentTarget }) {
+		if (target.name !== 'q') return;
+		suche = target.value;
+		clearTimeout(wartet);
+		wartet = setTimeout(() => currentTarget.requestSubmit(), SUCHE_WARTEN_MS);
+	}
+
+	// Nur die Auswahlfelder; die Checkbox «Filter» hat keinen Namen und die Suche läuft über beiEingabe
+	function beiAuswahl({ target, currentTarget }) {
+		if (target.matches('select')) currentTarget.requestSubmit();
+	}
+
+	// «Filter zurücksetzen» bleibt immer im Layout, damit nichts springt. Bei leerem Ergebnis zeigt der
+	// Leer-Zustand unten seinen eigenen Link.
+	let zeigeZuruecksetzen = $derived(
+		data.filterAktiv && (data.abgaben.length > 0 || Boolean(data.kalender))
+	);
 
 	let ansicht = $derived(data.filter.ansicht);
 	// Der Kalender hat einen eigenen Eintrag in der Sidebar, darum auch einen eigenen Titel (D60)
@@ -75,15 +102,23 @@
 		</LeerZustand>
 	{/if}
 {:else}
-	<!-- GET-Formular: Suche, Filter und Sortierung stehen in der Adresse, geht ohne JavaScript. Abgeschickt
-	     wird nur mit dem Button (oder Enter im Suchfeld), nicht bei jeder Änderung (Lehre AP 5). -->
-	<form method="GET" class="filter">
+	<!-- GET-Formular: Suche, Filter und Sortierung stehen in der Adresse, geht ohne JavaScript. Mit
+	     JavaScript wirkt jede Änderung sofort (10r), Fokus und Scroll-Position bleiben dabei. -->
+	<form
+		method="GET"
+		class="filter"
+		data-sveltekit-reset="false"
+		data-sveltekit-replacestate
+		oninput={beiEingabe}
+		onchange={beiAuswahl}
+		onsubmit={() => clearTimeout(wartet)}
+	>
 		<div class="suche">
 			<Feld
 				name="q"
 				label="Suche"
 				type="search"
-				wert={data.filter.suche}
+				wert={suche}
 				placeholder="Titel oder Notiz …"
 				maxlength="100"
 				autocomplete="off"
@@ -97,7 +132,7 @@
 		<!-- Handy: Checkbox und Label klappen die übrigen Filter auf, nur mit CSS, geht ohne JavaScript.
 		     Die Checkbox hat keinen Namen und steht darum nicht in der Adresse. Desktop: beides unsichtbar.
 		     Kein <details>: Das liesse sich auf dem Desktop nicht in allen Browsern offen erzwingen. -->
-		<input type="checkbox" id="filter-offen" class="nur-screenreader" bind:checked={filterOffen} />
+		<input type="checkbox" id="filter-offen" class="nur-screenreader" />
 		<label for="filter-offen" class="filter-knopf" class:aktiv={data.anzahlFilter > 0}>
 			Filter{data.anzahlFilter > 0 ? ` (${data.anzahlFilter})` : ''}
 			<span aria-hidden="true">▾</span>
@@ -125,19 +160,24 @@
 			{/if}
 			<AuswahlFeld name="typ" label="Typ" optionen={data.typOptionen} wert={data.filter.typ} />
 			{#if ansicht !== 'kalender'}
-				<AuswahlFeld
-					name="sort"
-					label="Sortieren"
-					optionen={data.sortOptionen}
-					wert={data.filter.sort}
-				/>
+				<!-- In der Liste am Desktop sortieren die Spaltenköpfe, das Feld ist dort ausgeblendet -->
+				<div class="sortierwahl" class:nur-schmal={ansicht === 'liste'}>
+					<AuswahlFeld
+						name="sort"
+						label="Sortieren"
+						optionen={data.sortOptionen}
+						wert={data.filter.sort}
+					/>
+				</div>
+			{/if}
+			{#if data.filter.umgekehrt}
+				<input type="hidden" name="richtung" value="um" />
 			{/if}
 			<div class="aktionen">
-				<button type="submit" class="zweitrangig">Anzeigen</button>
-				<!-- Bei leerem Ergebnis zeigt der Leer-Zustand unten seinen eigenen Link -->
-				{#if data.filterAktiv && (data.abgaben.length > 0 || data.kalender)}
-					<a class="zuruecksetzen" href={data.standardAdresse}>Filter zurücksetzen</a>
-				{/if}
+				<noscript><button type="submit" class="zweitrangig">Anzeigen</button></noscript>
+				<a class="zuruecksetzen" class:unsichtbar={!zeigeZuruecksetzen} href={data.standardAdresse}
+					>Filter zurücksetzen</a
+				>
 			</div>
 		</div>
 	</form>
@@ -149,6 +189,9 @@
 			filter={data.filter}
 			navigation={data.kalenderNavigation}
 			gefiltert={data.filterAktiv}
+			aboLink={data.aboLink}
+			aboOffen={data.aboOffen}
+			ohneDatumOffen={data.ohneDatumOffen}
 		/>
 	{:else if data.abgaben.length === 0}
 		<div class="filter-leer">
@@ -161,7 +204,7 @@
 	{:else if ansicht === 'kanban'}
 		<AbgabenKanban abgaben={data.abgaben} filter={data.filter} />
 	{:else}
-		<AbgabenTabelle abgaben={data.abgaben} filter={data.filter} />
+		<AbgabenTabelle abgaben={data.abgaben} filter={data.filter} sortierung={data.sortierung} />
 	{/if}
 {/if}
 
@@ -256,6 +299,17 @@
 		color: var(--farbe-akzent);
 		font-weight: 500;
 		white-space: nowrap;
+	}
+
+	.unsichtbar {
+		visibility: hidden;
+	}
+
+	/* Ab hier zeigt die Liste ihre Spaltenköpfe (wie in AbgabenTabelle) */
+	@media (min-width: 768px) {
+		.sortierwahl.nur-schmal {
+			display: none;
+		}
 	}
 
 	/* Nur auf dem Handy sichtbar; dort gehört die Gruppe nicht zum Layout */

@@ -8,10 +8,40 @@
 <script>
 	import Icon from '#lib/components/Icon.svelte';
 	import KalenderEintrag from '#lib/components/KalenderEintrag.svelte';
-	import { WOCHENTAGE } from '#lib/datum.js';
+	import KalenderAbo from '#lib/components/KalenderAbo.svelte';
+	import { onMount } from 'svelte';
+	import { WOCHENTAGE, istEchtesDatum } from '#lib/datum.js';
 	import { gruppenText } from '#lib/kalender.js';
+	import { filterParameter } from '#lib/abgaben.js';
 
-	let { kalender, filter, navigation, gefiltert = false } = $props();
+	let {
+		kalender,
+		filter,
+		navigation,
+		gefiltert = false,
+		aboLink = null,
+		aboOffen = false,
+		ohneDatumOffen = false
+	} = $props();
+
+	let abo;
+
+	// Nach «Link erstellen» oder «erneuern» ist das Fenster wieder offen
+	onMount(() => {
+		if (aboOffen) abo.showModal();
+	});
+
+	// Ohne JavaScript führt der Link zur Karte in den Einstellungen
+	function oeffneAbo(event) {
+		event.preventDefault();
+		abo.showModal();
+	}
+
+	// Sofort speichern, aber erst bei einem vollständigen Datum: Beim Tippen des Jahres meldet der
+	// Browser schon Zwischenstände wie 0002
+	function speichere({ currentTarget }) {
+		if (istEchtesDatum(currentTarget.value)) currentTarget.form.requestSubmit();
+	}
 </script>
 
 <!-- Eine Zeile: ein Termin oder die Gruppe der Übungen (ab 3 am selben Tag) -->
@@ -52,6 +82,9 @@
 <!-- Blättern mit normalen Links: Der Monat steht in der Adresse, geht ohne JavaScript -->
 <div class="blaettern">
 	<h2>{kalender.titel}</h2>
+	<a class="abonnieren" href="/einstellungen#kalender-abo" onclick={oeffneAbo}>
+		Kalender abonnieren
+	</a>
 	<nav aria-label="Monat wählen">
 		<a href={navigation.zurueck} aria-label="Voriger Monat">‹</a>
 		<a href={navigation.heute}>Heute</a>
@@ -113,12 +146,44 @@
 	</tbody>
 </table>
 
-{#if kalender.offen.anzahl > 0}
-	<section class="ohne-datum">
-		<h3>Ohne Datum</h3>
-		{@render zeilen(kalender.offen.sichtbar)}
-	</section>
+<!-- Termine ohne Datum: Das Datumsfeld daneben setzt es direkt, der Termin wandert dann ins Raster -->
+{#if kalender.offen.length > 0}
+	<details class="ohne-datum" id="ohne-datum" open={ohneDatumOffen}>
+		<summary>Ohne Datum · {kalender.offen.length}</summary>
+		<ul class="offen">
+			{#each kalender.offen as abgabe (abgabe._id)}
+				<li>
+					<KalenderEintrag {abgabe} {filter} />
+					<form method="POST" action="/abgaben?/datum">
+						<input type="hidden" name="id" value={abgabe._id} />
+						{#each [...filterParameter( { ...filter, monat: kalender.monat } )] as [name, wert] (name)}
+							<input type="hidden" {name} value={wert} />
+						{/each}
+						<input
+							type="date"
+							name="datum"
+							aria-label="Datum für «{abgabe.titel}» ({abgabe.modul.kuerzel})"
+							min="2000-01-01"
+							max="2099-12-31"
+							onchange={speichere}
+						/>
+						<noscript><button class="speichern">Speichern</button></noscript>
+					</form>
+				</li>
+			{/each}
+		</ul>
+	</details>
 {/if}
+
+<dialog bind:this={abo} aria-labelledby="abo-titel">
+	<div class="dialogkopf">
+		<h2 id="abo-titel">Kalender abonnieren</h2>
+		<form method="dialog">
+			<button class="schliessen" aria-label="Schliessen"><Icon name="x" groesse={16} /></button>
+		</form>
+	</div>
+	<KalenderAbo {aboLink} basis="/einstellungen" zurueck={kalender.monat} />
+</dialog>
 
 <style>
 	.blaettern {
@@ -160,6 +225,90 @@
 		border-radius: var(--radius-gross);
 	}
 
+	.ohne-datum > summary {
+		min-height: 44px;
+		padding-block: var(--abstand-3);
+		color: var(--farbe-text);
+		font-size: 14px;
+		font-weight: 600;
+	}
+
+	.offen {
+		display: flex;
+		flex-direction: column;
+		gap: var(--abstand-2);
+	}
+
+	.offen li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--abstand-2);
+	}
+
+	/* Der Termin links nimmt den Platz, Datumsfeld daneben, auf dem Handy darunter */
+	.offen li > :global(.eintrag) {
+		flex: 1 1 14rem;
+		width: auto;
+		min-width: 0;
+	}
+
+	.offen form {
+		display: flex;
+		gap: var(--abstand-2);
+	}
+
+	.offen input[type='date'],
+	.speichern {
+		min-height: 44px;
+		padding: 0 var(--abstand-3);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		font: inherit;
+	}
+
+	.abonnieren {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		margin-left: auto;
+		color: var(--farbe-akzent);
+		font-weight: 500;
+	}
+
+	dialog {
+		width: min(480px, calc(100vw - 2 * var(--abstand-4)));
+		padding: var(--abstand-6);
+		border: none;
+		border-radius: var(--radius-gross);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+		color: var(--farbe-text);
+	}
+
+	dialog::backdrop {
+		background: rgba(0, 0, 0, 0.45);
+	}
+
+	.dialogkopf {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--abstand-3);
+	}
+
+	.schliessen {
+		display: inline-grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: none;
+		background: transparent;
+		color: var(--farbe-text-gedaempft);
+		cursor: pointer;
+	}
+
 	.ohne-datum h3 {
 		margin: 0 0 var(--abstand-2);
 		font-size: 14px;
@@ -176,12 +325,6 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-
-	.ohne-datum > ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-		align-items: start;
 	}
 
 	/* fixed: alle Spalten gleich breit, lange Titel werden gekürzt statt die Tabelle zu verbreitern */

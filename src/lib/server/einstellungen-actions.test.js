@@ -195,6 +195,13 @@ describe('Actions unter /einstellungen', () => {
 			});
 		}
 
+		it.each([
+			['2027-01', '/abgaben?ansicht=kalender&monat=2027-01&abo=1'],
+			['https://example.com', '/einstellungen#kalender-abo']
+		])('führt mit zurueck=«%s» nach %s', async (zurueck, location) => {
+			await expect(actions.aboBeenden(ereignis({ zurueck }))).rejects.toMatchObject({ location });
+		});
+
 		it('aboBeenden: löscht nur den eigenen Link', async () => {
 			await expect(actions.aboBeenden(abgeschickt())).rejects.toMatchObject({ status: 303 });
 			expect(db.loescheIcsToken).toHaveBeenCalledWith('anna');

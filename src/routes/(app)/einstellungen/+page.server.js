@@ -12,7 +12,8 @@ import {
 } from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
 import { aktuellesSemester, vergangeneSemester, SEMESTER_AUSWAHL } from '#lib/semester.js';
-import { heuteZuerich } from '#lib/datum.js';
+import { heuteZuerich, waehleMonat } from '#lib/datum.js';
+import { filterAdresse } from '#lib/abgaben.js';
 
 // Einstellungen (D59, D60): Name und Passwort ändern, eigene Minuscredit-Grenzen, Kalender-Abo,
 // Konto löschen.
@@ -43,10 +44,13 @@ function falschesPasswort(bereich, feld) {
 	return fail(400, { bereich, fehler: { [feld]: 'Das Passwort ist falsch.' } });
 }
 
-// Nach einer Abo-Aktion zurück zur Karte
-function aboGespeichert(cookies, meldung) {
+// Nach einer Abo-Aktion zurück zur Karte oder, mit `zurueck` = Monat, ins Fenster im Kalender (10r).
+// Aus dem Formular kommt nur der Monat, nie eine Adresse.
+async function aboGespeichert({ request, cookies }, meldung) {
+	const monat = waehleMonat((await request.formData()).get('zurueck'));
 	setzeFlash(cookies, 'erfolg', meldung);
-	redirect(303, '/einstellungen#kalender-abo');
+	if (!monat) redirect(303, '/einstellungen#kalender-abo');
+	redirect(303, `${filterAdresse({ ansicht: 'kalender', monat })}&abo=1`);
 }
 
 export async function load({ locals, url }) {
@@ -122,19 +126,22 @@ export const actions = {
 
 	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).
 	// neueSessionId() liefert 32 zufällige Bytes, dieselbe Stärke wie eine Session-ID.
-	aboErstellen: async ({ locals, cookies }) => {
+	aboErstellen: async (event) => {
+		const { locals } = event;
 		await db.erstelleIcsToken(locals.user.id, neueSessionId());
-		aboGespeichert(cookies, 'Abo-Link erstellt.');
+		await aboGespeichert(event, 'Abo-Link erstellt.');
 	},
 
-	aboErneuern: async ({ locals, cookies }) => {
+	aboErneuern: async (event) => {
+		const { locals } = event;
 		await db.erneuereIcsToken(locals.user.id, neueSessionId());
-		aboGespeichert(cookies, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
+		await aboGespeichert(event, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
 	},
 
-	aboBeenden: async ({ locals, cookies }) => {
+	aboBeenden: async (event) => {
+		const { locals } = event;
 		await db.loescheIcsToken(locals.user.id);
-		aboGespeichert(cookies, 'Abo beendet. Der Link gilt nicht mehr.');
+		await aboGespeichert(event, 'Abo beendet. Der Link gilt nicht mehr.');
 	},
 
 	loeschen: async (event) => {
