@@ -38,7 +38,8 @@ export async function load({ locals, url }) {
 		modulOptionen: modulOptionen(module),
 		werte: {
 			moduleId: vorauswahl,
-			titel: '',
+			// «+ Termin» bei einem Leistungsnachweis füllt den Namen vor (10r)
+			titel: (url.searchParams.get('titel') ?? '').slice(0, 120),
 			typ: STANDARD_TYP,
 			terminArt: 'datum',
 			datum: '',

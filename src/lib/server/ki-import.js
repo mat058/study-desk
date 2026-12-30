@@ -97,8 +97,8 @@ ${TERMIN_REGELN}
 
 Zusätzlich für eintraege:
 - Jede Leistung kommt nur einmal vor, auch wenn sie in beiden Dokumenten steht.
-- Die Modulendprüfung ist immer ein Eintrag vom Typ pruefung, ohne Datum, wenn keines genannt ist.
-- Jeder andere Leistungsnachweis, zu dem es noch keinen Eintrag gibt: genau ein Eintrag mit leerem Datum. Ist er durch Einträge abgedeckt (auch durch mehrere, z. B. Abgabe und Präsentation eines Projekts oder die einzelnen Übungen), kommt keiner dazu.
+- Die Modulendprüfung ist immer ein Eintrag vom Typ pruefung, ohne Datum, wenn keines genannt ist. Ihr titel ist genau der name ihres Leistungsnachweises.
+- Jeder andere Leistungsnachweis, zu dem es noch keinen Eintrag gibt: genau ein Eintrag mit leerem Datum, und sein titel ist genau der name des Leistungsnachweises. Ist er durch Einträge abgedeckt (auch durch mehrere, z. B. Abgabe und Präsentation eines Projekts oder die einzelnen Übungen), kommt keiner dazu.
 - Besteht ein Leistungsnachweis aus mehreren Einträgen, bekommt jeder nur seinen Anteil als gewichtung; ist der Anteil nicht genannt, bleibt sie leer.
 
 erkannt ist nur true, wenn mindestens ein Dokument ein Modul beschreibt (Modulbeschreibung oder Ablauf und Termine). Sonst false, alle Felder leer und leere Listen.`;
