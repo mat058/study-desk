@@ -176,4 +176,54 @@
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 600;
 	}
+
+	/* Einmalige Animation: Eine Zeile im PDF nach der anderen leuchtet auf, kurz darauf der
+	   passende Tag. Der fertige Zustand steht oben, die Animation startet nur davor «leer»
+	   (fill-mode backwards). Ohne Animation sieht man darum sofort das fertige Bild. */
+	@media (prefers-reduced-motion: no-preference) {
+		.zeile.blau,
+		.zeile.gruen,
+		.zeile.violett,
+		.zeile.orange {
+			animation: zeile-leuchtet 0.4s ease-out var(--start) backwards;
+		}
+
+		.tag.blau,
+		.tag.gruen,
+		.tag.violett,
+		.tag.orange {
+			animation: tag-erscheint 0.4s ease-out calc(var(--start) + 0.3s) backwards;
+		}
+
+		.blau {
+			--start: 0.6s;
+		}
+
+		.gruen {
+			--start: 1.3s;
+		}
+
+		.violett {
+			--start: 2s;
+		}
+
+		.orange {
+			--start: 2.7s;
+		}
+	}
+
+	@keyframes zeile-leuchtet {
+		from {
+			background: var(--farbe-neutral-bg);
+			box-shadow: 0 0 0 0.45em transparent;
+		}
+	}
+
+	@keyframes tag-erscheint {
+		from {
+			background: transparent;
+			color: var(--farbe-text);
+			transform: scale(0.6);
+		}
+	}
 </style>
