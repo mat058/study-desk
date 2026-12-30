@@ -92,8 +92,6 @@
 		height: 100%;
 		overflow-y: auto; /* in niedrigen Fenstern scrollen statt den User-Block abzuschneiden */
 		padding: var(--abstand-6) var(--abstand-4);
-		/* Liegt links, oben und unten am Rand an, nur rechts gerundet (D66) */
-		border-radius: 0 24px 24px 0;
 		background: var(--farbe-sidebar);
 		color: var(--farbe-sidebar-text);
 	}
@@ -140,7 +138,6 @@
 		.sidebar {
 			gap: var(--abstand-4);
 			padding: var(--abstand-2) var(--abstand-4);
-			border-radius: 0;
 		}
 
 		.menue-button {
