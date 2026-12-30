@@ -7,6 +7,7 @@ import {
 	pruefeAbgabe,
 	pruefeBewertung,
 	pruefeAngaben,
+	pruefeNachweisNote,
 	bewertungVon,
 	pruefeRegistrierung,
 	pruefeLogin,
@@ -668,6 +669,31 @@ describe('pruefeModul: Infos zum Modul (US-17)', () => {
 		const viele = {};
 		for (let i = 0; i < 12; i++) Object.assign(viele, zeile(i, { name: `Nachweis ${i}` }));
 		expect(pruefeModul({ ...gueltigesModul, ...viele }).werte.leistungsnachweise).toHaveLength(10);
+	});
+});
+
+describe('pruefeNachweisNote (D68)', () => {
+	it('prüft die Note wie die Modulnote, leer löscht', () => {
+		expect(pruefeNachweisNote({ note: '5,5' }, 'note').werte).toEqual({ note: 5.5 });
+		expect(pruefeNachweisNote({ note: '' }, 'note').ok).toBe(true);
+		expect(pruefeNachweisNote({ note: '7' }, 'note').fehler.note).toBeDefined();
+	});
+
+	it('nimmt bei Pass/Fail nur die drei Werte', () => {
+		expect(pruefeNachweisNote({ bestanden: 'nein' }, 'passfail').werte).toEqual({
+			bestanden: 'nein'
+		});
+		expect(pruefeNachweisNote({ bestanden: 'vielleicht' }, 'passfail').ok).toBe(false);
+	});
+
+	it('nimmt alt und altname nur aus Zeilen, die eines haben', () => {
+		const daten = { 'ln-name-0': 'Prüfung', 'ln-alt-0': '0', 'ln-altname-0': 'Prüfung' };
+		expect(pruefeModul(daten).werte.leistungsnachweise[0]).toMatchObject({
+			alt: '0',
+			altname: 'Prüfung'
+		});
+		// Eine geleerte Zeile bleibt entfernt, auch mit altname
+		expect(pruefeModul({ 'ln-altname-0': 'Prüfung' }).werte.leistungsnachweise).toEqual([]);
 	});
 });
 

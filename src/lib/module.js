@@ -3,6 +3,7 @@
 
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 import { BEWERTUNGEN } from '#lib/validierung.js';
+import { formatiereSchnitt, formatiereZahl } from '#lib/noten.js';
 
 // Summe der Gewichtungen aller Leistungsnachweise; null, wenn keine angegeben ist (US-17).
 // Weicht sie von 100 ab, zeigt die Seite einen Hinweis, keinen Fehler.
@@ -181,4 +182,76 @@ export function nachweisText({ form, bewertung, gewichtung, dauer }) {
 	]
 		.filter(Boolean)
 		.join(' · ');
+}
+
+// --- Leistungsnachweise mit Note (D68) ---
+
+// «schriftlich · 90 Min.» unter der Bezeichnung; nur was angegeben ist
+export function formUndDauer({ form, dauer }) {
+	return [form, dauer ? `${dauer} Min.` : ''].filter(Boolean).join(' · ');
+}
+
+// Beim Bearbeiten eines Moduls baut das Formular die Liste neu auf. Noten und Ergebnisse stehen nicht
+// im Formular: Sie werden aus den gespeicherten Nachweisen übernommen. `alt` (Position) und `altname`
+// (Name beim Öffnen) sagen, aus welchem Eintrag eine Zeile stammt; neue Zeilen haben beides nicht.
+// Passt die Bewertung nicht mehr, fällt die Angabe weg.
+export function uebernimmNoten(neu = [], gespeichert = []) {
+	const vergeben = new Set();
+	// Zuerst die sicheren Treffer (Position und Name), damit kein anderer sie wegschnappt
+	const treffer = neu.map(({ alt, altname }) => {
+		const index = Number(alt);
+		if (!altname || gespeichert[index]?.name !== altname || vergeben.has(index)) return undefined;
+		vergeben.add(index);
+		return gespeichert[index];
+	});
+	return neu.map(({ alt, altname, ...nachweis }, i) => {
+		let alte = treffer[i];
+		// Inzwischen verschoben (zweiter Tab): nur, wenn der Name eindeutig ist
+		if (!alte && altname) {
+			const gleiche = gespeichert.filter((eintrag) => eintrag.name === altname);
+			const index = gespeichert.indexOf(gleiche[0]);
+			if (gleiche.length === 1 && !vergeben.has(index)) {
+				vergeben.add(index);
+				alte = gleiche[0];
+			}
+		}
+		if (nachweis.bewertung === 'note' && typeof alte?.note === 'number') {
+			return { ...nachweis, note: alte.note };
+		}
+		if (nachweis.bewertung === 'passfail' && alte?.bestanden) {
+			return { ...nachweis, bestanden: alte.bestanden };
+		}
+		return nachweis;
+	});
+}
+
+export const NACHWEIS_VERALTET =
+	'Die Leistungsnachweise wurden inzwischen geändert. Nichts gespeichert.';
+
+export function modulnoteMeldung(name, note) {
+	return `Modulnote ${formatiereZahl(note)} für «${name}» gespeichert.`;
+}
+
+// werte: { note } oder { bestanden }
+export function nachweisMeldung(name, werte) {
+	if (werte.bestanden !== undefined) return `Ergebnis für «${name}» gespeichert.`;
+	return werte.note === '' ? `Note von «${name}» entfernt.` : `Note für «${name}» gespeichert.`;
+}
+
+// Die Note aus den Leistungsnachweisen (D68): nach Gewicht gemittelt über die Nachweise mit Note UND
+// Gewicht über 0, auf zwei Stellen gerundet; null, wenn es keinen gibt.
+//   gewicht  – wie viel Prozent der Modulnote darin stecken
+//   komplett – alle benoteten Nachweise mit Gewicht haben eine Note, zusammen genau 100 %
+// Zur Modulnote wird sie nie von selbst, nur mit dem Knopf im Modul-Space.
+export function berechneteNote(nachweise = []) {
+	const benotet = nachweise.filter((n) => n.bewertung === 'note' && n.gewichtung > 0);
+	const zaehlen = benotet.filter((n) => typeof n.note === 'number');
+	if (zaehlen.length === 0) return null;
+	const gewicht = zaehlen.reduce((summe, n) => summe + n.gewichtung, 0);
+	const punkte = zaehlen.reduce((summe, n) => summe + n.note * n.gewichtung, 0);
+	return {
+		note: Number(formatiereSchnitt(punkte / gewicht)),
+		gewicht,
+		komplett: zaehlen.length === benotet.length && gewicht === 100
+	};
 }

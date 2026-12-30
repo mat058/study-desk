@@ -47,7 +47,10 @@ vi.mock('mongodb', async (importOriginal) => {
 			const letzter = namen.pop();
 			// Verschachtelte Objekte kopieren, damit früher gelesene Dokumente unverändert bleiben
 			let ziel = dokument;
-			for (const name of namen) ziel = ziel[name] = { ...ziel[name] };
+			for (const name of namen) {
+				// Listen bleiben Listen (leistungsnachweise.0.note)
+				ziel = ziel[name] = Array.isArray(ziel[name]) ? [...ziel[name]] : { ...ziel[name] };
+			}
 			ziel[letzter] = wert;
 		}
 		for (const feld of Object.keys($unset)) delete dokument[feld];
@@ -524,6 +527,35 @@ describe('db.js', () => {
 
 		it('createSession verlangt eine gültige userId', async () => {
 			await expect(db.createSession('hash-1', '', ablauf)).rejects.toThrow('userId');
+		});
+	});
+
+	describe('setzeNachweisNote (D68)', () => {
+		const nachweise = [
+			{ name: 'Prüfung', bewertung: 'note' },
+			{ name: 'Übungen', bewertung: 'passfail' }
+		];
+		const neu = () => db.createModule('anna', { name: 'PT', leistungsnachweise: nachweise });
+
+		it('schreibt Note und Ergebnis in die richtige Zeile', async () => {
+			const { _id } = await neu();
+			await db.setzeNachweisNote('anna', _id, 0, 'Prüfung', { note: 5 });
+			await db.setzeNachweisNote('anna', _id, 1, 'Übungen', { bestanden: 'ja' });
+			const { leistungsnachweise } = await db.getModule('anna', _id);
+			expect(leistungsnachweise[0]).toMatchObject({ name: 'Prüfung', note: 5 });
+			expect(leistungsnachweise[1]).toMatchObject({ name: 'Übungen', bestanden: 'ja' });
+		});
+
+		it('ändert nichts bei fremdem User, falschem Namen oder ungültiger Position', async () => {
+			const { _id } = await neu();
+			const fremd = await db.setzeNachweisNote('ben', _id, 0, 'Prüfung', { note: 1 });
+			expect(fremd).toBeNull();
+			expect(await db.setzeNachweisNote('anna', _id, 1, 'Prüfung', { note: 1 })).toBeNull();
+			for (const index of [-1, 10, 1.5, '0']) {
+				expect(await db.setzeNachweisNote('anna', _id, index, 'Prüfung', { note: 1 })).toBeNull();
+			}
+			const { leistungsnachweise } = await db.getModule('anna', _id);
+			expect(leistungsnachweise[0].note).toBeUndefined();
 		});
 	});
 

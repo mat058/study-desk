@@ -1,6 +1,11 @@
 import { MongoClient, ObjectId } from 'mongodb';
 import { DB_URI, DB_NAME } from '$app/env/private';
-import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
+import {
+	STANDARD_ZEIT,
+	STANDARD_PRIORITAET,
+	STANDARD_STATUS,
+	MAX_LEISTUNGSNACHWEISE
+} from '#lib/konstanten.js';
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 import { vergleicheNachFrist } from '#lib/datum.js';
 import { loescheKonto } from '#lib/server/konto-loeschen.js';
@@ -427,6 +432,30 @@ async function setzeModulNote(userId, id, note) {
 	const geaendert = await sammlung.findOneAndUpdate(
 		{ _id: oid, userId, ...OHNE_NACHTRAG },
 		{ $set: { note } },
+		{ returnDocument: 'after' }
+	);
+	return alsText(geaendert);
+}
+
+// Note oder Ergebnis eines Leistungsnachweises (D68). Der Filter verlangt Position UND Name: Wurde
+// die Liste inzwischen geändert, landet nichts bei der falschen Zeile. Gibt das Modul zurück; null bei
+// fremder ID oder wenn der Nachweis nicht mehr an dieser Stelle steht.
+async function setzeNachweisNote(userId, id, index, name, werte) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	// index wird Teil des Feldnamens, darum nur ganze Zahlen im erlaubten Bereich
+	const gueltig = Number.isInteger(index) && index >= 0 && index < MAX_LEISTUNGSNACHWEISE;
+	if (!oid || !gueltig || typeof name !== 'string' || name === '') return null;
+	const pfad = `leistungsnachweise.${index}`;
+	const felder = {};
+	for (const feld of ['note', 'bestanden']) {
+		if (werte[feld] !== undefined) felder[`${pfad}.${feld}`] = werte[feld];
+	}
+	if (Object.keys(felder).length === 0) return null;
+	const sammlung = await modules();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, userId, ...OHNE_NACHTRAG, [`${pfad}.name`]: name },
+		{ $set: felder },
 		{ returnDocument: 'after' }
 	);
 	return alsText(geaendert);
@@ -920,6 +949,7 @@ export default {
 	countDeadlinesOfModule,
 	getAlleModule,
 	setzeModulNote,
+	setzeNachweisNote,
 	createNotenModule,
 	getNotenModul,
 	updateNotenModul,

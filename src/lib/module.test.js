@@ -12,6 +12,9 @@ import {
 	mailtoAdresse,
 	ordneNachweise,
 	nachweisText,
+	uebernimmNoten,
+	berechneteNote,
+	formUndDauer,
 	gruppiereNachSemester
 } from './module.js';
 
@@ -228,5 +231,98 @@ describe('gruppiereNachSemester', () => {
 
 	it('ohne Module keine Gruppe', () => {
 		expect(gruppiereNachSemester([])).toEqual([]);
+	});
+});
+
+describe('uebernimmNoten (D68)', () => {
+	const gespeichert = [
+		{ name: 'Prüfung', bewertung: 'note', note: 5 },
+		{ name: 'Übungen', bewertung: 'passfail', bestanden: 'ja' }
+	];
+	const zeile = (name, alt, altname, bewertung = 'note') => ({ name, bewertung, alt, altname });
+
+	it('behält Note und Ergebnis, auch beim Umbenennen, und entfernt alt-Felder', () => {
+		const neu = [zeile('Endprüfung', '0', 'Prüfung'), zeile('Übungen', '1', 'Übungen', 'passfail')];
+		expect(uebernimmNoten(neu, gespeichert)).toEqual([
+			{ name: 'Endprüfung', bewertung: 'note', note: 5 },
+			{ name: 'Übungen', bewertung: 'passfail', bestanden: 'ja' }
+		]);
+	});
+
+	it('bleibt richtig, wenn eine Zeile entfernt oder hinzugefügt wird', () => {
+		const neu = [
+			zeile('Übungen', '1', 'Übungen', 'passfail'),
+			{ name: 'Prüfung', bewertung: 'note' }
+		];
+		const [erste, zweite] = uebernimmNoten(neu, gespeichert);
+		expect(erste.bestanden).toBe('ja');
+		// Neue Zeile ohne altname erbt nichts, auch bei gleichem Namen
+		expect(zweite.note).toBeUndefined();
+	});
+
+	it('lässt die Angabe weg, wenn die Bewertung wechselt', () => {
+		const neu = [
+			zeile('Prüfung', '0', 'Prüfung', 'passfail'),
+			zeile('Übungen', '1', 'Übungen', '')
+		];
+		for (const ergebnis of uebernimmNoten(neu, gespeichert)) {
+			expect(ergebnis.note).toBeUndefined();
+			expect(ergebnis.bestanden).toBeUndefined();
+		}
+	});
+
+	it('findet verschobene Zeilen über einen eindeutigen Namen, sonst nicht', () => {
+		const verschoben = [{ name: 'Neu', bewertung: 'note' }, ...gespeichert];
+		const neu = [zeile('Prüfung', '0', 'Prüfung')];
+		expect(uebernimmNoten(neu, verschoben)[0].note).toBe(5);
+		const doppelt = [{ name: 'Neu' }, gespeichert[0], { ...gespeichert[0], note: 3 }];
+		expect(uebernimmNoten(neu, doppelt)[0].note).toBeUndefined();
+	});
+
+	it('hält zwei Zeilen mit gleichem Namen auseinander', () => {
+		const zwei = [gespeichert[0], { ...gespeichert[0], note: 3 }];
+		const neu = [zeile('Prüfung', '1', 'Prüfung'), zeile('Prüfung', '0', 'Prüfung')];
+		expect(uebernimmNoten(neu, zwei).map((n) => n.note)).toEqual([3, 5]);
+	});
+});
+
+describe('berechneteNote (D68)', () => {
+	const n = (note, gewichtung, bewertung = 'note') => ({ note, gewichtung, bewertung });
+
+	it('mittelt nach Gewicht und ist ohne alle Noten nur vorläufig', () => {
+		expect(berechneteNote([n(5, 60), n(undefined, 40)])).toEqual({
+			note: 5,
+			gewicht: 60,
+			komplett: false
+		});
+	});
+
+	it('ist mit allen Noten und 100 % komplett, auf zwei Stellen gerundet', () => {
+		expect(berechneteNote([n(5, 60), n(4, 40)])).toEqual({
+			note: 4.6,
+			gewicht: 100,
+			komplett: true
+		});
+		expect(berechneteNote([n(5, 33), n(4, 33), n(4, 34)])).toMatchObject({ note: 4.33 });
+		// Pass/Fail und Nachweise ohne Gewicht halten «komplett» nicht auf
+		const daneben = [n(5, 100), n(undefined, 20, 'passfail'), n(undefined, 0), n(undefined, '')];
+		expect(berechneteNote(daneben).komplett).toBe(true);
+	});
+
+	it('ist ohne 100 % nicht komplett', () => {
+		expect(berechneteNote([n(5, 60), n(4, 20)]).komplett).toBe(false);
+		expect(berechneteNote([n(5, 60), n(4, 60)]).komplett).toBe(false);
+	});
+
+	it('gibt es nicht ohne Note mit Gewicht über 0', () => {
+		expect(berechneteNote([])).toBeNull();
+		expect(berechneteNote([n('', 60), n(5, 0), n(5, ''), n(5, 40, 'passfail')])).toBeNull();
+	});
+});
+
+describe('formUndDauer', () => {
+	it('nennt nur, was da ist', () => {
+		expect(formUndDauer({ form: 'closed book', dauer: 90 })).toBe('closed book · 90 Min.');
+		expect(formUndDauer({ form: '', dauer: '' })).toBe('');
 	});
 });

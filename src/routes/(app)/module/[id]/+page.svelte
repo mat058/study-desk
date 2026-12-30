@@ -15,7 +15,7 @@
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 	import TerminDetails from '#lib/components/TerminDetails.svelte';
 	import ModulInfos from '#lib/components/ModulInfos.svelte';
-	import NachweisListe from '#lib/components/NachweisListe.svelte';
+	import LeistungsnachweisTabelle from '#lib/components/LeistungsnachweisTabelle.svelte';
 
 	let { data, form } = $props();
 
@@ -104,10 +104,16 @@
 			{/snippet}
 		</LeerZustand>
 	{/if}
-	{#if nachweise.ohne.length > 0}
-		<NachweisListe nachweise={nachweise.ohne} href={neueAbgabe} />
-	{/if}
 </section>
+
+<LeistungsnachweisTabelle
+	modulId={data.modul._id}
+	nachweise={data.modul.leistungsnachweise ?? []}
+	modulnote={data.modul.note}
+	bearbeiten={form?.nachweis ?? data.nachweis}
+	fehler={form?.nachweis !== undefined ? form.fehler : undefined}
+	eingabe={form?.nachweis !== undefined ? form.werte.note : undefined}
+/>
 
 <ModulInfos modul={data.modul} />
 

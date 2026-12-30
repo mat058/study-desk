@@ -105,6 +105,9 @@ function leseLeistungsnachweise(daten) {
 			dauer: feld('dauer')
 		};
 		const { name, form, gewichtung, dauer } = nachweis;
+		// Woher die Zeile stammt, damit ihre Note erhalten bleibt (uebernimmNoten). Kein Inhalt.
+		const altname = feld('altname');
+		if (altname) Object.assign(nachweis, { alt: feld('alt'), altname });
 		if (name || form || gewichtung || dauer) liste.push(nachweis);
 	}
 	return liste;
@@ -494,6 +497,16 @@ export function pruefeModulNote(daten) {
 		else werte.note = zahl;
 	}
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// Note oder Ergebnis eines Leistungsnachweises (D68). `bewertung` ist die des gespeicherten
+// Nachweises, nie ein Wert aus der Anfrage. Die Note hat dieselben Regeln wie die Modulnote.
+export function pruefeNachweisNote(daten, bewertung) {
+	if (bewertung === 'note') return pruefeModulNote(daten);
+	const werte = { bestanden: text(daten.bestanden) };
+	const gueltig = BESTANDEN.some((eintrag) => eintrag.wert === werte.bestanden);
+	const fehler = gueltig ? {} : { bestanden: 'Bitte «Bestanden» oder «Nicht bestanden» wählen.' };
+	return { ok: gueltig, fehler, werte };
 }
 
 // Prüft Name, ECTS und Note; bei nachgetragenen Modulen sind alle drei Pflicht.
