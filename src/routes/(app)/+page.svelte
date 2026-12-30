@@ -337,6 +337,13 @@
 		color: var(--farbe-link);
 	}
 
+	/* Fünf Blöcke nebeneinander werden schmal: kleinerer Abstand, damit die Zeilen darin nicht umbrechen */
+	@media (max-width: 1439px) {
+		.kennzahlen {
+			gap: var(--abstand-3);
+		}
+	}
+
 	/* Mittlere Breite: drei Spalten, der fünfte Block füllt den Rest der zweiten Reihe */
 	@media (max-width: 1279px) {
 		.kennzahlen {

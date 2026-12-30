@@ -56,7 +56,7 @@
 	--farbe-sidebar-text: #ffffff;
 	--farbe-sidebar-text-gedaempft: #a9c5b6; /* «Abmelden» unter dem Namen */
 	--farbe-sidebar-hover: rgba(255, 255, 255, 0.08);
-	--sidebar-breite: 232px;
+	--sidebar-breite: 256px;
 	/* Breite der Formularseiten (Modul, Termin, Import), Titel und Karte mittig */
 	--formular-breite: 800px;
 	/* Höhe der Kopfzeile auf dem Handy (Menü-Button 40 px + 2 × 8 px Abstand, siehe Sidebar.svelte).

@@ -92,7 +92,8 @@
 		height: 100%;
 		overflow-y: auto; /* in niedrigen Fenstern scrollen statt den User-Block abzuschneiden */
 		padding: var(--abstand-6) var(--abstand-4);
-		border-radius: 24px;
+		/* Liegt links, oben und unten am Rand an, nur rechts gerundet (D66) */
+		border-radius: 0 24px 24px 0;
 		background: var(--farbe-sidebar);
 		color: var(--farbe-sidebar-text);
 	}
@@ -249,5 +250,34 @@
 	form button:hover {
 		color: var(--farbe-sidebar-text);
 		text-decoration: underline;
+	}
+
+	/* Ab 768 px grosszügiger; die Handy-Kopfzeile darunter bleibt kompakt. :global(svg) wegen Icon.svelte */
+	@media (min-width: 768px) {
+		.sidebar {
+			padding: var(--abstand-8) 20px var(--abstand-6);
+		}
+
+		/* Logo bündig mit den Icons der Einträge */
+		.logo {
+			padding-left: 14px;
+			font-size: 22px;
+		}
+
+		.eintrag {
+			padding: 11px 14px;
+			font-size: 15px;
+		}
+
+		.eintrag :global(svg) {
+			flex: none;
+			width: 20px;
+			height: 20px;
+		}
+
+		.avatar {
+			width: 36px;
+			height: 36px;
+		}
 	}
 </style>

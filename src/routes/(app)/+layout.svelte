@@ -40,8 +40,6 @@
 		position: sticky;
 		top: 0;
 		height: 100dvh;
-		/* Die Sidebar schwebt mit Abstand zum Rand */
-		padding: var(--abstand-4) 0 var(--abstand-4) var(--abstand-4);
 	}
 
 	main {
@@ -59,7 +57,6 @@
 		.sidebar-spalte {
 			z-index: 5;
 			height: auto;
-			padding: 0;
 		}
 
 		main {

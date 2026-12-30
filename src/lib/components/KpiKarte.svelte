@@ -9,8 +9,6 @@
 	ton: Hintergrundfarbe des Blocks ('rot', 'blau', 'gruen', 'gelb', 'violett'); '' = weiss.
 -->
 <script>
-	import Icon from '#lib/components/Icon.svelte';
-
 	let {
 		titel,
 		wert,
@@ -26,9 +24,6 @@
 </script>
 
 <section class="kpi {ton}" class:warnung class:klickbar={href}>
-	{#if href}
-		<span class="pfeil"><Icon name="chevron-right" groesse={16} /></span>
-	{/if}
 	<h2>
 		{#if href}<a {href}>{titel}</a>{:else}{titel}{/if}
 	</h2>
@@ -62,17 +57,6 @@
 
 	.klickbar {
 		position: relative;
-	}
-
-	.klickbar h2 {
-		padding-right: var(--abstand-4);
-	}
-
-	.pfeil {
-		position: absolute;
-		top: var(--abstand-4);
-		right: var(--abstand-3);
-		color: var(--farbe-text-gedaempft);
 	}
 
 	.rot {
@@ -128,6 +112,13 @@
 		font-size: 26px;
 		font-weight: 700;
 		line-height: 1.2;
+	}
+
+	/* Fünf Blöcke nebeneinander sind schmal: seitlich weniger Innenabstand, damit die Zeilen reichen */
+	@media (min-width: 768px) and (max-width: 1439px) {
+		.kpi {
+			padding-inline: var(--abstand-3);
+		}
 	}
 
 	/* Handy: zwei Karten nebeneinander, die Zahl etwas kleiner, damit «4 Abgaben» auf eine Zeile passt */
