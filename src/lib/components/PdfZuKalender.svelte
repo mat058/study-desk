@@ -137,7 +137,8 @@
 	.kalender {
 		position: relative;
 		width: 70%;
-		margin: -52% 0 0 auto;
+		/* Prozent beziehen sich auf die Breite, darum wandert der Kalender beim Verkleinern mit */
+		margin: -43% 0 0 auto;
 		padding: 2em;
 	}
 
@@ -223,7 +224,6 @@
 		from {
 			background: transparent;
 			color: var(--farbe-text);
-			transform: scale(0.6);
 		}
 	}
 </style>

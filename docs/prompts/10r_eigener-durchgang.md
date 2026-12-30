@@ -68,7 +68,7 @@ Nach dem Merge und Matteos Kontrolle auf der Preview: Tag und Branch für den Us
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus) · `/security-check` für D14, E16 und G18
-- **Abweichungen:** _keine_
+- **Abweichungen:** Teil G: Plan mit Sonnet statt Opus; Foto oben ausgerichtet (`center top`, Handy `20% top`) statt `20% center`, damit der Text lesbar bleibt
 
 ## Akzeptanzkriterien
 - [ ] Alle Punkte 1–18 im Browser geprüft, 390 px und 1440 px, Tastatur und ohne JavaScript

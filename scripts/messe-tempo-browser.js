@@ -33,7 +33,8 @@
 	};
 
 	// Ein Aufruf vorweg, damit Funktion und Datenbank-Verbindung schon laufen
-	const angemeldet = !new URL((await seite('/')).adresse).pathname.startsWith('/login');
+	// Abgemeldet leitet «/» auf die Landingpage weiter, angemeldet bleibt man auf «/»
+	const angemeldet = new URL((await seite('/')).adresse).pathname === '/';
 	zeilen.push(
 		`${location.host} · ${angemeldet ? 'angemeldet' : 'abgemeldet'} · Median aus ${ANZAHL}`
 	);

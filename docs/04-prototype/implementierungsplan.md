@@ -69,6 +69,7 @@ Genaue Werte beim Bau aus der Figma-Datei übernehmen (Seite «0 Komponenten»).
 
 | Route | Gruppe | Mockup | Inhalt | `load` / Actions |
 |---|---|---|---|---|
+| `/willkommen` | – | M22 | Landingpage (D65), öffentlich; `/` führt unangemeldet hierher | `load`: Angemeldete zu `/` |
 | `/login` | (auth) | M01 | Anmelden | Action `default`: prüfen, Session setzen |
 | `/registrieren` | (auth) | M02 | Konto erstellen | Action `default`: validieren, User anlegen, anmelden |
 | `/abmelden` | – | Sidebar | `+server.js`, nur POST | Session löschen, Cookie löschen, zu `/login` |
@@ -118,8 +119,9 @@ src/
   routes/
     +error.svelte              Fehlerseite (404 bei fremder oder ungültiger ID, US-03)
     abmelden/+server.js        POST: Session löschen, Weiterleitung
+    willkommen/                Landingpage, öffentlich (D65)
     (auth)/login, registrieren
-    (app)/+layout.server.js    Login-Pflicht (redirect zu /login), Flash-Meldung lesen und löschen
+    (app)/+layout.server.js    Login-Pflicht (redirect zu /login, D65: «/» zu /willkommen im Hook), Flash-Meldung lesen und löschen
     (app)/+page.svelte         Dashboard (bisheriges src/routes/+page.svelte wandert hierher)
     (app)/+layout.svelte       Sidebar + Inhalt
     (app)/…                    siehe Abschnitt 4

@@ -9,7 +9,7 @@ vi.mock('#lib/server/session.js', () => ({ ladeUser }));
 const { handle } = await import('../../hooks.server.js');
 const { load } = await import('../../routes/willkommen/+page.server.js');
 
-const rufe = (routeId, pfad, method = 'GET') =>
+const rufe = (routeId, pfad, method = 'GET', setHeaders = vi.fn()) =>
 	handle({
 		event: {
 			route: { id: routeId },
@@ -17,7 +17,7 @@ const rufe = (routeId, pfad, method = 'GET') =>
 			request: { method },
 			cookies: {},
 			locals: {},
-			setHeaders: vi.fn()
+			setHeaders
 		},
 		resolve: async () => ({ headers: new Headers() })
 	});
@@ -48,6 +48,13 @@ describe('Zugriff ohne Anmeldung', () => {
 });
 
 describe('Zugriff mit Anmeldung', () => {
+	it('zeigt auf «/» das Dashboard, ohne Zwischenspeichern', async () => {
+		ladeUser.mockResolvedValue({ name: 'Anna' });
+		const setHeaders = vi.fn();
+		await expect(rufe('/(app)', '/', 'GET', setHeaders)).resolves.toBeDefined();
+		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'private, no-store' });
+	});
+
 	it('leitet von der Landingpage auf «/»', () => {
 		expect(() => load({ locals: { user: { name: 'Anna' } } })).toThrow(
 			expect.objectContaining({ status: 303, location: '/' })

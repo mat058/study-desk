@@ -36,34 +36,37 @@
 </svelte:head>
 
 <div class="seite">
-	<div class="buehne" style:background-image="url({hintergrund})">
-		<header class="spalte">
-			<span class="logo">StudyDesk</span>
-			<a class="anmelden" href="/login">Anmelden</a>
-		</header>
+	<!-- <main> umfasst Bühne und die drei Punkte, damit der Sprung zum Hauptinhalt beides erreicht -->
+	<main>
+		<div class="buehne" style:background-image="url({hintergrund})">
+			<header class="spalte">
+				<span class="logo">StudyDesk</span>
+				<a class="anmelden" href="/login">Anmelden</a>
+			</header>
 
-		<main class="spalte inhalt">
-			<div>
-				<h1>Module, Termine und Noten an einem Ort</h1>
-				<p class="einleitung">
-					StudyDesk liest die Termine aus deinem Semesterprogramm, zeigt dir, was als Nächstes
-					ansteht, und rechnet deinen Schnitt aus.
-				</p>
-				<a class="knopf" href="/registrieren">Konto erstellen</a>
+			<div class="spalte inhalt">
+				<div>
+					<h1>Module, Termine und Noten an einem Ort</h1>
+					<p class="einleitung">
+						StudyDesk liest die Termine aus deinem Semesterprogramm, zeigt dir, was als Nächstes
+						ansteht, und rechnet deinen Schnitt aus.
+					</p>
+					<a class="knopf" href="/registrieren">Konto erstellen</a>
+				</div>
+				<PdfZuKalender />
 			</div>
-			<PdfZuKalender />
-		</main>
-	</div>
+		</div>
 
-	<section class="spalte punkte" aria-label="Was StudyDesk kann">
-		{#each punkte as { icon, titel, text } (titel)}
-			<div>
-				<span class="symbol"><Icon name={icon} groesse={32} /></span>
-				<h2>{titel}</h2>
-				<p>{text}</p>
-			</div>
-		{/each}
-	</section>
+		<section class="spalte punkte" aria-label="Was StudyDesk kann">
+			{#each punkte as { icon, titel, text } (titel)}
+				<div>
+					<span class="symbol"><Icon name={icon} groesse={32} /></span>
+					<h2>{titel}</h2>
+					<p>{text}</p>
+				</div>
+			{/each}
+		</section>
+	</main>
 
 	<footer>
 		<div class="spalte fuss">
