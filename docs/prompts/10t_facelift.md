@@ -61,4 +61,6 @@ Die App wirkt neben der neuen Landingpage alt. Sie bekommt einen moderneren Look
 ## Ergebnis & eigene Anpassungen
 Umgesetzt am 30.12. (A, C, B, D, E in dieser Reihenfolge, weil B den Filter aus C verlinkt). Tests (866), Lint und Build grün; Sichtprüfung bei 390, 1024, 1280 und 1440 px mit fiktiven Daten in Headless-Chrome. Tastaturfokus sichtbar; ohne JavaScript geprüft am Server-HTML (Blöcke sind Links, Filter und `<details>` kommen fertig vom Server), nicht durch Bedienen mit abgeschaltetem JavaScript. Die Import-Vorschau wurde nicht angesehen (kein KI-Aufruf), nur die Import-Startseite.
 
+Nachbesserung von Matteo im PR: Sidebar am Rand anliegend statt schwebend (256 px, grössere Einträge), keine Pfeile in den Blöcken (Auftrag A3 und B9 damit überholt). Gemessen bei 1280, 1440 und 1920 px: fünf Blöcke in einer Reihe, Titel und Zahlen einzeilig, Tabellenzeilen gleich hoch; nur die Zeile mit Modul und Termintitel bricht bei 1280 px um.
+
 Nachträge aus Sichtprüfung und Review: Umbruch der Blöcke, Typ-Umschalter am Handy, runde Ecken in der Notenkarte, «Nichts überfällig.» bei leerem Filter.
