@@ -162,6 +162,8 @@ Jeder Wechsel weg von `opusplan` wird mit Grund im Prompt-Rezept des Arbeitspake
 | 29.12. | Kalender-Abo und Notenpunkte 10p (#121, #43) | Plan: Opus 5.6 (Plan-Modus) · Umsetzung: Sonnet 5.6 (D29 eingehalten) · Security-Check und Review: eigene Agenten mit Opus | Plan, Tests zuerst, Code, Prüfung im Browser und Headless-Chrome, Doku | Grüne Tests reichten nicht: Erst der Security-Check fragte nach Werten, an die beim Testen niemand dachte (Jahr 9999) |
 | 29.12. | Heuristische Evaluation und Fixes 10q (#106) | Evaluation: Opus 5.6 · Plan: Opus 5.6, fertig geschrieben mit Sonnet 5.6 (Modellwechsel im Plan-Modus) · Umsetzung: Sonnet 5.6 · Review: Subagent `pr-reviewer` mit Opus | Evaluation, Plan, Tests zuerst, Code, Prüfung in Headless-Chrome, Doku | Ein grüner Test kann nichts beweisen: Erst die Gegenprobe ohne Sperre zeigte, dass simulierte Mausklicks den Doppelklick gar nicht auslösen |
 
+- **10s Lernzeit (30.12., #44):** Plan Opus, Umsetzung Sonnet, Security-Check und Review mit Opus. Gelernt: Ein Zustand, der über Geräte hinweg gelten soll (laufender Timer), gehört auf den Server; der Browser zeigt ihn nur an. Ohne Zugangsdaten liess sich die App mit der Test-Attrappe für MongoDB im Browser prüfen.
+
 ## 5a Autonomer Lauf AP 6–9: Nutzen, Kosten, Lehren
 
 Nachbereitung vom 16.12.2026 (Rezept 09b). Übersicht des Laufs: [docs/organisation/2026-12-01_autonomer-lauf.md](organisation/2026-12-01_autonomer-lauf.md), Entscheid D38.

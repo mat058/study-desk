@@ -133,6 +133,7 @@ src/
 | `sessions` | `_id` (zufällige ID), `userId`, `expiresAt`, `passwortVersion`, `angemeldetBleiben` (D59) | TTL-Index auf `expiresAt` |
 | `modules` | `_id`, `userId`, `name`, `kuerzel`, `semester`, `ects`, `dozierende`, `farbe`, `archived`, `createdAt` | `assessments[]` (Noten) erst mit der Noten-Erweiterung |
 | `deadlines` | `_id`, `userId`, `moduleId`, `titel`, `typ` (abgabe/pruefung/praesentation/uebung/praesenz), `datum` (`'YYYY-MM-DD'`, `'YYYY-MM'` = nur Monat, leer = Termin offen, D48/D49), `zeit` (`'HH:MM'`, Standard `23:59`; leer bei Termin offen, nur Monat und Prüfung ohne Uhrzeit), `ort`, `bewertung` (leer/note/passfail), `gewichtung` (0–100 oder leer), `note` (1.0–6.0 oder leer), `bestanden` (leer/ja/nein), `hinweis` (aus dem PDF, D51), `prioritaet` (tief/mittel/hoch), `status` (offen/in-arbeit/erledigt; Ereignisse ohne in-arbeit, D52), `notiz`, `createdAt`, `updatedAt` | `aenderungen[]`, `bestaetigt` erst als Could |
+| `lernzeiten` (10s, D64) | `_id`, `userId`, `moduleId`, `datum` (`'YYYY-MM-DD'`), `minuten`, `notiz`, `art` (manuell/timer), `createdAt` · am User: `wochenzielStunden`, `timer` |
 
 **Technische Regeln aus der Plan-Prüfung (29.11.):**
 - Kein `await client.connect()` auf oberster Ebene in `db.js`: Der Treiber verbindet beim ersten Zugriff selbst. So bricht der Build nicht ab, und ein Atlas-Ausfall legt nicht die ganze App lahm. Indizes einmal beim ersten Zugriff anlegen.
