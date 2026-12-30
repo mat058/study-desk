@@ -16,7 +16,7 @@ export async function handle({ event, resolve }) {
 	event.locals.user = await ladeUser(event.cookies);
 
 	if (event.route.id?.startsWith('/(app)')) {
-		if (!event.locals.user) redirect(303, '/login');
+		if (!event.locals.user) redirect(303, zielOhneAnmeldung(event));
 
 		// Geschützte Seiten nicht zwischenspeichern: Nach dem Abmelden zeigt die Zurück-Taste
 		// sonst noch die alte Seite mit den Daten. (Ein späteres setHeaders({'cache-control'}) in
@@ -27,6 +27,12 @@ export async function handle({ event, resolve }) {
 	const response = await resolve(event);
 	setzeSicherheitsHeader(response.headers);
 	return response;
+}
+
+// Wer unangemeldet die Startadresse öffnet, sieht zuerst, was StudyDesk ist (Landingpage).
+// Alle anderen Adressen und abgeschickte Formulare führen direkt zum Login.
+function zielOhneAnmeldung({ url, request }) {
+	return url.pathname === '/' && request.method !== 'POST' ? '/willkommen' : '/login';
 }
 
 // Header für jede Antwort (Ergebnis /security-check, D34):
