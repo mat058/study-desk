@@ -338,7 +338,7 @@
 	}
 
 	/* Mittlere Breite: drei Spalten, der fünfte Block füllt den Rest der zweiten Reihe */
-	@media (max-width: 1100px) {
+	@media (max-width: 1279px) {
 		.kennzahlen {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}

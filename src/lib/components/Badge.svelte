@@ -3,7 +3,7 @@
 	variante: 'modul' | 'hoch' | 'mittel' | 'tief' | 'ueberfaellig' | 'heute' | 'ohne-termin'
 	style:--badge-farbe setzt eine CSS-Variable nur für dieses Element; {@render children()} zeigt den Text,
 	der zwischen <Badge> und </Badge> steht.
-	farbe: nur bei 'modul' – Rand und heller Hintergrund in der Modulfarbe. Der Text bleibt dunkel,
+	farbe: nur bei 'modul' – heller Hintergrund in der Modulfarbe (D66). Der Text bleibt dunkel,
 	damit er auf jeder der sieben Farben gut lesbar ist (Kontrast), die Farbe ist nur Zusatz.
 -->
 <script>
@@ -29,7 +29,6 @@
 	}
 
 	.modul {
-		border-color: var(--badge-farbe);
 		background: color-mix(in srgb, var(--badge-farbe) 15%, white);
 		color: var(--farbe-text);
 	}

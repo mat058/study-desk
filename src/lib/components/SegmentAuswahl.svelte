@@ -63,6 +63,8 @@
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			text-align: center;
+			/* Mehrere Reihen: Pillenform würde einen runden Klumpen ergeben */
+			border-radius: var(--radius-karte);
 		}
 	}
 
