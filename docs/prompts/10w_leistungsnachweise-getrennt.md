@@ -19,7 +19,9 @@ Branch `feat/leistungsnachweise` von `origin/main` (#135 ist gemergt). Issue anl
 **A Leistungsnachweise im Modul**
 1. Neuer Block «Leistungsnachweise» unter «Termine» mit **allen** Nachweisen des Moduls: Bezeichnung (darunter Form und Dauer), Bewertung, Gewicht, Note bzw. Ergebnis. Rechts oben «Bearbeiten» zum Modulformular. Ohne Nachweise: kurzer Text mit demselben Link.
 2. Note direkt in der Zeile eintragen, gleich gebaut wie auf der Seite «Noten» (Link «Note eintragen», dann Feld und «Speichern», geht ohne JavaScript). Gleiche Prüfung wie bei der Modulnote (1 bis 6). Leeren löscht die Note. Bei Pass/Fail statt der Note eine Auswahl: noch offen, bestanden, nicht bestanden.
-3. Unten eine Zeile **«Vorläufige Note»** (Wort von Matteo gewünscht, nicht «Stand bisher»): gewichteter Schnitt der Nachweise mit Note **und** Gewicht über 0, dazu «aus 60 % der Gewichtung». Reine Funktion mit Tests. Ohne solche Nachweise keine Zeile. Es ist nur eine Anzeige: Die Endnote trägt man weiterhin unter «Noten» ein.
+3. Unten eine Zeile **«Vorläufige Note»** (Wort von Matteo gewünscht, nicht «Stand bisher»): gewichteter Schnitt der Nachweise mit Note **und** Gewicht über 0, dazu «aus 60 % der Gewichtung». Reine Funktion mit Tests. Ohne solche Nachweise keine Zeile. Es ist nur eine Anzeige: Die Endnote trägt man weiterhin unter «Noten» ein, ausser man übernimmt sie mit dem Knopf unten.
+   - **Berechnete Note** (Matteo, nachgereicht): Haben alle Nachweise mit Bewertung «Note» und Gewicht über 0 eine Note und ergeben ihre Gewichte zusammen 100 %, heisst die Zeile «Berechnete Note». Daneben «Als Modulnote übernehmen»: speichert den Wert, auf zwei Stellen gerundet, als `modul.note` über `setzeModulNote`, mit Meldung und Link zu «Noten».
+   - Gibt es schon eine andere Modulnote, nennt der Knopf beide («Modulnote 5.0 durch 5.2 ersetzen»). Stimmen sie überein, steht nur «Als Modulnote eingetragen». **Nie automatisch.** Geht ohne JavaScript, mit Tests.
 4. Speichern: `note` und `bestanden` im jeweiligen Eintrag von `modul.leistungsnachweise`. Die Action prüft Modul und User und gleicht Position **und** Bezeichnung ab; passt es nicht mehr, Meldung statt falscher Zeile.
 5. **Wichtig:** `leseLeistungsnachweise` baut die Liste bei «Modul bearbeiten» neu auf. Die eingetragenen Noten dürfen dabei nicht verloren gehen, auch nicht beim Umbenennen, Entfernen oder Hinzufügen einer Zeile. Wechselt die Bewertung, fällt die nicht mehr passende Angabe weg. Tests dazu.
 
@@ -44,7 +46,8 @@ Branch `feat/leistungsnachweise` von `origin/main` (#135 ist gemergt). Issue anl
 14. D68 (Alternativen: Zuordnung verbessern; Verknüpfung speichern; trennen), README (Vorher, Entwurf, Ergebnis), Stories, Testplan (A9: Verwechslung von Nachweis-Note und Modulnote beobachten), KI-Log, `docs/prompts/README.md`, `SCREENSHOTS.md`, `sources.md` (Entwurf mit Claude erstellt).
 
 ## Nicht in diesem Paket
-- Verknüpfung zwischen Termin und Leistungsnachweis, automatische Übernahme als Modulnote, Wunschnote
+- Verknüpfung zwischen Termin und Leistungsnachweis, Wunschnote
+- **Automatische** Übernahme als Modulnote: nur auf Knopfdruck und nur, wenn die Note vollständig berechnet ist (A). Die Berechnung auf der Seite «Noten» bleibt unverändert
 
 ## Modell und Werkzeuge
 - Plan-Modus mit Opus, Umsetzung Sonnet. `pr-reviewer` vor dem PR.
@@ -55,7 +58,8 @@ Branch `feat/leistungsnachweise` von `origin/main` (#135 ist gemergt). Issue anl
 ## Akzeptanzkriterien
 - [ ] Mit den A2-PDFs: drei Nachweise (60 %, 40 %, Übungen Pass/Fail), jeder genau einmal, unabhängig von den Terminen
 - [ ] Note 5 bei der Prüfung ergibt «Vorläufige Note 5.0 aus 60 % der Gewichtung», nach dem Bearbeiten des Moduls ist sie noch da
-- [ ] Seite «Noten» zeigt dieselben Zahlen wie vorher
+- [ ] Sind alle Noten eingetragen und die Gewichte 100 %, übernimmt erst der Knopf die Modulnote
+- [ ] Seite «Noten» zeigt ohne Knopfdruck dieselben Zahlen wie vorher
 - [ ] Dashboard ohne Termin in den nächsten 14 Tagen zeigt die nächsten fünf
 - [ ] Kein bestehender Termin verliert Daten
 - [ ] `pruefe-db.js` ohne Fehler (Matteo)
