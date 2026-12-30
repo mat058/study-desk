@@ -75,7 +75,8 @@
 
 	.notiz {
 		width: 100%;
-		overflow-wrap: anywhere;
+		/* break-word statt anywhere: In der Tabelle brechen Wörter so nicht mitten durch */
+		overflow-wrap: break-word;
 	}
 
 	.dauer {
@@ -124,13 +125,21 @@
 			border: none;
 		}
 
+		.datum,
+		.modul,
 		.dauer {
+			grid-row: 1;
+		}
+
+		.dauer {
+			grid-column: 3;
 			justify-self: end;
 		}
 
 		.notiz {
 			grid-column: 1 / -1;
 			width: auto;
+			overflow-wrap: anywhere;
 		}
 
 		.notiz:empty {
