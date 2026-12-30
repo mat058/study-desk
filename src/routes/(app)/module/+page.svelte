@@ -45,22 +45,35 @@
 	</div>
 </header>
 
+{#snippet raster(gruppe, mitNeu)}
+	<div class="raster">
+		{#each gruppe.module as modul (modul._id)}
+			<ModulKarte {modul} zeile={modul.zeile} ebene={gruppe.semester ? 3 : 2} />
+		{/each}
+		{#if mitNeu}
+			<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
+		{/if}
+	</div>
+{/snippet}
+
 {#if data.hatModule}
 	{#each gruppen as gruppe, i (gruppe.semester)}
 		{#if gruppe.semester}
-			<h2 class="semester">
-				{gruppe.semester}
-				<span>{gruppe.anzahl} {gruppe.anzahl === 1 ? 'Modul' : 'Module'} · {gruppe.ects} ECTS</span>
-			</h2>
+			<!-- Nur das neuste Semester ist offen (D66); <details> geht ohne JavaScript. Darin steht auch
+			     «+ Modul hinzufügen», sonst wäre es in einer zugeklappten Gruppe unsichtbar -->
+			<details open={i === 0}>
+				<summary>
+					<span class="pfeil" aria-hidden="true"></span>
+					<h2 class="semester">
+						{gruppe.semester}
+						<span class="anzahl">· {gruppe.anzahl} {gruppe.anzahl === 1 ? 'Modul' : 'Module'}</span>
+					</h2>
+				</summary>
+				{@render raster(gruppe, i === 0)}
+			</details>
+		{:else}
+			{@render raster(gruppe, true)}
 		{/if}
-		<div class="raster">
-			{#each gruppe.module as modul (modul._id)}
-				<ModulKarte {modul} zeile={modul.zeile} ebene={gruppe.semester ? 3 : 2} />
-			{/each}
-			{#if i === gruppen.length - 1}
-				<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
-			{/if}
-		</div>
 	{/each}
 {:else}
 	<LeerZustand
@@ -117,20 +130,49 @@
 		background: var(--farbe-akzent-dunkel);
 	}
 
+	details {
+		margin-bottom: var(--abstand-4);
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		gap: var(--abstand-3);
+		min-height: 44px;
+		margin-bottom: var(--abstand-2);
+		list-style: none;
+		cursor: pointer;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Winkel: zeigt nach rechts, offen nach unten */
+	.pfeil {
+		width: 8px;
+		height: 8px;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		transform: rotate(-45deg);
+	}
+
+	details[open] .pfeil {
+		transform: rotate(45deg);
+	}
+
 	.semester {
-		margin: var(--abstand-6) 0 var(--abstand-3);
 		font-size: 18px;
 	}
 
-	.semester:first-of-type {
-		margin-top: 0;
+	.anzahl {
+		color: var(--farbe-text-gedaempft);
+		font-weight: 400;
 	}
 
-	.semester span {
-		margin-left: var(--abstand-2);
-		color: var(--farbe-text-gedaempft);
-		font-size: 13px;
-		font-weight: 400;
+	/* Offen sieht man die Module, die Anzahl braucht es nur zugeklappt */
+	details[open] .anzahl {
+		display: none;
 	}
 
 	/* Karten brechen von selbst um: auf dem Handy eine Spalte, auf dem Desktop drei */
