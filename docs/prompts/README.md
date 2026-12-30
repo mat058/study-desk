@@ -38,3 +38,4 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 10s | [Lernzeit](10s_lernzeit.md) | 10s | US-33 bis US-35 |
 | 10t | [Facelift der App](10t_facelift.md) | 10t | #132 |
 | 10u | [Eine PDF-Ablage für alles](10u_eine-pdf-ablage.md) – **zurückgestellt**, nicht umgesetzt (30.12.); Entscheid nach Aufgabe A2 im Test | – | US-17 |
+| 10v | [Import und Modulformular aufgeräumt](10v_import-aufgeraeumt.md) | 10v | #134 |
