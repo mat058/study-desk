@@ -51,7 +51,8 @@ async function verbinden() {
 			db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
 			// Fast jede Abfrage filtert nach userId, die Termine oft zusätzlich nach Modul
 			db.collection('modules').createIndex({ userId: 1 }),
-			db.collection('deadlines').createIndex({ userId: 1, moduleId: 1 })
+			db.collection('deadlines').createIndex({ userId: 1, moduleId: 1 }),
+			db.collection('lernzeiten').createIndex({ userId: 1, datum: -1 })
 		]);
 		return db;
 	} catch (fehler) {
@@ -78,6 +79,11 @@ async function users() {
 async function sessions() {
 	const db = await holeDb();
 	return db.collection('sessions');
+}
+
+async function lernzeiten() {
+	const db = await holeDb();
+	return db.collection('lernzeiten');
 }
 
 async function importe() {
@@ -160,6 +166,9 @@ const ABGABE_FELDER = [
 	'bestanden',
 	'hinweis'
 ];
+
+// `art` ('manuell' oder 'timer') steht nur beim Anlegen fest und lässt sich nicht ändern
+const LERNZEIT_FELDER = ['moduleId', 'datum', 'minuten', 'notiz'];
 
 // Gehört das Modul diesem User? (Schutz davor, eine Abgabe an ein fremdes Modul zu hängen)
 async function modulGehoertUser(userId, moduleId) {
@@ -373,7 +382,7 @@ async function countDeadlinesOfModule(userId, moduleId) {
 	return sammlung.countDocuments({ userId, moduleId });
 }
 
-// Löscht das Modul MIT seinen Abgaben (Entscheid D30) und gibt die Anzahl der
+// Löscht das Modul MIT seinen Abgaben (Entscheid D30) und Lernsessions (D64) und gibt die Anzahl der
 // gelöschten Abgaben zurück; null, wenn das Modul nicht existiert oder fremd ist.
 // Die Abgaben werden zuerst gelöscht: Bricht es dazwischen ab, bleibt höchstens
 // ein Modul ohne Abgaben übrig, aber nie Abgaben ohne Modul.
@@ -387,6 +396,8 @@ async function deleteModule(userId, id) {
 		{ projection: { _id: 1 } }
 	);
 	if (!modul) return null;
+	const lernSammlung = await lernzeiten();
+	await lernSammlung.deleteMany({ userId, moduleId: id });
 	const abgabenSammlung = await deadlines();
 	const abgaben = await abgabenSammlung.deleteMany({ userId, moduleId: id });
 	await modulSammlung.deleteOne({ _id: oid, userId });
@@ -644,6 +655,77 @@ async function deleteDeadline(userId, id) {
 }
 
 // ---------------------------------------------------------------------------
+// Lernzeiten (Collection «lernzeiten», US-34, D64)
+// ---------------------------------------------------------------------------
+
+// Alle Sessions des Users; sortiert werden sie in lernzeit.js
+async function getLernzeiten(userId) {
+	pruefeUserId(userId);
+	const sammlung = await lernzeiten();
+	return (await sammlung.find({ userId }).toArray()).map(alsText);
+}
+
+async function getLernzeit(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const sammlung = await lernzeiten();
+	return alsText(await sammlung.findOne({ _id: oid, userId }));
+}
+
+// Legt eine Session an und gibt sie zurück; null, wenn das Modul nicht dem User gehört
+async function createLernzeit(userId, daten) {
+	pruefeUserId(userId);
+	if (!(await modulGehoertUser(userId, daten.moduleId))) return null;
+	const dokument = {
+		notiz: '',
+		...nurErlaubte(daten, LERNZEIT_FELDER),
+		art: daten.art === 'timer' ? 'timer' : 'manuell',
+		userId,
+		createdAt: new Date()
+	};
+	const sammlung = await lernzeiten();
+	const ergebnis = await sammlung.insertOne(dokument);
+	return alsText({ ...dokument, _id: ergebnis.insertedId });
+}
+
+// Gibt die geänderte Session zurück; null bei fremder ID oder fremdem Modul
+async function updateLernzeit(userId, id, daten) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const felder = nurErlaubte(daten, LERNZEIT_FELDER);
+	if (felder.moduleId !== undefined && !(await modulGehoertUser(userId, felder.moduleId))) {
+		return null;
+	}
+	if (Object.keys(felder).length === 0) return getLernzeit(userId, id);
+	const sammlung = await lernzeiten();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, userId },
+		{ $set: felder },
+		{ returnDocument: 'after' }
+	);
+	return alsText(geaendert);
+}
+
+async function deleteLernzeit(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return false;
+	const sammlung = await lernzeiten();
+	const ergebnis = await sammlung.deleteOne({ _id: oid, userId });
+	return ergebnis.deletedCount === 1;
+}
+
+// Für die Rückfrage vor dem Löschen eines Moduls
+async function countLernzeitenOfModule(userId, moduleId) {
+	pruefeUserId(userId);
+	if (!alsObjectId(moduleId)) return 0;
+	const sammlung = await lernzeiten();
+	return sammlung.countDocuments({ userId, moduleId });
+}
+
+// ---------------------------------------------------------------------------
 // Zähler für den PDF-Import (Collection «importe», D47)
 // ---------------------------------------------------------------------------
 
@@ -751,6 +833,12 @@ export default {
 	createDeadlines,
 	updateDeadline,
 	deleteDeadline,
+	getLernzeiten,
+	getLernzeit,
+	createLernzeit,
+	updateLernzeit,
+	deleteLernzeit,
+	countLernzeitenOfModule,
 	reserviereImport,
 	gibImportZurueck,
 	countImporte

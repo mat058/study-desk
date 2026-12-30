@@ -911,3 +911,68 @@ describe('Kalender-Abo (D60)', () => {
 		await expect(db.loescheIcsToken(null)).rejects.toThrow('userId');
 	});
 });
+
+describe('Lernzeiten (US-34, D64)', () => {
+	let modul;
+	let session;
+
+	beforeEach(async () => {
+		fake.speicher = {};
+		modul = await neuesModul('anna');
+		session = await db.createLernzeit('anna', {
+			moduleId: modul._id,
+			datum: '2026-12-28',
+			minuten: 70,
+			notiz: 'Skizzen',
+			art: 'manuell',
+			userId: 'hacker'
+		});
+	});
+
+	it('speichert nur erlaubte Felder beim eigenen Konto', async () => {
+		expect(session).toMatchObject({ userId: 'anna', minuten: 70, art: 'manuell' });
+		expect(await db.getLernzeiten('anna')).toHaveLength(1);
+		expect(await db.getLernzeit('anna', session._id)).toMatchObject({ notiz: 'Skizzen' });
+	});
+
+	it('fremde Konten sehen, ändern und löschen nichts', async () => {
+		expect(await db.getLernzeiten('ben')).toEqual([]);
+		expect(await db.getLernzeit('ben', session._id)).toBeNull();
+		expect(await db.updateLernzeit('ben', session._id, { minuten: 1 })).toBeNull();
+		expect(await db.deleteLernzeit('ben', session._id)).toBe(false);
+		expect((await db.getLernzeit('anna', session._id)).minuten).toBe(70);
+	});
+
+	it('keine Session an einem fremden oder ungültigen Modul', async () => {
+		const fremd = await neuesModul('ben');
+		for (const moduleId of [fremd._id, 'abc']) {
+			const daten = { moduleId, datum: '2026-12-28', minuten: 5, art: 'manuell' };
+			expect(await db.createLernzeit('anna', daten)).toBeNull();
+			expect(await db.updateLernzeit('anna', session._id, { moduleId })).toBeNull();
+		}
+		expect(await db.getLernzeiten('anna')).toHaveLength(1);
+	});
+
+	it('ändert Felder, aber nie die Art', async () => {
+		const neu = await db.updateLernzeit('anna', session._id, { minuten: 30, art: 'timer' });
+		expect(neu).toMatchObject({ minuten: 30, art: 'manuell' });
+		expect(await db.deleteLernzeit('anna', session._id)).toBe(true);
+		expect(await db.getLernzeiten('anna')).toEqual([]);
+	});
+
+	it('wird mit dem Modul gelöscht, andere Module bleiben', async () => {
+		const zweites = await neuesModul('anna', { kuerzel: 'MA' });
+		await db.createLernzeit('anna', { moduleId: zweites._id, datum: '2026-12-28', minuten: 5 });
+		expect(await db.countLernzeitenOfModule('anna', modul._id)).toBe(1);
+		expect(await db.countLernzeitenOfModule('ben', modul._id)).toBe(0);
+		await db.deleteModule('anna', modul._id);
+		expect((await db.getLernzeiten('anna')).map((s) => s.moduleId)).toEqual([zweites._id]);
+	});
+
+	it('verlangt eine userId', async () => {
+		await expect(db.getLernzeiten('')).rejects.toThrow('userId');
+		await expect(db.createLernzeit(undefined, {})).rejects.toThrow('userId');
+		await expect(db.updateLernzeit(null, session._id, {})).rejects.toThrow('userId');
+		await expect(db.deleteLernzeit({ $ne: '' }, session._id)).rejects.toThrow('userId');
+	});
+});

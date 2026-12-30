@@ -153,6 +153,17 @@ async function main() {
 			erwarte((await db.countImporte(USER, 'HS26')) === 0, 'Zähler nicht zurückgesetzt');
 		});
 
+		await schritt('Lernsession anlegen, ändern, nur für den Besitzer', async () => {
+			const daten = { moduleId: modul._id, datum: '2026-12-28', minuten: 45, art: 'manuell' };
+			const session = await db.createLernzeit(USER, daten);
+			erwarte(session?.minuten === 45, 'Session nicht angelegt');
+			erwarte((await db.createLernzeit(FREMDER_USER, daten)) === null, 'fremdes Modul erlaubt');
+			erwarte((await db.getLernzeit(FREMDER_USER, session._id)) === null, 'fremder User sieht sie');
+			erwarte((await db.deleteLernzeit(FREMDER_USER, session._id)) === false, 'fremd gelöscht');
+			erwarte((await db.updateLernzeit(USER, session._id, { minuten: 30 }))?.minuten === 30, 'alt');
+			erwarte((await db.countLernzeitenOfModule(USER, modul._id)) === 1, 'Anzahl ist nicht 1');
+		});
+
 		await schritt('Ungültige ID ergibt null', async () => {
 			erwarte((await db.getModule(USER, 'keine-id')) === null, 'ungültige ID ergibt nicht null');
 		});
@@ -162,6 +173,7 @@ async function main() {
 			erwarte(geloeschteAbgaben === 1, `${geloeschteAbgaben} statt 1 Abgabe gelöscht`);
 			erwarte((await db.getModule(USER, modul._id)) === null, 'Modul ist noch da');
 			erwarte((await db.getDeadline(USER, abgabe._id)) === null, 'Abgabe ist noch da');
+			erwarte((await db.getLernzeiten(USER)).length === 0, 'Lernsession ist noch da');
 		});
 
 		// Braucht zwei echte User-Dokumente: Ändern und Löschen arbeiten mit ihrer _id (D59)

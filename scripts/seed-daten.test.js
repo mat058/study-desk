@@ -9,10 +9,16 @@ import {
 	MODULNOTEN,
 	NACHGETRAGEN,
 	NACHGETRAGEN_ECTS,
-	ASSESSMENT_BIS
+	ASSESSMENT_BIS,
+	LERNZEITEN
 } from './seed-daten.js';
 import { notenUebersicht, formatiereSchnitt } from '../src/lib/noten.js';
-import { pruefeModul, pruefeAbgabe, pruefeRegistrierung } from '../src/lib/validierung.js';
+import {
+	pruefeModul,
+	pruefeAbgabe,
+	pruefeRegistrierung,
+	pruefeSession
+} from '../src/lib/validierung.js';
 import { istKuerzelFrei } from '../src/lib/module.js';
 import { datumPlusTage } from '../src/lib/datum.js';
 
@@ -90,5 +96,25 @@ describe('Seed-Noten', () => {
 		expect(u.gesamt.ects).toBe(72);
 		expect(u.semester.map((s) => formatiereSchnitt(s.schnitt))).toEqual(['4.38', '4.60', '4.80']);
 		expect(u.minus.wert).toBe(3);
+	});
+});
+
+describe('Lernzeiten im Seed (US-34)', () => {
+	it('alle Sessions sind gültig und gehören zu einem Seed-Modul', () => {
+		const kuerzel = MODULE.map((modul) => modul.kuerzel);
+		for (const session of LERNZEITEN) {
+			expect(session.tage).toBeLessThanOrEqual(0);
+			const { fehler } = pruefeSession(
+				{
+					moduleId: session.kuerzel,
+					datum: datumPlusTage('2026-12-30', session.tage),
+					minuten: String(session.minuten % 60),
+					stunden: String(Math.floor(session.minuten / 60)),
+					notiz: session.notiz
+				},
+				{ modulIds: kuerzel, heute: '2026-12-30' }
+			);
+			expect(fehler).toEqual({});
+		}
 	});
 });

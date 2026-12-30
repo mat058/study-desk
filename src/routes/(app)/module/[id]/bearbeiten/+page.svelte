@@ -36,11 +36,14 @@
 	<!-- Löschen steht bewusst getrennt und rot abgesetzt unter dem Formular (Mockup-Regel 9) -->
 	<section class="gefahr">
 		<h2>Modul löschen</h2>
-		<p>{rueckfrageText(data.abgabenAnzahl)}</p>
+		<p>{rueckfrageText(data.abgabenAnzahl, data.sessionAnzahl)}</p>
 		<Rueckfrage
 			triggerText="Modul löschen"
 			titel="Modul «{data.modul.kuerzel}» löschen?"
-			text="{rueckfrageText(data.abgabenAnzahl)} Das kann nicht rückgängig gemacht werden."
+			text="{rueckfrageText(
+				data.abgabenAnzahl,
+				data.sessionAnzahl
+			)} Das kann nicht rückgängig gemacht werden."
 			aktion="?/loeschen"
 		/>
 	</section>

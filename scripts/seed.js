@@ -31,6 +31,7 @@ const { pruefeModul, pruefeAbgabe } = await import('../src/lib/validierung.js');
 const { istKuerzelFrei } = await import('../src/lib/module.js');
 const { SEMESTER, MODULE, ABGABEN, DEMO_EMAIL, DEMO_NAME, pruefeDemoPasswort } =
 	await import('./seed-daten.js');
+const { LERNZEITEN } = await import('./seed-daten.js');
 const { MODULNOTEN, NACHGETRAGEN, NACHGETRAGEN_ECTS, ASSESSMENT_BIS } =
 	await import('./seed-daten.js');
 const { istNameFrei } = await import('../src/lib/noten.js');
@@ -115,6 +116,22 @@ async function legeNotenAn(userId, module) {
 	}
 }
 
+// Ein paar Lernsessions; nur, wenn das Konto noch keine hat (kein Duplikat bei mehreren Läufen)
+async function legeLernzeitenAn(userId, module) {
+	if ((await db.getLernzeiten(userId)).length > 0) {
+		console.log('übersprungen  Lernsessions: gibt es schon');
+		return;
+	}
+	const heute = heuteZuerich();
+	for (const { kuerzel, tage, minuten, notiz, art } of LERNZEITEN) {
+		const modul = module.find((m) => m.kuerzel === kuerzel && m.semester === SEMESTER);
+		if (!modul) continue;
+		const datum = datumPlusTage(heute, tage);
+		await db.createLernzeit(userId, { moduleId: modul._id, datum, minuten, notiz, art });
+		console.log(`angelegt      Lernsession ${kuerzel} (${datum}, ${minuten} min)`);
+	}
+}
+
 // Legt die fehlenden Abgaben an (Duplikat-Schutz über Titel + Modul)
 async function legeAbgabenAn(userId, module) {
 	const heute = heuteZuerich();
@@ -196,6 +213,7 @@ async function main() {
 	const module = await legeModuleAn(user._id);
 	await legeAbgabenAn(user._id, module);
 	await legeNotenAn(user._id, module);
+	await legeLernzeitenAn(user._id, module);
 	return 0;
 }
 

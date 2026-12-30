@@ -1,0 +1,68 @@
+<!-- Lernzeit (Mockup M11): Sessions erfassen und ansehen (US-33 bis US-35) -->
+<script>
+	import SessionTabelle from '#lib/components/SessionTabelle.svelte';
+
+	let { data } = $props();
+</script>
+
+<svelte:head>
+	<title>Lernzeit · StudyDesk</title>
+</svelte:head>
+
+<header>
+	<h1>Lernzeit</h1>
+	<a class="button" href="/lernzeit/neu">+ Session nachtragen</a>
+</header>
+
+<section class="karte">
+	<h2>{data.gekuerzt || data.anzahl <= 10 ? 'Letzte Sessions' : 'Alle Sessions'}</h2>
+	{#if data.sessions.length > 0}
+		<SessionTabelle sessions={data.sessions} />
+		{#if data.gekuerzt}
+			<p class="mehr"><a href="/lernzeit?alle=1">Alle anzeigen ({data.anzahl})</a></p>
+		{/if}
+	{:else}
+		<p class="leer">Noch keine Lernzeit erfasst.</p>
+	{/if}
+</section>
+
+<style>
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--abstand-4);
+		margin-bottom: var(--abstand-6);
+	}
+
+	.button {
+		padding: var(--knopf-polster) var(--abstand-4);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-klein);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.karte {
+		padding: var(--abstand-4);
+		border: 1px solid var(--farbe-rand);
+		border-radius: var(--radius-gross);
+		background: var(--farbe-karte);
+	}
+
+	h2 {
+		margin-bottom: var(--abstand-3);
+		font-size: 16px;
+	}
+
+	.mehr {
+		margin-top: var(--abstand-3);
+	}
+
+	.leer {
+		color: var(--farbe-text-gedaempft);
+	}
+</style>

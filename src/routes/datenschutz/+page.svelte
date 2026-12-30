@@ -19,6 +19,7 @@
 	<ul>
 		<li>Dein Name, deine E-Mail-Adresse und dein Passwort, dieses nur als Hash (scrypt)</li>
 		<li>Deine Module, Termine, Notizen und Noten</li>
+		<li>Deine Lernsessions, dein Wochenziel und ein laufender Lern-Timer</li>
 		<li>
 			Deine eigenen Minuscredit-Grenzen und, falls erstellt, der Schlüssel deines Kalender-Abos
 		</li>

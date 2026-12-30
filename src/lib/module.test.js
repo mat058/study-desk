@@ -104,6 +104,13 @@ describe('Texte', () => {
 		expect(rueckfrageText(3)).toBe('3 Termine werden mit gelöscht.');
 	});
 
+	it('rueckfrageText nennt auch die Lernsessions (D64)', () => {
+		expect(rueckfrageText(0, 1)).toBe('1 Lernsession wird mit gelöscht.');
+		expect(rueckfrageText(2, 3)).toBe(
+			'2 Termine werden mit gelöscht. 3 Lernsessions werden mit gelöscht.'
+		);
+	});
+
 	it('speichernMeldung und loeschMeldung', () => {
 		expect(speichernMeldung('PT')).toBe('Modul «PT» gespeichert.');
 		expect(loeschMeldung('PT', 0)).toBe('Modul «PT» gelöscht.');

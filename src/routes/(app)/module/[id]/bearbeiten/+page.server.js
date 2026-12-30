@@ -26,12 +26,13 @@ function nichtGefunden(cookies) {
 }
 
 export async function load({ locals, params }) {
-	// Drei unabhängige Abfragen gleichzeitig (#78), jede nach userId gefiltert
-	const [modul, uebrig, abgabenAnzahl] = await Promise.all([
+	// Vier unabhängige Abfragen gleichzeitig (#78), jede nach userId gefiltert
+	const [modul, uebrig, abgabenAnzahl, sessionAnzahl] = await Promise.all([
 		db.getModule(locals.user.id, params.id),
 		uebrigeImporte(locals.user.id),
 		// Für die Rückfrage vor dem Löschen (D30): Wie viele Abgaben gehen mit?
-		db.countDeadlinesOfModule(locals.user.id, params.id)
+		db.countDeadlinesOfModule(locals.user.id, params.id),
+		db.countLernzeitenOfModule(locals.user.id, params.id)
 	]);
 	if (!modul) error(404, 'Modul nicht gefunden');
 
@@ -54,6 +55,7 @@ export async function load({ locals, params }) {
 		},
 		pdf: { verfuegbar: istKiVerfuegbar(), uebrig },
 		abgabenAnzahl,
+		sessionAnzahl,
 		// Das gespeicherte Semester bleibt wählbar, auch wenn es weit zurückliegt
 		semesterOptionen: semesterOptionen(aktuellesSemester(heuteZuerich()), semester)
 	};

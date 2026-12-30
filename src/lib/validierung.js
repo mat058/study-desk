@@ -572,3 +572,48 @@ export function pruefeMinusGrenzen(daten) {
 	}
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
 }
+
+// ---------------------------------------------------------------------------
+// Lernzeit (US-34, D64)
+// ---------------------------------------------------------------------------
+
+const MAX_SESSION_MINUTEN = 24 * 60;
+
+// Stunden und Minuten aus zwei Feldern zu Minuten (`dauer`); leer zählt als 0.
+// Ergänzt `fehler`. Gilt fürs Nachtragen und für die Korrektur eines vergessenen Timers.
+export function pruefeDauer(daten) {
+	const fehler = {};
+	const werte = { stunden: text(daten.stunden), minuten: text(daten.minuten), dauer: null };
+	if (!/^\d{0,2}$/.test(werte.stunden) || Number(werte.stunden) > 24) {
+		fehler.stunden = 'Bitte 0 bis 24 Stunden eingeben.';
+	}
+	if (!/^\d{0,2}$/.test(werte.minuten) || Number(werte.minuten) > 59) {
+		fehler.minuten = 'Bitte 0 bis 59 Minuten eingeben.';
+	}
+	if (Object.keys(fehler).length === 0) {
+		werte.dauer = Number(werte.stunden) * 60 + Number(werte.minuten);
+		if (werte.dauer < 1) fehler.minuten = 'Bitte mindestens 1 Minute eingeben.';
+		if (werte.dauer > MAX_SESSION_MINUTEN) fehler.stunden = 'Höchstens 24 Stunden.';
+	}
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// modulIds: die wählbaren Module des Users; heute: Zürcher Datum (keine Sessions in der Zukunft)
+export function pruefeSession(daten, { modulIds, heute }) {
+	const dauer = pruefeDauer(daten);
+	const fehler = { ...dauer.fehler };
+	const werte = {
+		...dauer.werte,
+		moduleId: text(daten.moduleId),
+		datum: text(daten.datum),
+		notiz: text(daten.notiz)
+	};
+	if (!modulIds.includes(werte.moduleId)) fehler.moduleId = 'Bitte ein Modul wählen.';
+	if (!istEchtesDatum(werte.datum)) {
+		fehler.datum = 'Bitte ein gültiges Datum eingeben.';
+	} else if (werte.datum > heute) {
+		fehler.datum = 'Das Datum darf nicht in der Zukunft liegen.';
+	}
+	maximal(fehler, 'notiz', werte.notiz, 200);
+	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}

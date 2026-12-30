@@ -36,6 +36,7 @@ describe('loescheKonto (#117)', () => {
 				{ _id: 'ben', email: 'ben@example.com' }
 			],
 			sessions: [{ userId: 'anna' }, { userId: 'ben' }],
+			lernzeiten: [{ userId: 'anna' }, { userId: 'ben' }],
 			modules: [{ userId: 'anna' }, { userId: 'anna', nurNote: true }, { userId: 'ben' }],
 			deadlines: [{ userId: 'anna' }, { userId: 'ben' }],
 			importe: [{ userId: 'anna' }, { userId: 'ben' }, { _id: 'monat:2026-12', anzahl: 3 }]
@@ -45,6 +46,7 @@ describe('loescheKonto (#117)', () => {
 	it('löscht alle Daten des genannten Kontos und zählt sie', async () => {
 		expect(await loescheKonto(db, annaId)).toEqual({
 			deadlines: 1,
+			lernzeiten: 1,
 			modules: 2,
 			importe: 1,
 			sessions: 1
@@ -57,6 +59,7 @@ describe('loescheKonto (#117)', () => {
 		expect(db.daten.sessions).toEqual([{ userId: 'ben' }]);
 		expect(db.daten.modules).toEqual([{ userId: 'ben' }]);
 		expect(db.daten.deadlines).toEqual([{ userId: 'ben' }]);
+		expect(db.daten.lernzeiten).toEqual([{ userId: 'ben' }]);
 		expect(db.daten.importe).toEqual([{ userId: 'ben' }, { _id: 'monat:2026-12', anzahl: 3 }]);
 	});
 

@@ -14,6 +14,7 @@ describe('NAV_EINTRAEGE', () => {
 			'Termine',
 			'Kalender',
 			'Module',
+			'Lernzeit',
 			'Noten',
 			'Einstellungen'
 		]);
@@ -34,6 +35,8 @@ describe('istAktiv', () => {
 			['/module', 'Module'],
 			['/module/', 'Module'],
 			['/module/abc/bearbeiten', 'Module'],
+			['/lernzeit', 'Lernzeit'],
+			['/lernzeit/neu', 'Lernzeit'],
 			['/noten', 'Noten'],
 			['/noten/nachtragen', 'Noten'],
 			['/einstellungen', 'Einstellungen']
