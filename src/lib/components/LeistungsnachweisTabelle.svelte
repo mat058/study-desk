@@ -89,6 +89,10 @@
 											menueLabel="Ergebnis von «{nachweis.name}» ändern"
 										/>
 									</form>
+								{:else if nachweis.bewertung !== 'note' && nachweis.gewichtung > 0}
+									<a class="aktion" href="{hierher}/bearbeiten">
+										Bewertung wählen<span class="nur-screenreader"> für {nachweis.name}</span>
+									</a>
 								{:else if nachweis.bewertung !== 'note'}
 									–
 								{:else if bearbeiten === i}
@@ -146,6 +150,9 @@
 										<strong>{formatiereZahl(berechnet.note)}</strong>
 										<span class="leise">aus {berechnet.gewicht} % der Gewichtung</span>
 									</span>
+									{#if berechnet.gewicht > 100}
+										<span class="leise">Die Gewichte ergeben mehr als 100 %.</span>
+									{/if}
 									{#if berechnet.komplett && modulnote === berechnet.note}
 										<span class="leise">
 											Als Modulnote eingetragen · <a href="/noten">Noten</a>
@@ -153,6 +160,7 @@
 									{:else if berechnet.komplett}
 										<form method="POST" action="?/modulnote">
 											<input type="hidden" name="note" value={berechnet.note} />
+											<input type="hidden" name="bisher" value={modulnote ?? ''} />
 											<button class="speichern">
 												{#if typeof modulnote === 'number'}
 													Modulnote {formatiereZahl(modulnote)} durch

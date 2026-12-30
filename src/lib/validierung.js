@@ -122,7 +122,7 @@ function pruefeLeistungsnachweis(fehler, nachweis, i) {
 		fehler[`ln-bewertung-${i}`] = 'Bitte eine gültige Bewertung wählen.';
 	}
 
-	// Anders als bei Terminen (pruefeBewertung) hat auch Pass/Fail eine Gewichtung, meist 0 %
+	// Auch Pass/Fail hat hier eine Gewichtung, meist 0 %
 	if (nachweis.gewichtung !== '') {
 		if (!/^\d{1,3}$/.test(nachweis.gewichtung) || Number(nachweis.gewichtung) > 100) {
 			fehler[`ln-gewichtung-${i}`] = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';

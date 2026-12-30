@@ -12,6 +12,8 @@ import {
 	speichernMeldung,
 	loeschMeldung,
 	uebernimmNoten,
+	formularVeraltet,
+	NACHWEIS_VERALTET,
 	MODUL_NICHT_GEFUNDEN
 } from '#lib/module.js';
 import { nachtragFehler } from '#lib/noten.js';
@@ -105,6 +107,10 @@ export const actions = {
 		const nachtrag = nachtragFehler(alle, werte.name, werte.semester);
 		if (nachtrag) doppelt.name = nachtrag;
 		if (Object.keys(doppelt).length > 0) return fail(400, { fehler: doppelt, werte, meldung });
+
+		if (formularVeraltet(werte.leistungsnachweise, gespeichert.leistungsnachweise)) {
+			return fail(400, { werte, meldung: `${NACHWEIS_VERALTET} Bitte die Seite neu laden.` });
+		}
 
 		const modul = await db.updateModule(locals.user.id, params.id, {
 			...werte,

@@ -5,7 +5,7 @@
 	filter: { status, modulId, ansicht } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
 	zurueck: optional, z. B. «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
 	mitModul: Modul-Spalte zeigen (im Modul-Space nicht nötig). Das Badge führt zum Modul-Space (US-06).
-	Ohne diese Spalte steht die Bewertung («60 % · 5.5») unter dem Titel.
+	Ohne diese Spalte steht die Bewertung («Note») unter dem Titel.
 	darunter: optional, steht in derselben Karte unter der Tabelle (die Übungsgruppe, D68).
 	eingebettet: Die Tabelle steckt selbst in so einer Karte, ohne eigenen Rahmen und sichtbaren Kopf.
 	Ohne Modul-Spalte sind die Spalten fest, damit beide Tabellen untereinander stehen.

@@ -103,6 +103,24 @@ describe('Note am Leistungsnachweis', () => {
 			}
 		]);
 	});
+
+	it('speichert das Modul nicht, wenn ein Nachweis inzwischen anders heisst', async () => {
+		const antwort = await bearbeiten.speichern(
+			ereignis({
+				name: 'Prototyping',
+				kuerzel: 'PT',
+				semester: 'HS26',
+				ects: '6',
+				farbe: '#3b82f6',
+				'ln-name-0': 'Klausur',
+				'ln-bewertung-0': 'note',
+				'ln-alt-0': '0',
+				'ln-altname-0': 'Klausur'
+			})
+		);
+		expect(antwort.status).toBe(400);
+		expect(db.updateModule).not.toHaveBeenCalled();
+	});
 });
 
 describe('Als Modulnote übernehmen', () => {
@@ -123,6 +141,17 @@ describe('Als Modulnote übernehmen', () => {
 
 	it('speichert die berechnete Note als Modulnote', async () => {
 		await expect(uebernimm('5.2')).rejects.toMatchObject({ location: '/module/m1#modulnote' });
+		expect(db.setzeModulNote).toHaveBeenCalledWith('anna', 'm1', 5.2);
+	});
+
+	it('ersetzt nur die Modulnote, die der Knopf genannt hat', async () => {
+		db.getModule.mockResolvedValue({ ...modul, leistungsnachweise: nachweise, note: 5.5 });
+		const veraltet = space.modulnote(ereignis({ note: '5.2', bisher: '5' }));
+		await expect(veraltet).rejects.toMatchObject({ location: '/module/m1' });
+		expect(db.setzeModulNote).not.toHaveBeenCalled();
+
+		const aktuell = space.modulnote(ereignis({ note: '5.2', bisher: '5.5' }));
+		await expect(aktuell).rejects.toMatchObject({ location: '/module/m1#modulnote' });
 		expect(db.setzeModulNote).toHaveBeenCalledWith('anna', 'm1', 5.2);
 	});
 

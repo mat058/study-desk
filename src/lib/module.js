@@ -108,36 +108,59 @@ export function formUndDauer({ form, dauer }) {
 
 // Beim Bearbeiten eines Moduls baut das Formular die Liste neu auf. Noten und Ergebnisse stehen nicht
 // im Formular: Sie werden aus den gespeicherten Nachweisen übernommen. `alt` (Position) und `altname`
-// (Name beim Öffnen) sagen, aus welchem Eintrag eine Zeile stammt; neue Zeilen haben beides nicht.
-// Passt die Bewertung nicht mehr, fällt die Angabe weg.
+// (Name beim Öffnen) sagen, aus welchem Eintrag eine Zeile stammt; neue Zeilen haben beides nicht und
+// erben nichts. Passt die Bewertung nicht mehr, fällt die Angabe weg.
 export function uebernimmNoten(neu = [], gespeichert = []) {
-	const vergeben = new Set();
-	// Zuerst die sicheren Treffer (Position und Name), damit kein anderer sie wegschnappt
-	const treffer = neu.map(({ alt, altname }) => {
-		const index = Number(alt);
-		if (!altname || gespeichert[index]?.name !== altname || vergeben.has(index)) return undefined;
-		vergeben.add(index);
-		return gespeichert[index];
-	});
+	const alte = findeAlte(neu, gespeichert);
 	return neu.map(({ alt, altname, ...nachweis }, i) => {
-		let alte = treffer[i];
-		// Inzwischen verschoben (zweiter Tab): nur, wenn der Name eindeutig ist
-		if (!alte && altname) {
-			const gleiche = gespeichert.filter((eintrag) => eintrag.name === altname);
-			const index = gespeichert.indexOf(gleiche[0]);
-			if (gleiche.length === 1 && !vergeben.has(index)) {
-				vergeben.add(index);
-				alte = gleiche[0];
-			}
+		if (nachweis.bewertung === 'note' && typeof alte[i]?.note === 'number') {
+			return { ...nachweis, note: alte[i].note };
 		}
-		if (nachweis.bewertung === 'note' && typeof alte?.note === 'number') {
-			return { ...nachweis, note: alte.note };
-		}
-		if (nachweis.bewertung === 'passfail' && alte?.bestanden) {
-			return { ...nachweis, bestanden: alte.bestanden };
+		if (nachweis.bewertung === 'passfail' && alte[i]?.bestanden) {
+			return { ...nachweis, bestanden: alte[i].bestanden };
 		}
 		return nachweis;
 	});
+}
+
+// Der gespeicherte Eintrag zu jeder Formularzeile. Jeder wird höchstens einmal vergeben, und die
+// sichereren Regeln laufen zuerst, damit keine unsichere ihnen den Eintrag wegschnappt.
+function findeAlte(neu, gespeichert) {
+	const alte = new Array(neu.length);
+	const vergeben = new Set();
+	const nimm = (i, index) => {
+		if (alte[i] || index < 0 || !gespeichert[index] || vergeben.has(index)) return;
+		vergeben.add(index);
+		alte[i] = gespeichert[index];
+	};
+	// Position des Eintrags mit diesem Namen, -1 wenn es keinen oder mehrere gibt
+	const einziger = (name) => {
+		const index = gespeichert.findIndex((eintrag) => eintrag.name === name);
+		return gespeichert.filter((eintrag) => eintrag.name === name).length === 1 ? index : -1;
+	};
+	const einmalImFormular = (name) => neu.filter((zeile) => zeile.name === name).length === 1;
+
+	// 1. Der Name in der Zeile ist eindeutig: Die Note folgt ihm, auch wenn Zeilen getauscht wurden
+	neu.forEach(({ name, altname }, i) => {
+		if (altname && einmalImFormular(name)) nimm(i, einziger(name));
+	});
+	// 2. Umbenannt oder gleiche Namen: dieselbe Position mit demselben alten Namen
+	neu.forEach(({ alt, altname }, i) => {
+		if (altname && gespeichert[Number(alt)]?.name === altname) nimm(i, Number(alt));
+	});
+	// 3. Inzwischen verschoben (zweiter Tab): nur, wenn der alte Name eindeutig ist
+	neu.forEach(({ altname }, i) => {
+		if (altname) nimm(i, einziger(altname));
+	});
+	return alte;
+}
+
+// Hat inzwischen jemand (zweiter Tab) einen Nachweis umbenannt oder gelöscht, aus dem eine Zeile
+// stammt? Dann würde Speichern seine Note verlieren.
+export function formularVeraltet(neu = [], gespeichert = []) {
+	return neu.some(
+		({ altname }) => altname && !gespeichert.some((eintrag) => eintrag.name === altname)
+	);
 }
 
 export const NACHWEIS_VERALTET =

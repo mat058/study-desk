@@ -136,15 +136,19 @@ export const actions = {
 	},
 
 	// «Als Modulnote übernehmen» (D68). Die Note rechnet der Server aus den gespeicherten Nachweisen;
-	// der Wert aus dem Formular ist nur die Kontrolle, dass man denselben gesehen hat.
+	// die Werte aus dem Formular sind nur die Kontrolle, dass man denselben Stand gesehen hat.
 	modulnote: async ({ request, cookies, locals, params }) => {
 		const userId = locals.user.id;
 		const modul = await db.getModule(userId, params.id);
 		if (!modul) error(404, 'Modul nicht gefunden');
 
-		const gezeigt = Number((await request.formData()).get('note'));
+		const daten = await request.formData();
+		const gezeigt = Number(daten.get('note'));
+		// Die Modulnote, die der Knopf zu ersetzen angeboten hat ('' = noch keine)
+		const bisher = String(daten.get('bisher') ?? '');
 		const berechnet = berechneteNote(modul.leistungsnachweise);
-		if (!berechnet?.komplett || berechnet.note !== gezeigt) veraltet(cookies, modul._id);
+		const anders = String(modul.note ?? '') !== bisher;
+		if (!berechnet?.komplett || berechnet.note !== gezeigt || anders) veraltet(cookies, modul._id);
 
 		if (!(await db.setzeModulNote(userId, modul._id, berechnet.note))) {
 			veraltet(cookies, modul._id);

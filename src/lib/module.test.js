@@ -11,6 +11,7 @@ import {
 	sichereFarbe,
 	mailtoAdresse,
 	uebernimmNoten,
+	formularVeraltet,
 	berechneteNote,
 	formUndDauer,
 	gruppiereNachSemester
@@ -200,6 +201,20 @@ describe('uebernimmNoten (D68)', () => {
 		expect(uebernimmNoten(neu, verschoben)[0].note).toBe(5);
 		const doppelt = [{ name: 'Neu' }, gespeichert[0], { ...gespeichert[0], note: 3 }];
 		expect(uebernimmNoten(neu, doppelt)[0].note).toBeUndefined();
+	});
+
+	it('gibt die Note dem Namen, wenn eine Zeile einen anderen Nachweis überschreibt', () => {
+		const zwei = [gespeichert[0], { name: 'Projekt', bewertung: 'note', note: 4 }];
+		// Zeile 1 mit «Projekt» überschrieben, Zeile 2 geleert
+		expect(uebernimmNoten([zeile('Projekt', '0', 'Prüfung')], zwei)[0].note).toBe(4);
+		const getauscht = [zeile('Projekt', '0', 'Prüfung'), zeile('Prüfung', '1', 'Projekt')];
+		expect(uebernimmNoten(getauscht, zwei).map((n) => n.note)).toEqual([4, 5]);
+	});
+
+	it('erkennt ein veraltetes Formular', () => {
+		expect(formularVeraltet([zeile('Prüfung', '0', 'Prüfung')], gespeichert)).toBe(false);
+		expect(formularVeraltet([{ name: 'Neu' }], gespeichert)).toBe(false);
+		expect(formularVeraltet([zeile('Alt', '0', 'Alt')], gespeichert)).toBe(true);
 	});
 
 	it('hält zwei Zeilen mit gleichem Namen auseinander', () => {

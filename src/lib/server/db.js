@@ -455,7 +455,14 @@ async function setzeNachweisNote(userId, id, index, name, werte) {
 	if (Object.keys(felder).length === 0) return null;
 	const sammlung = await modules();
 	const geaendert = await sammlung.findOneAndUpdate(
-		{ _id: oid, userId, ...OHNE_NACHTRAG, [`${pfad}.name`]: name },
+		{
+			_id: oid,
+			userId,
+			...OHNE_NACHTRAG,
+			[`${pfad}.name`]: name,
+			// Eine Note passt nur zu «Note», ein Ergebnis nur zu «Pass/Fail»
+			[`${pfad}.bewertung`]: werte.note !== undefined ? 'note' : 'passfail'
+		},
 		{ $set: felder },
 		{ returnDocument: 'after' }
 	);
