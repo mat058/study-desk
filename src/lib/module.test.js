@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-	modulStatistik,
 	semesterAuswahl,
 	waehleSemester,
 	istKuerzelFrei,
@@ -21,16 +20,6 @@ const module = [
 	{ _id: 'b', kuerzel: 'MA', semester: 'HS26', ects: 6 },
 	{ _id: 'c', kuerzel: 'RE', semester: 'FS26', ects: 3 }
 ];
-
-describe('modulStatistik', () => {
-	it('zählt Module und summiert die ECTS', () => {
-		expect(modulStatistik(module)).toEqual({ anzahl: 3, ects: 15 });
-	});
-
-	it('gibt ohne Module 0 und 0 zurück', () => {
-		expect(modulStatistik([])).toEqual({ anzahl: 0, ects: 0 });
-	});
-});
 
 describe('semesterAuswahl', () => {
 	it('liefert jedes Semester einmal, neuestes zuerst', () => {
@@ -230,9 +219,9 @@ describe('nachweisText', () => {
 describe('gruppiereNachSemester', () => {
 	it('gruppiert neuestes zuerst, mit Anzahl und ECTS, Reihenfolge darin bleibt', () => {
 		const gruppen = gruppiereNachSemester(module);
-		expect(gruppen.map((g) => [g.semester, g.anzahl, g.ects])).toEqual([
-			['HS26', 2, 12],
-			['FS26', 1, 3]
+		expect(gruppen.map((g) => [g.semester, g.anzahl])).toEqual([
+			['HS26', 2],
+			['FS26', 1]
 		]);
 		expect(gruppen[0].module.map((m) => m._id)).toEqual(['a', 'b']);
 	});

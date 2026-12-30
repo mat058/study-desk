@@ -239,6 +239,19 @@
 		background: var(--farbe-flaeche);
 	}
 
+	/* Die unterste Zeile folgt der Kartenrundung, sonst ragt ihr Hintergrund eckig darüber */
+	tbody tr:last-child {
+		border-radius: 0 0 var(--radius-karte) var(--radius-karte);
+	}
+
+	tbody tr:last-child > :first-child {
+		border-bottom-left-radius: var(--radius-karte);
+	}
+
+	tbody tr:last-child > :last-child {
+		border-bottom-right-radius: var(--radius-karte);
+	}
+
 	.note {
 		font-weight: 600;
 	}

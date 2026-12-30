@@ -245,9 +245,9 @@ export function erledigteTreffer(abgaben, filter) {
 
 // Zahl in der Kopfzeile von Liste und Kanban (D60): «y» sind nur die Einträge, die zum gewählten
 // Status passen. So erklärt sich «x von y» allein durch Modul, Typ und Suche (Kurztest P6, #80).
-export function kopfzeileEintraege(abgaben, filter) {
-	const imStatus = filtereAbgaben(abgaben, { status: filter.status });
-	return zaehleEintraege(filtereAbgaben(abgaben, filter).length, imStatus.length);
+export function kopfzeileEintraege(abgaben, filter, jetzt = new Date()) {
+	const imStatus = filtereAbgaben(abgaben, { status: filter.status }, jetzt);
+	return zaehleEintraege(filtereAbgaben(abgaben, filter, jetzt).length, imStatus.length);
 }
 
 // Ansicht der Abgaben (10a, D43; 10i, D50): 'liste' (Standard), 'kanban' oder 'kalender'. `param` kommt

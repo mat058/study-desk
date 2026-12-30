@@ -30,7 +30,7 @@ export function wochenbereich(jetzt = new Date()) {
 	return { montag, sonntag: datumPlusTage(montag, 6) };
 }
 
-// Kennzahlen für die vier Karten (Mockup M03).
+// Zahlen für die Blöcke auf dem Dashboard (Mockup M03, D66).
 //   ueberfaellig        – überfällig oder verpasst (istRueckstand, D66)
 //   ersteUeberfaellige  – die älteste davon (für die Zeile «MA · Übung 4 seit 1 Tag») oder null
 //   dieseWoche          – offen/in Arbeit, noch nicht überfällig, Frist bis Sonntag

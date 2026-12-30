@@ -197,7 +197,15 @@
 		/>
 	{:else if data.abgaben.length === 0}
 		<div class="filter-leer">
-			<p>Keine Einträge für diesen Filter.</p>
+			<!-- Vom Dashboard-Block mit 0 aus: «nichts überfällig» ist eine gute Nachricht, kein Fehler -->
+			<p>
+				{data.filter.status === 'ueberfaellig' &&
+				!data.filter.modulId &&
+				!data.filter.typ &&
+				!data.filter.suche
+					? 'Nichts überfällig.'
+					: 'Keine Einträge für diesen Filter.'}
+			</p>
 			{#if data.erledigteTreffer}
 				<p><a href={data.erledigteTreffer.adresse}>{data.erledigteTreffer.text}</a></p>
 			{/if}
