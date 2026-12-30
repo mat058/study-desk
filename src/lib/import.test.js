@@ -11,7 +11,12 @@ import {
 	leseZeilen,
 	pruefeZeilen,
 	importMeldung,
-	leseFrist
+	leseFrist,
+	limitKontoMeldung,
+	VERGANGEN,
+	gruppenStand,
+	klickeGruppe,
+	folgtDerFrist
 } from './import.js';
 
 const HEUTE = '2026-12-24';
@@ -93,7 +98,8 @@ describe('bereinigeVorschlaege', () => {
 				ort: '',
 				bewertung: '',
 				gewichtung: '',
-				wochenDatum: ''
+				wochenDatum: '',
+				einzeln: false
 			}
 		]);
 	});
@@ -730,8 +736,40 @@ describe('Präsenzpflicht aus einer Woche', () => {
 		expect(zeile(ausWoche)).toMatchObject({
 			titel: 'Präsenzpflicht (Woche 8)',
 			datum: '',
-			wochenDatum: '2026-11-08'
+			wochenDatum: '2026-11-08',
+			// Nur der Tag fehlt: nicht «unsicher» (D67)
+			unsicher: false
 		});
+	});
+
+	it('bleibt «unsicher», wenn sonst etwas nicht stimmt', () => {
+		expect(zeile({ ...ausWoche, zeit: '25:00' }).unsicher).toBe(true);
+	});
+
+	const lese = (zeilen) =>
+		pruefeZeilen(
+			zeilen.map((z) => ({ ...z, uebernehmen: true })),
+			MODUL
+		);
+	const imFormular = (felder) => ({ ...zeile(ausWoche), terminArt: 'datum', ...felder });
+
+	it('hat weder «Ohne Datum» noch «Unsicher»; vergangen erst nach dem Freitag', () => {
+		const gruende = (heute) => ergaenzeGruende([zeile(ausWoche)], [], heute)[0].gruende;
+		expect(gruende('2026-11-06')).toEqual([]);
+		expect(gruende('2026-11-07')).toEqual([VERGANGEN]);
+	});
+
+	it('speichert den Freitag mit ganzeWoche', () => {
+		const [abgabe] = lese([imFormular()]).abgaben;
+		expect(abgabe).toMatchObject({ datum: '2026-11-06', ganzeWoche: true });
+	});
+
+	it.each([
+		['eigenes Datum', { datum: '2026-11-03' }],
+		['anderer Typ', { typ: 'abgabe' }],
+		['nur Monat', { terminArt: 'monat', datum: '2026-11' }]
+	])('%s: kein ganzeWoche', (_name, felder) => {
+		expect(lese([imFormular(felder)]).abgaben[0]).not.toHaveProperty('ganzeWoche');
 	});
 
 	it('behält ein festes Datum aus dem Dokument', () => {
@@ -746,5 +784,101 @@ describe('Präsenzpflicht aus einer Woche', () => {
 			datum: '2026-11-03'
 		};
 		expect(vorschau([eintrag(ausWoche)], [vorhanden])[0].uebernehmen).toBe(false);
+	});
+});
+
+describe('limitKontoMeldung (D67)', () => {
+	it.each([
+		['2026-12-30', 'Ab dem 1. Januar geht es wieder.'],
+		['2027-02-01', 'Ab dem 1. März geht es wieder.']
+	])('%s: nennt den 1. des nächsten Monats', (heute, ende) => {
+		expect(limitKontoMeldung(heute)).toBe(
+			`Du hast diesen Monat alle 20 Importe gebraucht. ${ende}`
+		);
+	});
+});
+
+describe('Gruppen-Checkbox der Übungen (D67)', () => {
+	// Zeile 0 ist kein Teil der Gruppe, Zeile 3 gibt es schon
+	const zeilen = [{}, {}, {}, { duplikat: true }];
+	const nummern = [1, 2, 3];
+
+	it('zeigt «teilweise», solange nur einige gewählt sind', () => {
+		expect(gruppenStand(zeilen, nummern, [true, true, true, false])).toMatchObject({
+			gewaehlt: 2,
+			alle: false,
+			teilweise: true
+		});
+	});
+
+	it('wählt alle ab, wenn alle ausser den Duplikaten gewählt sind, und dann wieder an', () => {
+		const ab = klickeGruppe(zeilen, nummern, [true, true, true, false]);
+		expect(ab).toEqual([true, false, false, false]);
+		expect(klickeGruppe(zeilen, nummern, ab)).toEqual([true, true, true, false]);
+	});
+
+	it('ergänzt eine abgewählte Übung und behält ein von Hand angekreuztes Duplikat', () => {
+		expect(klickeGruppe(zeilen, nummern, [false, true, false, true])).toEqual([
+			false,
+			true,
+			true,
+			true
+		]);
+	});
+
+	it('ist gesperrt, wenn es nur Duplikate gibt', () => {
+		const nur = [{ duplikat: true }, { vielleicht: true }];
+		expect(gruppenStand(nur, [0, 1], [false, false]).gesperrt).toBe(true);
+		expect(gruppenStand(nur, [0, 1], [true, false]).gesperrt).toBe(false);
+	});
+});
+
+describe('einzeln geänderte Übungen (D67)', () => {
+	it('folgen der gemeinsamen Frist nicht mehr', () => {
+		const uebung = { wochenDatum: '2027-03-07', einzeln: false };
+		expect(folgtDerFrist(uebung, 'uebung')).toBe(true);
+		expect(folgtDerFrist({ ...uebung, einzeln: true }, 'uebung')).toBe(false);
+		expect(folgtDerFrist(uebung, 'abgabe')).toBe(false);
+		expect(folgtDerFrist({ wochenDatum: '' }, 'uebung')).toBe(false);
+	});
+
+	it('bleiben nach einer Fehlermeldung geschützt (verstecktes Feld)', () => {
+		const daten = new FormData();
+		daten.set('anzahl', '2');
+		daten.set('einzeln-0', 'true');
+		daten.set('einzeln-1', 'false');
+		expect(leseZeilen(daten).map((z) => z.einzeln)).toEqual([true, false]);
+	});
+});
+
+describe('Review 10v', () => {
+	const uebung = (zusatz) => ({ typ: 'uebung', ...zusatz });
+
+	it('die Gruppen-Checkbox wählt eine doppelte Übung nicht mit an', () => {
+		const zeilen = [uebung(), uebung({ doppelt: true })];
+		expect(klickeGruppe(zeilen, [0, 1], [false, false])).toEqual([true, false]);
+		expect(klickeGruppe(zeilen, [0, 1], [true, false])).toEqual([false, false]);
+	});
+
+	const woche8 = {
+		uebernehmen: true,
+		typ: 'praesenz',
+		titel: 'Präsenzpflicht (Woche 8)',
+		datum: '',
+		terminArt: 'datum',
+		wochenDatum: '2026-11-02'
+	};
+
+	it.each([
+		['eine andere Woche zählt nicht', 'Kick-off', '2026-09-14', {}],
+		['derselbe Titel in derselben Woche', woche8.titel, '2026-11-03', { duplikat: true }],
+		['ein anderer Titel in derselben Woche', 'Kick-off', '2026-11-03', { vielleicht: true }]
+	])('ganze Woche: %s', (_name, titel, datum, erwartet) => {
+		const [zeile] = ergaenzeGruende([woche8], [{ typ: 'praesenz', titel, datum }], HEUTE);
+		expect({ duplikat: zeile.duplikat, vielleicht: Boolean(zeile.vielleicht) }).toEqual({
+			duplikat: false,
+			vielleicht: false,
+			...erwartet
+		});
 	});
 });

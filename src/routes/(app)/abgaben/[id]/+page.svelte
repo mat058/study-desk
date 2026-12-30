@@ -19,6 +19,13 @@
 		<p class="hinweis"><strong>Hinweis aus dem PDF:</strong> {data.abgabe.hinweis}</p>
 	{/if}
 
+	{#if data.abgabe.woche}
+		<p class="hinweis">
+			Gilt die ganze Woche ({data.abgabe.woche}). Ein anderes Datum oder eine Uhrzeit macht daraus
+			einen einzelnen Tag.
+		</p>
+	{/if}
+
 	<div class="karte">
 		<!-- Vorausgefüllt mit der gespeicherten Abgabe; nach einem Fehler mit dem, was der User eingegeben hat -->
 		<AbgabeFormular

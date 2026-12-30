@@ -211,3 +211,4 @@
 - [x] Landingpage (10r G): 1440 px und 390 px → `docs/04-prototype/screenshots/2026-12-30_10rg_01-desktop.jpg`, `…_02-handy.jpg` (4.1.9); Aufnahmen aus Headless-Chrome
 - [x] Lernzeit (10s): Timer, Handy, Validierung, Korrektur nach 12 h → `docs/04-prototype/screenshots/2026-12-30_10s_01-…` bis `_06-…` (05, 06 Dashboard) (4.1.8); Aufnahmen aus Headless-Chrome
 - [x] Facelift (10t): alle Hauptseiten bei 1440 px, Dashboard und Liste bei 390 px → `docs/04-prototype/screenshots/2026-12-30_10t_01-…` bis `_11-…` (3.4.1); Vergleich der vier Ideen → `docs/03-decide/mockup-facelift/` (3.3); Aufnahmen aus Headless-Chrome, fiktive Daten
+- [x] Import aufgeräumt (10v): Vorher, Entwurf, Ergebnis → `docs/03-decide/mockup-import/` (3.3); «Neues Modul» bei 390 px und Präsenzwoche im Kalender → `docs/04-prototype/screenshots/2026-12-30_10v_01-…`, `_02-…` (4.1.3); Aufnahmen aus Headless-Chrome, erfundenes Programm

@@ -12,9 +12,8 @@
 
 	// onauswahl(dateiname): gültige Datei, das Formular wird gleich gesendet
 	// onfehler(grund): abgelehnt, nichts wird gesendet
-	// beschreibung: ID des Texts, der sagt, was mit der Datei passiert
 	// name: Name des Dateifelds; titel: Beschriftung des kompakten Felds
-	let { onauswahl, onfehler, beschreibung, name = 'pdf', titel = '', kompakt = false } = $props();
+	let { onauswahl, onfehler, name = 'pdf', titel = '', kompakt = false } = $props();
 
 	let gewaehlt = $state('');
 
@@ -75,7 +74,6 @@
 		type="file"
 		accept="application/pdf,.pdf"
 		required={!kompakt}
-		aria-describedby={beschreibung}
 		class:unsichtbar={mitJs}
 		onchange={mitJs ? uebernimm : undefined}
 	/>

@@ -12,10 +12,17 @@
 	import Badge from '#lib/components/Badge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { TYPEN, istBewertbar } from '#lib/konstanten.js';
-	import { formatiereDatum, zeitFuersFeld, fristDatum, heuteZuerich } from '#lib/datum.js';
-	import { OHNE_DATUM, VERGANGEN } from '#lib/import.js';
+	import {
+		formatiereDatum,
+		formatiereWoche,
+		zeitFuersFeld,
+		fristDatum,
+		arbeitswoche,
+		heuteZuerich
+	} from '#lib/datum.js';
+	import { OHNE_DATUM, VERGANGEN, istGanzeWoche } from '#lib/import.js';
 
-	// angekreuzt gehört der Liste (bind:), damit «Alle / Keine» und die Zahl im Knopf stimmen.
+	// angekreuzt gehört der Liste (bind:), damit die Gruppen-Checkbox und die Zahl im Knopf stimmen.
 	// onunvollstaendig: Die Liste klappt die Gruppe auf, bevor der Fokus auf das Feld springt
 	let { zeile, nummer, angekreuzt = $bindable(), onunvollstaendig } = $props();
 
@@ -30,7 +37,14 @@
 
 	let typ = $derived(TYPEN.find((eintrag) => eintrag.wert === stand.typ));
 	let art = $derived(stand.terminArt === 'monat' ? 'monat' : 'datum');
+	// Der Freitag der Woche, wenn die Präsenzpflicht für die ganze Woche gilt, sonst ''
+	let wochenFreitag = $derived(
+		istGanzeWoche({ ...stand, terminArt: art, wochenDatum: zeile.wochenDatum })
+			? arbeitswoche(zeile.wochenDatum)[4]
+			: ''
+	);
 	let termin = $derived.by(() => {
+		if (wochenFreitag) return `ganze Woche · ${formatiereWoche(wochenFreitag)}`;
 		if (art === 'monat') return formatiereDatum(`${stand.jahr}-${stand.monat}`) || 'Ohne Datum';
 		if (stand.datum === '') return 'Ohne Datum';
 		const datum = formatiereDatum(stand.datum);
@@ -57,7 +71,10 @@
 			: stand.datum
 	);
 	const heute = heuteZuerich();
-	let vergangen = $derived(datumImFeld !== '' && fristDatum(datumImFeld) < heute);
+	let vergangen = $derived.by(() => {
+		const frist = wochenFreitag || datumImFeld;
+		return frist !== '' && fristDatum(frist) < heute;
+	});
 
 	// «Ohne Datum» und «Vergangenheit» folgen den Feldern, die übrigen Gründe stehen fest
 	const ausDenFeldern = [OHNE_DATUM, VERGANGEN];
@@ -67,6 +84,11 @@
 		...(termin === 'Ohne Datum' ? [OHNE_DATUM] : [])
 	]);
 
+	// Wer Datum oder Uhrzeit einer Übung selbst ändert, nimmt sie von der gemeinsamen Frist aus (D67)
+	// svelte-ignore state_referenced_locally
+	let einzeln = $state(zeile.einzeln === true);
+	const TERMIN_FELDER = ['terminArt', 'datum', 'zeit', 'monat', 'jahr'];
+
 	// Zugeklappt höchstens ein Etikett, das Wichtigste zuerst. «Ohne Datum» steht schon beim Datum.
 	let etikett = $derived.by(() => {
 		if (hatFehler) return { text: 'Fehler', variante: 'ueberfaellig' };
@@ -74,16 +96,22 @@
 			[zeile.duplikat, 'Schon vorhanden'],
 			[zeile.vielleicht, 'Vielleicht vorhanden'],
 			[zeile.doppelt, 'Doppelt'],
+			[einzeln && stand.typ === 'uebung', 'einzeln geändert', 'tief'],
 			[vergangen, 'Vergangen'],
 			[zeile.unsicher, 'Unsicher']
 		].find(([trifft]) => trifft);
-		return kurz ? { text: kurz[1], variante: 'mittel' } : null;
+		return kurz ? { text: kurz[1], variante: kurz[2] ?? 'mittel' } : null;
 	});
 
 	// Die Feldnamen heissen «feld-nummer»
 	function eingabe(ereignis) {
 		const { name, value } = ereignis.target;
-		stand[name.slice(0, -`-${nummer}`.length)] = value;
+		const feld = name.slice(0, -`-${nummer}`.length);
+		stand[feld] = value;
+		// CustomEvent kommt von der Leiste «Abgabe jeweils», alles andere vom Menschen
+		const selbst = !(ereignis instanceof CustomEvent);
+		// Bei jedem Typ: Der Typ kann auch erst nachher auf «Übung» wechseln
+		if (selbst && TERMIN_FELDER.includes(feld)) einzeln = true;
 	}
 </script>
 
@@ -132,7 +160,9 @@
 					onunvollstaendig?.();
 				}}
 			/>
-			{#if zeile.wochenDatum && art === 'datum' && stand.datum === zeile.wochenDatum}
+			{#if wochenFreitag}
+				<p class="info">Ohne Datum gilt die ganze Woche, ohne Uhrzeit.</p>
+			{:else if zeile.wochenDatum && art === 'datum' && stand.datum === zeile.wochenDatum}
 				<p class="info">Datum aus der Woche abgeleitet</p>
 			{/if}
 			<Feld name="ort-{nummer}" label="Ort" wert={zeile.ort} fehler={fehler.ort} />
@@ -154,6 +184,7 @@
 	<input type="hidden" name="duplikat-{nummer}" value={zeile.duplikat} />
 	<input type="hidden" name="hinweis-{nummer}" value={zeile.hinweis} />
 	<input type="hidden" name="wochenDatum-{nummer}" value={zeile.wochenDatum} />
+	<input type="hidden" name="einzeln-{nummer}" value={einzeln} />
 </div>
 
 <style>

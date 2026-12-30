@@ -20,7 +20,9 @@
 	let { abgabe, filter } = $props();
 
 	let icon = $derived(TYPEN.find((typ) => typ.wert === abgabe.typ)?.icon ?? '');
-	let fensterId = $derived(`fenster-${abgabe._id}`);
+	// idZusatz: Der Termin steht an mehreren Tagen (ganze Woche), dann müssen die IDs verschieden sein
+	let zusatz = $derived(abgabe.idZusatz ?? '');
+	let fensterId = $derived(`fenster-${abgabe._id}${zusatz}`);
 	// Was Farbe und Zeichen zeigen, auch als Text für Screenreader. «Erledigt» steht schon im Status.
 	let zustandText = $derived.by(() => {
 		if (!abgabe.rueckstand) return '';
@@ -48,7 +50,7 @@
 <button
 	bind:this={knopf}
 	type="button"
-	id="termin-{abgabe._id}"
+	id="termin-{abgabe._id}{zusatz}"
 	class="eintrag {abgabe.rueckstand ? 'ueberfaellig' : abgabe.zustand}"
 	class:uebung={abgabe.typ === 'uebung'}
 	style:--farbe={sichereFarbe(abgabe.modul.farbe)}
@@ -67,7 +69,9 @@
 	{/if}
 	<span class="text">{abgabe.modul.kuerzel} · {abgabe.titel}</span>
 	<span class="nur-screenreader">
-		, {labelFuer(TYPEN, abgabe.typ)}, {abgabe.statusLabel}{zustandText ? `, ${zustandText}` : ''}
+		, {labelFuer(TYPEN, abgabe.typ)}, {abgabe.statusLabel}{zustandText
+			? `, ${zustandText}`
+			: ''}{abgabe.ganzeWoche ? ', ganze Woche' : ''}
 	</span>
 </button>
 
@@ -105,7 +109,7 @@
 		<p class="ort">{abgabe.ort}</p>
 	{/if}
 	<div class="fuss">
-		<StatusButton {abgabe} {filter} />
+		<StatusButton {abgabe} {filter} idZusatz={zusatz} />
 		<BearbeitenLink {abgabe} href="/abgaben/{abgabe._id}?{filterParameter(filter)}" />
 	</div>
 </div>

@@ -39,7 +39,7 @@
 		{/if}
 		{#if modul.dozierendeEmail}
 			<div>
-				<dt>E-Mail</dt>
+				<dt>E-Mail Dozierende</dt>
 				<dd><a href={mailtoAdresse(modul.dozierendeEmail)}>{modul.dozierendeEmail}</a></dd>
 			</div>
 		{/if}

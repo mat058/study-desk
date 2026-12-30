@@ -5,16 +5,14 @@ import { istKiVerfuegbar, leseModulPdfs } from '#lib/server/ki-import.js';
 import { LIMIT_KONTO, LIMIT_MONAT } from '#lib/import.js';
 import { pruefeModulPdfs, bereinigeModul } from '#lib/modul-import.js';
 import { heuteZuerich } from '#lib/datum.js';
-import { aktuellesSemester } from '#lib/semester.js';
 
-// Das Limit gilt für das laufende Semester, nicht für das Semester des Moduls:
-// Dieses wählt der User selbst und könnte sich so beliebig viele Importe holen.
+// Beide Limits zählen pro Kalendermonat in Zürcher Zeit (D67)
 function zeitraum(heute) {
-	return { semester: aktuellesSemester(heute), monat: heute.slice(0, 7) };
+	return { monat: heute.slice(0, 7) };
 }
 
 export async function uebrigeImporte(userId) {
-	const gebraucht = await db.countImporte(userId, zeitraum(heuteZuerich()).semester);
+	const gebraucht = await db.countImporte(userId, zeitraum(heuteZuerich()).monat);
 	return Math.max(0, LIMIT_KONTO - gebraucht);
 }
 

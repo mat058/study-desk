@@ -70,6 +70,17 @@ export function deadlineZustand(abgabe, jetzt = new Date()) {
 	return 'offen';
 }
 
+// «Termin bearbeiten»: Bleibt es bei der ganzen Woche? Nur, solange Datum, Uhrzeit und Typ gleich
+// sind (D67). Wer eine Uhrzeit einträgt, meint einen Tag; so lässt sich auch nur der Freitag wählen.
+export function bleibtGanzeWoche(vorher, werte) {
+	return (
+		vorher.ganzeWoche === true &&
+		werte.datum === vorher.datum &&
+		werte.zeit === vorher.zeit &&
+		werte.typ === vorher.typ
+	);
+}
+
 // Die eine Regel für «im Rückstand» (D66): eine überfällige Aufgabe oder ein verpasstes Ereignis.
 // Die Präsenzpflicht zählt nie, dort gibt es nichts nachzuholen.
 export function istRueckstand(abgabe, jetzt = new Date()) {
@@ -493,6 +504,8 @@ export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 		datum: abgabe.datum,
 		zeit: abgabe.zeit,
 		datumKurz: formatiereDatumKurz(abgabe.datum),
+		// Alte Termine haben das Feld nicht
+		ganzeWoche: abgabe.ganzeWoche === true,
 		typLabel: labelFuer(TYPEN, abgabe.typ),
 		prioritaet: abgabe.prioritaet,
 		prioLabel: labelFuer(PRIORITAETEN, abgabe.prioritaet),

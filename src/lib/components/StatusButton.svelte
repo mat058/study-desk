@@ -14,10 +14,11 @@
 	import { filterParameter } from '#lib/abgaben.js';
 	import { setzeUnterKnopf, haltImFenster, schliessePopover } from '#lib/popover.js';
 
-	let { abgabe, filter, zurueck = '' } = $props();
+	// idZusatz: macht die ID des Menüs eindeutig, wenn derselbe Termin mehrmals auf der Seite steht
+	let { abgabe, filter, zurueck = '', idZusatz = '' } = $props();
 
 	let felder = $derived([...filterParameter(filter)]);
-	let menueId = $derived(`status-${abgabe._id}`);
+	let menueId = $derived(`status-${abgabe._id}${idZusatz}`);
 
 	let knopf;
 	let menue;

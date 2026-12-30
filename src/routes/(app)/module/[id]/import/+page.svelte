@@ -8,7 +8,8 @@
 	import Ladebalken from '#lib/components/Ladebalken.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
 	import PdfAblage from '#lib/components/PdfAblage.svelte';
-	import { IMPORT_MELDUNGEN } from '#lib/import.js';
+	import { IMPORT_MELDUNGEN, limitKontoMeldung } from '#lib/import.js';
+	import { heuteZuerich } from '#lib/datum.js';
 
 	// form: Antwort der Actions – { zeilen, meldung } für die Vorschau oder { grund } bei einem Fehler
 	let { data, form } = $props();
@@ -55,14 +56,14 @@
 </script>
 
 <svelte:head>
-	<title>Semesterplan importieren · StudyDesk</title>
+	<title>Semesterplan mit KI importieren · StudyDesk</title>
 </svelte:head>
 
 <svelte:window onpageshow={zuruecksetzen} />
 
-<div class="formularseite">
+<div class="formularseite" class:breit={form?.zeilen?.length > 0}>
 	<a class="zurueck" href={modulSeite}>← {data.modul.name}</a>
-	<h1>Semesterplan importieren</h1>
+	<h1>Semesterplan mit KI importieren</h1>
 
 	{#if form?.zeilen?.length > 0}
 		<form
@@ -87,7 +88,9 @@
 		<div class="karte">
 			{#if grund}
 				<div>
-					<Meldung>{IMPORT_MELDUNGEN[grund]}</Meldung>
+					<Meldung>
+						{grund === 'limit-konto' ? limitKontoMeldung(heuteZuerich()) : IMPORT_MELDUNGEN[grund]}
+					</Meldung>
 					<p class="ausweg">
 						<a href="/abgaben/neu?modul={data.modul._id}">Termin von Hand erfassen</a>
 					</p>
@@ -107,19 +110,12 @@
 					hidden={laedt}
 					onsubmit={() => (laedt = true)}
 				>
-					<PdfAblage onauswahl={gewaehlt} onfehler={abgewiesen} beschreibung="datenschutz" />
+					<PdfAblage onauswahl={gewaehlt} onfehler={abgewiesen} />
 				</form>
 				<!-- Steht immer da, damit Screenreader den Start vorlesen -->
 				<p class="nur-screenreader" role="status">{laedt ? 'Termine werden gesucht …' : ''}</p>
 			{/if}
 		</div>
-
-		{#if data.verfuegbar}
-			<p class="unterzeile" id="datenschutz">
-				Wird zur Erkennung an Claude gesendet, nicht gespeichert · noch {data.uebrig}
-				{data.uebrig === 1 ? 'Import' : 'Importe'}
-			</p>
-		{/if}
 	{/if}
 </div>
 
@@ -147,13 +143,6 @@
 		.karte {
 			padding: var(--abstand-4) var(--abstand-3);
 		}
-	}
-
-	.unterzeile {
-		margin-top: var(--abstand-2);
-		color: var(--farbe-text-gedaempft);
-		font-size: 13px;
-		text-align: center;
 	}
 
 	.ausweg {

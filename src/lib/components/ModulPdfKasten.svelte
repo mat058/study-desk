@@ -1,6 +1,6 @@
 <!--
-	«Aus PDF ausfüllen» (Mockup M09, US-17): zwei freiwillige Dateien in einer Zeile, gelesen wird mit einem
-	Knopf.
+	«Mit KI aus PDF ausfüllen» (Mockup M09, US-17, D67): eine flache Karte mit zwei freiwilligen Dateien und
+	einem Knopf, breit in einer Zeile.
 	Steht INNERHALB des Modul-Formulars, so schickt der Knopf die schon getippten Werte mit.
 -->
 <script>
@@ -8,6 +8,8 @@
 	import Meldung from '#lib/components/Meldung.svelte';
 	import PdfAblage from '#lib/components/PdfAblage.svelte';
 	import { MODUL_MELDUNGEN } from '#lib/modul-import.js';
+	import { limitKontoMeldung } from '#lib/import.js';
+	import { heuteZuerich } from '#lib/datum.js';
 
 	// pdf: { verfuegbar, uebrig } vom Server; grund: Schlüssel in MODUL_MELDUNGEN;
 	// gelesen: Die Felder wurden eben ausgefüllt; ersetztTermine: Es steht schon eine Terminliste da
@@ -19,12 +21,15 @@
 	);
 </script>
 
-<fieldset class="kasten">
-	<legend>Aus PDF ausfüllen</legend>
+<div class="formularkarte kasten" role="group" aria-labelledby="pdf-titel">
+	<h2 id="pdf-titel">Mit KI aus PDF ausfüllen</h2>
 
 	{#if anzeige}
-		<Meldung>{MODUL_MELDUNGEN[anzeige]}</Meldung>
+		<Meldung>
+			{anzeige === 'limit-konto' ? limitKontoMeldung(heuteZuerich()) : MODUL_MELDUNGEN[anzeige]}
+		</Meldung>
 	{/if}
+	<!-- Steht auch leer da, damit Screenreader die Meldung vorlesen -->
 	<p class="status" role="status">
 		{gelesen
 			? 'PDFs gelesen. Leere Felder sind ausgefüllt, bitte prüfen. Noch nichts gespeichert.'
@@ -33,64 +38,45 @@
 
 	{#if !gesperrt}
 		<div class="dateien">
-			<PdfAblage
-				name="beschreibung"
-				titel="Modulbeschreibung"
-				kompakt
-				beschreibung="pdf-hinweis"
-				{onauswahl}
-				{onfehler}
-			/>
-			<PdfAblage
-				name="programm"
-				titel="Semesterprogramm"
-				kompakt
-				beschreibung="pdf-hinweis"
-				{onauswahl}
-				{onfehler}
-			/>
+			<PdfAblage name="beschreibung" titel="Modulbeschreibung" kompakt {onauswahl} {onfehler} />
+			<PdfAblage name="programm" titel="Semesterprogramm" kompakt {onauswahl} {onfehler} />
 			<div class="knopf">
 				<Button formaction="?/lesen">PDFs lesen</Button>
 			</div>
 		</div>
-		<p class="hinweis" id="pdf-hinweis">
-			Ein PDF genügt · Wird an Claude gesendet, nicht gespeichert · noch {pdf.uebrig}
-			{pdf.uebrig === 1 ? 'Import' : 'Importe'}
-		</p>
 		{#if ersetztTermine}
 			<p class="hinweis">Erneutes Lesen ersetzt die Terminliste.</p>
 		{/if}
 	{/if}
-</fieldset>
+</div>
 
 <style>
-	/* Kein Kasten: nur eine Linie zum Formular darunter */
+	/* Titel, Dateifelder und Knopf in einer Zeile; wird es eng, rutschen sie untereinander */
 	.kasten {
 		display: flex;
-		flex-direction: column;
-		gap: var(--abstand-2);
-		min-width: 0;
-		margin: 0;
-		padding: 0 0 var(--abstand-4);
-		border: none;
-		border-bottom: 1px solid var(--farbe-rand);
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--abstand-3) var(--abstand-6);
+		padding-block: var(--abstand-4);
 	}
 
-	legend {
-		margin-bottom: var(--abstand-2);
-		padding: 0;
-		font-weight: 500;
+	/* Meldungen und Hinweise stehen in eigenen Zeilen darunter; im HTML bleiben sie vor bzw. nach den
+	   Feldern, damit die Vorlesereihenfolge stimmt */
+	.kasten > :global(:not(h2, .dateien)) {
+		order: 1;
+		flex-basis: 100%;
 	}
 
-	/* Eine Zeile; wird es eng, rutschen die Felder und der Knopf untereinander */
+	/* Passt neben dem Titel nicht alles in eine Zeile, rutschen Felder und Knopf zusammen darunter */
 	.dateien {
 		display: flex;
+		flex: 1 1 560px;
 		flex-wrap: wrap;
 		gap: var(--abstand-3);
 	}
 
 	.dateien > :global(.kompakt) {
-		flex: 1 1 220px;
+		flex: 1 1 180px;
 	}
 
 	.status:empty {
@@ -108,6 +94,7 @@
 
 	.knopf {
 		display: flex;
+		align-items: center;
 		justify-content: flex-end;
 		margin-left: auto;
 	}

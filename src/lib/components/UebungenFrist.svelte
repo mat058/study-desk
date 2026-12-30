@@ -76,16 +76,15 @@
 			onchange={(ereignis) => onaendern('wochenSpaeter', Number(ereignis.currentTarget.value))}
 		/>
 	</div>
-	<p>Gilt für Daten, die aus einer Woche abgeleitet sind. Ohne Uhrzeit zählt 23:59.</p>
 </fieldset>
 
 <style>
 	fieldset {
 		min-width: 0;
 		margin: 0;
-		padding: var(--abstand-3) 0;
+		padding: 0;
 		border: none;
-		border-top: 1px solid var(--farbe-rand);
+		container-type: inline-size;
 	}
 
 	legend {
@@ -93,7 +92,8 @@
 		width: 100%;
 		margin-bottom: var(--abstand-2);
 		padding: 0;
-		font-weight: 500;
+		color: var(--farbe-text-gedaempft);
+		font-size: 13px;
 	}
 
 	.felder {
@@ -104,13 +104,8 @@
 		align-items: start;
 	}
 
-	p {
-		margin-top: var(--abstand-2);
-		color: var(--farbe-text-gedaempft);
-		font-size: 13px;
-	}
-
-	@media (max-width: 479px) {
+	/* Nach der Breite des Blocks, nicht des Fensters: In der halben Spalte wäre es zu eng (D67) */
+	@container (max-width: 379px) {
 		.felder {
 			grid-template-columns: minmax(0, 1fr);
 		}

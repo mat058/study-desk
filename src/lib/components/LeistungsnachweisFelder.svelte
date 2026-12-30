@@ -111,18 +111,32 @@
 		border: none;
 	}
 
+	.alle {
+		container-type: inline-size;
+	}
+
+	/* Überschrift der Karte, sieht aus wie ein h2 */
 	.alle > legend {
-		margin-bottom: var(--abstand-2);
+		float: left;
+		width: 100%;
+		margin-bottom: var(--abstand-4);
 		padding: 0;
-		font-weight: 500;
+		font-size: 18px;
+		font-weight: 700;
+	}
+
+	.alle > legend + :global(*) {
+		clear: left;
 	}
 
 	.nachweis {
 		display: flex;
 		flex-direction: column;
 		gap: var(--abstand-3);
-		padding: var(--abstand-3) 0;
-		border-top: 1px solid var(--farbe-rand);
+		margin-bottom: var(--abstand-3);
+		padding: var(--abstand-4);
+		border-radius: var(--radius-feld);
+		background: var(--farbe-block-ruhig);
 	}
 
 	.zeile {
@@ -136,7 +150,8 @@
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 
-	@media (max-width: 479px) {
+	/* Nach der Breite der Karte: In der halben Spalte wäre es sonst zu eng (D67) */
+	@container (max-width: 379px) {
 		.zeile,
 		.drei {
 			grid-template-columns: minmax(0, 1fr);

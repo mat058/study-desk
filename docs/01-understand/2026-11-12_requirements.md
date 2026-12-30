@@ -153,6 +153,7 @@ _Nachtrag 23.12. (D53): Im Modul-Space lässt sich die Notiz auch direkt beim Te
 **US-19** – Als **Julian** möchte ich **die erkannten Daten vor dem Speichern in einer Vorschau prüfen, korrigieren und abwählen**, damit **keine falschen Einträge entstehen**.
 - [ ] Vorschau als Liste mit Checkbox pro Eintrag, Felder editierbar (aufklappbar, D51)
 - [ ] Erst «Übernehmen» speichert; Meldung «X Einträge importiert»
+- Nachtrag D67 (30.12.): Alles ausser Duplikaten ist vorausgewählt; Übungen stehen als ein Block mit gemeinsamer Frist, einzeln geänderte bleiben; eine Präsenzpflicht ohne Tag gilt Montag bis Freitag
 
 **US-20** – Als **Leonie** möchte ich **eine verständliche Meldung bei einem nicht unterstützten PDF**, damit **ich weiss, dass ich manuell erfassen muss**.
 - [ ] Kein Absturz; Meldung + Link zum manuellen Erfassen

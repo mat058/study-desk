@@ -166,7 +166,9 @@ const ABGABE_FELDER = [
 	'gewichtung',
 	'note',
 	'bestanden',
-	'hinweis'
+	'hinweis',
+	// Präsenzpflicht Montag bis Freitag, `datum` ist dann der Freitag (D67)
+	'ganzeWoche'
 ];
 
 // `art` ('manuell' oder 'timer') steht nur beim Anlegen fest und lässt sich nicht ändern
@@ -831,11 +833,12 @@ async function setzeTimerZurueck(userId, timer) {
 // Zähler für den PDF-Import (Collection «importe», D47)
 // ---------------------------------------------------------------------------
 
-// Pro Konto und Semester gibt es ein Dokument mit `anzahl`, dazu eines pro Monat über alle Konten.
+// Pro Konto und Monat gibt es ein Dokument mit `anzahl`, dazu eines pro Monat über alle Konten.
+// (Bis D67 zählte das Konto pro Semester; diese alten Dokumente bleiben unbenutzt liegen.)
 // Das Monatsdokument ist die einzige Ausnahme von «jede Abfrage filtert nach userId»: Es gehört
 // niemandem und enthält nur eine Zahl.
-function kontoZaehlerId(userId, semester) {
-	return `konto:${userId}:${semester}`;
+function kontoZaehlerId(userId, monat) {
+	return `konto:${userId}:${monat}`;
 }
 
 function monatsZaehlerId(monat) {
@@ -872,10 +875,10 @@ async function zaehleZurueck(id) {
 
 // Reserviert einen Import, BEVOR die KI aufgerufen wird. Gibt null zurück, wenn es geklappt hat,
 // sonst den Grund: 'limit-konto' oder 'limit-monat'.
-async function reserviereImport(userId, { semester, monat, limitKonto, limitMonat }) {
+async function reserviereImport(userId, { monat, limitKonto, limitMonat }) {
 	pruefeUserId(userId);
-	const kontoId = kontoZaehlerId(userId, semester);
-	if (!(await zaehleHoch(kontoId, { userId, semester }, limitKonto))) return 'limit-konto';
+	const kontoId = kontoZaehlerId(userId, monat);
+	if (!(await zaehleHoch(kontoId, { userId, monat }, limitKonto))) return 'limit-konto';
 	if (!(await zaehleHoch(monatsZaehlerId(monat), { monat }, limitMonat))) {
 		await zaehleZurueck(kontoId);
 		return 'limit-monat';
@@ -884,17 +887,17 @@ async function reserviereImport(userId, { semester, monat, limitKonto, limitMona
 }
 
 // Macht eine Reservierung rückgängig, wenn der Versuch nichts gekostet hat
-async function gibImportZurueck(userId, { semester, monat }) {
+async function gibImportZurueck(userId, { monat }) {
 	pruefeUserId(userId);
-	await zaehleZurueck(kontoZaehlerId(userId, semester));
+	await zaehleZurueck(kontoZaehlerId(userId, monat));
 	await zaehleZurueck(monatsZaehlerId(monat));
 }
 
-// Wie viele Importe hat der User in diesem Semester schon gebraucht?
-async function countImporte(userId, semester) {
+// Wie viele Importe hat der User in diesem Monat schon gebraucht?
+async function countImporte(userId, monat) {
 	pruefeUserId(userId);
 	const sammlung = await importe();
-	const zaehler = await sammlung.findOne({ _id: kontoZaehlerId(userId, semester), userId });
+	const zaehler = await sammlung.findOne({ _id: kontoZaehlerId(userId, monat), userId });
 	return zaehler?.anzahl ?? 0;
 }
 

@@ -19,11 +19,14 @@ import {
 	terminArt,
 	fristDatum,
 	fristAusWoche,
+	arbeitswoche,
+	verschiebeMonat,
+	MONATE,
 	WOCHENTAGE
 } from '#lib/datum.js';
 import { pruefeAbgabe, datumAusFormular, BEWERTUNGEN } from '#lib/validierung.js';
 
-// 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
+// Pro Konto und Monat: 7 Module × 2 PDFs = 14, plus 6 für Wiederholungen (Vorgabe Matteo)
 export const LIMIT_KONTO = 20;
 // Über alle Konten zusammen, weil sich jeder registrieren kann
 export const LIMIT_MONAT = 300;
@@ -50,11 +53,18 @@ export const IMPORT_MELDUNGEN = {
 	'zu-lang': 'Das PDF ist zu lang. Ein Semesterprogramm hat normalerweise nur wenige Seiten.',
 	'kein-semesterprogramm': 'In diesem PDF wurde kein Semesterprogramm erkannt.',
 	'keine-termine': 'In diesem Semesterprogramm wurden keine Termine gefunden.',
-	'limit-konto': `Du hast alle ${LIMIT_KONTO} Importe dieses Semesters gebraucht.`,
 	'limit-monat':
 		'Diesen Monat sind keine Importe mehr möglich. Ab dem nächsten Monat geht es wieder.',
 	'nicht-verfuegbar': 'Der Import ist gerade nicht verfügbar. Bitte versuche es später nochmals.'
 };
+
+// Die Meldung am Konto-Limit nennt den Tag, an dem es wieder geht: den 1. des nächsten Monats (D67).
+// `heute` ist 'YYYY-MM-DD' in Zürcher Zeit.
+export function limitKontoMeldung(heute) {
+	const naechster = verschiebeMonat(heute.slice(0, 7), 1);
+	const monat = MONATE[Number(naechster.slice(5)) - 1];
+	return `Du hast diesen Monat alle ${LIMIT_KONTO} Importe gebraucht. Ab dem 1. ${monat} geht es wieder.`;
+}
 
 // Was sich ohne Inhalt prüfen lässt: Anzahl, Grösse, Name und Typ. Gibt { grund } oder { datei }.
 // Die Ablage im Browser prüft damit sofort, bevor etwas hochgeladen wird.
@@ -114,6 +124,12 @@ function haengeWocheAn(zeilen) {
 	});
 }
 
+// Präsenzpflicht aus einer Woche, noch ohne eigenen Tag: Sie gilt Montag bis Freitag (D67). In der
+// Vorschau bleibt `datum` leer, gespeichert wird der Freitag mit `ganzeWoche` (pruefeZeilen).
+export function istGanzeWoche({ typ, terminArt: art, datum, wochenDatum }) {
+	return typ === 'praesenz' && art !== 'monat' && datum === '' && Boolean(wochenDatum);
+}
+
 // Wie oft kommt jeder Wert vor?
 function zaehle(werte) {
 	const anzahl = new Map();
@@ -155,9 +171,9 @@ function bereinigeEintrag(eintrag) {
 	const typ = typOk ? typRoh : STANDARD_TYP;
 	const datumGelesen = datumOk ? datumRoh : '';
 	const wochenDatum = wochenDatumVon(eintrag?.datumAusWoche, typ, datumGelesen);
-	// Präsenzpflicht aus einer Woche: Der Wochentag ist unbekannt, darum ohne Datum. In der Vorschau
-	// lässt sich «Wochentag des Unterrichts» wählen (D63).
-	const datum = typ === 'praesenz' && wochenDatum ? '' : wochenDatum || datumGelesen;
+	// Präsenzpflicht aus einer Woche: Der Wochentag ist unbekannt, darum gilt die ganze Woche (D67)
+	const ganzeWoche = typ === 'praesenz' && wochenDatum !== '';
+	const datum = ganzeWoche ? '' : wochenDatum || datumGelesen;
 	const art = terminArt(datum);
 	// Ohne Uhrzeit bleibt das Feld leer, 23:59 setzt erst das Speichern ein (D51)
 	const zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
@@ -195,7 +211,8 @@ function bereinigeEintrag(eintrag) {
 		bewertung,
 		gewichtung,
 		unsicher:
-			eintrag?.unsicher !== false ||
+			// Bei der ganzen Woche fehlt nur der Tag, das ist nicht «unsicher». Prüffehler zählen weiter.
+			(!ganzeWoche && eintrag?.unsicher !== false) ||
 			!typOk ||
 			!datumOk ||
 			!zeitOk ||
@@ -204,7 +221,9 @@ function bereinigeEintrag(eintrag) {
 			passfailMitProzent ||
 			unpassend,
 		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS),
-		wochenDatum
+		wochenDatum,
+		// In der Vorschau selbst geändert, dann lässt die gemeinsame Frist die Übung in Ruhe (D67)
+		einzeln: false
 	};
 }
 
@@ -221,11 +240,13 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		const aehnlich = duplikat ? undefined : treffer.get(i)?.abgabe;
 		const doppelt = !duplikat && wiederholt.has(i);
 		// Bei «Nur Monat» erst, wenn der Monat vorbei ist
-		const vergangen = zeile.datum !== '' && fristDatum(zeile.datum) < heute;
+		const ganzeWoche = istGanzeWoche(zeile);
+		const frist = ganzeWoche ? arbeitswoche(zeile.wochenDatum)[4] : zeile.datum;
+		const vergangen = frist !== '' && fristDatum(frist) < heute;
 		if (duplikat) gruende.push('Schon im Modul vorhanden');
 		if (aehnlich) gruende.push(`Vielleicht schon vorhanden: «${aehnlich.titel}»`);
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
-		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
+		if (zeile.datum === '' && !istHalberMonat(zeile) && !ganzeWoche) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push(VERGANGEN);
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
 		const vielleicht = Boolean(aehnlich);
@@ -317,13 +338,22 @@ function ordneGespeicherteZu(zeilen, vorhandene) {
 			// Ein halber Monat ist ein Eingabefehler; eine wiederholte Zeile soll keiner anderen
 			// den ähnlichen Termin wegnehmen
 			if (treffer.has(i) || istHalberMonat(zeile) || (!sicher && wiederholt.has(i))) return;
-			const abgabe = [...frei].find((kandidat) => passt(zeile, kandidat));
+			const abgabe = [...frei].find(
+				(kandidat) => inDerWoche(zeile, kandidat.datum) && passt(zeile, kandidat)
+			);
 			if (!abgabe) return;
 			frei.delete(abgabe);
 			treffer.set(i, { abgabe, sicher });
 		});
 	}
 	return treffer;
+}
+
+// Eine Präsenzpflicht für die ganze Woche hat noch kein Datum, und «kein Datum» passt sonst auf
+// jedes. Ein genaues gespeichertes Datum muss darum in ihrer Woche liegen.
+function inDerWoche(zeile, datum) {
+	if (!istGanzeWoche(zeile) || terminArt(datum) !== 'datum') return true;
+	return arbeitswoche(zeile.wochenDatum).includes(datum);
 }
 
 // Wählt angekreuzte Zeilen ab, die seit der Vorschau gespeichert wurden (z. B. mit «Zurück» und nochmals
@@ -362,7 +392,42 @@ export function waehleVor(zeilen) {
 // «Alle» lässt Einträge aus, die es im Modul (vielleicht) schon gibt, sonst würden sie mit einem
 // Klick doppelt gespeichert. `bisher` ist das aktuelle Häkchen: Wer ein Duplikat von Hand angekreuzt hat, behält es.
 export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
-	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
+	return ankreuzen && istDuplikat(zeile) ? bisher : ankreuzen;
+}
+
+// Schon gespeichert, vielleicht gespeichert oder doppelt in derselben Liste
+function istDuplikat({ duplikat, vielleicht, doppelt }) {
+	return Boolean(duplikat || vielleicht || doppelt);
+}
+
+// Die Checkbox über den Übungen (D67). `nummern` sind die Zeilen der Gruppe, `angekreuzt` die Häkchen
+// aller Zeilen. Duplikate wählt sie nie mit an (angekreuztNachSammelKnopf), darum gilt: Sind alle
+// übrigen gewählt, wählt der nächste Klick alle ab.
+export function gruppenStand(zeilen, nummern, angekreuzt) {
+	const gewaehlt = nummern.filter((nummer) => angekreuzt[nummer]).length;
+	return {
+		gewaehlt,
+		alle: gewaehlt === nummern.length,
+		teilweise: gewaehlt > 0 && gewaehlt < nummern.length,
+		// Nur Duplikate und keines angekreuzt: Ein Klick könnte nichts ändern
+		gesperrt: gewaehlt === 0 && nummern.every((nummer) => istDuplikat(zeilen[nummer]))
+	};
+}
+
+export function klickeGruppe(zeilen, nummern, angekreuzt) {
+	const waehlbar = nummern.filter((nummer) => !istDuplikat(zeilen[nummer]));
+	const alleGewaehlt = waehlbar.every((nummer) => angekreuzt[nummer]);
+	const neu = [...angekreuzt];
+	for (const nummer of nummern) {
+		neu[nummer] = angekreuztNachSammelKnopf(zeilen[nummer], !alleGewaehlt, angekreuzt[nummer]);
+	}
+	return neu;
+}
+
+// Folgt diese Übung der gemeinsamen Frist? Nur mit einem Datum aus der Woche und solange niemand ihr
+// Datum oder ihre Uhrzeit selbst geändert hat (D67). `typ` ist der Stand im Formular.
+export function folgtDerFrist({ wochenDatum, einzeln }, typ) {
+	return Boolean(wochenDatum) && typ === 'uebung' && !einzeln;
 }
 
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
@@ -392,7 +457,8 @@ export function leseZeilen(formular) {
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
 			duplikat: formular.get(`duplikat-${i}`) === 'true',
 			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
-			wochenDatum: istEchtesDatum(feld('wochenDatum')) ? feld('wochenDatum') : ''
+			wochenDatum: istEchtesDatum(feld('wochenDatum')) ? feld('wochenDatum') : '',
+			einzeln: formular.get(`einzeln-${i}`) === 'true'
 		});
 	}
 	return zeilen;
@@ -422,12 +488,13 @@ export function pruefeZeilen(zeilen, moduleId) {
 		if (!zeile.uebernehmen) return { ...zeile, fehler: {} };
 		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, hinweis } = zeile;
 		const { bewertung, gewichtung } = zeile;
+		const ganzeWoche = istGanzeWoche(zeile);
 		const { ok, fehler, werte } = pruefeAbgabe({
 			moduleId,
 			titel,
 			typ,
 			terminArt: art,
-			datum,
+			datum: ganzeWoche ? arbeitswoche(zeile.wochenDatum)[4] : datum,
 			// Leere Dropdowns bei «Nur Monat»: datum ist dann '' und ergibt den Fehler beim Feld
 			monat: monat || undefined,
 			jahr: jahr || undefined,
@@ -437,9 +504,11 @@ export function pruefeZeilen(zeilen, moduleId) {
 			bewertung,
 			gewichtung
 		});
-		// Den Hinweis kennt nur der Import: pruefeAbgabe lässt ihn weg, damit «Termin bearbeiten»
-		// ihn nicht überschreiben kann
-		if (ok) abgaben.push({ ...werte, hinweis: hinweis ?? '' });
+		// Hinweis und ganze Woche kennt nur der Import: pruefeAbgabe lässt sie weg, damit «Termin
+		// bearbeiten» sie nicht überschreiben kann
+		if (ok) {
+			abgaben.push({ ...werte, hinweis: hinweis ?? '', ...(ganzeWoche && { ganzeWoche: true }) });
+		}
 		return { ...zeile, fehler };
 	});
 	const ok = geprueft.every((zeile) => Object.keys(zeile.fehler).length === 0);

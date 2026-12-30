@@ -13,10 +13,10 @@
 	<title>Neues Modul · StudyDesk</title>
 </svelte:head>
 
-<div class="formularseite">
+<div class="formularseite breit">
 	<h1>Neues Modul</h1>
 
-	<div class="karte">
+	<div class="inhalt">
 		<ModulFormular
 			{werte}
 			fehler={form?.fehler ?? {}}
@@ -35,18 +35,7 @@
 </div>
 
 <style>
-	.karte {
+	.inhalt {
 		margin-top: var(--abstand-6);
-		padding: var(--abstand-6);
-		border: 1px solid transparent;
-		box-shadow: var(--schatten-karte);
-		border-radius: var(--radius-karte);
-		background: var(--farbe-karte);
-	}
-
-	@media (max-width: 479px) {
-		.karte {
-			padding: var(--abstand-4) var(--abstand-3);
-		}
 	}
 </style>

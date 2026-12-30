@@ -40,6 +40,8 @@
 	/* Warnung (Priorität «Mittel», Belastung): dunkles Bernstein auf hellem Gelb, Kontrast > 4.5:1 */
 	--farbe-warnung: #92400e;
 	--farbe-warnung-bg: #fef3c7;
+	/* Leicht getönte Blöcke in weissen Karten: Termine und Leistungsnachweise (D67) */
+	--farbe-block-ruhig: #f4f7f5;
 	/* Neutrale Badges (Priorität «Tief», Status «Offen») */
 	--farbe-neutral-bg: #dbe6e0;
 
@@ -59,6 +61,8 @@
 	--sidebar-breite: 256px;
 	/* Breite der Formularseiten (Modul, Termin, Import), Titel und Karte mittig */
 	--formular-breite: 800px;
+	/* Modul erfassen und Import-Vorschau nutzen die ganze Breite (D67) */
+	--formular-breite-gross: 1600px;
 	/* Höhe der Kopfzeile auf dem Handy (Menü-Button 40 px + 2 × 8 px Abstand, siehe Sidebar.svelte).
 	   Der Toast sitzt darunter, damit er den Menü-Button nicht verdeckt */
 	--kopfzeile-hoehe: 56px;
@@ -193,6 +197,27 @@ textarea {
 .formularseite {
 	max-width: var(--formular-breite);
 	margin-inline: auto;
+}
+
+/* Seiten mit zwei Spalten (D67) */
+.formularseite.breit {
+	max-width: var(--formular-breite-gross);
+}
+
+/* Weisse Karte innerhalb eines Formulars */
+.formularkarte {
+	min-width: 0;
+	padding: var(--abstand-6);
+	border: 1px solid transparent;
+	border-radius: var(--radius-karte);
+	background: var(--farbe-karte);
+	box-shadow: var(--schatten-karte);
+}
+
+@media (max-width: 479px) {
+	.formularkarte {
+		padding: var(--abstand-4) var(--abstand-3);
+	}
 }
 
 /* Abgeschicktes Formular (doppelklick.js): Die Knöpfe zeigen, dass der Klick angekommen ist */

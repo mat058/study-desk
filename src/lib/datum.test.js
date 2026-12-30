@@ -16,7 +16,9 @@ import {
 	fristDatum,
 	istEchterMonat,
 	zeitFuersFeld,
-	zuerichNachUtc
+	zuerichNachUtc,
+	arbeitswoche,
+	formatiereWoche
 } from './datum.js';
 
 // Alle Zeitpunkte sind UTC (Z). Zürich ist im Winter UTC+1, im Sommer UTC+2.
@@ -324,5 +326,25 @@ describe('istEchtesDatum: nur plausible Jahre (Security-Check 10p)', () => {
 		}
 		expect(istEchtesDatum('2000-01-01')).toBe(true);
 		expect(istEchtesDatum('2099-12-31')).toBe(true);
+	});
+});
+
+describe('Arbeitswoche (D67)', () => {
+	it('geht von Montag bis Freitag, auch vom Sonntag aus', () => {
+		expect(arbeitswoche('2026-11-08')).toEqual([
+			'2026-11-02',
+			'2026-11-03',
+			'2026-11-04',
+			'2026-11-05',
+			'2026-11-06'
+		]);
+	});
+
+	it.each([
+		['2026-11-06', '02.–06.11.2026'],
+		['2026-12-04', '30.11.–04.12.2026'],
+		['2027-01-01', '28.12.2026–01.01.2027']
+	])('%s → %s', (datum, text) => {
+		expect(formatiereWoche(datum)).toBe(text);
 	});
 });

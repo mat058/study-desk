@@ -4,8 +4,10 @@
 	die Action steht auf der Seite (action).
 	novalidate: Der Server prüft (pruefeModul), damit die Fehler immer gleich aussehen.
 
-	Mit `pdf` steht oben der Kasten «Aus PDF ausfüllen» (US-17). Alles ist EIN Formular: «PDFs lesen»
+	Mit `pdf` steht oben die Karte «Mit KI aus PDF ausfüllen» (US-17). Alles ist EIN Formular: «PDFs lesen»
 	(?/lesen) schickt die getippten Werte mit, «Modul speichern» auch die Terminliste (`zeilen`).
+	Ab 1100 px zwei Spalten (D67): links Modul und Leistungsnachweise, rechts die Termine; ohne Termine
+	stehen die Leistungsnachweise rechts. Die Reihenfolge im HTML ist die auf dem Handy.
 -->
 <script>
 	import Feld from '#lib/components/Feld.svelte';
@@ -129,115 +131,127 @@
 		/>
 	{/if}
 
-	<Feld
-		name="name"
-		label="Name"
-		required
-		placeholder="Prototyping"
-		wert={werte.name}
-		fehler={fehler.name}
-	/>
+	<div class="spalten" class:mit-termine={zeilen.length > 0}>
+		<section class="formularkarte modul" aria-labelledby="modul-titel">
+			<h2 id="modul-titel">Modul</h2>
+			<Feld
+				name="name"
+				label="Name"
+				required
+				placeholder="Prototyping"
+				wert={werte.name}
+				fehler={fehler.name}
+			/>
 
-	<div class="zeile">
-		<Feld
-			name="kuerzel"
-			label="Kürzel"
-			required
-			placeholder="PT"
-			wert={werte.kuerzel}
-			fehler={fehler.kuerzel}
-		/>
-		<AuswahlFeld
-			name="semester"
-			label="Semester"
-			required
-			optionen={semesterOptionen.map((s) => ({ wert: s, label: s }))}
-			wert={werte.semester}
-			fehler={fehler.semester}
-		/>
-		<Feld
-			name="ects"
-			label="ECTS"
-			type="number"
-			required
-			min="1"
-			max="30"
-			inputmode="numeric"
-			placeholder="6"
-			wert={werte.ects}
-			fehler={fehler.ects}
-		/>
-	</div>
+			<div class="zeile">
+				<Feld
+					name="kuerzel"
+					label="Kürzel"
+					required
+					placeholder="PT"
+					wert={werte.kuerzel}
+					fehler={fehler.kuerzel}
+				/>
+				<AuswahlFeld
+					name="semester"
+					label="Semester"
+					required
+					optionen={semesterOptionen.map((s) => ({ wert: s, label: s }))}
+					wert={werte.semester}
+					fehler={fehler.semester}
+				/>
+				<Feld
+					name="ects"
+					label="ECTS"
+					type="number"
+					required
+					min="1"
+					max="30"
+					inputmode="numeric"
+					placeholder="6"
+					wert={werte.ects}
+					fehler={fehler.ects}
+				/>
+			</div>
 
-	<Feld
-		name="dozierende"
-		label="Dozierende"
-		placeholder="B. Beispiel, M. Muster"
-		wert={werte.dozierende}
-		fehler={fehler.dozierende}
-	/>
-	<Feld
-		name="dozierendeEmail"
-		label="E-Mail"
-		type="email"
-		maxlength="254"
-		placeholder="b.beispiel@zhaw.ch"
-		wert={werte.dozierendeEmail}
-		fehler={fehler.dozierendeEmail}
-	/>
+			<div class="paar">
+				<Feld
+					name="dozierende"
+					label="Dozierende"
+					placeholder="B. Beispiel, M. Muster"
+					wert={werte.dozierende}
+					fehler={fehler.dozierende}
+				/>
+				<Feld
+					name="dozierendeEmail"
+					label="E-Mail Dozierende"
+					type="email"
+					maxlength="254"
+					placeholder="b.beispiel@zhaw.ch"
+					wert={werte.dozierendeEmail}
+					fehler={fehler.dozierendeEmail}
+				/>
+			</div>
 
-	<!-- Farbe: Radio-Buttons, sichtbar als Kreise. Das Label mit dem Farbnamen ist nur für Screenreader sichtbar. -->
-	<fieldset aria-describedby={fehler.farbe ? 'farbe-fehler' : undefined}>
-		<legend>Farbe</legend>
-		<div class="farben">
-			{#each MODUL_FARBEN as farbe (farbe.wert)}
-				<label>
-					<input
-						type="radio"
-						name="farbe"
-						value={farbe.wert}
-						checked={farbe.wert === gewaehlteFarbe}
-					/>
-					<span class="kreis" style:background={farbe.wert}></span>
-					<span class="nur-screenreader">{farbe.label}</span>
-				</label>
-			{/each}
-		</div>
-		{#if fehler.farbe}
-			<p class="fehler" id="farbe-fehler">{fehler.farbe}</p>
-		{/if}
-	</fieldset>
+			<div class="paar">
+				<Feld
+					name="sprache"
+					label="Sprache"
+					maxlength="40"
+					wert={werte.sprache}
+					fehler={fehler.sprache}
+				/>
 
-	<Feld
-		name="sprache"
-		label="Sprache"
-		maxlength="40"
-		wert={werte.sprache}
-		fehler={fehler.sprache}
-	/>
-	<TextFeld
-		name="praesenz"
-		label="Präsenzpflicht"
-		maxlength="500"
-		wert={werte.praesenz}
-		fehler={fehler.praesenz}
-	/>
-	<LeistungsnachweisFelder werte={werte.leistungsnachweise} {fehler} />
+				<!-- Farbe: Radio-Buttons, sichtbar als Kreise. Das Label mit dem Farbnamen ist nur für Screenreader sichtbar. -->
+				<fieldset aria-describedby={fehler.farbe ? 'farbe-fehler' : undefined}>
+					<legend>Farbe</legend>
+					<div class="farben">
+						{#each MODUL_FARBEN as farbe (farbe.wert)}
+							<label>
+								<input
+									type="radio"
+									name="farbe"
+									value={farbe.wert}
+									checked={farbe.wert === gewaehlteFarbe}
+								/>
+								<span class="kreis" style:background={farbe.wert}></span>
+								<span class="nur-screenreader">{farbe.label}</span>
+							</label>
+						{/each}
+					</div>
+					{#if fehler.farbe}
+						<p class="fehler" id="farbe-fehler">{fehler.farbe}</p>
+					{/if}
+				</fieldset>
+			</div>
 
-	<TextFeld
-		name="notizen"
-		label="Eigene Notizen"
-		maxlength="2000"
-		placeholder="Was du dir zum Modul merken willst. Kommt nie aus einem PDF."
-		wert={werte.notizen}
-		fehler={fehler.notizen}
-	/>
-
-	{#if zeilen.length > 0}
-		<section>
-			<ImportListe {zeilen} {gekuerzt} {frist} bind:anzahl />
+			<TextFeld
+				name="praesenz"
+				label="Präsenzpflicht"
+				maxlength="500"
+				wert={werte.praesenz}
+				fehler={fehler.praesenz}
+			/>
+			<TextFeld
+				name="notizen"
+				label="Eigene Notizen"
+				maxlength="2000"
+				placeholder="Was du dir zum Modul merken willst."
+				wert={werte.notizen}
+				fehler={fehler.notizen}
+			/>
 		</section>
-	{/if}
+
+		<div class="formularkarte nachweise">
+			<LeistungsnachweisFelder werte={werte.leistungsnachweise} {fehler} />
+		</div>
+
+		{#if zeilen.length > 0}
+			<section class="formularkarte termine" aria-label="Termine">
+				<ImportListe {zeilen} {gekuerzt} {frist} bind:anzahl />
+			</section>
+		{/if}
+	</div>
 
 	{#if fehler.formular}
 		<Meldung>{fehler.formular}</Meldung>
@@ -262,15 +276,61 @@
 		display: none;
 	}
 
-	.zeile {
+	.spalten {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--abstand-6);
+		align-items: start;
+	}
+
+	@media (min-width: 1100px) {
+		.spalten {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		/* Die zweite Zeile nimmt die Resthöhe, sonst risse eine lange Terminliste eine Lücke zwischen
+		   Modul und Leistungsnachweise */
+		.mit-termine {
+			grid-template-rows: auto 1fr;
+		}
+
+		.mit-termine .termine {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+		}
+
+		.mit-termine .nachweise {
+			grid-column: 1;
+		}
+	}
+
+	.modul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--abstand-4);
+		container-type: inline-size;
+	}
+
+	.zeile,
+	.paar {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		align-items: start;
 		gap: var(--abstand-4);
 	}
 
-	/* Handy: Felder untereinander */
-	@media (max-width: 767px) {
+	.paar {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	/* Nach der Breite der Karte, nicht des Fensters */
+	@container (max-width: 479px) {
+		.paar {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@container (max-width: 319px) {
 		.zeile {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -290,7 +350,11 @@
 
 	.farben {
 		display: flex;
-		gap: var(--abstand-3);
+		flex-wrap: wrap;
+		align-items: center;
+		/* sieben Kreise passen auch in die halbe Karte */
+		gap: var(--abstand-2);
+		min-height: 44px;
 	}
 
 	.farben label {

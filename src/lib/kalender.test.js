@@ -182,3 +182,42 @@ describe('baueKalender', () => {
 		expect(tage.find((t) => t.datum === '2026-12-02').anzahl).toBe(0);
 	});
 });
+
+describe('ganze Woche (D67)', () => {
+	// Montag 30.11. bis Freitag 4.12.2026: über die Monatsgrenze
+	const woche = () => zeile('p', '2026-12-04', { typ: 'praesenz', ganzeWoche: true });
+	const tageMit = (kalender) =>
+		kalender.wochen
+			.flat()
+			.filter((tag) => tag.anzahl > 0)
+			.map((tag) => tag.datum);
+	const ids = (kalender) =>
+		kalender.wochen
+			.flat()
+			.flatMap((tag) => tag.sichtbar)
+			.map(({ abgabe }) => `${abgabe._id}${abgabe.idZusatz ?? ''}`);
+
+	it.each(['2026-11', '2026-12'])('%s: Montag bis Freitag, zählt einmal', (monat) => {
+		const kalender = baueKalender([woche()], monat, '2026-11-01');
+		expect(tageMit(kalender)).toEqual([
+			'2026-11-30',
+			'2026-12-01',
+			'2026-12-02',
+			'2026-12-03',
+			'2026-12-04'
+		]);
+		expect(kalender.anzahl).toBe(1);
+	});
+
+	it('gibt jedem Tag eigene IDs, die ohne Zusatz steht am ersten Tag im Monat', () => {
+		const alle = ids(baueKalender([woche()], '2026-12', '2026-11-01'));
+		expect(new Set(alle).size).toBe(5);
+		expect(alle.indexOf('p')).toBe(1);
+	});
+
+	it('ohne das Feld steht der Termin wie bisher an einem Tag', () => {
+		const alt = zeile('p', '2026-12-04', { typ: 'praesenz' });
+		expect(tageMit(baueKalender([alt], '2026-12', '2026-11-01'))).toEqual(['2026-12-04']);
+		expect(baueKalender([alt], '2026-11', '2026-11-01').anzahl).toBe(0);
+	});
+});

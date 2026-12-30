@@ -3,7 +3,13 @@
 // gelesen: Notizen, Hinweise und Noten kommen nie in die Datei.
 
 import { TYPEN } from '#lib/konstanten.js';
-import { zeitFuersFeld, datumPlusTage, zuerichNachUtc, istEchtesDatum } from '#lib/datum.js';
+import {
+	zeitFuersFeld,
+	datumPlusTage,
+	zuerichNachUtc,
+	istEchtesDatum,
+	arbeitswoche
+} from '#lib/datum.js';
 
 // Höchstlänge einer Zeile in Bytes (RFC 5545, 3.1)
 const MAX_BYTES = 75;
@@ -54,16 +60,24 @@ function falte(zeile) {
 	return teile.join('\r\n');
 }
 
-// Beginn (und bei ganztägigen Terminen das Ende = Folgetag) eines Termins mit genauem Datum
-function zeitZeilen({ typ, datum, zeit }) {
+// Ganztägig von `von` bis und mit `bis`; DTEND ist in iCalendar der erste Tag danach
+function ganztaegig(von, bis) {
+	return [
+		`DTSTART;VALUE=DATE:${alsDatum(von)}`,
+		`DTEND;VALUE=DATE:${alsDatum(datumPlusTage(bis, 1))}`
+	];
+}
+
+// Beginn (und bei ganztägigen Terminen das Ende) eines Termins mit genauem Datum
+function zeitZeilen({ typ, datum, zeit, ganzeWoche }) {
+	// Präsenzpflicht einer ganzen Woche: ein Eintrag von Montag bis Freitag (D67)
+	if (ganzeWoche) {
+		const tage = arbeitswoche(datum);
+		return ganztaegig(tage[0], tage[4]);
+	}
 	// Die automatisch gesetzte 23:59 zählt nicht als Uhrzeit (D51), sie wird ganztägig
 	const uhrzeit = zeitFuersFeld(typ, zeit);
-	if (uhrzeit === '') {
-		return [
-			`DTSTART;VALUE=DATE:${alsDatum(datum)}`,
-			`DTEND;VALUE=DATE:${alsDatum(datumPlusTage(datum, 1))}`
-		];
-	}
+	if (uhrzeit === '') return ganztaegig(datum, datum);
 	// Ohne DTEND: Die Dauer kennt StudyDesk nicht
 	return [`DTSTART:${alsUtcStempel(zuerichNachUtc(datum, uhrzeit))}`];
 }
