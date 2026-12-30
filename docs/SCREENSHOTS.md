@@ -207,3 +207,4 @@
 - [x] Dashboard «Diese Woche» ohne Text (10p); 02 (Liste mit neuer Kopfzeile) neu aufgenommen → `docs/04-prototype/screenshots/2026-12-29_10p_13-dashboard-woche.jpg`, `…_14-dashboard-handy.jpg` (3.4.1)
 - [x] Heuristische Evaluation, Befunde vorher (#106) → `docs/05-validate/2026-12-29_heuristik_01-…` bis `_04-…` (Bericht)
 - [x] 10q nachher: Knopf gesperrt, Suche mit Hinweis, «Ohne Datum» → `docs/05-validate/2026-12-29_10q_01-knopf-gesperrt.jpg`, `…_02-suche-mit-hinweis.jpg`, `…_03-ohne-datum.jpg` (Bericht Kap. 5)
+- [x] 10r: Kalender «Ohne Datum» am Handy, Abo-Fenster, Präsenzpflicht im Import, Nachweise ohne Termin, Module nach Semester, Spaltenköpfe, Filter ohne JavaScript → `docs/05-validate/2026-12-30_10r_01-….jpg` bis `…_07-….jpg`

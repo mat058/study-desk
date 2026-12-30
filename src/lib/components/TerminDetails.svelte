@@ -10,8 +10,12 @@
 	import TextFeld from '#lib/components/TextFeld.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import { istBewertbar, hatErgebnis } from '#lib/konstanten.js';
+	import { nachweisText } from '#lib/module.js';
 
-	let { abgabe, werte = undefined, fehler = {}, schliessenHref } = $props();
+	// nachweis: der sicher zugeordnete Leistungsnachweis (ordneNachweise), sonst undefined
+	let { abgabe, werte = undefined, fehler = {}, schliessenHref, nachweis = undefined } = $props();
+
+	let angaben = $derived(nachweis ? nachweisText(nachweis) : '');
 
 	let felder = $derived(werte ?? abgabe);
 	// Das «termin» in der Adresse hält die Details nach einem Fehler offen, der Anker springt zur Zeile
@@ -27,8 +31,12 @@
 </script>
 
 <div class="details">
-	{#if abgabe.ort || abgabe.hinweis}
+	{#if abgabe.ort || abgabe.hinweis || angaben}
 		<dl>
+			{#if angaben}
+				<dt>Leistungsnachweis</dt>
+				<dd>{angaben}</dd>
+			{/if}
 			{#if abgabe.ort}
 				<dt>Ort</dt>
 				<dd>{abgabe.ort}</dd>

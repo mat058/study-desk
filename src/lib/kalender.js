@@ -109,6 +109,7 @@ export function baueKalender(zeilen, monat, heute) {
 		anzahl: zeilen.filter((zeile) => zeile.datum.startsWith(monat)).length,
 		wochen,
 		nurMonat: { anzahl: nurMonat.length, ...teileTag(nurMonat, Infinity) },
-		offen: { anzahl: offen.length, ...teileTag(offen, Infinity) }
+		// Ohne Datum: eine Zeile pro Termin, ohne Übungs-Gruppe (10r: jede bekommt ein Datumsfeld)
+		offen
 	};
 }

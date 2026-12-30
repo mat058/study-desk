@@ -9,6 +9,7 @@ import {
 	formatiereTagMonat,
 	vergleicheNachFrist,
 	terminArt,
+	fristDatum,
 	MONATE
 } from '#lib/datum.js';
 import { deadlineZustand } from '#lib/abgaben.js';
@@ -35,8 +36,6 @@ export function wochenbereich(jetzt = new Date()) {
 //   dieseWoche          – offen/in Arbeit, noch nicht überfällig, Frist bis Sonntag
 //   erledigt / gesamt   – Fortschritt; gezählt werden die Abgaben aus `semesterAbgaben`
 //                         (die Seite gibt nur die Abgaben der Module des aktuellen Semesters mit)
-//   ohneTermin          – offen/in Arbeit ohne Datum (für den Text bei leerer Liste)
-//   vorbei              – nicht erledigte Ereignisse in der Vergangenheit (auch für diesen Text)
 export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgaben) {
 	const { sonntag } = wochenbereich(jetzt);
 	const ueberfaellige = ueberfaelligeAbgaben(abgaben, jetzt);
@@ -51,9 +50,7 @@ export function kennzahlen(abgaben, jetzt = new Date(), semesterAbgaben = abgabe
 		ersteUeberfaellige: ueberfaellige[0] ?? null,
 		dieseWoche: dieseWoche.length,
 		erledigt: semesterAbgaben.filter((abgabe) => !istAktiv(abgabe)).length,
-		gesamt: semesterAbgaben.length,
-		ohneTermin: abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'ohne-termin').length,
-		vorbei: abgaben.filter((abgabe) => deadlineZustand(abgabe, jetzt) === 'vorbei').length
+		gesamt: semesterAbgaben.length
 	};
 }
 
@@ -68,15 +65,24 @@ function sortiereNachFrist(abgaben) {
 	return [...abgaben].sort(vergleicheNachFrist);
 }
 
-// Die nächsten n kommenden Abgaben: offen oder in Arbeit, Frist (Datum + Zeit) noch nicht vorbei.
+// Alle kommenden Abgaben: offen oder in Arbeit, Frist (Datum + Zeit) noch nicht vorbei.
 // Überfällige stehen im eigenen Block (ueberfaelligeAbgaben). Darum braucht die Funktion `jetzt`:
 // ob eine Frist vorbei ist, hängt von der Uhrzeit ab (heute 08:00 ist um 14:00 überfällig).
-export function naechsteAbgaben(abgaben, jetzt = new Date(), n = 5) {
+export function kommendeAbgaben(abgaben, jetzt = new Date()) {
 	const kommende = abgaben.filter((abgabe) => {
 		const zustand = deadlineZustand(abgabe, jetzt);
 		return zustand === 'heute' || zustand === 'offen';
 	});
-	return sortiereNachFrist(kommende).slice(0, n);
+	return sortiereNachFrist(kommende);
+}
+
+// So viele Tage zeigt «Nächste Termine» auf dem Dashboard, heute mitgezählt (D63)
+export const DASHBOARD_TAGE = 14;
+
+// Die kommenden Abgaben der nächsten 14 Tage. «Nur Monat» zählt, sobald das Monatsende darin liegt.
+export function naechsteAbgaben(abgaben, jetzt = new Date()) {
+	const letzterTag = datumPlusTage(heuteZuerich(jetzt), DASHBOARD_TAGE - 1);
+	return kommendeAbgaben(abgaben, jetzt).filter((abgabe) => fristDatum(abgabe.datum) <= letzterTag);
 }
 
 // Alle überfälligen Abgaben (offen/in Arbeit, Frist vorbei), die ältesten zuerst

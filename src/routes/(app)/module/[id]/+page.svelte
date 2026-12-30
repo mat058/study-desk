@@ -7,7 +7,7 @@
 	To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
 <script>
-	import { sichereFarbe } from '#lib/module.js';
+	import { sichereFarbe, mailtoAdresse, ordneNachweise } from '#lib/module.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import UebungenGruppe from '#lib/components/UebungenGruppe.svelte';
@@ -15,6 +15,7 @@
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 	import TerminDetails from '#lib/components/TerminDetails.svelte';
 	import ModulInfos from '#lib/components/ModulInfos.svelte';
+	import NachweisListe from '#lib/components/NachweisListe.svelte';
 
 	let { data, form } = $props();
 
@@ -28,6 +29,7 @@
 	let neueAbgabe = $derived(`/abgaben/neu?modul=${data.modul._id}`);
 	// Ab drei Übungen stehen sie zusammengeklappt unter den anderen Terminen (10l)
 	let gruppen = $derived(teileUebungen(data.abgaben));
+	let nachweise = $derived(ordneNachweise(data.modul.leistungsnachweise, data.abgaben));
 	// Im Space sieht man immer alle Abgaben des Moduls, auch erledigte
 	let filter = $derived({ status: 'alle', modulId: data.modul._id });
 </script>
@@ -44,6 +46,11 @@
 		<p class="unterzeile">{unterzeile}</p>
 		{#if data.modul.dozierende}
 			<p class="dozierende">{data.modul.dozierende}</p>
+		{/if}
+		{#if data.modul.dozierendeEmail}
+			<p class="dozierende">
+				<a href={mailtoAdresse(data.modul.dozierendeEmail)}>{data.modul.dozierendeEmail}</a>
+			</p>
 		{/if}
 	</div>
 	<div class="knoepfe">
@@ -75,6 +82,7 @@
 			<!-- Nach einem Fehler gelten die Eingaben aus der Action, sonst der gespeicherte Stand -->
 			<TerminDetails
 				abgabe={data.offen}
+				nachweis={nachweise.zuTermin.get(data.offen._id)}
 				werte={form?.id === data.offen._id ? form.werte : undefined}
 				fehler={form?.id === data.offen._id ? form.fehler : undefined}
 				schliessenHref="{hierher}#termin-{data.offen._id}"
@@ -108,6 +116,9 @@
 				<a class="button" href={neueAbgabe}>+ Termin</a>
 			{/snippet}
 		</LeerZustand>
+	{/if}
+	{#if nachweise.ohne.length > 0}
+		<NachweisListe nachweise={nachweise.ohne} href={neueAbgabe} />
 	{/if}
 </section>
 

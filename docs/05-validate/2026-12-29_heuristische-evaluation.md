@@ -82,9 +82,16 @@ Die Auswahl war ein Vorschlag der KI (Claude im Chat, Rezept [10q](../prompts/10
 
 ### Geprüft (29.12.2026, lokal, Headless-Chrome, Testkonto)
 
-- **Doppelklick:** drei Klicks per Skript im Abstand von 150 ms, mit 0 und 2000 ms künstlicher Verzögerung. Ohne Sperre verlassen **3** Anfragen den Browser, mit Sperre **1**. Die doppelten Einträge selbst liessen sich lokal nicht nachstellen (ohne Sperre entstand auch nur einer). Die Gegenprüfung auf der Deploy-Preview mit gedrosseltem Netz macht Claude im Chat, **Ergebnis noch offen**.
+- **Doppelklick:** drei Klicks per Skript im Abstand von 150 ms, mit 0 und 2000 ms künstlicher Verzögerung. Ohne Sperre verlassen **3** Anfragen den Browser, mit Sperre **1**. Die doppelten Einträge selbst liessen sich lokal nicht nachstellen (ohne Sperre entstand auch nur einer). Nachgestellt wurde es auf der Deploy-Preview (nächster Abschnitt).
 - **Rückwege:** Liste, Kanban, Kalender (März) und Modul-Space, je mit und ohne JavaScript: Abbrechen, Speichern, Fehler im Formular; Löschen mit JavaScript.
 - **Darstellung:** 390 und 1440 px mit einem Wort aus 59 Zeichen und einem langen Modulnamen, kein seitliches Scrollen. Speichern mit der Enter-Taste.
+
+### Gegenprüfung auf der Deploy-Preview (29.12.2026, 17:15)
+
+Claude im Chat, Preview von PR #125, Chrome, Konto `ap10q-preview@example.com`.
+
+- **Doppelklick** (zweiter Klick nach 120 ms): mit Sperre **1** Eintrag, auch bei drei Klicks. Gegenprobe mit ausgeschalteter Sperre: **2** Einträge.
+- **Ebenfalls in Ordnung:** Suche mit «1 erledigter Treffer», Uhrzeit ohne Datum und erneutes Absenden, Meldung bei altem Datum, Rückweg in die Liste und in den Kalender-Monat.
 
 ### Nachtrag aus dem Review (`pr-reviewer`, 29.12.)
 

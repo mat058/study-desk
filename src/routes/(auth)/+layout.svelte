@@ -3,7 +3,7 @@
 	Karte zentriert vor einem Waldfoto (Mockup M01, M02; Foto: Martin Porter, Unsplash, siehe docs/sources.md).
 -->
 <script>
-	import hintergrund from '#lib/assets/login-hintergrund.jpg';
+	import hintergrund from '#lib/assets/login-hintergrund.webp';
 
 	let { children } = $props();
 </script>

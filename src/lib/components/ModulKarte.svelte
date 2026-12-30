@@ -7,22 +7,13 @@
 <script>
 	import { sichereFarbe } from '#lib/module.js';
 
-	// mitSemester: bei «Alle Semester» steht das Semester auf der Karte, sonst ist es aus dem Kopf klar
 	// zeile: Ergebnis von modulZeile() aus dashboard.js (die Seite rechnet sie); ohne Angabe «noch keine Abgaben»
 	// ebene: Überschriften-Ebene des Namens (2 auf /module, 3 auf dem Dashboard unter «Module»)
 	let {
 		modul,
-		mitSemester = false,
 		zeile = { text: 'noch keine Termine', art: 'leer', anteil: 0 },
 		ebene = 2
 	} = $props();
-
-	// «PT · 6 ECTS» bzw. «PT · 6 ECTS · HS26»; als Liste mit join, damit die Trennzeichen immer Abstand haben
-	let meta = $derived(
-		[modul.kuerzel, `${modul.ects} ECTS`, mitSemester ? modul.semester : null]
-			.filter(Boolean)
-			.join(' · ')
-	);
 
 	let farbe = $derived(sichereFarbe(modul.farbe));
 </script>
@@ -31,7 +22,7 @@
 	<svelte:element this={`h${ebene}`} class="name"
 		><a href="/module/{modul._id}">{modul.name}</a></svelte:element
 	>
-	<p class="meta">{meta}</p>
+	<p class="meta">{modul.kuerzel} · {modul.ects} ECTS</p>
 	{#if modul.dozierende}
 		<p class="dozierende">{modul.dozierende}</p>
 	{/if}

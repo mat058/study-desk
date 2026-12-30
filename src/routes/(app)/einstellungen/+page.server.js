@@ -7,9 +7,13 @@ import {
 	pruefeName,
 	pruefePasswortwechsel,
 	pruefeKontoLoeschen,
-	pruefeMinusGrenzen
+	pruefeMinusGrenzen,
+	pruefeAssessmentBis
 } from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
+import { aktuellesSemester, vergangeneSemester, SEMESTER_AUSWAHL } from '#lib/semester.js';
+import { heuteZuerich, waehleMonat } from '#lib/datum.js';
+import { filterAdresse } from '#lib/abgaben.js';
 
 // Einstellungen (D59, D60): Name und Passwort ändern, eigene Minuscredit-Grenzen, Kalender-Abo,
 // Konto löschen.
@@ -40,16 +44,33 @@ function falschesPasswort(bereich, feld) {
 	return fail(400, { bereich, fehler: { [feld]: 'Das Passwort ist falsch.' } });
 }
 
-// Nach einer Abo-Aktion zurück zur Karte
-function aboGespeichert(cookies, meldung) {
+// Nach einer Abo-Aktion zurück zur Karte oder, mit `zurueck` = Monat, ins Fenster im Kalender (10r).
+// Aus dem Formular kommt nur der Monat, nie eine Adresse.
+async function leseZurueck(request) {
+	return waehleMonat((await request.formData()).get('zurueck'));
+}
+
+function aboGespeichert(cookies, monat, meldung) {
 	setzeFlash(cookies, 'erfolg', meldung);
-	redirect(303, '/einstellungen#kalender-abo');
+	if (!monat) redirect(303, '/einstellungen#kalender-abo');
+	redirect(303, `${filterAdresse({ ansicht: 'kalender', monat })}&abo=1`);
 }
 
 export async function load({ locals, url }) {
-	const { minusGrenzen, icsToken } = await db.getKontoEinstellungen(locals.user.id);
+	const { minusGrenzen, assessmentBis, icsToken } = await db.getKontoEinstellungen(locals.user.id);
 	const aboLink = icsToken ? `${url.origin}/abo/${icsToken}.ics` : null;
-	return { istDemo: istDemoKonto(locals.user.email), minusGrenzen, aboLink };
+	const semesterOptionen = vergangeneSemester(
+		aktuellesSemester(heuteZuerich()),
+		SEMESTER_AUSWAHL,
+		assessmentBis
+	);
+	return {
+		istDemo: istDemoKonto(locals.user.email),
+		minusGrenzen,
+		assessmentBis,
+		semesterOptionen,
+		aboLink
+	};
 }
 
 export const actions = {
@@ -95,21 +116,35 @@ export const actions = {
 		redirect(303, '/einstellungen#noten');
 	},
 
+	// «Assessment bis und mit»: hier immer änderbar, auf «Noten» nur, solange es fehlt. `zurueck` führt
+	// dorthin zurück; angenommen wird nur genau dieser Wert, nie eine Adresse aus dem Formular.
+	assessment: async (event) => {
+		const { antwort, daten, werte } = await pruefeEingabe(event, 'assessment', pruefeAssessmentBis);
+		if (antwort) return antwort;
+
+		await db.setzeAssessmentBis(event.locals.user.id, werte.assessmentBis);
+		setzeFlash(event.cookies, 'erfolg', 'Assessment gespeichert.');
+		redirect(303, daten.zurueck === 'noten' ? '/noten' : '/einstellungen#noten');
+	},
+
 	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).
 	// neueSessionId() liefert 32 zufällige Bytes, dieselbe Stärke wie eine Session-ID.
-	aboErstellen: async ({ locals, cookies }) => {
+	aboErstellen: async ({ request, cookies, locals }) => {
+		const monat = await leseZurueck(request);
 		await db.erstelleIcsToken(locals.user.id, neueSessionId());
-		aboGespeichert(cookies, 'Abo-Link erstellt.');
+		aboGespeichert(cookies, monat, 'Abo-Link erstellt.');
 	},
 
-	aboErneuern: async ({ locals, cookies }) => {
+	aboErneuern: async ({ request, cookies, locals }) => {
+		const monat = await leseZurueck(request);
 		await db.erneuereIcsToken(locals.user.id, neueSessionId());
-		aboGespeichert(cookies, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
+		aboGespeichert(cookies, monat, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
 	},
 
-	aboBeenden: async ({ locals, cookies }) => {
+	aboBeenden: async ({ request, cookies, locals }) => {
+		const monat = await leseZurueck(request);
 		await db.loescheIcsToken(locals.user.id);
-		aboGespeichert(cookies, 'Abo beendet. Der Link gilt nicht mehr.');
+		aboGespeichert(cookies, monat, 'Abo beendet. Der Link gilt nicht mehr.');
 	},
 
 	loeschen: async (event) => {

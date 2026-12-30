@@ -12,6 +12,7 @@ export const TYPEN = [
 	{ wert: 'uebung', label: 'Übung', icon: 'pencil', ohneErgebnis: true },
 	{
 		wert: 'praesenz',
+		nurKalender: true,
 		label: 'Präsenzpflicht',
 		icon: 'user-check',
 		ereignis: true,
@@ -73,3 +74,8 @@ export const WERTE = {
 	prioritaet: PRIORITAETEN.map((eintrag) => eintrag.wert),
 	farbe: MODUL_FARBEN.map((eintrag) => eintrag.wert)
 };
+
+// Steht der Typ nur im Kalender (Präsenzpflicht, D63)? Termine, Dashboard und Module zeigen ihn nicht.
+export function istNurKalender(typ) {
+	return TYPEN.some((eintrag) => eintrag.wert === typ && eintrag.nurKalender);
+}

@@ -106,7 +106,9 @@ function haengeWocheAn(zeilen) {
 		const stehtSchon = new RegExp(`\\bWoche ${woche}\\b`, 'i').test(zeile.titel);
 		const gleicherTermin =
 			terminArt(zeile.datum) === 'datum' && gleicheTermine.get(terminSchluessel(zeile)) > 1;
-		if (!mehrfach || gleicherTermin || woche === '' || stehtSchon) return zeile;
+		// Die Präsenzpflicht aus einer Woche trägt die Woche immer, sie hat sonst nichts Eigenes
+		const immer = zeile.typ === 'praesenz' && zeile.wochenDatum !== '';
+		if ((!mehrfach && !immer) || gleicherTermin || woche === '' || stehtSchon) return zeile;
 		const zusatz = ` (Woche ${woche})`;
 		return { ...zeile, titel: `${zeile.titel.slice(0, MAX_TITEL - zusatz.length)}${zusatz}` };
 	});
@@ -153,7 +155,9 @@ function bereinigeEintrag(eintrag) {
 	const typ = typOk ? typRoh : STANDARD_TYP;
 	const datumGelesen = datumOk ? datumRoh : '';
 	const wochenDatum = wochenDatumVon(eintrag?.datumAusWoche, typ, datumGelesen);
-	const datum = wochenDatum || datumGelesen;
+	// Präsenzpflicht aus einer Woche: Der Wochentag ist unbekannt, darum ohne Datum. In der Vorschau
+	// lässt sich «Wochentag des Unterrichts» wählen (D63).
+	const datum = typ === 'praesenz' && wochenDatum ? '' : wochenDatum || datumGelesen;
 	const art = terminArt(datum);
 	// Ohne Uhrzeit bleibt das Feld leer, 23:59 setzt erst das Speichern ein (D51)
 	const zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
@@ -206,8 +210,8 @@ function bereinigeEintrag(eintrag) {
 
 // Schreibt zu jeder Zeile, warum man sie genauer ansehen soll (leer = nichts auffällig).
 // `vorhandene` sind die Abgaben, die im Modul schon gespeichert sind; `heute` ist 'YYYY-MM-DD'.
-// `abwaehlen` steht bei sicheren und möglichen Duplikaten und vergangenen Terminen, alles andere ist
-// vorausgewählt. `vielleicht` = gleicher Typ und passender Termin, aber anderer Titel.
+// `abwaehlen` steht nur bei sicheren und möglichen Duplikaten, alles andere ist vorausgewählt.
+// `vielleicht` = gleicher Typ und passender Termin, aber anderer Titel.
 export function ergaenzeGruende(zeilen, vorhandene, heute) {
 	const treffer = ordneGespeicherteZu(zeilen, vorhandene);
 	const wiederholt = findeWiederholte(zeilen);
@@ -223,12 +227,10 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
 		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push(VERGANGEN);
-		// Nur Prüfungen bleiben ohne Uhrzeit, andere Typen bekommen beim Speichern 23:59
-		const ohneUhrzeit = zeile.typ === 'pruefung' && zeile.terminArt === 'datum';
-		if (ohneUhrzeit && zeile.datum !== '' && zeile.zeit === '') gruende.push('Uhrzeit offen');
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
 		const vielleicht = Boolean(aehnlich);
-		const abwaehlen = duplikat || vielleicht || doppelt || vergangen;
+		// Auch Vergangenes ist vorgewählt (D63); abgewählt bleibt nur, was sonst doppelt würde
+		const abwaehlen = duplikat || vielleicht || doppelt;
 		return { ...zeile, duplikat, vielleicht, doppelt, vergangen, abwaehlen, gruende };
 	});
 }
@@ -363,16 +365,6 @@ export function angekreuztNachSammelKnopf(zeile, ankreuzen, bisher) {
 	return ankreuzen && (zeile.duplikat || zeile.vielleicht) ? bisher : ankreuzen;
 }
 
-// Häkchen einer Übung, nachdem die gemeinsame Frist ihr Datum geändert hat (10l). Abgewählt ist in der
-// Vorschau, was vergangen ist: Ändert sich genau das, folgt das Häkchen. Duplikate, «Vielleicht» und
-// «Doppelt» bleiben, wie sie sind. Von Hand gesetzte Häkchen lässt ImportListe weg.
-export function haekchenNachFrist(zeile, angekreuzt, altesDatum, neuesDatum, heute) {
-	if (zeile.duplikat || zeile.vielleicht || zeile.doppelt) return angekreuzt;
-	const vergangen = (datum) => datum !== '' && fristDatum(datum) < heute;
-	const nachher = vergangen(neuesDatum);
-	return vergangen(altesDatum) === nachher ? angekreuzt : !nachher;
-}
-
 // Liest die Zeilen aus dem Formular der Vorschau. Die Felder heissen titel-0, typ-0, …, titel-1, …
 export function leseZeilen(formular) {
 	const anzahl = Math.min(Number.parseInt(formular.get('anzahl'), 10) || 0, MAX_ZEILEN);
@@ -454,6 +446,8 @@ export function pruefeZeilen(zeilen, moduleId) {
 	return { ok, abgaben, zeilen: geprueft };
 }
 
-export function importMeldung(anzahl) {
-	return anzahl === 1 ? '1 Eintrag importiert' : `${anzahl} Einträge importiert`;
+// imKalender: Anzahl der Einträge, die nur im Kalender erscheinen (Präsenzpflicht)
+export function importMeldung(anzahl, imKalender = 0) {
+	const meldung = anzahl === 1 ? '1 Eintrag importiert' : `${anzahl} Einträge importiert`;
+	return imKalender > 0 ? `${meldung}. Präsenzpflicht steht im Kalender.` : meldung;
 }

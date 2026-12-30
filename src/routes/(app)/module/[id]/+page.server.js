@@ -2,7 +2,12 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeAngaben } from '#lib/validierung.js';
-import { bereiteZeileAuf, abgabeGespeichert, ABGABE_NICHT_GEFUNDEN } from '#lib/abgaben.js';
+import {
+	ohneNurKalender,
+	bereiteZeileAuf,
+	abgabeGespeichert,
+	ABGABE_NICHT_GEFUNDEN
+} from '#lib/abgaben.js';
 import { modulKennzahlen } from '#lib/dashboard.js';
 
 // Modul-Space (Mockup M08, US-06, US-14): Moduldaten, Mini-Kennzahlen und alle Abgaben des Moduls.
@@ -12,12 +17,14 @@ export async function load({ locals, params, url }) {
 	const userId = locals.user.id;
 	// Beides gleichzeitig (#78). Die Abgaben filtert db.js nach userId UND moduleId (sortiert nach
 	// Datum): Bei einer fremden ID ist die Liste leer, und die Seite antwortet unten mit 404.
-	const [modul, abgaben] = await Promise.all([
+	const [modul, alleTermine] = await Promise.all([
 		db.getModule(userId, params.id),
 		db.getDeadlines(userId, { moduleId: params.id })
 	]);
 	if (!modul) error(404, 'Modul nicht gefunden');
 
+	// Die Präsenzpflicht steht nur im Kalender (D63)
+	const abgaben = ohneNurKalender(alleTermine);
 	const jetzt = new Date();
 	const modulNachId = new Map([[modul._id, modul]]);
 
@@ -25,6 +32,7 @@ export async function load({ locals, params, url }) {
 	const gewaehlt = abgaben.find((abgabe) => abgabe._id === url.searchParams.get('termin'));
 
 	const { _id, name, kuerzel, semester, ects, dozierende, farbe } = modul;
+	const { dozierendeEmail } = modul;
 	// «Infos zum Modul» (US-17); Module von früher haben diese Felder noch nicht
 	const { sprache, praesenz, notizen, leistungsnachweise } = modul;
 	return {
@@ -36,6 +44,7 @@ export async function load({ locals, params, url }) {
 			semester,
 			ects,
 			dozierende,
+			dozierendeEmail,
 			farbe,
 			sprache,
 			praesenz,

@@ -34,3 +34,5 @@ Versionierte, wiederverwendbare Aufträge an KI-Agenten (Claude Code). Belegt de
 | 10m | [Feinschliff der Oberfläche](10m_feinschliff-oberflaeche.md) | 10m | #79, #80, #57 |
 | 10n | [Tempo und Technik](10n_tempo-und-technik.md) | 10n | #78, #110, #95, #117 |
 | 10o | [Einstellungen: Name, Passwort, Konto löschen](10o_einstellungen.md) | 10o | #118 |
+| 10r | [Punkte aus dem eigenen Durchgang](10r_eigener-durchgang.md) | 10r | #14, #43, #28 |
+| 10s | [Lernzeit](10s_lernzeit.md) | 10s | US-33 bis US-35 |

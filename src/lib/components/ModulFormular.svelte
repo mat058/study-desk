@@ -20,7 +20,7 @@
 	import { MODUL_FARBEN } from '#lib/konstanten.js';
 	import { MAX_PDF_BYTES } from '#lib/import.js';
 
-	// werte: { name, kuerzel, semester, ects, dozierende, farbe, sprache, praesenz, notizen,
+	// werte: { name, kuerzel, semester, ects, dozierende, dozierendeEmail, farbe, sprache, praesenz, notizen,
 	// leistungsnachweise }; fehler: Meldung pro Feld
 	// pdf: { verfuegbar, uebrig }; grund: Meldung zum PDF; gelesen: Felder eben ausgefüllt
 	// zeilen: Termine aus den PDFs (nur beim neuen Modul); meldung: warum nichts gespeichert wurde
@@ -176,6 +176,15 @@
 		wert={werte.dozierende}
 		fehler={fehler.dozierende}
 	/>
+	<Feld
+		name="dozierendeEmail"
+		label="E-Mail"
+		type="email"
+		maxlength="254"
+		placeholder="b.beispiel@zhaw.ch"
+		wert={werte.dozierendeEmail}
+		fehler={fehler.dozierendeEmail}
+	/>
 
 	<!-- Farbe: Radio-Buttons, sichtbar als Kreise. Das Label mit dem Farbnamen ist nur für Screenreader sichtbar. -->
 	<fieldset aria-describedby={fehler.farbe ? 'farbe-fehler' : undefined}>
@@ -199,8 +208,6 @@
 		{/if}
 	</fieldset>
 
-	<LeistungsnachweisFelder werte={werte.leistungsnachweise} {fehler} />
-
 	<Feld
 		name="sprache"
 		label="Sprache"
@@ -215,6 +222,8 @@
 		wert={werte.praesenz}
 		fehler={fehler.praesenz}
 	/>
+	<LeistungsnachweisFelder werte={werte.leistungsnachweise} {fehler} />
+
 	<TextFeld
 		name="notizen"
 		label="Eigene Notizen"

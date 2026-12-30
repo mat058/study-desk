@@ -2,7 +2,8 @@ import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { notenUebersicht } from '#lib/noten.js';
-import { pruefeModulNote, pruefeAssessmentBis } from '#lib/validierung.js';
+import { pruefeModulNote } from '#lib/validierung.js';
+import { istDemoKonto } from '#lib/demo.js';
 import { aktuellesSemester, vergangeneSemester, SEMESTER_AUSWAHL } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
 
@@ -19,6 +20,7 @@ export async function load({ locals, url }) {
 		...notenUebersicht(module, assessmentBis, laufend, minusGrenzen),
 		laufend,
 		assessmentBis,
+		istDemo: istDemoKonto(locals.user.email),
 		semesterOptionen: vergangeneSemester(laufend, SEMESTER_AUSWAHL, assessmentBis),
 		bearbeiten: url.searchParams.get('modul'),
 		offen: url.searchParams.get('semester')
@@ -46,14 +48,5 @@ export const actions = {
 				: `Note für «${modul.name}» gespeichert.`
 		);
 		redirect(303, `/noten?semester=${modul.semester}#modul-${modul._id}`);
-	},
-
-	assessment: async ({ request, cookies, locals }) => {
-		const daten = Object.fromEntries(await request.formData());
-		const { ok, fehler, werte } = pruefeAssessmentBis(daten);
-		if (!ok) return fail(400, { fehler });
-		await db.setzeAssessmentBis(locals.user.id, werte.assessmentBis);
-		setzeFlash(cookies, 'erfolg', 'Assessment gespeichert.');
-		redirect(303, '/noten');
 	}
 };

@@ -23,6 +23,9 @@ import {
 	teileSpalte,
 	filterParameter,
 	leseFilter,
+	sortierKoepfe,
+	ohneNurKalender,
+	typOptionen,
 	normalisiereSuche,
 	waehleTypFilter,
 	waehleSortierung,
@@ -397,7 +400,7 @@ describe('filterParameter / filterAdresse mit Ansicht', () => {
 });
 
 // Standardwerte der Filter aus 10b (Suche, Typ, Sortierung)
-const STANDARD_NEU = { suche: '', typ: 'alle', sort: 'datum', monat: '' };
+const STANDARD_NEU = { suche: '', typ: 'alle', sort: 'datum', umgekehrt: false, monat: '' };
 
 describe('leseFilter', () => {
 	const id = '0123456789abcdef01234567';
@@ -751,6 +754,7 @@ describe('leseFilter mit Suche, Typ und Sortierung', () => {
 			suche: 'x',
 			typ: 'uebung',
 			sort: 'modul',
+			umgekehrt: false,
 			monat: ''
 		});
 	});
@@ -763,6 +767,7 @@ describe('leseFilter mit Suche, Typ und Sortierung', () => {
 			suche: 'übung 4',
 			typ: 'uebung',
 			sort: 'prioritaet',
+			umgekehrt: false,
 			monat: ''
 		};
 		const ausAdresse = leseFilter(new URL(`http://x${filterAdresse(filter)}`).searchParams, module);
@@ -1040,6 +1045,7 @@ describe('Kalender: Ansicht, Filter und Adresse', () => {
 			suche: 'sql',
 			typ: 'uebung',
 			sort: 'datum',
+			umgekehrt: false,
 			monat: '2027-01'
 		});
 	});
@@ -1162,5 +1168,74 @@ describe('ausgeblendetHinweis (Folge von H4)', () => {
 		);
 		expect(ausgeblendetHinweis(neu, { status: 'erledigt' })).toBe(' Der Filter blendet ihn aus.');
 		expect(ausgeblendetHinweis(neu, { status: 'aktiv', modulId: 'm1' })).toBe('');
+	});
+});
+
+describe('Sortieren in beide Richtungen (10r)', () => {
+	const zeile = (_id, datum, prioritaet = 'mittel', kuerzel = 'PT') => ({
+		_id,
+		datum,
+		zeit: '',
+		prioritaet,
+		modul: { kuerzel }
+	});
+	const zeilen = [
+		zeile('offen', '', 'hoch', 'AA'),
+		zeile('spaet', '2027-02-01', 'tief', 'BB'),
+		zeile('frueh', '2027-01-01', 'mittel', 'CC')
+	];
+	const ids = (sort, umgekehrt) => sortiereAbgaben(zeilen, sort, umgekehrt).map((z) => z._id);
+
+	it('dreht das Datum um, «Ohne Datum» bleibt am Schluss', () => {
+		expect(ids('datum', false)).toEqual(['frueh', 'spaet', 'offen']);
+		expect(ids('datum', true)).toEqual(['spaet', 'frueh', 'offen']);
+	});
+
+	it('dreht Priorität und Modul um', () => {
+		expect(ids('prioritaet', false)).toEqual(['offen', 'frueh', 'spaet']);
+		expect(ids('prioritaet', true)).toEqual(['spaet', 'frueh', 'offen']);
+		expect(ids('modul', true)).toEqual(['frueh', 'spaet', 'offen']);
+	});
+
+	it('richtung=um gilt nur in der Liste und steht dann in der Adresse', () => {
+		const lese = (text) => leseFilter(new URLSearchParams(text), []);
+		expect(lese('richtung=um').umgekehrt).toBe(true);
+		expect(lese('richtung=um&ansicht=kanban').umgekehrt).toBe(false);
+		expect(lese('richtung=xyz').umgekehrt).toBe(false);
+		expect(filterAdresse({ umgekehrt: true })).toBe('/abgaben?richtung=um');
+		expect(anzahlFilter({ sort: 'modul', umgekehrt: true })).toBe(1);
+	});
+
+	it('Spaltenköpfe: aktive Spalte dreht um, andere beginnt mit ihrem Standard', () => {
+		const koepfe = sortierKoepfe({ ansicht: 'liste', sort: 'datum', umgekehrt: false });
+		expect(koepfe.datum).toEqual({ adresse: '/abgaben?richtung=um', aria: 'ascending' });
+		expect(koepfe.modul).toEqual({ adresse: '/abgaben?sort=modul', aria: undefined });
+		const prio = sortierKoepfe({ ansicht: 'liste', sort: 'prioritaet' }).prioritaet;
+		expect(prio.aria).toBe('descending');
+	});
+});
+
+describe('nur im Kalender (Präsenzpflicht, 10r)', () => {
+	const liste = [
+		{ _id: 'a', typ: 'abgabe' },
+		{ _id: 'p', typ: 'praesenz' }
+	];
+
+	it('ohneNurKalender lässt die Präsenzpflicht weg', () => {
+		expect(ohneNurKalender(liste).map((a) => a._id)).toEqual(['a']);
+	});
+
+	it('der Typ-Filter «Präsenzpflicht» gilt nur im Kalender', () => {
+		const lese = (text) => leseFilter(new URLSearchParams(text), []).typ;
+		expect(lese('typ=praesenz')).toBe('alle');
+		expect(lese('typ=praesenz&ansicht=kalender')).toBe('praesenz');
+		expect(typOptionen('liste').map((o) => o.wert)).not.toContain('praesenz');
+		expect(typOptionen('kalender').map((o) => o.wert)).toContain('praesenz');
+	});
+
+	it('der Toast sagt, wo der Eintrag steht', () => {
+		expect(abgabeGespeichert({ titel: 'P', datum: '', typ: 'praesenz' })).toContain(
+			'Er steht im Kalender.'
+		);
 	});
 });

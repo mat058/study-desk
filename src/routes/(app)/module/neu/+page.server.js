@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
+import { istNurKalender } from '#lib/konstanten.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import {
 	uebrigeImporte,
@@ -102,7 +103,15 @@ export const actions = {
 		}
 
 		const { modul, anzahl } = await speichereModulMitTerminen(userId, werte, termine.abgaben);
-		setzeFlash(cookies, 'erfolg', modulMitTerminenMeldung(modul.kuerzel, anzahl));
+		setzeFlash(
+			cookies,
+			'erfolg',
+			modulMitTerminenMeldung(
+				modul.kuerzel,
+				anzahl,
+				termine.abgaben.filter((abgabe) => istNurKalender(abgabe.typ)).length
+			)
+		);
 		redirect(303, `/module/${modul._id}`);
 	}
 };

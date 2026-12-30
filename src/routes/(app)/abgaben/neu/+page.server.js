@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
+import { typAusName } from '#lib/module.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { pruefeAbgabe } from '#lib/validierung.js';
 import { STANDARD_TYP, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konstanten.js';
@@ -31,6 +32,9 @@ export async function load({ locals, url }) {
 	const gewuenscht = ausTerminen(url) ? null : url.searchParams.get('modul');
 	const vorauswahl = module.some((modul) => modul._id === gewuenscht) ? gewuenscht : '';
 
+	// «+ Termin» bei einem Leistungsnachweis füllt Name und, wenn aus dem Namen klar, den Typ vor (10r)
+	const titel = (url.searchParams.get('titel') ?? '').slice(0, 120);
+
 	return {
 		hatModule: module.length > 0,
 		// Kommt man aus dem Modul-Space (?modul=<id>), führt «Speichern» und «Abbrechen» dorthin zurück (AP 8)
@@ -38,8 +42,8 @@ export async function load({ locals, url }) {
 		modulOptionen: modulOptionen(module),
 		werte: {
 			moduleId: vorauswahl,
-			titel: '',
-			typ: STANDARD_TYP,
+			titel,
+			typ: typAusName(titel) || STANDARD_TYP,
 			terminArt: 'datum',
 			datum: '',
 			zeit: '',
