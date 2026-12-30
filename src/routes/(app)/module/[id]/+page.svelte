@@ -72,6 +72,16 @@
 				schliessenHref="{hierher}#termin-{data.offen._id}"
 			/>
 		{/snippet}
+		{#snippet uebungen()}
+			<UebungenGruppe
+				abgaben={gruppen.uebungen}
+				{filter}
+				zurueck={hierher}
+				offenId={data.offen?._id}
+				{details}
+				eingebettet={gruppen.rest.length > 0}
+			/>
+		{/snippet}
 		{#if gruppen.rest.length > 0}
 			<AbgabenTabelle
 				abgaben={gruppen.rest}
@@ -80,16 +90,10 @@
 				mitModul={false}
 				offenId={data.offen?._id}
 				{details}
+				darunter={gruppen.uebungen.length > 0 ? uebungen : undefined}
 			/>
-		{/if}
-		{#if gruppen.uebungen.length > 0}
-			<UebungenGruppe
-				abgaben={gruppen.uebungen}
-				{filter}
-				zurueck={hierher}
-				offenId={data.offen?._id}
-				{details}
-			/>
+		{:else}
+			{@render uebungen()}
 		{/if}
 	{:else}
 		<LeerZustand

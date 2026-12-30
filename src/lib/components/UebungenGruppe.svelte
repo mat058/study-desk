@@ -3,13 +3,14 @@
 	Tastatur. Zu, ausser ein Termin darin ist mit «?termin=<id>» geöffnet oder der Anker «#termin-<id>»
 	zeigt darauf (so kommt man nach einem Statuswechsel wieder an dieselbe Stelle).
 	abgaben: die Übungen als Zeilen aus bereiteZeileAuf; die übrigen Angaben wie bei AbgabenTabelle.
+	eingebettet: Die Gruppe steht in der Karte der anderen Termine (D68), auf dem Handy wie sonst.
 -->
 <script>
 	import { tick } from 'svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import { uebungenText } from '#lib/abgaben.js';
 
-	let { abgaben, filter, zurueck, offenId = '', details } = $props();
+	let { abgaben, filter, zurueck, offenId = '', details, eingebettet = false } = $props();
 
 	let enthaeltOffenen = $derived(abgaben.some((abgabe) => abgabe._id === offenId));
 	// svelte-ignore state_referenced_locally
@@ -36,12 +37,12 @@
 
 <svelte:window onhashchange={zeigeAnker} />
 
-<details bind:open={offen}>
+<details bind:open={offen} class:eingebettet>
 	<summary>
 		<span class="pfeil" aria-hidden="true">{offen ? '▾' : '▸'}</span>
 		<span>{uebungenText(abgaben)}</span>
 	</summary>
-	<AbgabenTabelle {abgaben} {filter} {zurueck} mitModul={false} {offenId} {details} />
+	<AbgabenTabelle {abgaben} {filter} {zurueck} mitModul={false} {offenId} {details} {eingebettet} />
 </details>
 
 <style>
@@ -71,5 +72,25 @@
 
 	.pfeil {
 		color: var(--farbe-text-gedaempft);
+	}
+
+	/* In der Karte der anderen Termine: ein graues Band statt einer eigenen Karte */
+	@media (min-width: 768px) {
+		details.eingebettet {
+			margin-top: 0;
+		}
+
+		.eingebettet summary {
+			margin-bottom: 0;
+			border: none;
+			border-top: 1px solid var(--farbe-rand);
+			box-shadow: none;
+			border-radius: 0;
+			background: var(--farbe-flaeche);
+		}
+
+		.eingebettet:not([open]) summary {
+			border-radius: 0 0 var(--radius-karte) var(--radius-karte);
+		}
 	}
 </style>

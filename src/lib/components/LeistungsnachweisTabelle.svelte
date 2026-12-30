@@ -226,7 +226,6 @@
 	table {
 		width: 100%;
 		border-collapse: collapse;
-		table-layout: fixed;
 	}
 
 	th,
@@ -235,7 +234,6 @@
 		border-bottom: 1px solid var(--farbe-rand);
 		text-align: left;
 		vertical-align: middle;
-		overflow-wrap: anywhere;
 	}
 
 	tbody tr,
@@ -253,22 +251,29 @@
 		font-weight: 600;
 	}
 
-	/* Gleiche Anteile wie Typ und Datum in der Terminliste, Platz für Feld und Knöpfe */
-	thead th:nth-child(2) {
-		width: 14%;
-	}
+	/* Feste Anteile, damit die Spalten beim Öffnen des Notenfelds nicht springen */
+	@media (min-width: 1100px) {
+		table {
+			table-layout: fixed;
+		}
 
-	thead th:nth-child(3) {
-		width: 12%;
-	}
+		thead th:nth-child(2) {
+			width: 14%;
+		}
 
-	thead th:nth-child(4) {
-		width: 34%;
+		thead th:nth-child(3) {
+			width: 12%;
+		}
+
+		thead th:nth-child(4) {
+			width: 34%;
+		}
 	}
 
 	.name,
 	tfoot th {
 		font-weight: 500;
+		overflow-wrap: anywhere;
 	}
 
 	.zusatz {
@@ -279,7 +284,13 @@
 	}
 
 	.wert {
+		margin-right: var(--abstand-2);
 		font-weight: 600;
+		vertical-align: middle;
+	}
+
+	.note .aktion {
+		vertical-align: middle;
 	}
 
 	.ergebnis {
@@ -294,8 +305,9 @@
 		color: var(--farbe-text-gedaempft);
 	}
 
+	/* Auf dem Handy stehen «Ergebnis» und die Pille so in einer Zeile */
 	form {
-		display: flex;
+		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--abstand-3);
