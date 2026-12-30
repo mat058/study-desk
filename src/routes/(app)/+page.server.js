@@ -15,16 +15,19 @@ import {
 	UEBERFAELLIG_ANZAHL
 } from '#lib/dashboard.js';
 import { schnitt, formatiereSchnitt } from '#lib/noten.js';
+import { wochenSummen, zielProzent, dauerText } from '#lib/lernzeit.js';
 
 // Dashboard (Mockup M03, Leer-Zustand M19; #26, #32, #16).
-// Zwei Datenbank-Aufrufe, gleichzeitig (#78); alle Zahlen rechnet dashboard.js im Code (in Zürcher Zeit).
+// Die Datenbank-Aufrufe laufen gleichzeitig (#78); alle Zahlen werden im Code gerechnet (in Zürcher Zeit).
 export async function load({ locals }) {
 	const userId = locals.user.id;
 	// Eine Abfrage für beides (#78): Für den Schnitt zählen auch die nachgetragenen Module,
 	// überall sonst auf dem Dashboard nicht.
-	const [alleModule, alleTermine] = await Promise.all([
+	const [alleModule, alleTermine, sessions, konto] = await Promise.all([
 		db.getAlleModule(userId),
-		db.getDeadlines(userId)
+		db.getDeadlines(userId),
+		db.getLernzeiten(userId),
+		db.getKontoEinstellungen(userId)
 	]);
 	const module = alleModule.filter((modul) => !modul.nurNote);
 	// Die Präsenzpflicht steht nur im Kalender (D63)
@@ -59,7 +62,22 @@ export async function load({ locals }) {
 		relativ: relativerTag(abgabe.datum, jetzt, deadlineZustand(abgabe, jetzt) === 'ueberfaellig')
 	});
 
+	// Lernzeit der Woche (US-35); ohne Module und ohne Sessions gibt es nichts zu zeigen
+	const lernMinuten = wochenSummen(sessions, [], jetzt).total;
+	const zielStunden = konto.wochenzielStunden;
+	const lernzeit =
+		module.length === 0 && sessions.length === 0
+			? null
+			: {
+					total: dauerText(lernMinuten),
+					ziel:
+						zielStunden === null
+							? null
+							: { stunden: zielStunden, prozent: zielProzent(lernMinuten, zielStunden) }
+				};
+
 	return {
+		lernzeit,
 		datumszeile: `${formatiereTagLang(jetzt)} · ${semester}`,
 		kennzahlen: {
 			ueberfaellig: zahlen.ueberfaellig,
