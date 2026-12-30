@@ -34,13 +34,14 @@ import {
 	statiFuer,
 	gueltigerStatus,
 	bewertungText,
+	frueherText,
 	teileUebungen,
 	uebungenText,
 	kopfzeileEintraege,
 	anzahlFilter,
 	istRueckstand
 } from './abgaben.js';
-import { TYPEN, istEreignis, istBewertbar, hatErgebnis } from './konstanten.js';
+import { TYPEN, istEreignis, istBewertbar } from './konstanten.js';
 
 // Fester Zeitpunkt: 1.12.2026, 14:00 in Zürich (13:00 UTC)
 const JETZT = new Date('2026-12-01T13:00:00Z');
@@ -831,11 +832,10 @@ describe('Ort in der Suche, Typ und Ort in der Zeile', () => {
 		expect(filtereAbgaben([abgabe], { suche: 'halle' })).toHaveLength(1);
 	});
 
-	it('gibt Typ, Ort und Gewichtung an die Seite, auch bei alten Einträgen ohne die Felder', () => {
+	it('gibt Typ und Ort an die Seite, auch bei alten Einträgen ohne die Felder', () => {
 		expect(bereiteZeileAuf(abgabe, new Map())).toMatchObject({
 			typ: 'pruefung',
-			ort: 'Halle 7',
-			gewichtung: ''
+			ort: 'Halle 7'
 		});
 		expect(bereiteZeileAuf({ ...abgabe, ort: undefined }, new Map()).ort).toBe('');
 	});
@@ -942,39 +942,18 @@ describe('istBewertbar', () => {
 	});
 });
 
-describe('bewertungText (Zeile im Modul-Space, D53)', () => {
+describe('bewertungText (Zeile im Modul-Space, D53, D68)', () => {
 	const benotet = { typ: 'pruefung', bewertung: 'note', gewichtung: 60, note: 5.5 };
 
-	it('zeigt Gewichtung und Note', () => {
-		expect(bewertungText(benotet)).toBe('60 % · 5.5');
-		expect(bewertungText({ ...benotet, note: 5 })).toBe('60 % · 5.0');
-		expect(bewertungText({ ...benotet, note: 5.25 })).toBe('60 % · 5.25');
-		expect(bewertungText({ ...benotet, note: 1.1 })).toBe('60 % · 1.1');
-	});
-
-	it('zeigt nur, was da ist', () => {
-		expect(bewertungText({ ...benotet, note: '' })).toBe('60 %');
-		expect(bewertungText({ ...benotet, gewichtung: 0, note: '' })).toBe('0 %');
-		expect(bewertungText({ ...benotet, gewichtung: '', note: '' })).toBe('');
+	it('nennt nur die Art, ohne Gewicht und Note', () => {
+		expect(bewertungText(benotet)).toBe('Note');
+		expect(bewertungText({ ...benotet, bewertung: 'passfail', bestanden: 'ja' })).toBe('Pass/Fail');
+		expect(bewertungText({ ...benotet, bewertung: '' })).toBe('');
 	});
 
 	it('behandelt alte Einträge mit Gewichtung als Note', () => {
-		expect(bewertungText({ typ: 'abgabe', gewichtung: 20 })).toBe('20 %');
+		expect(bewertungText({ typ: 'abgabe', gewichtung: 20 })).toBe('Note');
 		expect(bewertungText({ typ: 'abgabe' })).toBe('');
-	});
-
-	it('zeigt bei Pass/Fail das Ergebnis', () => {
-		const passfail = { typ: 'abgabe', bewertung: 'passfail', gewichtung: '', note: '' };
-		expect(bewertungText(passfail)).toBe('Pass/Fail');
-		expect(bewertungText({ ...passfail, bestanden: 'ja' })).toBe('Bestanden');
-		expect(bewertungText({ ...passfail, bestanden: 'nein' })).toBe('Nicht bestanden');
-	});
-
-	it('zeigt bei Übungen nie ein Ergebnis, «Erledigt» sagt alles (10l)', () => {
-		const uebung = { typ: 'uebung', bewertung: 'passfail', bestanden: 'nein' };
-		expect(bewertungText(uebung)).toBe('Pass/Fail');
-		expect(hatErgebnis('uebung')).toBe(false);
-		expect(['abgabe', 'pruefung', 'praesentation'].every(hatErgebnis)).toBe(true);
 	});
 
 	it('zeigt bei der Präsenzpflicht nichts', () => {
@@ -983,7 +962,17 @@ describe('bewertungText (Zeile im Modul-Space, D53)', () => {
 
 	it('steht auch in der aufbereiteten Zeile', () => {
 		const zeile = bereiteZeileAuf({ ...benotet, datum: '', status: 'offen' }, new Map());
-		expect(zeile.bewertungText).toBe('60 % · 5.5');
+		expect(zeile.bewertungText).toBe('Note');
+	});
+});
+
+describe('frueherText (alte Werte am Termin, D68)', () => {
+	it('nennt, was gespeichert ist', () => {
+		expect(frueherText({ gewichtung: 20, note: 5 })).toBe('20 % · Note 5.0');
+		expect(frueherText({ gewichtung: 0, note: '' })).toBe('0 %');
+		expect(frueherText({ bestanden: 'nein' })).toBe('Nicht bestanden');
+		expect(frueherText({ gewichtung: '', note: '', bestanden: '' })).toBe('');
+		expect(frueherText({})).toBe('');
 	});
 });
 

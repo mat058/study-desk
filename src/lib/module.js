@@ -2,7 +2,7 @@
 // `module` ist die Liste der Module des Users, wie sie db.getModules liefert.
 
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
-import { BEWERTUNGEN } from '#lib/validierung.js';
+import { formatiereSchnitt, formatiereZahl } from '#lib/noten.js';
 
 // Summe der Gewichtungen aller Leistungsnachweise; null, wenn keine angegeben ist (US-17).
 // Weicht sie von 100 ab, zeigt die Seite einen Hinweis, keinen Fehler.
@@ -99,86 +99,97 @@ export function mailtoAdresse(email) {
 	return `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
 }
 
-// --- Leistungsnachweise und Termine im Modul (10r, D63) ---
-// Gespeichert ist keine Verknüpfung. Zugeordnet wird darum nur, was sicher ist (Entscheid Matteo:
-// gleicher Typ und ähnlicher Name, im Zweifel nicht). Ein nicht zugeordneter Nachweis bleibt sichtbar.
+// --- Leistungsnachweise mit Note (D68) ---
 
-// «Abgabe Projektbericht (Woche 5)» → ['abgabe', 'projektbericht']
-function woerter(name) {
-	return String(name ?? '')
-		.normalize('NFC')
-		.toLocaleLowerCase('de-CH')
-		.replace(/\((woche \d+|fakultativ)\)/g, ' ')
-		.split(/[^\p{L}\p{N}]+/u)
-		.filter(Boolean);
+// «schriftlich · 90 Min.» unter der Bezeichnung; nur was angegeben ist
+export function formUndDauer({ form, dauer }) {
+	return [form, dauer ? `${dauer} Min.` : ''].filter(Boolean).join(' · ');
 }
 
-// Ein Nachweis hat keinen Typ: Er wird aus dem Namen gelesen; '' = unklar. Die Reihenfolge zählt
-// («Projektpräsentation» ist eine Präsentation, keine Arbeit).
-const TYP_WOERTER = [
-	['pruefung', /prüfung|klausur|\btest\b|quick check/],
-	['praesentation', /präsentation|vortrag/],
-	['uebung', /übung/],
-	['abgabe', /arbeit|bericht|abgabe/]
-];
-
-export function typAusName(name) {
-	const text = woerter(name).join(' ');
-	return TYP_WOERTER.find(([, muster]) => muster.test(text))?.[0] ?? '';
-}
-
-const gleicherName = (nachweis, termin) =>
-	woerter(nachweis.name).join(' ') === woerter(termin.titel).join(' ');
-
-// Gleicher Typ, alle Wörter des einen Namens im anderen und dieselben Zahlen («LN 1» ≠ «LN 2»)
-function aehnlich(nachweis, termin) {
-	if (typAusName(nachweis.name) !== termin.typ) return false;
-	const a = woerter(nachweis.name);
-	const b = woerter(termin.titel);
-	const zahlen = (liste) =>
-		liste
-			.filter((wort) => /\d/.test(wort))
-			.sort()
-			.join(' ');
-	const enthalten = (kurz, lang) => kurz.every((wort) => lang.includes(wort));
-	return zahlen(a) === zahlen(b) && (enthalten(a, b) || enthalten(b, a));
-}
-
-// Ergebnis: { zuTermin: Map Termin-ID → Nachweis, ohne: [Nachweise ohne sicheren Termin] }.
-// Erst die identischen Namen (hier zählt der Typ nicht), dann die ähnlichen.
-export function ordneNachweise(nachweise = [], termine = []) {
-	const zuTermin = new Map();
-	let ohne = [...nachweise];
-	for (const passt of [gleicherName, aehnlich]) {
-		const frei = termine.filter((termin) => !zuTermin.has(termin._id));
-		const nichtZugeordnet = [];
-		for (const nachweis of ohne) {
-			const termin = eindeutigerTermin(nachweis, ohne, frei, passt);
-			if (termin) zuTermin.set(termin._id, nachweis);
-			else nichtZugeordnet.push(nachweis);
+// Beim Bearbeiten eines Moduls baut das Formular die Liste neu auf. Noten und Ergebnisse stehen nicht
+// im Formular: Sie werden aus den gespeicherten Nachweisen übernommen. `alt` (Position) und `altname`
+// (Name beim Öffnen) sagen, aus welchem Eintrag eine Zeile stammt; neue Zeilen haben beides nicht und
+// erben nichts. Passt die Bewertung nicht mehr, fällt die Angabe weg.
+export function uebernimmNoten(neu = [], gespeichert = []) {
+	const alte = findeAlte(neu, gespeichert);
+	return neu.map(({ alt, altname, ...nachweis }, i) => {
+		if (nachweis.bewertung === 'note' && typeof alte[i]?.note === 'number') {
+			return { ...nachweis, note: alte[i].note };
 		}
-		ohne = nichtZugeordnet;
-	}
-	return { zuTermin, ohne };
+		if (nachweis.bewertung === 'passfail' && alte[i]?.bestanden) {
+			return { ...nachweis, bestanden: alte[i].bestanden };
+		}
+		return nachweis;
+	});
 }
 
-// Nur eins zu eins: genau ein passender Termin, und kein anderer Nachweis will denselben
-function eindeutigerTermin(nachweis, alle, termine, passt) {
-	const passende = termine.filter((termin) => passt(nachweis, termin));
-	if (passende.length !== 1) return undefined;
-	const [termin] = passende;
-	const umstritten = alle.some((anderer) => anderer !== nachweis && passt(anderer, termin));
-	return umstritten ? undefined : termin;
+// Der gespeicherte Eintrag zu jeder Formularzeile. Jeder wird höchstens einmal vergeben, und die
+// sichereren Regeln laufen zuerst, damit keine unsichere ihnen den Eintrag wegschnappt.
+function findeAlte(neu, gespeichert) {
+	const alte = new Array(neu.length);
+	const vergeben = new Set();
+	const nimm = (i, index) => {
+		if (alte[i] || index < 0 || !gespeichert[index] || vergeben.has(index)) return;
+		vergeben.add(index);
+		alte[i] = gespeichert[index];
+	};
+	// Position des Eintrags mit diesem Namen, -1 wenn es keinen oder mehrere gibt
+	const einziger = (name) => {
+		const index = gespeichert.findIndex((eintrag) => eintrag.name === name);
+		return gespeichert.filter((eintrag) => eintrag.name === name).length === 1 ? index : -1;
+	};
+	const einmalImFormular = (name) => neu.filter((zeile) => zeile.name === name).length === 1;
+
+	// 1. Der Name in der Zeile ist eindeutig: Die Note folgt ihm, auch wenn Zeilen getauscht wurden
+	neu.forEach(({ name, altname }, i) => {
+		if (altname && einmalImFormular(name)) nimm(i, einziger(name));
+	});
+	// 2. Umbenannt oder gleiche Namen: dieselbe Position mit demselben alten Namen
+	neu.forEach(({ alt, altname }, i) => {
+		if (altname && gespeichert[Number(alt)]?.name === altname) nimm(i, Number(alt));
+	});
+	// 3. Inzwischen verschoben (zweiter Tab): nur, wenn der alte Name eindeutig ist
+	neu.forEach(({ altname }, i) => {
+		if (altname) nimm(i, einziger(altname));
+	});
+	return alte;
 }
 
-// «schriftlich · Note · 60 % · 90 Min.»; nur was angegeben ist, 0 % zählt als Angabe
-export function nachweisText({ form, bewertung, gewichtung, dauer }) {
-	return [
-		form,
-		bewertung ? BEWERTUNGEN.find((eintrag) => eintrag.wert === bewertung)?.label : '',
-		typeof gewichtung === 'number' ? `${gewichtung} %` : '',
-		dauer ? `${dauer} Min.` : ''
-	]
-		.filter(Boolean)
-		.join(' · ');
+// Hat inzwischen jemand (zweiter Tab) einen Nachweis umbenannt oder gelöscht, aus dem eine Zeile
+// stammt? Dann würde Speichern seine Note verlieren.
+export function formularVeraltet(neu = [], gespeichert = []) {
+	return neu.some(
+		({ altname }) => altname && !gespeichert.some((eintrag) => eintrag.name === altname)
+	);
+}
+
+export const NACHWEIS_VERALTET =
+	'Die Leistungsnachweise wurden inzwischen geändert. Nichts gespeichert.';
+
+export function modulnoteMeldung(name, note) {
+	return `Modulnote ${formatiereZahl(note)} für «${name}» gespeichert.`;
+}
+
+// werte: { note } oder { bestanden }
+export function nachweisMeldung(name, werte) {
+	if (werte.bestanden !== undefined) return `Ergebnis für «${name}» gespeichert.`;
+	return werte.note === '' ? `Note von «${name}» entfernt.` : `Note für «${name}» gespeichert.`;
+}
+
+// Die Note aus den Leistungsnachweisen (D68): nach Gewicht gemittelt über die Nachweise mit Note UND
+// Gewicht über 0, auf zwei Stellen gerundet; null, wenn es keinen gibt.
+//   gewicht  – wie viel Prozent der Modulnote darin stecken
+//   komplett – alle benoteten Nachweise mit Gewicht haben eine Note, zusammen genau 100 %
+// Zur Modulnote wird sie nie von selbst, nur mit dem Knopf im Modul-Space.
+export function berechneteNote(nachweise = []) {
+	const benotet = nachweise.filter((n) => n.bewertung === 'note' && n.gewichtung > 0);
+	const zaehlen = benotet.filter((n) => typeof n.note === 'number');
+	if (zaehlen.length === 0) return null;
+	const gewicht = zaehlen.reduce((summe, n) => summe + n.gewichtung, 0);
+	const punkte = zaehlen.reduce((summe, n) => summe + n.note * n.gewichtung, 0);
+	return {
+		note: Number(formatiereSchnitt(punkte / gewicht)),
+		gewicht,
+		komplett: zaehlen.length === benotet.length && gewicht === 100
+	};
 }

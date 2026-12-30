@@ -11,7 +11,7 @@ import { istKiVerfuegbar } from '#lib/server/ki-import.js';
 import { pruefeModul } from '#lib/validierung.js';
 import { aktuellesSemester } from '#lib/semester.js';
 import { heuteZuerich } from '#lib/datum.js';
-import { istKuerzelFrei, modulMitTerminenMeldung } from '#lib/module.js';
+import { istKuerzelFrei, modulMitTerminenMeldung, uebernimmNoten } from '#lib/module.js';
 import { nachtragFehler } from '#lib/noten.js';
 import {
 	MAX_ZEILEN,
@@ -102,7 +102,13 @@ export const actions = {
 			});
 		}
 
-		const { modul, anzahl } = await speichereModulMitTerminen(userId, werte, termine.abgaben);
+		// Ein neues Modul hat noch keine Noten; `alt`-Felder aus der Anfrage fallen weg
+		const leistungsnachweise = uebernimmNoten(werte.leistungsnachweise);
+		const { modul, anzahl } = await speichereModulMitTerminen(
+			userId,
+			{ ...werte, leistungsnachweise },
+			termine.abgaben
+		);
 		setzeFlash(
 			cookies,
 			'erfolg',

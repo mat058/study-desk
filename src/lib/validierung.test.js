@@ -7,6 +7,7 @@ import {
 	pruefeAbgabe,
 	pruefeBewertung,
 	pruefeAngaben,
+	pruefeNachweisNote,
 	bewertungVon,
 	pruefeRegistrierung,
 	pruefeLogin,
@@ -441,137 +442,35 @@ describe('pruefeAbgabe: Art des Termins (D49)', () => {
 	});
 });
 
-describe('pruefeAbgabe: Ort und Gewichtung', () => {
-	it.each([
-		['', ''],
-		['0', 0],
-		['100', 100]
-	])('Gewichtung «%s» ist gültig', (eingabe, erwartet) => {
-		const ergebnis = pruefeAbgabe({ ...gueltigeAbgabe, gewichtung: eingabe });
-		expect(ergebnis.ok).toBe(true);
-		expect(ergebnis.werte.gewichtung).toBe(erwartet);
-	});
-
-	it.each(['101', '-1', '12.5', 'viel'])('lehnt Gewichtung «%s» beim Feld ab', (gewichtung) => {
-		expect(pruefeAbgabe({ ...gueltigeAbgabe, gewichtung }).fehler.gewichtung).toBeDefined();
-	});
-
+describe('pruefeAbgabe: Ort', () => {
 	it('begrenzt den Ort auf 100 Zeichen, fehlende Felder sind leer', () => {
 		expect(pruefeAbgabe({ ...gueltigeAbgabe, ort: 'x'.repeat(101) }).fehler.ort).toBeDefined();
-		expect(pruefeAbgabe(gueltigeAbgabe).werte).toMatchObject({ ort: '', gewichtung: '' });
+		expect(pruefeAbgabe(gueltigeAbgabe).werte.ort).toBe('');
 	});
 });
 
-describe('pruefeBewertung (D51)', () => {
-	const note = (felder) => pruefeBewertung({ bewertung: 'note', gewichtung: '60', ...felder });
-
-	it('alles leer ist gültig', () => {
-		expect(pruefeBewertung({})).toEqual({
-			fehler: {},
-			werte: { bewertung: '', gewichtung: '', note: '', bestanden: '' }
-		});
-	});
-
-	it.each([
-		['0', 0],
-		['100', 100]
-	])('Gewichtung %s ist gültig', (gewichtung, erwartet) => {
-		expect(note({ gewichtung }).werte.gewichtung).toBe(erwartet);
-	});
-
-	it.each(['101', '-1', '2.5', 'viel'])('Gewichtung %s ist ungültig', (gewichtung) => {
-		expect(note({ gewichtung }).fehler.gewichtung).toBeDefined();
-	});
-
-	it.each([
-		['1.0', 1],
-		['6.0', 6],
-		['5,25', 5.25],
-		['4', 4]
-	])('Note %s ist gültig', (eingabe, erwartet) => {
-		const ergebnis = note({ note: eingabe });
-		expect(ergebnis.fehler).toEqual({});
-		expect(ergebnis.werte.note).toBe(erwartet);
-	});
-
-	it.each(['0.9', '6.1', '5.255', 'sehr gut'])('Note %s ist ungültig', (eingabe) => {
-		expect(note({ note: eingabe }).fehler.note).toBeDefined();
-	});
-
-	it('lehnt eine Note ohne Gewichtung ab', () => {
-		expect(note({ gewichtung: '', note: '5' }).fehler.note).toBe('Zuerst Gewichtung eingeben.');
-	});
-
-	it('leert, was nicht zur Bewertung passt', () => {
-		const alle = { gewichtung: '60', note: '5', bestanden: 'ja' };
-		expect(pruefeBewertung({ ...alle, bewertung: '' }).werte).toEqual({
-			bewertung: '',
-			gewichtung: '',
-			note: '',
-			bestanden: ''
-		});
-		expect(pruefeBewertung({ ...alle, bewertung: 'passfail' }).werte).toMatchObject({
-			gewichtung: '',
-			note: '',
-			bestanden: 'ja'
-		});
-		expect(note({ bestanden: 'ja' }).werte.bestanden).toBe('');
+describe('pruefeBewertung (D51, D68)', () => {
+	it('gibt nur die Art zurück, alte Werte bleiben so beim Speichern stehen', () => {
+		const alles = { bewertung: 'note', gewichtung: '999', note: 'x', bestanden: 'ja' };
+		expect(pruefeBewertung(alles)).toEqual({ fehler: {}, werte: { bewertung: 'note' } });
+		const { werte } = pruefeAbgabe({ ...gueltigeAbgabe, ...alles, hinweis: 'aus dem PDF' });
+		for (const feld of ['gewichtung', 'note', 'bestanden', 'hinweis']) {
+			expect(werte).not.toHaveProperty(feld);
+		}
 	});
 
 	it('lehnt unbekannte Werte ab', () => {
 		expect(pruefeBewertung({ bewertung: 'sterne' }).fehler.bewertung).toBeDefined();
-		expect(
-			pruefeBewertung({ bewertung: 'passfail', bestanden: 'vielleicht' }).fehler.bestanden
-		).toBeDefined();
 	});
 
 	it('alte Einträge: Gewichtung ohne Feld «bewertung» gilt als Note', () => {
-		expect(pruefeBewertung({ gewichtung: 40 }).werte).toMatchObject({
-			bewertung: 'note',
-			gewichtung: 40
-		});
 		expect(bewertungVon({ gewichtung: 40 })).toBe('note');
 		expect(bewertungVon({ gewichtung: '' })).toBe('');
 		expect(bewertungVon({ bewertung: 'passfail' })).toBe('passfail');
 	});
 
-	it('pruefeAbgabe nimmt die Bewertung mit, den Hinweis nie', () => {
-		const ergebnis = pruefeAbgabe({
-			moduleId: 'm1',
-			titel: 'Test',
-			bewertung: 'note',
-			gewichtung: '60',
-			note: '5,5',
-			hinweis: 'aus dem PDF'
-		});
-		expect(ergebnis.werte).toMatchObject({ bewertung: 'note', gewichtung: 60, note: 5.5 });
-		expect(ergebnis.werte).not.toHaveProperty('hinweis');
-	});
-});
-
-describe('Präsenzpflicht hat keine Bewertung (D52)', () => {
-	const daten = {
-		moduleId: 'm1',
-		titel: 'Exkursion',
-		typ: 'praesenz',
-		bewertung: 'note',
-		gewichtung: '20',
-		note: '5.5',
-		bestanden: 'ja'
-	};
-
-	it('leert alle Bewertungsfelder ohne Fehlermeldung', () => {
-		const { ok, werte } = pruefeAbgabe(daten);
-		expect(ok).toBe(true);
-		expect(werte).toMatchObject({ bewertung: '', gewichtung: '', note: '', bestanden: '' });
-	});
-
-	it('meldet auch bei ungültigen Werten nichts', () => {
-		expect(pruefeAbgabe({ ...daten, gewichtung: '999', note: 'x' }).ok).toBe(true);
-	});
-
-	it('gilt nicht für andere Typen', () => {
-		expect(pruefeAbgabe({ ...daten, typ: 'pruefung', bestanden: '' }).werte.gewichtung).toBe(20);
+	it('die Präsenzpflicht hat keine Bewertung (D52)', () => {
+		expect(pruefeBewertung({ typ: 'praesenz', bewertung: 'note' }).werte.bewertung).toBe('');
 	});
 });
 
@@ -671,57 +570,45 @@ describe('pruefeModul: Infos zum Modul (US-17)', () => {
 	});
 });
 
+describe('pruefeNachweisNote (D68)', () => {
+	it('prüft die Note wie die Modulnote, leer löscht', () => {
+		expect(pruefeNachweisNote({ note: '5,5' }, 'note').werte).toEqual({ note: 5.5 });
+		expect(pruefeNachweisNote({ note: '' }, 'note').ok).toBe(true);
+		expect(pruefeNachweisNote({ note: '7' }, 'note').fehler.note).toBeDefined();
+	});
+
+	it('nimmt bei Pass/Fail nur die drei Werte', () => {
+		expect(pruefeNachweisNote({ bestanden: 'nein' }, 'passfail').werte).toEqual({
+			bestanden: 'nein'
+		});
+		expect(pruefeNachweisNote({ bestanden: 'vielleicht' }, 'passfail').ok).toBe(false);
+	});
+
+	it('nimmt alt und altname nur aus Zeilen, die eines haben', () => {
+		const daten = { 'ln-name-0': 'Prüfung', 'ln-alt-0': '0', 'ln-altname-0': 'Prüfung' };
+		expect(pruefeModul(daten).werte.leistungsnachweise[0]).toMatchObject({
+			alt: '0',
+			altname: 'Prüfung'
+		});
+		// Eine geleerte Zeile bleibt entfernt, auch mit altname
+		expect(pruefeModul({ 'ln-altname-0': 'Prüfung' }).werte.leistungsnachweise).toEqual([]);
+	});
+});
+
 describe('pruefeAngaben (Termin-Details im Modul, D53)', () => {
 	const eingabe = { bewertung: 'note', gewichtung: '60', note: '5,5', notiz: ' Formelsammlung ' };
 
-	it('gibt genau die fünf änderbaren Felder zurück', () => {
-		const { ok, werte } = pruefeAngaben(eingabe, 'pruefung');
+	it('gibt genau die zwei änderbaren Felder zurück', () => {
+		const fremd = { ...eingabe, titel: 'Neu', datum: '2027-01-01', status: 'erledigt', ort: 'x' };
+		const { ok, werte } = pruefeAngaben(fremd, 'pruefung');
 		expect(ok).toBe(true);
-		expect(werte).toEqual({
-			bewertung: 'note',
-			gewichtung: 60,
-			note: 5.5,
-			bestanden: '',
-			notiz: 'Formelsammlung'
-		});
-	});
-
-	it('lässt Titel, Datum, Status, Typ, Modul und Hinweis aus der Anfrage weg', () => {
-		const fremd = {
-			...eingabe,
-			titel: 'Neu',
-			datum: '2027-01-01',
-			status: 'erledigt',
-			typ: 'praesenz',
-			moduleId: 'x',
-			hinweis: 'überschrieben',
-			ort: 'anders'
-		};
-		const { werte } = pruefeAngaben(fremd, 'pruefung');
-		expect(Object.keys(werte).sort()).toEqual(
-			['bestanden', 'bewertung', 'gewichtung', 'note', 'notiz'].sort()
-		);
-		// Der Typ kommt vom gespeicherten Termin, nicht aus der Anfrage
-		expect(werte.note).toBe(5.5);
-	});
-
-	it('lehnt eine Note ohne Gewichtung ab und behält die Eingabe', () => {
-		const { ok, fehler, werte } = pruefeAngaben({ bewertung: 'note', note: '5' }, 'abgabe');
-		expect(ok).toBe(false);
-		expect(fehler.note).toBe('Zuerst Gewichtung eingeben.');
-		expect(werte.note).toBe('5');
+		expect(werte).toEqual({ bewertung: 'note', notiz: 'Formelsammlung' });
 	});
 
 	it('leert bei der Präsenzpflicht die Bewertung, die Notiz bleibt', () => {
-		const { ok, werte } = pruefeAngaben(eingabe, 'praesenz');
-		expect(ok).toBe(true);
-		expect(werte).toEqual({
-			bewertung: '',
-			gewichtung: '',
-			note: '',
-			bestanden: '',
-			notiz: 'Formelsammlung'
-		});
+		// Der Typ kommt vom gespeicherten Termin, nicht aus der Anfrage
+		const { werte } = pruefeAngaben({ ...eingabe, typ: 'pruefung' }, 'praesenz');
+		expect(werte).toEqual({ bewertung: '', notiz: 'Formelsammlung' });
 	});
 
 	it('begrenzt die Notiz auf 2000 Zeichen', () => {

@@ -10,7 +10,10 @@ import {
 	NACHGETRAGEN,
 	NACHGETRAGEN_ECTS,
 	ASSESSMENT_BIS,
-	LERNZEITEN
+	LERNZEITEN,
+	NACHWEISE,
+	NACHWEIS_NOTEN,
+	nachweisFelder
 } from './seed-daten.js';
 import { notenUebersicht, formatiereSchnitt } from '../src/lib/noten.js';
 import {
@@ -115,6 +118,29 @@ describe('Lernzeiten im Seed (US-34)', () => {
 				{ modulIds: kuerzel, heute: '2026-12-30' }
 			);
 			expect(fehler).toEqual({});
+		}
+	});
+});
+
+describe('Leistungsnachweise im Seed (D68)', () => {
+	const gelesen = (kuerzel) => {
+		const modul = MODULE.find((m) => m.kuerzel === kuerzel);
+		return pruefeModul({ ...modul, semester: SEMESTER, ...nachweisFelder(NACHWEISE[kuerzel]) });
+	};
+
+	it('sind gültig und ergeben je Modul 100 %', () => {
+		for (const [kuerzel, liste] of Object.entries(NACHWEISE)) {
+			const { fehler, werte } = gelesen(kuerzel);
+			expect(fehler).toEqual({});
+			expect(werte.leistungsnachweise).toHaveLength(liste.length);
+			const summe = werte.leistungsnachweise.reduce((s, n) => s + (n.gewichtung || 0), 0);
+			expect(summe).toBe(100);
+		}
+	});
+
+	it('die Noten gehören zu einem benoteten Nachweis', () => {
+		for (const { kuerzel, index } of NACHWEIS_NOTEN) {
+			expect(gelesen(kuerzel).werte.leistungsnachweise[index].bewertung).toBe('note');
 		}
 	});
 });

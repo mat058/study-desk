@@ -16,6 +16,7 @@ leiteDbUmgebungUm();
 
 // db.js erst NACH dem Hook laden (ein normales `import` oben würde vorher ausgeführt)
 const { default: db } = await import('../src/lib/server/db.js');
+const { uebernimmNoten } = await import('../src/lib/module.js');
 
 const USER = `pruefskript-${Date.now()}`;
 const FREMDER_USER = `${USER}-fremd`;
@@ -92,6 +93,23 @@ async function main() {
 			});
 			erwarte(geaendert?.name === 'Geändert', 'Name wurde nicht geändert');
 			erwarte(geaendert?.dozierendeEmail === 'test@example.com', 'E-Mail nicht gespeichert');
+		});
+
+		await schritt('Note am Leistungsnachweis bleibt beim Bearbeiten des Moduls', async () => {
+			const leistungsnachweise = [{ name: 'Prüfung', bewertung: 'note', gewichtung: 60 }];
+			await db.updateModule(USER, modul._id, { leistungsnachweise });
+			const note = (userId, name) => db.setzeNachweisNote(userId, modul._id, 0, name, { note: 5 });
+			erwarte((await note(FREMDER_USER, 'Prüfung')) === null, 'fremde Note');
+			erwarte((await note(USER, 'Anders')) === null, 'falscher Name wurde angenommen');
+			erwarte((await note(USER, 'Prüfung'))?.leistungsnachweise[0].note === 5, 'nicht gesetzt');
+
+			const gespeichert = (await db.getModule(USER, modul._id)).leistungsnachweise;
+			erwarte(Array.isArray(gespeichert), 'Liste ist keine Liste mehr');
+			const umbenannt = [{ name: 'Endprüfung', bewertung: 'note', alt: '0', altname: 'Prüfung' }];
+			const geaendert = await db.updateModule(USER, modul._id, {
+				leistungsnachweise: uebernimmNoten(umbenannt, gespeichert)
+			});
+			erwarte(geaendert.leistungsnachweise[0].note === 5, 'Note ging beim Bearbeiten verloren');
 		});
 
 		await schritt('Abgabe zum Modul anlegen', async () => {

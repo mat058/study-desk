@@ -8,7 +8,8 @@
 	import Feld from '#lib/components/Feld.svelte';
 	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
 	import TerminFelder from '#lib/components/TerminFelder.svelte';
-	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
+	import SegmentAuswahl from '#lib/components/SegmentAuswahl.svelte';
+	import { BEWERTUNGEN } from '#lib/validierung.js';
 	import Badge from '#lib/components/Badge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { TYPEN, istBewertbar } from '#lib/konstanten.js';
@@ -56,11 +57,7 @@
 		mitJs = true;
 	});
 
-	let gewicht = $derived.by(() => {
-		if (!istBewertbar(stand.typ)) return '';
-		if (stand.bewertung === 'passfail') return 'Pass/Fail';
-		return stand.bewertung === 'note' && stand.gewichtung !== '' ? `${stand.gewichtung} %` : '';
-	});
+	let passfail = $derived(istBewertbar(stand.typ) && stand.bewertung === 'passfail');
 
 	// Wie das Datum gerade ist: '' bei offenem Termin. Die gemeinsame Frist der Übungen ändert es.
 	let datumImFeld = $derived(
@@ -129,7 +126,7 @@
 			{#if etikett}
 				<Badge variante={etikett.variante}>{etikett.text}</Badge>
 			{/if}
-			<span class="termin">{termin}{gewicht ? ` · ${gewicht}` : ''}</span>
+			<span class="termin">{termin}{passfail ? ' · Pass/Fail' : ''}</span>
 		</summary>
 
 		<div class="inhalt">
@@ -167,7 +164,13 @@
 			{/if}
 			<Feld name="ort-{nummer}" label="Ort" wert={zeile.ort} fehler={fehler.ort} />
 			<div hidden={mitJs && !istBewertbar(stand.typ)}>
-				<BewertungFelder suffix="-{nummer}" werte={zeile} {fehler} />
+				<SegmentAuswahl
+					name="bewertung-{nummer}"
+					legende="Bewertung"
+					optionen={BEWERTUNGEN}
+					wert={zeile.bewertung}
+					fehler={fehler.bewertung}
+				/>
 			</div>
 
 			{#if zeile.hinweis}

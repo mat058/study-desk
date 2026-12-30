@@ -79,10 +79,16 @@ export function kommendeAbgaben(abgaben, jetzt = new Date()) {
 // So viele Tage zeigt «Nächste Termine» auf dem Dashboard, heute mitgezählt (D63)
 export const DASHBOARD_TAGE = 14;
 
+// Liegt in diesen Tagen nichts, zeigt der Block die nächsten so viele Termine (D68)
+export const DASHBOARD_ERSATZ = 5;
+
 // Die kommenden Abgaben der nächsten 14 Tage. «Nur Monat» zählt, sobald das Monatsende darin liegt.
+// Gibt es dort keine, sind es die nächsten fünf, egal wie weit weg: Der Block ist nie unnötig leer.
 export function naechsteAbgaben(abgaben, jetzt = new Date()) {
 	const letzterTag = datumPlusTage(heuteZuerich(jetzt), DASHBOARD_TAGE - 1);
-	return kommendeAbgaben(abgaben, jetzt).filter((abgabe) => fristDatum(abgabe.datum) <= letzterTag);
+	const kommende = kommendeAbgaben(abgaben, jetzt);
+	const bald = kommende.filter((abgabe) => fristDatum(abgabe.datum) <= letzterTag);
+	return bald.length > 0 ? bald : kommende.slice(0, DASHBOARD_ERSATZ);
 }
 
 // Alles Überfällige und Verpasste, das Älteste zuerst

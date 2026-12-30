@@ -105,6 +105,9 @@ function leseLeistungsnachweise(daten) {
 			dauer: feld('dauer')
 		};
 		const { name, form, gewichtung, dauer } = nachweis;
+		// Woher die Zeile stammt, damit ihre Note erhalten bleibt (uebernimmNoten). Kein Inhalt.
+		const altname = feld('altname');
+		if (altname) Object.assign(nachweis, { alt: feld('alt'), altname });
 		if (name || form || gewichtung || dauer) liste.push(nachweis);
 	}
 	return liste;
@@ -119,7 +122,7 @@ function pruefeLeistungsnachweis(fehler, nachweis, i) {
 		fehler[`ln-bewertung-${i}`] = 'Bitte eine gültige Bewertung wählen.';
 	}
 
-	// Anders als bei Terminen (pruefeBewertung) hat auch Pass/Fail eine Gewichtung, meist 0 %
+	// Auch Pass/Fail hat hier eine Gewichtung, meist 0 %
 	if (nachweis.gewichtung !== '') {
 		if (!/^\d{1,3}$/.test(nachweis.gewichtung) || Number(nachweis.gewichtung) > 100) {
 			fehler[`ln-gewichtung-${i}`] = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';
@@ -295,46 +298,17 @@ export function bewertungVon({ bewertung, gewichtung }) {
 	return text(String(gewichtung ?? '')) === '' ? '' : 'note';
 }
 
-// Bewertung eines Termins (D51): alles freiwillig. Was nicht zur gewählten Art passt, wird geleert.
+// Bewertung eines Termins (D51, D68): nur die Art. Gewicht, Note und Ergebnis stehen beim
+// Leistungsnachweis. Weil sie hier nicht in `werte` sind, bleiben alte Werte am Termin beim Speichern
+// erhalten.
 export function pruefeBewertung(daten) {
 	const fehler = {};
-	// Ein Typ ohne Bewertung (Präsenzpflicht) leert alles, wie jede unpassende Angabe
+	// Ein Typ ohne Bewertung (Präsenzpflicht) hat keine
 	const art = istBewertbar(text(daten.typ)) ? bewertungVon(daten) : '';
-	const benotet = art === 'note';
-	const werte = {
-		bewertung: art,
-		gewichtung: benotet ? text(String(daten.gewichtung ?? '')) : '',
-		note: benotet ? text(String(daten.note ?? '')) : '',
-		bestanden: art === 'passfail' ? text(daten.bestanden) : ''
-	};
-
 	if (!BEWERTUNGEN.some((eintrag) => eintrag.wert === art)) {
 		fehler.bewertung = 'Bitte eine gültige Bewertung wählen.';
 	}
-	if (!BESTANDEN.some((eintrag) => eintrag.wert === werte.bestanden)) {
-		fehler.bestanden = 'Bitte «Bestanden» oder «Nicht bestanden» wählen.';
-	}
-
-	if (werte.gewichtung !== '') {
-		if (!/^\d{1,3}$/.test(werte.gewichtung) || Number(werte.gewichtung) > 100) {
-			fehler.gewichtung = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';
-		} else {
-			werte.gewichtung = Number(werte.gewichtung);
-		}
-	}
-
-	if (werte.note !== '') {
-		const zahl = alsNote(werte.note);
-		if (werte.gewichtung === '') {
-			fehler.note = 'Zuerst Gewichtung eingeben.';
-		} else if (zahl === null) {
-			fehler.note = NOTE_FEHLER;
-		} else {
-			werte.note = zahl;
-		}
-	}
-
-	return { fehler, werte };
+	return { fehler, werte: { bewertung: art } };
 }
 
 // Die eigene Notiz eines Termins; gleiche Grenze im Formular und in den Termin-Details
@@ -345,7 +319,7 @@ function pruefeNotiz(fehler, notiz) {
 }
 
 // Die Angaben, die man im Modul-Space direkt beim Termin ändert (D53): Bewertung und eigene Notiz.
-// `werte` enthält nur diese fünf Felder, alles andere aus der Anfrage fällt weg. `typ` ist der Typ
+// `werte` enthält nur diese zwei Felder, alles andere aus der Anfrage fällt weg. `typ` ist der Typ
 // des gespeicherten Termins, nie ein Wert aus dem Formular.
 export function pruefeAngaben(daten, typ) {
 	const bewertung = pruefeBewertung({ ...daten, typ });
@@ -494,6 +468,16 @@ export function pruefeModulNote(daten) {
 		else werte.note = zahl;
 	}
 	return { ok: Object.keys(fehler).length === 0, fehler, werte };
+}
+
+// Note oder Ergebnis eines Leistungsnachweises (D68). `bewertung` ist die des gespeicherten
+// Nachweises, nie ein Wert aus der Anfrage. Die Note hat dieselben Regeln wie die Modulnote.
+export function pruefeNachweisNote(daten, bewertung) {
+	if (bewertung === 'note') return pruefeModulNote(daten);
+	const werte = { bestanden: text(daten.bestanden) };
+	const gueltig = BESTANDEN.some((eintrag) => eintrag.wert === werte.bestanden);
+	const fehler = gueltig ? {} : { bestanden: 'Bitte «Bestanden» oder «Nicht bestanden» wählen.' };
+	return { ok: gueltig, fehler, werte };
 }
 
 // Prüft Name, ECTS und Note; bei nachgetragenen Modulen sind alle drei Pflicht.

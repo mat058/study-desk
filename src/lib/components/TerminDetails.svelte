@@ -1,21 +1,19 @@
 <!--
 	Aufgeklappte Details eines Termins im Modul-Space (D53): Ort und Hinweis aus dem PDF zum Lesen,
-	Bewertung und eigene Notiz zum direkt Ändern. Alles andere ändert man im Formular (Zahnrad).
+	Bewertung und eigene Notiz zum direkt Ändern. Gewicht und Note stehen beim Leistungsnachweis (D68);
+	was früher am Termin stand, ist nur noch zu lesen. Alles andere ändert man im Formular (Zahnrad).
 	abgabe: gespeicherter Termin (detailsVon in +page.server.js).
 	werte, fehler: nach einem Fehler die Eingaben und Meldungen aus der Action «angaben».
 	Die Texte aus dem PDF werden nur über {...} ausgegeben, nie als HTML.
 -->
 <script>
-	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
+	import SegmentAuswahl from '#lib/components/SegmentAuswahl.svelte';
+	import { BEWERTUNGEN } from '#lib/validierung.js';
 	import TextFeld from '#lib/components/TextFeld.svelte';
 	import Button from '#lib/components/Button.svelte';
-	import { istBewertbar, hatErgebnis } from '#lib/konstanten.js';
-	import { nachweisText } from '#lib/module.js';
+	import { istBewertbar } from '#lib/konstanten.js';
 
-	// nachweis: der sicher zugeordnete Leistungsnachweis (ordneNachweise), sonst undefined
-	let { abgabe, werte = undefined, fehler = {}, schliessenHref, nachweis = undefined } = $props();
-
-	let angaben = $derived(nachweis ? nachweisText(nachweis) : '');
+	let { abgabe, werte = undefined, fehler = {}, schliessenHref } = $props();
 
 	let felder = $derived(werte ?? abgabe);
 	// Das «termin» in der Adresse hält die Details nach einem Fehler offen, der Anker springt zur Zeile
@@ -31,12 +29,8 @@
 </script>
 
 <div class="details">
-	{#if abgabe.ort || abgabe.hinweis || angaben}
+	{#if abgabe.ort || abgabe.hinweis || abgabe.frueher}
 		<dl>
-			{#if angaben}
-				<dt>Leistungsnachweis</dt>
-				<dd>{angaben}</dd>
-			{/if}
 			{#if abgabe.ort}
 				<dt>Ort</dt>
 				<dd>{abgabe.ort}</dd>
@@ -44,6 +38,10 @@
 			{#if abgabe.hinweis}
 				<dt>Hinweis aus dem PDF</dt>
 				<dd>{abgabe.hinweis}</dd>
+			{/if}
+			{#if abgabe.frueher}
+				<dt>Früher eingetragen</dt>
+				<dd>{abgabe.frueher}</dd>
 			{/if}
 		</dl>
 	{/if}
@@ -58,11 +56,12 @@
 		<input type="hidden" name="id" value={abgabe._id} />
 
 		{#if istBewertbar(abgabe.typ)}
-			<BewertungFelder
-				werte={felder}
-				{fehler}
-				mitErgebnis
-				ohneErgebnis={!hatErgebnis(abgabe.typ)}
+			<SegmentAuswahl
+				name="bewertung"
+				legende="Bewertung"
+				optionen={BEWERTUNGEN}
+				wert={felder.bewertung}
+				fehler={fehler.bewertung}
 			/>
 		{/if}
 

@@ -5,6 +5,8 @@
 > Stand 30.12. (10v, D67): «Neues Modul» nutzt die ganze Breite mit zwei Spalten; die Karte heisst «Mit KI aus PDF ausfüllen», Anzahl Importe und Wochentag-Auswahl sind entfallen (betrifft die Beobachtung bei A2).
 >
 > Stand 30.12. (10t, D66): neuer Look, Dashboard-Blöcke sind anklickbar, «Verpasst» statt «Vorbei», die Zählzeile unter den Titeln ist entfernt (betrifft die Begründung von A7).
+> Stand 30.12. (10w, D68): Im Modul gibt es einen eigenen Block «Leistungsnachweise» mit Noten. Aufgabe A9 meint weiterhin die Modulnote auf «Noten»; das Dashboard zeigt ohne Termin in 14 Tagen die nächsten fünf.
+>
 > Entworfen mit Claude (Chat, Opus 5.6) nach den Folien SW14 und den Lehren aus dem [Kurztest vom 16.12.](../2026-12-16_kk_auswertung.md) (Kap. 9).
 > Dazu gehören: [Aufgaben und Fragebogen für die Testperson](2026-12-29_testaufgaben-usability-test.pdf) · [Protokoll für den Testleiter](2026-12-29_protokollvorlage-usability-test.pdf)
 
@@ -102,7 +104,7 @@ Den Wortlaut für die Testperson enthält das Aufgabenblatt. Diese Spalte sieht 
 | A6 | Stand ändern und korrigieren | Essay ist «In Arbeit», danach wieder «Offen» | Wird die Meldung gesehen? Liste, Kanban oder Modul? |
 | A7 | Einzelheit finden | sagt: ein Use-Case-Diagramm und zwei ausformulierte Use Cases | Suche, Liste oder Modul? Klick auf den Titel oder das Zahnrad? Offener Befund H9: In der Liste öffnet der Titel das Formular, im Modul klappt er Details auf. Verwirrt das? |
 | A8 | Freies Wochenende | nennt ein Wochenende im Januar ohne Termin am Samstag und Sonntag | Wird der Kalender gefunden, oder rechnet die Person aus der Liste? Seit 10p führt nur noch der Sidebar-Eintrag «Kalender» dorthin (kein Umschalter): Wird er gefunden? |
-| A9 | Note eintragen, Stand nennen | Englisch hat eine 5; Durchschnitt **4.66** (vorher 4.65), Minuscredits **3** | Findet sie die Seite «Noten»? Versteht sie «Minuscredits», auch ausserhalb der ZHAW SML? Neu seit 10p: Werden die Notenpunkte bemerkt und verstanden? |
+| A9 | Note eintragen, Stand nennen | Englisch hat eine 5; Durchschnitt **4.66** (vorher 4.65), Minuscredits **3** | Findet sie die Seite «Noten»? Versteht sie «Minuscredits», auch ausserhalb der ZHAW SML? Neu seit 10p: Werden die Notenpunkte bemerkt und verstanden? Neu seit 10w: Trägt sie die Note am Leistungsnachweis statt unter «Noten» ein, und merkt sie den Unterschied (Knopf «Als Modulnote übernehmen»)? |
 | A10 | Unterwegs am Handy | «Serie 7» ist erledigt | Trefferfläche, Zoomen, Menü, Rückmeldung |
 
 **Lösung zu A8** (hängt vom Tag des Einfüllens ab): am 2. Januar eingefüllt sind 9./10., 16./17., 23./24. und 30./31. frei; am 3. Januar eingefüllt sind es 16./17. und 30./31. Bei einem anderen Tag vorher im Kalender nachsehen.

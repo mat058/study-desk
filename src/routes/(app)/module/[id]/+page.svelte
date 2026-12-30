@@ -7,7 +7,6 @@
 	To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
 <script>
-	import { ordneNachweise } from '#lib/module.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import UebungenGruppe from '#lib/components/UebungenGruppe.svelte';
@@ -15,7 +14,7 @@
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
 	import TerminDetails from '#lib/components/TerminDetails.svelte';
 	import ModulInfos from '#lib/components/ModulInfos.svelte';
-	import NachweisListe from '#lib/components/NachweisListe.svelte';
+	import LeistungsnachweisTabelle from '#lib/components/LeistungsnachweisTabelle.svelte';
 
 	let { data, form } = $props();
 
@@ -23,7 +22,6 @@
 	let neueAbgabe = $derived(`/abgaben/neu?modul=${data.modul._id}`);
 	// Ab drei Übungen stehen sie zusammengeklappt unter den anderen Terminen (10l)
 	let gruppen = $derived(teileUebungen(data.abgaben));
-	let nachweise = $derived(ordneNachweise(data.modul.leistungsnachweise, data.abgaben));
 	// Im Space sieht man immer alle Abgaben des Moduls, auch erledigte
 	let filter = $derived({ status: 'alle', modulId: data.modul._id });
 </script>
@@ -69,10 +67,19 @@
 			<!-- Nach einem Fehler gelten die Eingaben aus der Action, sonst der gespeicherte Stand -->
 			<TerminDetails
 				abgabe={data.offen}
-				nachweis={nachweise.zuTermin.get(data.offen._id)}
 				werte={form?.id === data.offen._id ? form.werte : undefined}
 				fehler={form?.id === data.offen._id ? form.fehler : undefined}
 				schliessenHref="{hierher}#termin-{data.offen._id}"
+			/>
+		{/snippet}
+		{#snippet uebungen()}
+			<UebungenGruppe
+				abgaben={gruppen.uebungen}
+				{filter}
+				zurueck={hierher}
+				offenId={data.offen?._id}
+				{details}
+				eingebettet={gruppen.rest.length > 0}
 			/>
 		{/snippet}
 		{#if gruppen.rest.length > 0}
@@ -83,16 +90,10 @@
 				mitModul={false}
 				offenId={data.offen?._id}
 				{details}
+				darunter={gruppen.uebungen.length > 0 ? uebungen : undefined}
 			/>
-		{/if}
-		{#if gruppen.uebungen.length > 0}
-			<UebungenGruppe
-				abgaben={gruppen.uebungen}
-				{filter}
-				zurueck={hierher}
-				offenId={data.offen?._id}
-				{details}
-			/>
+		{:else}
+			{@render uebungen()}
 		{/if}
 	{:else}
 		<LeerZustand
@@ -104,10 +105,16 @@
 			{/snippet}
 		</LeerZustand>
 	{/if}
-	{#if nachweise.ohne.length > 0}
-		<NachweisListe nachweise={nachweise.ohne} href={neueAbgabe} />
-	{/if}
 </section>
+
+<LeistungsnachweisTabelle
+	modulId={data.modul._id}
+	nachweise={data.modul.leistungsnachweise ?? []}
+	modulnote={data.modul.note}
+	bearbeiten={form?.nachweis ?? data.nachweis}
+	fehler={form?.nachweis !== undefined ? form.fehler : undefined}
+	eingabe={form?.nachweis !== undefined ? form.werte.note : undefined}
+/>
 
 <ModulInfos modul={data.modul} />
 

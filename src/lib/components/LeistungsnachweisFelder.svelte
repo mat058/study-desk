@@ -38,6 +38,11 @@
 {#snippet gruppe(i)}
 	<fieldset class="nachweis">
 		<legend class="nur-screenreader">Leistungsnachweis {i + 1}</legend>
+		{#if werte[i]?.altname}
+			<!-- Damit die eingetragene Note beim Speichern bei diesem Nachweis bleibt (D68) -->
+			<input type="hidden" name="ln-alt-{i}" value={werte[i].alt} />
+			<input type="hidden" name="ln-altname-{i}" value={werte[i].altname} />
+		{/if}
 		<div class="zeile">
 			<Feld
 				name="ln-name-{i}"

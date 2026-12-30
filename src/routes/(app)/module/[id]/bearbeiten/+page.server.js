@@ -11,6 +11,9 @@ import {
 	istKuerzelFrei,
 	speichernMeldung,
 	loeschMeldung,
+	uebernimmNoten,
+	formularVeraltet,
+	NACHWEIS_VERALTET,
 	MODUL_NICHT_GEFUNDEN
 } from '#lib/module.js';
 import { nachtragFehler } from '#lib/noten.js';
@@ -53,7 +56,12 @@ export async function load({ locals, params }) {
 			sprache,
 			praesenz,
 			notizen,
-			leistungsnachweise
+			// alt und altname gehen versteckt mit, damit die Noten erhalten bleiben (D68)
+			leistungsnachweise: leistungsnachweise?.map((nachweis, i) => ({
+				...nachweis,
+				alt: i,
+				altname: nachweis.name
+			}))
 		},
 		pdf: { verfuegbar: istKiVerfuegbar(), uebrig },
 		abgabenAnzahl,
@@ -82,7 +90,8 @@ export const actions = {
 	speichern: async ({ request, cookies, locals, params }) => {
 		const alle = await db.getAlleModule(locals.user.id);
 		const bestehende = alle.filter((modul) => !modul.nurNote);
-		if (!bestehende.some((modul) => modul._id === params.id)) nichtGefunden(cookies);
+		const gespeichert = bestehende.find((modul) => modul._id === params.id);
+		if (!gespeichert) nichtGefunden(cookies);
 
 		const daten = Object.fromEntries(await request.formData());
 		const { ok, fehler, werte } = pruefeModul(daten);
@@ -99,7 +108,15 @@ export const actions = {
 		if (nachtrag) doppelt.name = nachtrag;
 		if (Object.keys(doppelt).length > 0) return fail(400, { fehler: doppelt, werte, meldung });
 
-		const modul = await db.updateModule(locals.user.id, params.id, werte);
+		if (formularVeraltet(werte.leistungsnachweise, gespeichert.leistungsnachweise)) {
+			return fail(400, { werte, meldung: `${NACHWEIS_VERALTET} Bitte die Seite neu laden.` });
+		}
+
+		const modul = await db.updateModule(locals.user.id, params.id, {
+			...werte,
+			// Noten kommen nur aus der Datenbank, nie aus dem Formular
+			leistungsnachweise: uebernimmNoten(werte.leistungsnachweise, gespeichert.leistungsnachweise)
+		});
 		if (!modul) nichtGefunden(cookies);
 
 		setzeFlash(cookies, 'erfolg', speichernMeldung(modul.kuerzel));

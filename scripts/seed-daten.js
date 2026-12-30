@@ -34,6 +34,33 @@ export const MODULE = [
 	{ name: 'Englisch', kuerzel: 'EN', ects: 3, dozierende: 'E. Beispiel', farbe: farbe('Pink') }
 ];
 
+// Leistungsnachweise (D68): [Bezeichnung, Form, Bewertung, Gewicht in %, Dauer in Min.]
+export const NACHWEISE = {
+	PT: [
+		['Prototyp mit Dokumentation', 'Einzelarbeit', 'note', '100', ''],
+		['Wöchentliche Übungen', 'Einzelarbeit', 'passfail', '', '']
+	],
+	MA: [
+		['Zwischenprüfung', 'schriftlich', 'note', '40', '90'],
+		['Modulendprüfung', 'schriftlich', 'note', '60', '120']
+	],
+	EN: [
+		['Essay', 'Einzelarbeit', 'note', '40', ''],
+		['Kurzvortrag', 'mündlich', 'note', '30', '10'],
+		['Schlussprüfung', 'schriftlich', 'note', '30', '60']
+	]
+};
+// Eine eingetragene Note, damit der Block die «Vorläufige Note» zeigt
+export const NACHWEIS_NOTEN = [{ kuerzel: 'MA', index: 0, note: 3.5 }];
+
+// Die Feldnamen des Modul-Formulars (ln-name-0, …), so prüft pruefeModul die Nachweise wie in der App
+export function nachweisFelder(liste = []) {
+	const namen = ['name', 'form', 'bewertung', 'gewichtung', 'dauer'];
+	return Object.fromEntries(
+		liste.flatMap((werte, i) => namen.map((name, j) => [`ln-${name}-${i}`, werte[j]]))
+	);
+}
+
 // Noten wie im Mockup M20 (US-31): Gesamtschnitt 4.65 bei 72 ECTS.
 export const ASSESSMENT_BIS = 'FS26';
 // Endnoten der Seed-Module im laufenden Semester; die übrigen sind noch offen

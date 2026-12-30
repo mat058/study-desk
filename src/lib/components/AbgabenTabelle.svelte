@@ -5,7 +5,10 @@
 	filter: { status, modulId, ansicht } – geht mit, damit die Liste nach dem Klick gleich gefiltert bleibt.
 	zurueck: optional, z. B. «/module/<id>» im Modul-Space; der Server prüft es (ruecksprungZiel, AP 8).
 	mitModul: Modul-Spalte zeigen (im Modul-Space nicht nötig). Das Badge führt zum Modul-Space (US-06).
-	Ohne diese Spalte steht die Bewertung («60 % · 5.5») unter dem Titel.
+	Ohne diese Spalte steht die Bewertung («Note») unter dem Titel.
+	darunter: optional, steht in derselben Karte unter der Tabelle (die Übungsgruppe, D68).
+	eingebettet: Die Tabelle steckt selbst in so einer Karte, ohne eigenen Rahmen und sichtbaren Kopf.
+	Ohne Modul-Spalte sind die Spalten fest, damit beide Tabellen untereinander stehen.
 	details, offenId: nur im Modul-Space (D53). Dann ist der Titel ein Link, der unter der Zeile die
 	Details auf- und zuklappt («?termin=<id>», geht ohne JavaScript). zurueck muss dann gesetzt sein.
 -->
@@ -24,7 +27,9 @@
 		mitModul = true,
 		details = undefined,
 		offenId = '',
-		sortierung = undefined
+		sortierung = undefined,
+		darunter = undefined,
+		eingebettet = false
 	} = $props();
 </script>
 
@@ -46,8 +51,18 @@
 {/snippet}
 
 <!-- Rahmen mit waagrechtem Scrollen als Sicherheitsnetz, falls eine Zeile doch zu breit wird -->
-<div class="rahmen">
+<div class="rahmen" class:eingebettet>
 	<table class:ohne-modul={!mitModul}>
+		{#if !mitModul}
+			<colgroup>
+				<col />
+				<col class="spalte-typ" />
+				<col class="spalte-datum" />
+				<col class="spalte-prio" />
+				<col class="spalte-status" />
+				<col class="spalte-aktion" />
+			</colgroup>
+		{/if}
 		<thead>
 			<tr>
 				<th scope="col">Titel</th>
@@ -136,10 +151,13 @@
 			{/each}
 		</tbody>
 	</table>
+	{@render darunter?.()}
 </div>
 
 <style>
 	.rahmen {
+		/* Sonst verbreitern die unsichtbaren Screenreader-Texte am rechten Rand die ganze Seite */
+		position: relative;
 		overflow-x: auto;
 		border: 1px solid transparent;
 		box-shadow: var(--schatten-karte);
@@ -270,6 +288,64 @@
 		font-weight: 400;
 	}
 
+	/* Die Übungstabelle in der Karte der anderen Termine hat keinen eigenen Rahmen (D68) */
+	@media (min-width: 768px) {
+		.rahmen.eingebettet {
+			overflow: visible;
+			border: none;
+			box-shadow: none;
+			border-radius: 0;
+			background: transparent;
+		}
+	}
+
+	/* Zwischen Handy und 1100 px: Der Titel bleibt lesbar, lieber scrollt die Tabelle waagrecht */
+	@media (min-width: 768px) and (max-width: 1099px) {
+		.ohne-modul .titel-link {
+			min-width: 9rem;
+		}
+	}
+
+	/* Feste Anteile: Die Übungen stehen so genau unter den anderen Terminen. Erst ab 1100 px, darunter
+	   wäre der Platz zu knapp; dort richtet sich jede Tabelle nach ihrem Inhalt und zeigt ihren Kopf */
+	@media (min-width: 1100px) {
+		table.ohne-modul {
+			table-layout: fixed;
+		}
+
+		.spalte-typ {
+			width: 17%;
+		}
+
+		.spalte-datum {
+			width: 19%;
+		}
+
+		.spalte-prio {
+			width: 11%;
+		}
+
+		.spalte-status {
+			width: 16%;
+		}
+
+		.spalte-aktion {
+			width: 9%;
+		}
+
+		.ohne-modul td {
+			overflow-wrap: anywhere;
+		}
+
+		.eingebettet thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+
 	/* Handy: jede Zeile wird zu einer Karte */
 	@media (max-width: 767px) {
 		table,
@@ -277,6 +353,10 @@
 		tr,
 		td {
 			display: block;
+		}
+
+		colgroup {
+			display: none;
 		}
 
 		th a {

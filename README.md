@@ -133,6 +133,13 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   | ![Vorher: eine Spalte, Linien, Wochentag-Auswahl](docs/03-decide/mockup-import/2026-12-30_import_vorher.png) | ![Entwurf: zwei Spalten mit Karten](docs/03-decide/mockup-import/2026-12-30_import_entwurf.png) | ![Ergebnis in der App](docs/03-decide/mockup-import/2026-12-30_import_ergebnis.png) |
 
   Abweichungen vom Entwurf: die sieben Modulfarben der App statt der gedeckten Töne; «Erneutes Lesen ersetzt die Terminliste.» und die Meldung «PDFs gelesen» bleiben in der oberen Karte.
+- **Iteration «Termine und Leistungsnachweise» (30.12., D68):** Beim Test standen Nachweise doppelt: einmal als Termine, einmal unter «Weitere Leistungsnachweise», und ein Nachweis mit zwei Terminen liess sich nicht zuordnen. Statt die Zuordnung zu verbessern, habe ich beides getrennt. Der Entwurf entstand im Chat mit Claude, mit erfundenen Daten.
+
+  | Vorher | Entwurf | Ergebnis |
+  |---|---|---|
+  | ![Vorher: Nachweise doppelt](docs/03-decide/mockup-import/2026-12-30_modul_vorher.png) | ![Entwurf: zwei Blöcke](docs/03-decide/mockup-import/2026-12-30_modul_entwurf.png) | ![Ergebnis in der App](docs/04-prototype/screenshots/2026-12-30_10w_01-modul.jpg) |
+
+  Abweichungen vom Entwurf: Die Knöpfe bleiben oben rechts (kein zweites «+ Termin» neben der Überschrift).
 - **Eigener Anteil am Mockup (24.11.):** Die Umsetzung in Figma hat Claude nach meinen Vorgaben gemacht (D20). Von mir stammen:
   - Variantenwahl (Sidebar, Liste + Kanban mit Umschalter), Vereinfachungen und Desktop-first (D16–D19) sowie der Auftrag, das Mockup mit KI umzusetzen (D20)
   - **Noten-Overlay M15:** meine Idee, Leistungsnachweise (LN, MEP …) in einem Popup hinzuzufügen und zu löschen und statt des festen Hinweises «Für eine 4 brauchst du …» eine **Wunschnote** zu wählen, aus der die nötige Note berechnet wird
@@ -425,8 +432,16 @@ Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototy
 - **Seit 10r (D63):** Die Filter wirken sofort, der Knopf «Anzeigen» erscheint nur noch ohne JavaScript. Am Desktop sortiert man in der Liste an den Spaltenköpfen, auch umgekehrt (`?richtung=um`). «Präsenzpflicht» steht nur noch im Typ-Filter des Kalenders. Die Screenshots oben zeigen den Stand davor, der neue: [Spaltenköpfe](docs/05-validate/2026-12-30_10r_06-termine-spaltenkoepfe.jpg).
 - **Bezug zur Evaluation:** Nein, aus US-13 (Issue #29); wird im Usability-Test mitgeprüft.
 
+- **Seit 10w (D68):** Die oben beschriebene Zuordnung von Nachweisen zu Terminen gibt es nicht mehr, siehe den nächsten Punkt.
+- **Termine und Leistungsnachweise getrennt (10w, D68, [#136](https://github.com/mat058/study-desk/issues/136), Rezept [10w](docs/prompts/10w_leistungsnachweise-getrennt.md)):**
+  - *Zwei Blöcke im Modul:* «Termine» sagen, wann etwas ist. «Leistungsnachweise» zeigen alle Nachweise mit Bewertung, Gewicht und Note bzw. Ergebnis ([`LeistungsnachweisTabelle.svelte`](src/lib/components/LeistungsnachweisTabelle.svelte)). Gewicht und Note am Termin sind weg, alte Werte bleiben gespeichert und sind in den Details lesbar. Der Import schreibt eine erkannte Gewichtung in den Hinweis.
+  - *Vorläufige und berechnete Note:* gewichteter Schnitt der Nachweise mit Note und Gewicht ([`berechneteNote`](src/lib/module.js)). Erst bei 100 % heisst er «Berechnete Note», und nur ein Knopf übernimmt ihn als Modulnote. Der Server rechnet dabei selbst. ![Berechnete Note](docs/04-prototype/screenshots/2026-12-30_10w_02-berechnete-note.jpg)
+  - *Noten überstehen das Bearbeiten:* auch beim Umbenennen oder Entfernen einer Zeile ([`uebernimmNoten`](src/lib/module.js)).
+  - *Dashboard:* Ohne Termin in den nächsten 14 Tagen zeigt «Nächste Termine» die nächsten fünf. ![Nächste fünf Termine](docs/04-prototype/screenshots/2026-12-30_10w_04-dashboard.jpg)
+  - *Geprüft (30.12.):* Unit-Tests; in Headless-Chrome bei 390, 768, 1100 und 1440 px, Menü mit der Tastatur, Note und Übernahme ohne JavaScript, ein echter Import mit den erfundenen PDFs (drei Nachweise, jeder einmal). <img src="docs/04-prototype/screenshots/2026-12-30_10w_03-modul-390.jpg" alt="Modul auf dem Handy" width="240">
+
 #### 4.1.3 Semesterprogramm als PDF importieren (KI liest, Mensch prüft)
-- **Beschreibung & Nutzen:** Im Modul-Space lädt man das Semesterprogramm als PDF hoch. Claude liest daraus Abgaben, Prüfungen, Übungen und Präsentationen. Eine Vorschau zeigt jeden Fund als eine Zeile mit Titel, Typ, Termin und Gewichtung; ein Klick klappt die Felder und den Hinweis auf. Man korrigiert, wählt ab und speichert erst mit «übernehmen». Nutzen: Statt bis zu 13 Einträge pro Modul abzutippen, prüft man eine Liste (US-18 bis US-20). Das Lesen dauerte in der Messung 5 bis 14 Sekunden.
+- **Beschreibung & Nutzen:** Im Modul-Space lädt man das Semesterprogramm als PDF hoch. Claude liest daraus Abgaben, Prüfungen, Übungen und Präsentationen. Eine Vorschau zeigt jeden Fund als eine Zeile mit Titel, Typ und Termin; ein Klick klappt die Felder und den Hinweis auf. Man korrigiert, wählt ab und speichert erst mit «übernehmen». Nutzen: Statt bis zu 13 Einträge pro Modul abzutippen, prüft man eine Liste (US-18 bis US-20). Das Lesen dauerte in der Messung 5 bis 14 Sekunden.
 - **Abgrenzung zum Mindestumfang:** Verlangt sind Daten laden und bearbeiten. Das leistet das Abgabe-Formular seit AP 6. Datei-Upload, Anbindung einer externen KI, Vorschau mit mehreren Zeilen auf einmal und ein Nutzungslimit gehen darüber hinaus.
 - **Umsetzung:**
   - *Zwei Schritte, zwei Actions:* `?/lesen` macht aus dem PDF Vorschläge und speichert nichts. `?/uebernehmen` prüft die angekreuzten Zeilen und speichert sie. Beide sind normale Formulare und gehen auch ohne JavaScript. Das PDF wird nirgends abgelegt.
