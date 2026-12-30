@@ -24,6 +24,8 @@ import {
 	filterParameter,
 	leseFilter,
 	sortierKoepfe,
+	ohneNurKalender,
+	typOptionen,
 	normalisiereSuche,
 	waehleTypFilter,
 	waehleSortierung,
@@ -1210,5 +1212,30 @@ describe('Sortieren in beide Richtungen (10r)', () => {
 		expect(koepfe.modul).toEqual({ adresse: '/abgaben?sort=modul', aria: undefined });
 		const prio = sortierKoepfe({ ansicht: 'liste', sort: 'prioritaet' }).prioritaet;
 		expect(prio.aria).toBe('descending');
+	});
+});
+
+describe('nur im Kalender (Präsenzpflicht, 10r)', () => {
+	const liste = [
+		{ _id: 'a', typ: 'abgabe' },
+		{ _id: 'p', typ: 'praesenz' }
+	];
+
+	it('ohneNurKalender lässt die Präsenzpflicht weg', () => {
+		expect(ohneNurKalender(liste).map((a) => a._id)).toEqual(['a']);
+	});
+
+	it('der Typ-Filter «Präsenzpflicht» gilt nur im Kalender', () => {
+		const lese = (text) => leseFilter(new URLSearchParams(text), []).typ;
+		expect(lese('typ=praesenz')).toBe('alle');
+		expect(lese('typ=praesenz&ansicht=kalender')).toBe('praesenz');
+		expect(typOptionen('liste').map((o) => o.wert)).not.toContain('praesenz');
+		expect(typOptionen('kalender').map((o) => o.wert)).toContain('praesenz');
+	});
+
+	it('der Toast sagt, wo der Eintrag steht', () => {
+		expect(abgabeGespeichert({ titel: 'P', datum: '', typ: 'praesenz' })).toContain(
+			'Er steht im Kalender.'
+		);
 	});
 });

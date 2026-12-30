@@ -48,7 +48,7 @@ Regeln:
 - Nennt das Dokument nur einen Monat, ohne Tag und ohne Woche («im Mai 2027»): datum = JJJJ-MM, unsicher true.
 - Gibt es für dieselbe Leistung mehrere Termine für parallele Klassen oder Gruppen: Mach daraus einen einzigen Eintrag pro Woche, lass das Datum leer, setze unsicher auf true und nenne die möglichen Termine im Hinweis.
 - Erstreckt sich eine Leistung über mehrere Wochen ohne festes Datum: ein einziger Eintrag, Datum leer, unsicher true, Zeitraum im Hinweis.
-- Schliesse Präsenzpflicht nie aus der Wichtigkeit eines Termins. Steht sie ausdrücklich bei einer Prüfung, Übung, Präsentation oder Abgabe: kein zweiter Eintrag, sondern bei dieser Leistung «Präsenzpflicht» in den Hinweis.
+- Schliesse Präsenzpflicht nie aus der Wichtigkeit eines Termins. Verlangt das Dokument die Anwesenheit ausdrücklich für eine bestimmte Woche oder einen bestimmten Termin, gib dafür immer einen eigenen Eintrag mit typ praesenz und titel «Präsenzpflicht», auch wenn dort eine Prüfung, Übung, Präsentation oder Abgabe steht; diese bleibt ein eigener Eintrag. Steht nur die Woche da, gilt die Wochen-Regel (datumAusWoche true, woche ausfüllen). Nie ein praesenz-Eintrag pro Lektion und keiner, wenn die Pflicht nur allgemein für den ganzen Unterricht gilt.
 - Ist etwas freiwillig, setze «(fakultativ)» ans Ende des Titels.
 - Ein Termin mit festem Datum im Dokument ist nicht unsicher, auch wenn die Uhrzeit fehlt.
 

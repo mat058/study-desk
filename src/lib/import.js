@@ -106,7 +106,9 @@ function haengeWocheAn(zeilen) {
 		const stehtSchon = new RegExp(`\\bWoche ${woche}\\b`, 'i').test(zeile.titel);
 		const gleicherTermin =
 			terminArt(zeile.datum) === 'datum' && gleicheTermine.get(terminSchluessel(zeile)) > 1;
-		if (!mehrfach || gleicherTermin || woche === '' || stehtSchon) return zeile;
+		// Die Präsenzpflicht aus einer Woche trägt die Woche immer, sie hat sonst nichts Eigenes
+		const immer = zeile.typ === 'praesenz' && zeile.wochenDatum !== '';
+		if ((!mehrfach && !immer) || gleicherTermin || woche === '' || stehtSchon) return zeile;
 		const zusatz = ` (Woche ${woche})`;
 		return { ...zeile, titel: `${zeile.titel.slice(0, MAX_TITEL - zusatz.length)}${zusatz}` };
 	});
@@ -153,7 +155,9 @@ function bereinigeEintrag(eintrag) {
 	const typ = typOk ? typRoh : STANDARD_TYP;
 	const datumGelesen = datumOk ? datumRoh : '';
 	const wochenDatum = wochenDatumVon(eintrag?.datumAusWoche, typ, datumGelesen);
-	const datum = wochenDatum || datumGelesen;
+	// Präsenzpflicht aus einer Woche: Der Wochentag ist unbekannt, darum ohne Datum. In der Vorschau
+	// lässt sich «Wochentag des Unterrichts» wählen (D63).
+	const datum = typ === 'praesenz' && wochenDatum ? '' : wochenDatum || datumGelesen;
 	const art = terminArt(datum);
 	// Ohne Uhrzeit bleibt das Feld leer, 23:59 setzt erst das Speichern ein (D51)
 	const zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
@@ -442,6 +446,8 @@ export function pruefeZeilen(zeilen, moduleId) {
 	return { ok, abgaben, zeilen: geprueft };
 }
 
-export function importMeldung(anzahl) {
-	return anzahl === 1 ? '1 Eintrag importiert' : `${anzahl} Einträge importiert`;
+// imKalender: Anzahl der Einträge, die nur im Kalender erscheinen (Präsenzpflicht)
+export function importMeldung(anzahl, imKalender = 0) {
+	const meldung = anzahl === 1 ? '1 Eintrag importiert' : `${anzahl} Einträge importiert`;
+	return imKalender > 0 ? `${meldung}. Präsenzpflicht steht im Kalender.` : meldung;
 }

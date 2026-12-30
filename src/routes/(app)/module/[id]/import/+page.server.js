@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
+import { istNurKalender } from '#lib/konstanten.js';
 import { setzeFlash } from '#lib/server/flash.js';
 import { mitImportLimit, uebrigeImporte } from '#lib/server/import-ablauf.js';
 import { istKiVerfuegbar, leseSemesterprogramm } from '#lib/server/ki-import.js';
@@ -90,7 +91,11 @@ export const actions = {
 
 		const anzahl = await db.createDeadlines(userId, modul._id, abgaben);
 		if (anzahl === null) error(404, 'Modul nicht gefunden');
-		setzeFlash(cookies, 'erfolg', importMeldung(anzahl));
+		setzeFlash(
+			cookies,
+			'erfolg',
+			importMeldung(anzahl, abgaben.filter((abgabe) => istNurKalender(abgabe.typ)).length)
+		);
 		redirect(303, `/module/${modul._id}`);
 	}
 };

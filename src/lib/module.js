@@ -78,9 +78,11 @@ export function loeschMeldung(kuerzel, anzahlAbgaben) {
 }
 
 // Nach «Modul aus PDFs»: Modul und Termine werden zusammen gespeichert (US-17)
-export function modulMitTerminenMeldung(kuerzel, anzahl) {
+export function modulMitTerminenMeldung(kuerzel, anzahl, imKalender = 0) {
 	if (anzahl === 0) return speichernMeldung(kuerzel);
-	return `Modul «${kuerzel}» mit ${anzahl} ${anzahl === 1 ? 'Termin' : 'Terminen'} gespeichert.`;
+	const termine = anzahl === 1 ? 'Termin' : 'Terminen';
+	const meldung = `Modul «${kuerzel}» mit ${anzahl} ${termine} gespeichert.`;
+	return imKalender > 0 ? `${meldung} Präsenzpflicht steht im Kalender.` : meldung;
 }
 
 // Link für «E-Mail schreiben». Kodiert, damit eine Eingabe wie «a@b.ch?bcc=…» nichts anhängen kann.

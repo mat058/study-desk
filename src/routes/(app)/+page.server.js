@@ -1,7 +1,7 @@
 import db from '#lib/server/db.js';
 import { heuteZuerich, formatiereTagLang } from '#lib/datum.js';
 import { aktuellesSemester } from '#lib/semester.js';
-import { bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
+import { ohneNurKalender, bereiteZeileAuf, deadlineZustand } from '#lib/abgaben.js';
 import {
 	kennzahlen,
 	kommendeAbgaben,
@@ -22,11 +22,13 @@ export async function load({ locals }) {
 	const userId = locals.user.id;
 	// Eine Abfrage für beides (#78): Für den Schnitt zählen auch die nachgetragenen Module,
 	// überall sonst auf dem Dashboard nicht.
-	const [alleModule, abgaben] = await Promise.all([
+	const [alleModule, alleTermine] = await Promise.all([
 		db.getAlleModule(userId),
 		db.getDeadlines(userId)
 	]);
 	const module = alleModule.filter((modul) => !modul.nurNote);
+	// Die Präsenzpflicht steht nur im Kalender (D63)
+	const abgaben = ohneNurKalender(alleTermine);
 
 	const jetzt = new Date();
 	const semester = aktuellesSemester(heuteZuerich(jetzt));

@@ -712,3 +712,39 @@ describe('leseFrist (gemeinsame Frist der Übungen)', () => {
 		expect(leseFrist(formular(unsinn))).toEqual(standard);
 	});
 });
+
+// --- 10r: Präsenzpflicht aus einer Woche (D63) ---
+
+describe('Präsenzpflicht aus einer Woche', () => {
+	const ausWoche = {
+		titel: 'Präsenzpflicht',
+		typ: 'praesenz',
+		datum: '2026-11-08',
+		zeit: '',
+		woche: '8',
+		datumAusWoche: true,
+		unsicher: true
+	};
+
+	it('bleibt ohne Datum, merkt sich die Woche und heisst «(Woche n)»', () => {
+		expect(zeile(ausWoche)).toMatchObject({
+			titel: 'Präsenzpflicht (Woche 8)',
+			datum: '',
+			wochenDatum: '2026-11-08'
+		});
+	});
+
+	it('behält ein festes Datum aus dem Dokument', () => {
+		const fest = { ...ausWoche, datum: '2027-01-12', datumAusWoche: false };
+		expect(zeile(fest)).toMatchObject({ datum: '2027-01-12', wochenDatum: '' });
+	});
+
+	it('wird beim zweiten Import erkannt, auch wenn er inzwischen ein Datum hat', () => {
+		const vorhanden = {
+			titel: 'Präsenzpflicht (Woche 8)',
+			typ: 'praesenz',
+			datum: '2026-11-03'
+		};
+		expect(vorschau([eintrag(ausWoche)], [vorhanden])[0].uebernehmen).toBe(false);
+	});
+});

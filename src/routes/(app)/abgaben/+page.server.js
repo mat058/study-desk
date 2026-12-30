@@ -7,7 +7,8 @@ import { baueKalender } from '#lib/kalender.js';
 import { pruefeNeuesDatum } from '#lib/validierung.js';
 import {
 	STATUS_FILTER,
-	TYP_FILTER,
+	typOptionen,
+	ohneNurKalender,
 	SORTIERUNGEN,
 	leseFilter,
 	filterAktiv,
@@ -35,7 +36,7 @@ export async function load({ locals, url }) {
 	const userId = locals.user.id;
 	// Den Abo-Link braucht nur das Fenster im Kalender (10r)
 	const imKalender = waehleAnsicht(url.searchParams.get('ansicht')) === 'kalender';
-	const [module, abgaben, konto] = await Promise.all([
+	const [module, alleTermine, konto] = await Promise.all([
 		db.getModules(userId),
 		db.getDeadlines(userId),
 		imKalender ? db.getKontoEinstellungen(userId) : null
@@ -43,6 +44,8 @@ export async function load({ locals, url }) {
 
 	// Werte aus der Adresse sind Benutzereingabe: nur bekannte Filter und eigene Module gelten
 	const filter = leseFilter(url.searchParams, module);
+	// Die Präsenzpflicht steht nur im Kalender (D63)
+	const abgaben = filter.ansicht === 'kalender' ? alleTermine : ohneNurKalender(alleTermine);
 	const sichtbar = filtereAbgaben(abgaben, filter);
 	const modulNachId = new Map(module.map((modul) => [modul._id, modul]));
 	const jetzt = new Date();
@@ -112,7 +115,7 @@ export async function load({ locals, url }) {
 			{ wert: 'alle', label: 'Alle Module' },
 			...module.map((modul) => ({ wert: modul._id, label: `${modul.kuerzel} – ${modul.name}` }))
 		],
-		typOptionen: TYP_FILTER,
+		typOptionen: typOptionen(filter.ansicht),
 		sortOptionen: SORTIERUNGEN
 	};
 }
