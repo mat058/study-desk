@@ -261,4 +261,9 @@
 		padding-right: var(--abstand-3);
 		border-top: 1px solid var(--farbe-rand);
 	}
+
+	/* Der Stift steht schon über dem Block */
+	.uebung :global(.symbol) {
+		display: none;
+	}
 </style>

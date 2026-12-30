@@ -12,10 +12,10 @@
 	<title>{data.modul.name} bearbeiten · StudyDesk</title>
 </svelte:head>
 
-<div class="formularseite">
+<div class="formularseite breit">
 	<h1>Modul bearbeiten</h1>
 
-	<div class="karte">
+	<div class="inhalt">
 		<!-- Vorausgefüllt mit dem gespeicherten Modul; nach einem Fehler mit dem, was der User eingegeben hat -->
 		<ModulFormular
 			werte={form?.werte ?? data.modul}
@@ -52,13 +52,8 @@
 </div>
 
 <style>
-	.karte {
+	.inhalt {
 		margin-top: var(--abstand-6);
-		padding: var(--abstand-6);
-		border: 1px solid transparent;
-		box-shadow: var(--schatten-karte);
-		border-radius: var(--radius-karte);
-		background: var(--farbe-karte);
 	}
 
 	.termine {

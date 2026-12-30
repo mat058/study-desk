@@ -61,7 +61,7 @@
 
 <svelte:window onpageshow={zuruecksetzen} />
 
-<div class="formularseite">
+<div class="formularseite" class:breit={form?.zeilen?.length > 0}>
 	<a class="zurueck" href={modulSeite}>← {data.modul.name}</a>
 	<h1>Semesterplan mit KI importieren</h1>
 
