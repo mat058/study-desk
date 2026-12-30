@@ -405,3 +405,27 @@ describe('naechsteAbgaben: 14 Tage (10r)', () => {
 		expect(kommendeAbgaben(liste, JETZT)).toHaveLength(4);
 	});
 });
+
+describe('naechsteAbgaben: nichts in den 14 Tagen (D68)', () => {
+	const ids = (liste) => naechsteAbgaben(liste, JETZT).map((a) => a._id);
+	// Alle ausserhalb der 14 Tage, absichtlich unsortiert
+	const spaeter = [6, 2, 7, 1, 5, 3, 4].map((n) => abgabe(`s${n}`, `2027-0${n}-10`));
+
+	it('bleibt leer ohne kommende Termine; Überfälliges und «ohne Datum» zählen nicht', () => {
+		expect(ids([])).toEqual([]);
+		const keine = [abgabe('alt', '2026-11-01'), abgabe('offen', '', 'offen', 'm1', '')];
+		expect(ids(keine)).toEqual([]);
+	});
+
+	it('zeigt einen einzelnen späteren Termin', () => {
+		expect(ids([abgabe('s1', '2027-01-10')])).toEqual(['s1']);
+	});
+
+	it('zeigt höchstens die nächsten fünf, der früheste zuerst', () => {
+		expect(ids(spaeter)).toEqual(['s1', 's2', 's3', 's4', 's5']);
+	});
+
+	it('bleibt bei den 14 Tagen, sobald dort einer liegt', () => {
+		expect(ids([...spaeter, abgabe('bald', '2026-12-14')])).toEqual(['bald']);
+	});
+});
