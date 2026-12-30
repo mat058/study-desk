@@ -27,6 +27,14 @@ export function semesterAuswahl(module) {
 	return semester.sort(vergleicheSemesterNeuesteZuerst);
 }
 
+// Für «Alle Semester»: eine Gruppe pro Semester, neuestes zuerst, mit Anzahl und ECTS (10r)
+export function gruppiereNachSemester(module) {
+	return semesterAuswahl(module).map((semester) => {
+		const eigene = module.filter((modul) => modul.semester === semester);
+		return { semester, module: eigene, ...modulStatistik(eigene) };
+	});
+}
+
 // Welches Semester zeigt die Übersicht? `param` kommt aus ?semester=… und ist Benutzereingabe:
 // 'alle' zeigt alles, ein Semester aus der Liste filtert, alles andere ergibt das neueste Semester.
 // Ohne Module gibt es kein Semester, dann 'alle'.

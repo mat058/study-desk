@@ -2,8 +2,16 @@
 <script>
 	import ModulKarte from '#lib/components/ModulKarte.svelte';
 	import LeerZustand from '#lib/components/LeerZustand.svelte';
+	import { gruppiereNachSemester } from '#lib/module.js';
 
 	let { data } = $props();
+
+	// Bei «Alle» nach Semester gruppiert, sonst eine Gruppe ohne eigene Überschrift
+	let gruppen = $derived(
+		data.gewaehlt === 'alle'
+			? gruppiereNachSemester(data.module)
+			: [{ semester: '', module: data.module }]
+	);
 
 	let semesterText = $derived(data.gewaehlt === 'alle' ? 'Alle Semester' : data.gewaehlt);
 </script>
@@ -46,12 +54,22 @@
 </header>
 
 {#if data.hatModule}
-	<div class="raster">
-		{#each data.module as modul (modul._id)}
-			<ModulKarte {modul} zeile={modul.zeile} mitSemester={data.gewaehlt === 'alle'} />
-		{/each}
-		<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
-	</div>
+	{#each gruppen as gruppe, i (gruppe.semester)}
+		{#if gruppe.semester}
+			<h2 class="semester">
+				{gruppe.semester}
+				<span>{gruppe.anzahl} {gruppe.anzahl === 1 ? 'Modul' : 'Module'} · {gruppe.ects} ECTS</span>
+			</h2>
+		{/if}
+		<div class="raster">
+			{#each gruppe.module as modul (modul._id)}
+				<ModulKarte {modul} zeile={modul.zeile} ebene={gruppe.semester ? 3 : 2} />
+			{/each}
+			{#if i === gruppen.length - 1}
+				<a class="neue-karte" href="/module/neu">+ Modul hinzufügen</a>
+			{/if}
+		</div>
+	{/each}
 {:else}
 	<LeerZustand
 		titel="Noch keine Module"
@@ -110,6 +128,22 @@
 
 	.button:hover {
 		background: var(--farbe-akzent-dunkel);
+	}
+
+	.semester {
+		margin: var(--abstand-6) 0 var(--abstand-3);
+		font-size: 18px;
+	}
+
+	.semester:first-of-type {
+		margin-top: 0;
+	}
+
+	.semester span {
+		margin-left: var(--abstand-2);
+		color: var(--farbe-text-gedaempft);
+		font-size: 13px;
+		font-weight: 400;
 	}
 
 	/* Karten brechen von selbst um: auf dem Handy eine Spalte, auf dem Desktop drei */

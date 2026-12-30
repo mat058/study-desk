@@ -12,7 +12,8 @@ import {
 	sichereFarbe,
 	mailtoAdresse,
 	ordneNachweise,
-	nachweisText
+	nachweisText,
+	gruppiereNachSemester
 } from './module.js';
 
 const module = [
@@ -216,5 +217,20 @@ describe('nachweisText', () => {
 			'schriftlich · Note · 0 % · 90 Min.'
 		);
 		expect(nachweisText({ form: '', bewertung: '', gewichtung: '', dauer: '' })).toBe('');
+	});
+});
+
+describe('gruppiereNachSemester', () => {
+	it('gruppiert neuestes zuerst, mit Anzahl und ECTS, Reihenfolge darin bleibt', () => {
+		const gruppen = gruppiereNachSemester(module);
+		expect(gruppen.map((g) => [g.semester, g.anzahl, g.ects])).toEqual([
+			['HS26', 2, 12],
+			['FS26', 1, 3]
+		]);
+		expect(gruppen[0].module.map((m) => m._id)).toEqual(['a', 'b']);
+	});
+
+	it('ohne Module keine Gruppe', () => {
+		expect(gruppiereNachSemester([])).toEqual([]);
 	});
 });
