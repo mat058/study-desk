@@ -46,8 +46,11 @@ function falschesPasswort(bereich, feld) {
 
 // Nach einer Abo-Aktion zurück zur Karte oder, mit `zurueck` = Monat, ins Fenster im Kalender (10r).
 // Aus dem Formular kommt nur der Monat, nie eine Adresse.
-async function aboGespeichert({ request, cookies }, meldung) {
-	const monat = waehleMonat((await request.formData()).get('zurueck'));
+async function leseZurueck(request) {
+	return waehleMonat((await request.formData()).get('zurueck'));
+}
+
+function aboGespeichert(cookies, monat, meldung) {
 	setzeFlash(cookies, 'erfolg', meldung);
 	if (!monat) redirect(303, '/einstellungen#kalender-abo');
 	redirect(303, `${filterAdresse({ ansicht: 'kalender', monat })}&abo=1`);
@@ -126,22 +129,22 @@ export const actions = {
 
 	// Kalender-Abo: auch im Demo-Konto erlaubt (nur erfundene Daten, der Link liest nur).
 	// neueSessionId() liefert 32 zufällige Bytes, dieselbe Stärke wie eine Session-ID.
-	aboErstellen: async (event) => {
-		const { locals } = event;
+	aboErstellen: async ({ request, cookies, locals }) => {
+		const monat = await leseZurueck(request);
 		await db.erstelleIcsToken(locals.user.id, neueSessionId());
-		await aboGespeichert(event, 'Abo-Link erstellt.');
+		aboGespeichert(cookies, monat, 'Abo-Link erstellt.');
 	},
 
-	aboErneuern: async (event) => {
-		const { locals } = event;
+	aboErneuern: async ({ request, cookies, locals }) => {
+		const monat = await leseZurueck(request);
 		await db.erneuereIcsToken(locals.user.id, neueSessionId());
-		await aboGespeichert(event, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
+		aboGespeichert(cookies, monat, 'Neuer Link erstellt. Der alte gilt nicht mehr.');
 	},
 
-	aboBeenden: async (event) => {
-		const { locals } = event;
+	aboBeenden: async ({ request, cookies, locals }) => {
+		const monat = await leseZurueck(request);
 		await db.loescheIcsToken(locals.user.id);
-		await aboGespeichert(event, 'Abo beendet. Der Link gilt nicht mehr.');
+		aboGespeichert(cookies, monat, 'Abo beendet. Der Link gilt nicht mehr.');
 	},
 
 	loeschen: async (event) => {
