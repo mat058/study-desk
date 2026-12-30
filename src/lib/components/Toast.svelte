@@ -67,7 +67,7 @@
 		max-width: min(380px, calc(100vw - 2 * var(--abstand-4)));
 		padding: var(--abstand-3) var(--abstand-3) var(--abstand-3) var(--abstand-4);
 		border: 1px solid currentColor;
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 	}
 
@@ -94,7 +94,7 @@
 		height: 32px;
 		padding: 0;
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: transparent;
 		color: inherit;
 		cursor: pointer;

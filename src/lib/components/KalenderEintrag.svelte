@@ -165,7 +165,7 @@
 		width: min(20rem, calc(100vw - 16px));
 		padding: var(--abstand-3);
 		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -208,7 +208,7 @@
 		width: 44px;
 		height: 44px;
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: transparent;
 		color: var(--farbe-text-gedaempft);
 		cursor: pointer;

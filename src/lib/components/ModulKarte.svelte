@@ -42,9 +42,10 @@
 		flex-direction: column;
 		gap: var(--abstand-1);
 		padding: var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
 		border-left: 6px solid var(--modul-farbe);
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 

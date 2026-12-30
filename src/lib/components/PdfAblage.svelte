@@ -131,8 +131,8 @@
 		align-items: center;
 		gap: var(--abstand-3);
 		padding: var(--abstand-8) var(--abstand-4);
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		text-align: center;
 	}
 
@@ -147,7 +147,7 @@
 	}
 
 	.symbol {
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 	}
 
 	label {
@@ -160,8 +160,8 @@
 		align-items: center;
 		min-height: 44px;
 		padding: var(--knopf-polster) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-karte);
 		font-weight: 500;
 		cursor: pointer;
@@ -186,8 +186,8 @@
 		align-items: stretch;
 		min-width: 0;
 		min-height: 44px;
-		border: 1px dashed var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 	}
 
 	.kompakt.zieht {
@@ -217,7 +217,7 @@
 	.flaeche:focus-within {
 		outline: 2px solid var(--farbe-akzent);
 		outline-offset: 2px;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 	}
 
 	.entfernen {

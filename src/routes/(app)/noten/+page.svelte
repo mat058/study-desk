@@ -164,7 +164,7 @@
 
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
@@ -193,16 +193,16 @@
 
 	.assessment select {
 		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 	}
 
 	.assessment button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		cursor: pointer;
@@ -225,8 +225,9 @@
 		justify-content: space-between;
 		gap: var(--abstand-2);
 		padding: var(--abstand-3) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-neutral-bg);
 	}
 

@@ -158,7 +158,7 @@
 		display: inline-block;
 		padding: var(--knopf-polster) var(--abstand-4);
 		border: 1px solid var(--farbe-akzent);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;

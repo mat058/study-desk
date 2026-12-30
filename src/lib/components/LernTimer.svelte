@@ -103,8 +103,9 @@
 
 	.karte {
 		padding: var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -119,7 +120,7 @@
 
 	.uhr {
 		padding: var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-flaeche);
 		font-size: 40px;
 		font-weight: 700;
@@ -154,8 +155,8 @@
 
 	.zweitrangig {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-karte);
 		font-weight: 500;
 		cursor: pointer;

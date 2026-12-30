@@ -110,8 +110,8 @@
 
 	select {
 		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font: inherit;
@@ -119,7 +119,7 @@
 
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
@@ -157,8 +157,8 @@
 		display: grid;
 		place-items: center;
 		min-height: 120px;
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		color: var(--farbe-text-gedaempft);
 		font-weight: 500;
 		text-decoration: none;
@@ -166,6 +166,6 @@
 
 	.neue-karte:hover {
 		border-color: var(--farbe-akzent);
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 	}
 </style>

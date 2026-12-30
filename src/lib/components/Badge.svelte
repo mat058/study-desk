@@ -21,7 +21,7 @@
 		display: inline-block;
 		padding: 1px var(--abstand-2);
 		border: 1px solid transparent;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		font-size: 12px;
 		font-weight: 600;
 		line-height: 1.5;

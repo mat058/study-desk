@@ -213,7 +213,7 @@
 
 	.spalte {
 		padding: var(--abstand-3);
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-neutral-bg);
 	}
 
@@ -247,8 +247,8 @@
 	.leer {
 		margin: 0;
 		padding: var(--abstand-4);
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		color: var(--farbe-text-gedaempft);
 		text-align: center;
 	}
@@ -258,8 +258,9 @@
 		flex-direction: column;
 		gap: var(--abstand-2);
 		padding: var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -290,7 +291,7 @@
 	}
 
 	.modul-link {
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 	}
 
 	.modul-link:hover {

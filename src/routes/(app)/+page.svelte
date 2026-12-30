@@ -146,7 +146,8 @@
 	{#if data.module.length === 0 && data.hatModule}
 		<!-- Module gibt es, aber keines im aktuellen Semester: Hinweis statt nur leerer Karte -->
 		<p class="hinweis">
-			Keine Module im {data.semester} – <a href="/module?semester=alle">alle Module ansehen</a>
+			Keine Module im {data.semester} –
+			<a class="im-text" href="/module?semester=alle">alle Module ansehen</a>
 		</p>
 	{/if}
 </section>
@@ -174,7 +175,7 @@
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
 		border: 1px solid var(--farbe-akzent);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;
@@ -206,8 +207,9 @@
 	.karte {
 		margin-bottom: var(--abstand-6);
 		padding: var(--abstand-6);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -232,7 +234,7 @@
 	}
 
 	.kopf a {
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 		font-weight: 500;
 	}
 
@@ -300,8 +302,8 @@
 		display: grid;
 		place-items: center;
 		min-height: 100px;
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		color: var(--farbe-text-gedaempft);
 		font-weight: 500;
 		text-decoration: none;
@@ -314,7 +316,7 @@
 
 	.neue-karte:hover {
 		border-color: var(--farbe-akzent);
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 	}
 
 	/* Mittlere Breite: Kennzahlen 2 × 2 */

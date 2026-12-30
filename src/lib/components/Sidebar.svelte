@@ -92,6 +92,7 @@
 		height: 100%;
 		overflow-y: auto; /* in niedrigen Fenstern scrollen statt den User-Block abzuschneiden */
 		padding: var(--abstand-6) var(--abstand-4);
+		border-radius: 24px;
 		background: var(--farbe-sidebar);
 		color: var(--farbe-sidebar-text);
 	}
@@ -123,7 +124,7 @@
 		height: 40px;
 		padding: 0;
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: none;
 		color: inherit;
 		cursor: pointer;
@@ -138,6 +139,7 @@
 		.sidebar {
 			gap: var(--abstand-4);
 			padding: var(--abstand-2) var(--abstand-4);
+			border-radius: 0;
 		}
 
 		.menue-button {
@@ -175,7 +177,7 @@
 		align-items: center;
 		gap: var(--abstand-3);
 		padding: var(--abstand-2) var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -188,15 +190,16 @@
 		background: var(--farbe-sidebar-hover);
 	}
 
-	/* Aktiver Eintrag: Akzent-Hintergrund wie im Mockup, dazu fett,
-	   damit er nicht nur über die Farbe erkennbar ist (Barrierefreiheit) */
+	/* Aktiver Eintrag: heller Hintergrund, dazu fett, damit er nicht nur über die Farbe erkennbar ist
+	   (Barrierefreiheit) */
 	.eintrag[aria-current='page'] {
-		background: var(--farbe-akzent);
+		background: var(--farbe-icon);
+		color: var(--farbe-sidebar);
 		font-weight: 700;
 	}
 
 	.eintrag[aria-current='page'] :global(svg) {
-		color: var(--farbe-sidebar-text);
+		color: var(--farbe-sidebar);
 	}
 
 	/* User unten: margin-top auto schiebt ihn ans Ende der Spalte */

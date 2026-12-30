@@ -13,7 +13,7 @@
 <style>
 	.meldung {
 		padding: var(--abstand-2) var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 		text-align: center;
 	}
 

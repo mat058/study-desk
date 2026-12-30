@@ -56,8 +56,9 @@
 		min-height: 44px;
 		margin-bottom: var(--abstand-2);
 		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		font-weight: 500;
 		list-style: none;

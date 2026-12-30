@@ -41,8 +41,9 @@
 	.karte {
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -52,7 +53,7 @@
 
 	.button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		font-weight: 500;

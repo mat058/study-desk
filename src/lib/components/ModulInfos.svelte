@@ -52,8 +52,9 @@
 		gap: var(--abstand-4);
 		margin: 0;
 		padding: var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 		/* Lange Wörter (z. B. Links in Notizen) dürfen die Karte nicht sprengen */
 		overflow-wrap: anywhere;

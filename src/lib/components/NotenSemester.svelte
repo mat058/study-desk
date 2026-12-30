@@ -142,8 +142,9 @@
 
 <style>
 	.karte {
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -286,8 +287,8 @@
 	form input:not([type='hidden']) {
 		width: 90px;
 		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 	}
 
 	form input[aria-invalid='true'] {
@@ -297,7 +298,7 @@
 	button {
 		padding: var(--knopf-polster) var(--abstand-4);
 		border: none;
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		background: var(--farbe-akzent);
 		color: var(--farbe-text-auf-akzent);
 		cursor: pointer;

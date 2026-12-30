@@ -29,8 +29,9 @@
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
 		padding: var(--abstand-4) var(--abstand-6);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -70,7 +71,7 @@
 
 	a {
 		margin-left: auto;
-		color: var(--farbe-akzent);
+		color: var(--farbe-link);
 		font-weight: 500;
 		white-space: nowrap;
 	}

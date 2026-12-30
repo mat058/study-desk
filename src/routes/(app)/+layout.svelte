@@ -40,6 +40,8 @@
 		position: sticky;
 		top: 0;
 		height: 100dvh;
+		/* Die Sidebar schwebt mit Abstand zum Rand */
+		padding: var(--abstand-4) 0 var(--abstand-4) var(--abstand-4);
 	}
 
 	main {
@@ -57,6 +59,7 @@
 		.sidebar-spalte {
 			z-index: 5;
 			height: auto;
+			padding: 0;
 		}
 
 		main {
@@ -75,7 +78,7 @@
 		left: var(--abstand-2);
 		z-index: 10;
 		padding: var(--abstand-2) var(--abstand-3);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		transform: translateY(-200%);
 	}

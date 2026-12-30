@@ -29,7 +29,9 @@
 			gelesen={form?.gelesen}
 		/>
 		<p class="termine">
-			Termine holst du mit <a href="/module/{data.modul._id}/import">Semesterplan importieren</a>.
+			Termine holst du mit <a class="im-text" href="/module/{data.modul._id}/import"
+				>Semesterplan importieren</a
+			>.
 		</p>
 	</div>
 
@@ -53,8 +55,9 @@
 	.karte {
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
@@ -68,7 +71,8 @@
 		margin-top: var(--abstand-6);
 		padding: var(--abstand-6);
 		border: 1px solid var(--farbe-fehler);
-		border-radius: var(--radius-gross);
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 

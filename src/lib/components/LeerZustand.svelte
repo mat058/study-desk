@@ -21,8 +21,8 @@
 		align-items: center;
 		gap: var(--abstand-3);
 		padding: var(--abstand-8);
-		border: 2px dashed var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 2px dashed var(--farbe-feldrand);
+		border-radius: var(--radius-karte);
 		text-align: center;
 	}
 

@@ -37,8 +37,8 @@
 
 	textarea {
 		padding: var(--abstand-2) var(--abstand-3);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-klein);
+		border: 1px solid var(--farbe-feldrand);
+		border-radius: var(--radius-feld);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 		font: inherit;

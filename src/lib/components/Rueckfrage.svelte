@@ -34,7 +34,7 @@
 <style>
 	button {
 		padding: var(--knopf-polster) var(--abstand-4);
-		border-radius: var(--radius-klein);
+		border-radius: var(--radius-knopf);
 		font: inherit;
 		font-weight: 500;
 		cursor: pointer;
@@ -54,7 +54,7 @@
 	}
 
 	.abbrechen {
-		border: 1px solid var(--farbe-rand);
+		border: 1px solid var(--farbe-feldrand);
 		background: var(--farbe-karte);
 		color: var(--farbe-text);
 	}
@@ -67,7 +67,7 @@
 		width: min(440px, calc(100vw - 2 * var(--abstand-4)));
 		padding: var(--abstand-6);
 		border: none;
-		border-radius: var(--radius-gross);
+		border-radius: var(--radius-karte);
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 		color: var(--farbe-text);
 	}

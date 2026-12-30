@@ -34,7 +34,9 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="leer">Keine Module im {semester} – <a href="/module/neu">Modul anlegen</a></p>
+		<p class="leer">
+			Keine Module im {semester} – <a class="im-text" href="/module/neu">Modul anlegen</a>
+		</p>
 	{/if}
 
 	{#if ziel}
@@ -51,8 +53,9 @@
 <style>
 	.karte {
 		padding: var(--abstand-4);
-		border: 1px solid var(--farbe-rand);
-		border-radius: var(--radius-gross);
+		border: 1px solid transparent;
+		box-shadow: var(--schatten-karte);
+		border-radius: var(--radius-karte);
 		background: var(--farbe-karte);
 	}
 
