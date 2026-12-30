@@ -5,7 +5,7 @@
 -->
 <script>
 	import Badge from '#lib/components/Badge.svelte';
-	import { terminArt } from '#lib/datum.js';
+	import { terminArt, formatiereWoche } from '#lib/datum.js';
 
 	let { abgabe } = $props();
 
@@ -14,6 +14,13 @@
 
 {#if art === 'offen'}
 	<Badge variante="ohne-termin">Ohne Datum</Badge>
+{:else if abgabe.ganzeWoche}
+	<span class="datum" class:rot={abgabe.rueckstand}
+		>ganze Woche · {formatiereWoche(abgabe.datum)}</span
+	>
+	{#if abgabe.rueckstand}
+		<Badge variante="ueberfaellig">Verpasst</Badge>
+	{/if}
 {:else}
 	<span class="datum" class:rot={abgabe.rueckstand}>
 		{abgabe.datumKurz}{#if abgabe.zeit !== '' && abgabe.zeit !== '23:59'}&nbsp;{abgabe.zeit}{/if}

@@ -64,3 +64,21 @@ describe('datum-Action', () => {
 		expect(db.updateDeadline).not.toHaveBeenCalled();
 	});
 });
+
+describe('datum-Action bei ganzer Woche (D67)', () => {
+	it('nimmt die ganze Woche zurück', async () => {
+		db.getDeadline.mockResolvedValue({
+			_id: 't1',
+			titel: 'P',
+			typ: 'praesenz',
+			datum: '',
+			ganzeWoche: true
+		});
+		await expect(sende({ datum: '2027-01-15' })).rejects.toMatchObject({ status: 303 });
+		expect(db.updateDeadline).toHaveBeenCalledWith('anna', 't1', {
+			datum: '2027-01-15',
+			zeit: '23:59',
+			ganzeWoche: false
+		});
+	});
+});

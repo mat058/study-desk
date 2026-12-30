@@ -166,7 +166,9 @@ const ABGABE_FELDER = [
 	'gewichtung',
 	'note',
 	'bestanden',
-	'hinweis'
+	'hinweis',
+	// Präsenzpflicht Montag bis Freitag, `datum` ist dann der Freitag (D67)
+	'ganzeWoche'
 ];
 
 // `art` ('manuell' oder 'timer') steht nur beim Anlegen fest und lässt sich nicht ändern

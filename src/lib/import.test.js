@@ -12,7 +12,8 @@ import {
 	pruefeZeilen,
 	importMeldung,
 	leseFrist,
-	limitKontoMeldung
+	limitKontoMeldung,
+	VERGANGEN
 } from './import.js';
 
 const HEUTE = '2026-12-24';
@@ -731,8 +732,40 @@ describe('Präsenzpflicht aus einer Woche', () => {
 		expect(zeile(ausWoche)).toMatchObject({
 			titel: 'Präsenzpflicht (Woche 8)',
 			datum: '',
-			wochenDatum: '2026-11-08'
+			wochenDatum: '2026-11-08',
+			// Nur der Tag fehlt: nicht «unsicher» (D67)
+			unsicher: false
 		});
+	});
+
+	it('bleibt «unsicher», wenn sonst etwas nicht stimmt', () => {
+		expect(zeile({ ...ausWoche, zeit: '25:00' }).unsicher).toBe(true);
+	});
+
+	const lese = (zeilen) =>
+		pruefeZeilen(
+			zeilen.map((z) => ({ ...z, uebernehmen: true })),
+			MODUL
+		);
+	const imFormular = (felder) => ({ ...zeile(ausWoche), terminArt: 'datum', ...felder });
+
+	it('hat weder «Ohne Datum» noch «Unsicher»; vergangen erst nach dem Freitag', () => {
+		const gruende = (heute) => ergaenzeGruende([zeile(ausWoche)], [], heute)[0].gruende;
+		expect(gruende('2026-11-06')).toEqual([]);
+		expect(gruende('2026-11-07')).toEqual([VERGANGEN]);
+	});
+
+	it('speichert den Freitag mit ganzeWoche', () => {
+		const [abgabe] = lese([imFormular()]).abgaben;
+		expect(abgabe).toMatchObject({ datum: '2026-11-06', ganzeWoche: true });
+	});
+
+	it.each([
+		['eigenes Datum', { datum: '2026-11-03' }],
+		['anderer Typ', { typ: 'abgabe' }],
+		['nur Monat', { terminArt: 'monat', datum: '2026-11' }]
+	])('%s: kein ganzeWoche', (_name, felder) => {
+		expect(lese([imFormular(felder)]).abgaben[0]).not.toHaveProperty('ganzeWoche');
 	});
 
 	it('behält ein festes Datum aus dem Dokument', () => {

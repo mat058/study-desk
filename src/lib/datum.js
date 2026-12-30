@@ -214,6 +214,22 @@ export function fristAusWoche(datum, wochentag, wochenSpaeter) {
 	return datumPlusTage(datum, wochentag - 1 - seitMontag + 7 * wochenSpaeter);
 }
 
+// Die Arbeitswoche (Montag bis Freitag) eines Datums, für die Präsenzpflicht einer ganzen Woche (D67)
+export function arbeitswoche(datum) {
+	return [1, 2, 3, 4, 5].map((wochentag) => fristAusWoche(datum, wochentag, 0));
+}
+
+// '2026-11-06' → '02.–06.11.2026'. Monat und Jahr stehen nur vorne, wenn sie vom Freitag abweichen.
+export function formatiereWoche(datum) {
+	const tage = arbeitswoche(datum);
+	const montag = formatiereDatum(tage[0]);
+	const freitag = formatiereDatum(tage[4]);
+	let von = montag;
+	if (montag.slice(6) === freitag.slice(6)) von = montag.slice(0, 6);
+	if (montag.slice(3) === freitag.slice(3)) von = montag.slice(0, 3);
+	return `${von}–${freitag}`;
+}
+
 // Ist der Text ein echtes Kalenderdatum? ('2026-02-30' gibt es nicht.) Nur 2000–2099 wie beim
 // Kalender-Monat: Ein Tippfehler wie das Jahr 0999 oder 9999 liesse das Kalender-Abo abstürzen.
 export function istEchtesDatum(datum) {

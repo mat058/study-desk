@@ -12,8 +12,15 @@
 	import Badge from '#lib/components/Badge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { TYPEN, istBewertbar } from '#lib/konstanten.js';
-	import { formatiereDatum, zeitFuersFeld, fristDatum, heuteZuerich } from '#lib/datum.js';
-	import { OHNE_DATUM, VERGANGEN } from '#lib/import.js';
+	import {
+		formatiereDatum,
+		formatiereWoche,
+		zeitFuersFeld,
+		fristDatum,
+		arbeitswoche,
+		heuteZuerich
+	} from '#lib/datum.js';
+	import { OHNE_DATUM, VERGANGEN, istGanzeWoche } from '#lib/import.js';
 
 	// angekreuzt gehört der Liste (bind:), damit «Alle / Keine» und die Zahl im Knopf stimmen.
 	// onunvollstaendig: Die Liste klappt die Gruppe auf, bevor der Fokus auf das Feld springt
@@ -30,7 +37,14 @@
 
 	let typ = $derived(TYPEN.find((eintrag) => eintrag.wert === stand.typ));
 	let art = $derived(stand.terminArt === 'monat' ? 'monat' : 'datum');
+	// Der Freitag der Woche, wenn die Präsenzpflicht für die ganze Woche gilt, sonst ''
+	let wochenFreitag = $derived(
+		istGanzeWoche({ ...stand, terminArt: art, wochenDatum: zeile.wochenDatum })
+			? arbeitswoche(zeile.wochenDatum)[4]
+			: ''
+	);
 	let termin = $derived.by(() => {
+		if (wochenFreitag) return `ganze Woche · ${formatiereWoche(wochenFreitag)}`;
 		if (art === 'monat') return formatiereDatum(`${stand.jahr}-${stand.monat}`) || 'Ohne Datum';
 		if (stand.datum === '') return 'Ohne Datum';
 		const datum = formatiereDatum(stand.datum);
@@ -57,7 +71,10 @@
 			: stand.datum
 	);
 	const heute = heuteZuerich();
-	let vergangen = $derived(datumImFeld !== '' && fristDatum(datumImFeld) < heute);
+	let vergangen = $derived.by(() => {
+		const frist = wochenFreitag || datumImFeld;
+		return frist !== '' && fristDatum(frist) < heute;
+	});
 
 	// «Ohne Datum» und «Vergangenheit» folgen den Feldern, die übrigen Gründe stehen fest
 	const ausDenFeldern = [OHNE_DATUM, VERGANGEN];
@@ -132,7 +149,9 @@
 					onunvollstaendig?.();
 				}}
 			/>
-			{#if zeile.wochenDatum && art === 'datum' && stand.datum === zeile.wochenDatum}
+			{#if wochenFreitag}
+				<p class="info">Ohne Datum gilt die ganze Woche.</p>
+			{:else if zeile.wochenDatum && art === 'datum' && stand.datum === zeile.wochenDatum}
 				<p class="info">Datum aus der Woche abgeleitet</p>
 			{/if}
 			<Feld name="ort-{nummer}" label="Ort" wert={zeile.ort} fehler={fehler.ort} />

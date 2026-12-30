@@ -147,7 +147,9 @@ export const actions = {
 		} else if (fehler) {
 			setzeFlash(cookies, 'fehler', fehler);
 		} else {
-			if (!(await db.updateDeadline(userId, abgabe._id, werte))) nichtGefunden(cookies);
+			// Ein neu gesetzter Tag gilt allein, nicht mehr für die ganze Woche (D67)
+			const neu = abgabe.ganzeWoche ? { ...werte, ganzeWoche: false } : werte;
+			if (!(await db.updateDeadline(userId, abgabe._id, neu))) nichtGefunden(cookies);
 			const gespeichert = { titel: abgabe.titel, status: abgabe.status, datum: werte.datum };
 			setzeFlash(cookies, 'erfolg', abgabeGespeichert(gespeichert, ''));
 		}

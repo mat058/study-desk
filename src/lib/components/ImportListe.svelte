@@ -8,8 +8,7 @@
 	import UebungenFrist from '#lib/components/UebungenFrist.svelte';
 	import { MAX_ZEILEN, STANDARD_FRIST, angekreuztNachSammelKnopf } from '#lib/import.js';
 	import { teileUebungen } from '#lib/abgaben.js';
-	import AuswahlFeld from '#lib/components/AuswahlFeld.svelte';
-	import { fristAusWoche, WOCHENTAGE } from '#lib/datum.js';
+	import { fristAusWoche } from '#lib/datum.js';
 
 	// anzahl: angekreuzte Zeilen, für den Knopf der Seite (bind:)
 	// frist: Einstellung der Leiste nach einer Fehlermeldung (leseFrist)
@@ -70,35 +69,6 @@
 		});
 	}
 
-	// Präsenzpflicht aus einer Woche kommt ohne Datum. Weiss man, wann der Unterricht ist, setzt diese
-	// Auswahl alle auf den Tag in ihrer Woche (D63).
-	// svelte-ignore state_referenced_locally
-	const praesenz = zeilen
-		.map((zeile, nummer) => ({ ...zeile, nummer }))
-		.filter((zeile) => zeile.typ === 'praesenz' && zeile.wochenDatum);
-	const tagOptionen = [
-		{ wert: '', label: 'Keiner (ohne Datum)' },
-		...WOCHENTAGE.map(({ wert, label }) => ({ wert: String(wert), label }))
-	];
-	// Nach einer Fehlermeldung steht die Wahl wieder da: Sie ergibt sich aus den Daten der Zeilen
-	const tage = new Set(
-		praesenz.map(
-			({ datum, wochenDatum }) =>
-				WOCHENTAGE.find(({ wert }) => datum === fristAusWoche(wochenDatum, wert, 0))?.wert
-		)
-	);
-	const gewaehlterTag = tage.size === 1 ? String([...tage][0] ?? '') : '';
-
-	function uebernimmTag(ereignis) {
-		const tag = Number(ereignis.currentTarget.value);
-		for (const { nummer, wochenDatum } of praesenz) {
-			if (feld(`typ-${nummer}`).value !== 'praesenz') continue;
-			const ziel = feld(`datum-${nummer}`);
-			ziel.value = tag ? fristAusWoche(wochenDatum, tag, 0) : '';
-			ziel.dispatchEvent(new Event('input', { bubbles: true }));
-		}
-	}
-
 	// Nach einer Ablehnung steht der Fokus beim ersten fehlerhaften Feld
 	function fokussiereFehler(element) {
 		element.querySelector('[aria-invalid="true"]')?.focus();
@@ -139,18 +109,6 @@
 {/snippet}
 
 <div bind:this={behaelter} {@attach fokussiereFehler}>
-	{#if mitJs && praesenz.length > 0}
-		<div class="praesenz">
-			<!-- Der Server liest dieses Feld nicht, gespeichert wird das Datum in den Zeilen -->
-			<AuswahlFeld
-				name="praesenz-wochentag"
-				label="Wochentag des Unterrichts (für die Präsenzpflicht)"
-				optionen={tagOptionen}
-				wert={gewaehlterTag}
-				onchange={uebernimmTag}
-			/>
-		</div>
-	{/if}
 	{#if rest.length > 0}
 		{@render liste(rest)}
 	{/if}
@@ -184,11 +142,6 @@
 </div>
 
 <style>
-	.praesenz {
-		padding-block: var(--abstand-3);
-		border-top: 1px solid var(--farbe-rand);
-	}
-
 	.kopf {
 		display: flex;
 		flex-wrap: wrap;

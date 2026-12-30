@@ -140,3 +140,20 @@ describe('baueIcs', () => {
 		expect(entfaltet(inhalt)).toContain(titel);
 	});
 });
+
+describe('Präsenzpflicht einer ganzen Woche (D67)', () => {
+	const woche = termin({ typ: 'praesenz', datum: '2026-11-06', zeit: '23:59', ganzeWoche: true });
+
+	it('ist ein ganztägiger Eintrag von Montag bis Freitag', () => {
+		const inhalt = zeilen(baueIcs([woche], MODULE));
+		expect(inhalt.filter((z) => z === 'BEGIN:VEVENT')).toHaveLength(1);
+		expect(inhalt).toContain('DTSTART;VALUE=DATE:20261102');
+		expect(inhalt).toContain('DTEND;VALUE=DATE:20261107');
+	});
+
+	it('ohne das Feld nur der gespeicherte Tag', () => {
+		const inhalt = zeilen(baueIcs([{ ...woche, ganzeWoche: undefined }], MODULE));
+		expect(inhalt).toContain('DTSTART;VALUE=DATE:20261106');
+		expect(inhalt).toContain('DTEND;VALUE=DATE:20261107');
+	});
+});

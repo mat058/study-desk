@@ -6,6 +6,7 @@ import {
 	WOCHENTAGE,
 	datumPlusTage,
 	fristAusWoche,
+	arbeitswoche,
 	fristDatum,
 	formatiereDatum,
 	terminArt
@@ -74,13 +75,24 @@ export function gruppenText(uebungen) {
 	};
 }
 
+// An welchen Tagen steht ein Termin? Die Präsenzpflicht einer ganzen Woche Montag bis Freitag (D67).
+function tageVon({ datum, ganzeWoche }) {
+	return ganzeWoche && terminArt(datum) === 'datum' ? arbeitswoche(datum) : [datum];
+}
+
 // Alles, was die Kalender-Ansicht für einen Monat braucht. `heute`: Datum in Zürich (JJJJ-MM-TT).
 export function baueKalender(zeilen, monat, heute) {
 	const nachTag = new Map();
 	for (const zeile of zeilen) {
 		if (terminArt(zeile.datum) !== 'datum') continue;
-		if (!nachTag.has(zeile.datum)) nachTag.set(zeile.datum, []);
-		nachTag.get(zeile.datum).push(zeile);
+		const tage = tageVon(zeile);
+		// Steht ein Termin an mehreren Tagen, braucht jedes Vorkommen eigene IDs. Der erste Tag im
+		// gezeigten Monat behält die ID ohne Zusatz: Dorthin springt man nach einem Statuswechsel.
+		const haupttag = tage.find((tag) => tag.startsWith(monat)) ?? tage[0];
+		for (const tag of tage) {
+			if (!nachTag.has(tag)) nachTag.set(tag, []);
+			nachTag.get(tag).push(tag === haupttag ? zeile : { ...zeile, idZusatz: `-${tag}` });
+		}
 	}
 
 	const wochen = monatsraster(monat).map((woche) =>
@@ -105,8 +117,9 @@ export function baueKalender(zeilen, monat, heute) {
 		monat,
 		titel: formatiereDatum(monat),
 		monatsName: MONATE[monatsZahl - 1],
-		// Alles, was in diesen Monat gehört: mit Datum oder nur mit dem Monat
-		anzahl: zeilen.filter((zeile) => zeile.datum.startsWith(monat)).length,
+		// Alles, was in diesen Monat gehört: mit Datum oder nur mit dem Monat. Jeder Termin zählt einmal,
+		// auch wenn er an fünf Tagen steht.
+		anzahl: zeilen.filter((zeile) => tageVon(zeile).some((tag) => tag.startsWith(monat))).length,
 		wochen,
 		nurMonat: { anzahl: nurMonat.length, ...teileTag(nurMonat, Infinity) },
 		// Ohne Datum: eine Zeile pro Termin, ohne Übungs-Gruppe (10r: jede bekommt ein Datumsfeld)

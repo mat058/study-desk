@@ -19,6 +19,7 @@ import {
 	terminArt,
 	fristDatum,
 	fristAusWoche,
+	arbeitswoche,
 	verschiebeMonat,
 	MONATE,
 	WOCHENTAGE
@@ -123,6 +124,12 @@ function haengeWocheAn(zeilen) {
 	});
 }
 
+// Präsenzpflicht aus einer Woche, noch ohne eigenen Tag: Sie gilt Montag bis Freitag (D67). In der
+// Vorschau bleibt `datum` leer, gespeichert wird der Freitag mit `ganzeWoche` (pruefeZeilen).
+export function istGanzeWoche({ typ, terminArt: art, datum, wochenDatum }) {
+	return typ === 'praesenz' && art !== 'monat' && datum === '' && Boolean(wochenDatum);
+}
+
 // Wie oft kommt jeder Wert vor?
 function zaehle(werte) {
 	const anzahl = new Map();
@@ -164,9 +171,9 @@ function bereinigeEintrag(eintrag) {
 	const typ = typOk ? typRoh : STANDARD_TYP;
 	const datumGelesen = datumOk ? datumRoh : '';
 	const wochenDatum = wochenDatumVon(eintrag?.datumAusWoche, typ, datumGelesen);
-	// Präsenzpflicht aus einer Woche: Der Wochentag ist unbekannt, darum ohne Datum. In der Vorschau
-	// lässt sich «Wochentag des Unterrichts» wählen (D63).
-	const datum = typ === 'praesenz' && wochenDatum ? '' : wochenDatum || datumGelesen;
+	// Präsenzpflicht aus einer Woche: Der Wochentag ist unbekannt, darum gilt die ganze Woche (D67)
+	const ganzeWoche = typ === 'praesenz' && wochenDatum !== '';
+	const datum = ganzeWoche ? '' : wochenDatum || datumGelesen;
 	const art = terminArt(datum);
 	// Ohne Uhrzeit bleibt das Feld leer, 23:59 setzt erst das Speichern ein (D51)
 	const zeit = zeitOk && art !== 'monat' ? zeitRoh : '';
@@ -204,7 +211,8 @@ function bereinigeEintrag(eintrag) {
 		bewertung,
 		gewichtung,
 		unsicher:
-			eintrag?.unsicher !== false ||
+			// Bei der ganzen Woche fehlt nur der Tag, das ist nicht «unsicher». Prüffehler zählen weiter.
+			(!ganzeWoche && eintrag?.unsicher !== false) ||
 			!typOk ||
 			!datumOk ||
 			!zeitOk ||
@@ -230,11 +238,13 @@ export function ergaenzeGruende(zeilen, vorhandene, heute) {
 		const aehnlich = duplikat ? undefined : treffer.get(i)?.abgabe;
 		const doppelt = !duplikat && wiederholt.has(i);
 		// Bei «Nur Monat» erst, wenn der Monat vorbei ist
-		const vergangen = zeile.datum !== '' && fristDatum(zeile.datum) < heute;
+		const ganzeWoche = istGanzeWoche(zeile);
+		const frist = ganzeWoche ? arbeitswoche(zeile.wochenDatum)[4] : zeile.datum;
+		const vergangen = frist !== '' && fristDatum(frist) < heute;
 		if (duplikat) gruende.push('Schon im Modul vorhanden');
 		if (aehnlich) gruende.push(`Vielleicht schon vorhanden: «${aehnlich.titel}»`);
 		if (doppelt) gruende.push('Doppelt in dieser Liste');
-		if (zeile.datum === '' && !istHalberMonat(zeile)) gruende.push(OHNE_DATUM);
+		if (zeile.datum === '' && !istHalberMonat(zeile) && !ganzeWoche) gruende.push(OHNE_DATUM);
 		if (vergangen) gruende.push(VERGANGEN);
 		if (zeile.unsicher) gruende.push('Unsicher erkannt');
 		const vielleicht = Boolean(aehnlich);
@@ -431,12 +441,13 @@ export function pruefeZeilen(zeilen, moduleId) {
 		if (!zeile.uebernehmen) return { ...zeile, fehler: {} };
 		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, hinweis } = zeile;
 		const { bewertung, gewichtung } = zeile;
+		const ganzeWoche = istGanzeWoche(zeile);
 		const { ok, fehler, werte } = pruefeAbgabe({
 			moduleId,
 			titel,
 			typ,
 			terminArt: art,
-			datum,
+			datum: ganzeWoche ? arbeitswoche(zeile.wochenDatum)[4] : datum,
 			// Leere Dropdowns bei «Nur Monat»: datum ist dann '' und ergibt den Fehler beim Feld
 			monat: monat || undefined,
 			jahr: jahr || undefined,
@@ -446,9 +457,11 @@ export function pruefeZeilen(zeilen, moduleId) {
 			bewertung,
 			gewichtung
 		});
-		// Den Hinweis kennt nur der Import: pruefeAbgabe lässt ihn weg, damit «Termin bearbeiten»
-		// ihn nicht überschreiben kann
-		if (ok) abgaben.push({ ...werte, hinweis: hinweis ?? '' });
+		// Hinweis und ganze Woche kennt nur der Import: pruefeAbgabe lässt sie weg, damit «Termin
+		// bearbeiten» sie nicht überschreiben kann
+		if (ok) {
+			abgaben.push({ ...werte, hinweis: hinweis ?? '', ...(ganzeWoche && { ganzeWoche: true }) });
+		}
 		return { ...zeile, fehler };
 	});
 	const ok = geprueft.every((zeile) => Object.keys(zeile.fehler).length === 0);

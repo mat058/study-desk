@@ -8,6 +8,7 @@ import {
 	abgabeGespeichert,
 	abgabeGeloescht,
 	gueltigerStatus,
+	bleibtGanzeWoche,
 	leseFilter,
 	filterParameter,
 	filterAdresse,
@@ -83,6 +84,7 @@ export const actions = {
 		// Ereignisse kennen kein «In Arbeit» (D52): deckt Typwechsel und manipulierte Anfragen ab
 		werte.status = gueltigerStatus(werte.typ, werte.status);
 		if (!ok) return fail(400, { fehler, werte });
+		if (vorher.ganzeWoche) werte.ganzeWoche = bleibtGanzeWoche(vorher, werte);
 
 		// null heisst hier: das gewählte Modul gehört nicht dem User (die Abgabe gibt es ja)
 		const abgabe = await db.updateDeadline(userId, params.id, werte);
