@@ -1,12 +1,12 @@
 <!--
-	Dashboard (Mockup M03): Kennzahlen, die Termine der nächsten 14 Tage, überfällige Abgaben (eigener Block, höchstens 3) und die Module des aktuellen Semesters.
+	Dashboard (Mockup M03): fünf Kennzahl-Blöcke (D66), die Termine der nächsten 14 Tage, überfällige Abgaben (eigener Block, höchstens 3) und die Module des aktuellen Semesters.
 	Ohne Module und Abgaben der Leer-Zustand M19 mit Willkommensbox (schliesst #16).
 	Bewusst nicht: «Widgets anpassen» (Erweiterung, kein toter Link, D33/D40).
 -->
 <script>
 	import { vorname } from '#lib/name.js';
+	import { filterAdresse } from '#lib/abgaben.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
-	import LernzeitKarte from '#lib/components/LernzeitKarte.svelte';
 	import ModulKarte from '#lib/components/ModulKarte.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import TypMarke from '#lib/components/TypMarke.svelte';
@@ -16,6 +16,9 @@
 
 	let k = $derived(data.kennzahlen);
 	let istLeer = $derived(!data.hatModule && !data.hatAbgaben);
+	let lernzeit = $derived(data.lernzeit);
+
+	const ueberfaelligAdresse = filterAdresse({ status: 'ueberfaellig' });
 </script>
 
 {#snippet abgabeZeile(abgabe)}
@@ -48,12 +51,16 @@
 	</div>
 </header>
 
+<!-- Fünf Blöcke, jeder führt zur passenden Seite (D66) -->
 <div class="kennzahlen">
+	<!-- Ohne Rückstand bleibt der Block weiss, sonst sähe «0» nach Fehler aus -->
 	<KpiKarte
 		titel="Überfällig"
 		wert={k.ueberfaellig}
 		untertitel={k.ueberfaelligZeile}
 		warnung={k.ueberfaellig > 0}
+		ton={k.ueberfaellig > 0 ? 'rot' : ''}
+		href={ueberfaelligAdresse}
 	/>
 	<KpiKarte
 		titel="Diese Woche"
@@ -61,24 +68,35 @@
 		zusatz={k.wochenZeitraum}
 		untertitel={k.wochenHinweis.text}
 		warnung={k.wochenHinweis.warnung}
+		ton="blau"
+		href={filterAdresse()}
 	/>
 	<KpiKarte
 		titel="Fortschritt"
 		wert="{k.erledigt} / {k.gesamt}"
 		untertitel="Termine erledigt"
 		anteil={k.gesamt > 0 ? k.erledigt / k.gesamt : 0}
+		ton="gruen"
+		href={filterAdresse({ ansicht: 'kanban' })}
+	/>
+	<KpiKarte
+		titel="Lernzeit diese Woche"
+		wert={lernzeit.total}
+		anteil={lernzeit.ziel ? Math.min(1, lernzeit.ziel.prozent / 100) : null}
+		untertitel={lernzeit.ziel
+			? `${lernzeit.ziel.prozent} % von ${lernzeit.ziel.stunden.toLocaleString('de-CH')} h`
+			: ''}
+		ton="gelb"
+		href="/lernzeit"
 	/>
 	<KpiKarte
 		titel="Notenschnitt"
 		wert={data.notenschnitt}
 		untertitel={data.notenschnitt === '–' ? 'Note eintragen' : 'alle Semester, nach ECTS'}
+		ton="violett"
 		href="/noten"
 	/>
 </div>
-
-{#if data.lernzeit}
-	<LernzeitKarte {...data.lernzeit} />
-{/if}
 
 {#if istLeer}
 	<section class="willkommen">
@@ -117,7 +135,7 @@
 		<div class="kopf">
 			<h2>Überfällig</h2>
 			{#if k.ueberfaellig > data.ueberfaellige.length}
-				<a href="/abgaben">Alle {k.ueberfaellig} überfälligen ansehen</a>
+				<a href={ueberfaelligAdresse}>Alle {k.ueberfaellig} überfälligen ansehen</a>
 			{/if}
 		</div>
 		<ul class="liste">
@@ -198,7 +216,7 @@
 
 	.kennzahlen {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
 	}
@@ -319,14 +337,18 @@
 		color: var(--farbe-link);
 	}
 
-	/* Mittlere Breite: Kennzahlen 2 × 2 */
+	/* Mittlere Breite: drei Spalten, der fünfte Block füllt den Rest der zweiten Reihe */
 	@media (max-width: 1100px) {
 		.kennzahlen {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.kennzahlen > :global(:last-child) {
+			grid-column: span 2;
 		}
 	}
 
-	/* Handy: Kennzahlen 2 × 2 kompakt, Buttons untereinander, Liste mit Typ unter dem Titel */
+	/* Handy: Kennzahlen in zwei Spalten, kompakt, Buttons untereinander, Liste mit Typ unter dem Titel */
 	@media (max-width: 767px) {
 		.knoepfe {
 			flex-direction: column;
@@ -338,6 +360,7 @@
 		}
 
 		.kennzahlen {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: var(--abstand-3);
 		}
 

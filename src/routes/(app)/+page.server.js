@@ -68,19 +68,16 @@ export async function load({ locals }) {
 		};
 	};
 
-	// Lernzeit der Woche (US-35); ohne Module und ohne Sessions gibt es nichts zu zeigen
+	// Lernzeit der Woche (US-35)
 	const lernMinuten = wochenSummen(sessions, [], jetzt).total;
 	const zielStunden = konto.wochenzielStunden;
-	const lernzeit =
-		module.length === 0 && sessions.length === 0
-			? null
-			: {
-					total: dauerText(lernMinuten),
-					ziel:
-						zielStunden === null
-							? null
-							: { stunden: zielStunden, prozent: zielProzent(lernMinuten, zielStunden) }
-				};
+	const lernzeit = {
+		total: dauerText(lernMinuten),
+		ziel:
+			zielStunden === null
+				? null
+				: { stunden: zielStunden, prozent: zielProzent(lernMinuten, zielStunden) }
+	};
 
 	return {
 		lernzeit,

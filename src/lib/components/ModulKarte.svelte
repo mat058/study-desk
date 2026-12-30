@@ -1,5 +1,5 @@
 <!--
-	Karte für ein Modul in der Übersicht (Mockup M07): Farbbalken links, Name, «PT · 6 ECTS», Dozierende.
+	Karte für ein Modul (Mockup M07, D66): in der Modulfarbe, oben Kürzel und ECTS, dann Name und Dozierende.
 	Darunter die Zeile «2 offen · nächste 22.11.» / «1 überfällig» / «alles erledigt» und der Fortschrittsbalken
 	(erledigt / alle Abgaben des Moduls). Die Zeile rechnet dashboard.js (modulZeile), die Seite gibt sie mit.
 	Die ganze Karte ist klickbar: Der Link im Namen wird mit ::after über die Karte gelegt.
@@ -22,7 +22,11 @@
 	<svelte:element this={`h${ebene}`} class="name"
 		><a href="/module/{modul._id}">{modul.name}</a></svelte:element
 	>
-	<p class="meta">{modul.kuerzel} · {modul.ects} ECTS</p>
+	<!-- Steht im Code nach dem Namen (Screenreader), angezeigt wird es darüber (order) -->
+	<p class="meta">
+		<span class="kuerzel">{modul.kuerzel}</span>
+		<span>{modul.ects} ECTS</span>
+	</p>
 	{#if modul.dozierende}
 		<p class="dozierende">{modul.dozierende}</p>
 	{/if}
@@ -41,12 +45,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--abstand-1);
-		padding: var(--abstand-4);
+		padding: var(--abstand-4) 20px;
 		border: 1px solid transparent;
-		box-shadow: var(--schatten-karte);
-		border-left: 6px solid var(--modul-farbe);
 		border-radius: var(--radius-karte);
-		background: var(--farbe-karte);
+		/* 22 %: gedämpfter Text bleibt auf allen sieben Farben über 5.4:1, Rot über 4.8:1 */
+		background: color-mix(in srgb, var(--modul-farbe) 22%, white);
+		box-shadow: var(--schatten-karte);
 	}
 
 	.karte:hover {
@@ -78,6 +82,24 @@
 		color: var(--farbe-text-gedaempft);
 	}
 
+	.meta {
+		display: flex;
+		order: -1;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--abstand-2);
+	}
+
+	.kuerzel {
+		padding: 1px var(--abstand-2);
+		border-radius: var(--radius-knopf);
+		background: var(--farbe-karte);
+		color: var(--farbe-text);
+		font-size: 12px;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
 	.dozierende {
 		font-size: 12px;
 	}
@@ -105,12 +127,12 @@
 		height: 6px;
 		margin-top: var(--abstand-1);
 		border-radius: 999px;
-		background: var(--farbe-neutral-bg);
+		background: var(--farbe-karte);
 		overflow: hidden;
 	}
 
 	.fuellung {
 		height: 100%;
-		background: var(--farbe-akzent);
+		background: var(--modul-farbe);
 	}
 </style>

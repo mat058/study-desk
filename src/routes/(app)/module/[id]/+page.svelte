@@ -62,15 +62,17 @@
 </header>
 
 <div class="kennzahlen">
-	<KpiKarte titel="Offen" wert={data.zaehler.offen} untertitel="inkl. in Arbeit" />
+	<KpiKarte titel="Offen" wert={data.zaehler.offen} untertitel="inkl. in Arbeit" ton="blau" />
 	<KpiKarte
 		titel="Überfällig"
 		wert={data.zaehler.ueberfaellig}
 		warnung={data.zaehler.ueberfaellig > 0}
+		ton={data.zaehler.ueberfaellig > 0 ? 'rot' : ''}
 	/>
 	<KpiKarte
 		titel="Erledigt"
 		wert="{data.zaehler.erledigt} / {data.zaehler.gesamt}"
+		ton="gruen"
 		anteil={data.zaehler.gesamt > 0 ? data.zaehler.erledigt / data.zaehler.gesamt : 0}
 	/>
 </div>

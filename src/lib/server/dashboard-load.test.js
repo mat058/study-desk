@@ -39,9 +39,10 @@ describe('Dashboard: Lernzeit diese Woche', () => {
 		expect(await lade()).toEqual({ total: '2 h 30 min', ziel: null });
 	});
 
-	it('entfällt ohne Module und ohne Sessions', async () => {
+	it('steht auch ohne Module und ohne Sessions da, damit es immer fünf Blöcke sind (D66)', async () => {
 		db.getAlleModule.mockResolvedValue([]);
 		db.getLernzeiten.mockResolvedValue([]);
-		expect(await lade()).toBeNull();
+		db.getKontoEinstellungen.mockResolvedValue({ wochenzielStunden: null });
+		expect(await lade()).toEqual({ total: '0 h', ziel: null });
 	});
 });

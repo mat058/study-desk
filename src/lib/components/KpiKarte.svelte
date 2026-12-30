@@ -6,8 +6,11 @@
 	anteil: 0–1 für den Fortschrittsbalken (nur Ansicht, die Zahl steht im Text).
 	von: kleiner Zusatz hinter der Zahl, z. B. «/ 180». href: macht die ganze Karte zum Link.
 	balken: 'akzent' oder 'bernstein' (Minuscredits); der Text darunter sagt dasselbe wie die Farbe.
+	ton: Hintergrundfarbe des Blocks ('rot', 'blau', 'gruen', 'gelb', 'violett'); '' = weiss.
 -->
 <script>
+	import Icon from '#lib/components/Icon.svelte';
+
 	let {
 		titel,
 		wert,
@@ -17,11 +20,15 @@
 		anteil = null,
 		von = '',
 		href = '',
-		balken = 'akzent'
+		balken = 'akzent',
+		ton = ''
 	} = $props();
 </script>
 
-<section class="kpi" class:warnung class:klickbar={href}>
+<section class="kpi {ton}" class:warnung class:klickbar={href}>
+	{#if href}
+		<span class="pfeil"><Icon name="chevron-right" groesse={16} /></span>
+	{/if}
 	<h2>
 		{#if href}<a {href}>{titel}</a>{:else}{titel}{/if}
 	</h2>
@@ -55,6 +62,37 @@
 
 	.klickbar {
 		position: relative;
+	}
+
+	.klickbar h2 {
+		padding-right: var(--abstand-4);
+	}
+
+	.pfeil {
+		position: absolute;
+		top: var(--abstand-4);
+		right: var(--abstand-3);
+		color: var(--farbe-text-gedaempft);
+	}
+
+	.rot {
+		background: var(--farbe-block-rot);
+	}
+
+	.blau {
+		background: var(--farbe-block-blau);
+	}
+
+	.gruen {
+		background: var(--farbe-block-gruen);
+	}
+
+	.gelb {
+		background: var(--farbe-block-gelb);
+	}
+
+	.violett {
+		background: var(--farbe-block-violett);
 	}
 
 	.klickbar:hover {

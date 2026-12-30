@@ -84,6 +84,7 @@
 	<div class="kennzahlen">
 		<KpiKarte
 			titel="Gesamtschnitt"
+			ton="gruen"
 			wert={formatiereSchnitt(gesamt.schnitt)}
 			untertitel={gesamt.anzahlSemester === 0
 				? 'noch keine Note'
@@ -91,6 +92,7 @@
 		/>
 		<KpiKarte
 			titel="Semester {neustes?.semester ?? data.laufend}"
+			ton="blau"
 			wert={formatiereSchnitt(neustes?.schnitt ?? null)}
 			untertitel={neustes
 				? `${neustes.anzahlBenotet} von ${neustes.module.length} Modulen mit Note`
@@ -98,6 +100,7 @@
 		/>
 		<KpiKarte
 			titel="ECTS mit Note"
+			ton="violett"
 			wert={gesamt.ects}
 			von="/ {ECTS_TOTAL}"
 			zusatz={punkteZeile}
@@ -105,6 +108,7 @@
 		/>
 		<KpiKarte
 			titel="Minuscredits {PHASEN[minus.phase].label}"
+			ton="gelb"
 			wert={formatiereZahl(minus.wert)}
 			von="/ {formatierePunkte(minus.grenze)}"
 			untertitel={ueber > 0
