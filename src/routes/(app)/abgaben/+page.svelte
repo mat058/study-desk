@@ -61,11 +61,9 @@
 <header>
 	<div>
 		<h1>{titel}</h1>
-		{#if data.hatAbgaben}
-			<p class="unterzeile">
-				{data.kopfzeile}
-			</p>
-		{/if}
+		<!-- Die Trefferzahl sieht man nicht, Screenreader hören sie nach jedem Filtern (D66). Das Element
+		     bleibt immer da, sonst würde eine Änderung nicht gemeldet -->
+		<p class="nur-screenreader" role="status">{data.hatAbgaben ? data.kopfzeile : ''}</p>
 	</div>
 	<div class="knoepfe">
 		{#if data.hatAbgaben && ansicht !== 'kalender'}
@@ -255,11 +253,6 @@
 		color: var(--farbe-text);
 		font-weight: 600;
 		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-	}
-
-	.unterzeile {
-		margin: var(--abstand-1) 0 0;
-		color: var(--farbe-text-gedaempft);
 	}
 
 	.button {

@@ -45,7 +45,7 @@
 			<span class="balken" aria-hidden="true">
 				<span class="fuellung" style:width="{Math.min(100, ziel.prozent)}%"></span>
 			</span>
-			<strong>{ziel.prozent} %</strong>
+			<strong>{ziel.prozent} % von {ziel.stunden.toLocaleString('de-CH')} h</strong>
 		</div>
 	{/if}
 </section>

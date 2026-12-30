@@ -15,9 +15,6 @@
 <header>
 	<div>
 		<h1>Lernzeit</h1>
-		<p class="unterzeile">
-			Diese Woche {data.total}{#if data.ziel}&nbsp;· Ziel {data.ziel.stunden} h{/if}
-		</p>
 	</div>
 	<a class="button" href="/lernzeit/neu">+ Session nachtragen</a>
 </header>
@@ -53,11 +50,6 @@
 		align-items: flex-start;
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
-	}
-
-	.unterzeile {
-		margin-top: var(--abstand-1);
-		color: var(--farbe-text-gedaempft);
 	}
 
 	.oben {

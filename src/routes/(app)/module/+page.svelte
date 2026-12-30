@@ -12,8 +12,6 @@
 			? gruppiereNachSemester(data.module)
 			: [{ semester: '', module: data.module }]
 	);
-
-	let semesterText = $derived(data.gewaehlt === 'alle' ? 'Alle Semester' : data.gewaehlt);
 </script>
 
 <svelte:head>
@@ -23,12 +21,6 @@
 <header>
 	<div>
 		<h1>Module</h1>
-		{#if data.hatModule}
-			<p class="unterzeile">
-				{semesterText} · {data.statistik.anzahl}
-				{data.statistik.anzahl === 1 ? 'Modul' : 'Module'} · {data.statistik.ects} ECTS
-			</p>
-		{/if}
 	</div>
 
 	<div class="aktionen">
@@ -89,11 +81,6 @@
 		align-items: flex-start;
 		gap: var(--abstand-4);
 		margin-bottom: var(--abstand-6);
-	}
-
-	.unterzeile {
-		margin: var(--abstand-1) 0 0;
-		color: var(--farbe-text-gedaempft);
 	}
 
 	.aktionen {

@@ -1,6 +1,6 @@
 import db from '#lib/server/db.js';
 import { ohneNurKalender } from '#lib/abgaben.js';
-import { modulStatistik, semesterAuswahl, waehleSemester } from '#lib/module.js';
+import { semesterAuswahl, waehleSemester } from '#lib/module.js';
 import { abgabenProModul, modulZeile } from '#lib/dashboard.js';
 
 // Modulübersicht (Mockup M07). Das Semester kommt aus der Adresse (?semester=HS26 oder ?semester=alle),
@@ -33,7 +33,6 @@ export async function load({ locals, url }) {
 		})),
 		semesterListe,
 		gewaehlt,
-		statistik: modulStatistik(gefiltert),
 		hatModule: alle.length > 0
 	};
 }
