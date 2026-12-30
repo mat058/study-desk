@@ -208,4 +208,5 @@
 - [x] Heuristische Evaluation, Befunde vorher (#106) → `docs/05-validate/2026-12-29_heuristik_01-…` bis `_04-…` (Bericht)
 - [x] 10q nachher: Knopf gesperrt, Suche mit Hinweis, «Ohne Datum» → `docs/05-validate/2026-12-29_10q_01-knopf-gesperrt.jpg`, `…_02-suche-mit-hinweis.jpg`, `…_03-ohne-datum.jpg` (Bericht Kap. 5)
 - [x] 10r: Kalender «Ohne Datum» am Handy, Abo-Fenster, Präsenzpflicht im Import, Nachweise ohne Termin, Module nach Semester, Spaltenköpfe, Filter ohne JavaScript → `docs/05-validate/2026-12-30_10r_01-….jpg` bis `…_07-….jpg`
+- [x] Landingpage (10r G): 1440 px und 390 px → `docs/04-prototype/screenshots/2026-12-30_10rg_01-desktop.jpg`, `…_02-handy.jpg` (4.1.9); Aufnahmen aus Headless-Chrome
 - [x] Lernzeit (10s): Timer, Handy, Validierung, Korrektur nach 12 h → `docs/04-prototype/screenshots/2026-12-30_10s_01-…` bis `_06-…` (05, 06 Dashboard) (4.1.8); Aufnahmen aus Headless-Chrome

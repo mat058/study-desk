@@ -68,7 +68,7 @@ Nach dem Merge und Matteos Kontrolle auf der Preview: Tag und Branch für den Us
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus) · `/security-check` für D14, E16 und G18
-- **Abweichungen:** _keine_
+- **Abweichungen:** Teil G: Plan mit Sonnet statt Opus; Foto oben ausgerichtet (`center top`, Handy `20% top`) statt `20% center`, damit der Text lesbar bleibt
 
 ## Akzeptanzkriterien
 - [ ] Alle Punkte 1–18 im Browser geprüft, 390 px und 1440 px, Tastatur und ohne JavaScript
@@ -85,3 +85,4 @@ Teil A bis F am 30.12.2026 umgesetzt (#127, Teil G separat).
 - «+ Termin» bei einem Nachweis füllt auch den Typ vor, wenn der Name ihn verrät.
 - Testplan und Testaufgaben vom 29.12. gegen die neue Oberfläche geprüft: kein Text betroffen, PDFs unverändert.
 - Offen bei Matteo: Preview-Test, `pruefe-db.js`.
+- Teil G am 30.12.2026 umgesetzt (#130, D65): «Semesterprogramm» statt «Semesterplan», nicht in der getesteten Version, Plan mit Sonnet statt Opus.

@@ -33,6 +33,15 @@
 	/* Neutrale Badges (Priorität «Tief», Status «Offen») */
 	--farbe-neutral-bg: #e4e4e7;
 
+	/* Bild «PDF wird Kalender» auf der Landingpage: je Termin eine kräftige Farbe (weisse Zahl
+	   darauf, Kontrast > 4.5:1) und ein heller Ton für die Zeile im PDF */
+	--farbe-bild-blau: #2b6cb0;
+	--farbe-bild-blau-hell: #dbeafe;
+	--farbe-bild-violett: #5b47b5;
+	--farbe-bild-violett-hell: #e4defc;
+	--farbe-bild-orange: #b45309;
+	--farbe-bild-orange-hell: #fdecc8;
+
 	/* Sidebar (dunkler Hintergrund, darum eigene Text- und Hover-Farben) */
 	--farbe-sidebar-text: #ffffff;
 	--farbe-sidebar-text-gedaempft: #a9c5b6; /* «Abmelden» unter dem Namen */
