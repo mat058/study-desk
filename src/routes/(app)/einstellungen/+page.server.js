@@ -8,6 +8,7 @@ import {
 	pruefePasswortwechsel,
 	pruefeKontoLoeschen,
 	pruefeMinusGrenzen,
+	pruefeWochenziel,
 	pruefeAssessmentBis
 } from '#lib/validierung.js';
 import { istDemoKonto } from '#lib/demo.js';
@@ -57,7 +58,8 @@ function aboGespeichert(cookies, monat, meldung) {
 }
 
 export async function load({ locals, url }) {
-	const { minusGrenzen, assessmentBis, icsToken } = await db.getKontoEinstellungen(locals.user.id);
+	const { minusGrenzen, assessmentBis, icsToken, wochenzielStunden } =
+		await db.getKontoEinstellungen(locals.user.id);
 	const aboLink = icsToken ? `${url.origin}/abo/${icsToken}.ics` : null;
 	const semesterOptionen = vergangeneSemester(
 		aktuellesSemester(heuteZuerich()),
@@ -69,7 +71,8 @@ export async function load({ locals, url }) {
 		minusGrenzen,
 		assessmentBis,
 		semesterOptionen,
-		aboLink
+		aboLink,
+		wochenzielStunden
 	};
 }
 
@@ -114,6 +117,15 @@ export const actions = {
 		});
 		setzeFlash(event.cookies, 'erfolg', 'Grenzen gespeichert.');
 		redirect(303, '/einstellungen#noten');
+	},
+
+	wochenziel: async (event) => {
+		const { antwort, werte } = await pruefeEingabe(event, 'wochenziel', pruefeWochenziel);
+		if (antwort) return antwort;
+
+		await db.setzeWochenziel(event.locals.user.id, werte.wochenziel);
+		setzeFlash(event.cookies, 'erfolg', 'Wochenziel gespeichert.');
+		redirect(303, '/einstellungen#lernzeit');
 	},
 
 	// «Assessment bis und mit»: hier immer änderbar, auf «Noten» nur, solange es fehlt. `zurueck` führt

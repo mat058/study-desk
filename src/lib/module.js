@@ -66,10 +66,19 @@ function abgabenText(anzahl) {
 	return anzahl === 1 ? '1 Termin' : `${anzahl} Termine`;
 }
 
-// Text in der Rückfrage vor dem Löschen (D30: die Anzahl wird genannt)
-export function rueckfrageText(anzahl) {
-	if (anzahl === 0) return 'Dieses Modul hat noch keine Termine.';
-	return `${abgabenText(anzahl)} ${anzahl === 1 ? 'wird' : 'werden'} mit gelöscht.`;
+function wirdMitGeloescht(anzahl, text) {
+	return `${text} ${anzahl === 1 ? 'wird' : 'werden'} mit gelöscht.`;
+}
+
+// Text in der Rückfrage vor dem Löschen (D30, D64: die Anzahlen werden genannt)
+export function rueckfrageText(anzahl, sessions = 0) {
+	const saetze = [];
+	if (anzahl > 0) saetze.push(wirdMitGeloescht(anzahl, abgabenText(anzahl)));
+	if (sessions > 0) {
+		const text = sessions === 1 ? '1 Lernsession' : `${sessions} Lernsessions`;
+		saetze.push(wirdMitGeloescht(sessions, text));
+	}
+	return saetze.join(' ') || 'Dieses Modul hat noch keine Termine.';
 }
 
 // Fehlertext (roter Toast), wenn ein Modul beim Speichern oder Löschen nicht mehr existiert,

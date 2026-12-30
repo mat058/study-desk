@@ -6,6 +6,7 @@
 <script>
 	import { vorname } from '#lib/name.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
+	import LernzeitKarte from '#lib/components/LernzeitKarte.svelte';
 	import ModulKarte from '#lib/components/ModulKarte.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import TypMarke from '#lib/components/TypMarke.svelte';
@@ -74,6 +75,10 @@
 		href="/noten"
 	/>
 </div>
+
+{#if data.lernzeit}
+	<LernzeitKarte {...data.lernzeit} />
+{/if}
 
 {#if istLeer}
 	<section class="willkommen">

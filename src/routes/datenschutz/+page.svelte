@@ -22,6 +22,7 @@
 			Deine Module, Termine, Notizen und Noten, falls eingetragen auch Name und E-Mail der
 			Dozierenden
 		</li>
+		<li>Deine Lernsessions, dein Wochenziel und ein laufender Lern-Timer</li>
 		<li>
 			Deine eigenen Minuscredit-Grenzen und, falls erstellt, der Schlüssel deines Kalender-Abos
 		</li>

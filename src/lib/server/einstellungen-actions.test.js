@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
 	deleteUser: vi.fn(),
 	getKontoEinstellungen: vi.fn(),
 	setzeMinusGrenzen: vi.fn(),
+	setzeWochenziel: vi.fn(),
 	setzeAssessmentBis: vi.fn(),
 	erstelleIcsToken: vi.fn(),
 	erneuereIcsToken: vi.fn(),
@@ -37,6 +38,7 @@ const FORMULARE = {
 	},
 	loeschen: { passwortLoeschen: 'altes-passwort' },
 	grenzen: { minusAssessment: '8', minusHauptstudium: '' },
+	wochenziel: { wochenziel: '10' },
 	assessment: { assessmentBis: 'FS26' }
 };
 
@@ -56,6 +58,7 @@ const schreibzugriffe = () => [
 	db.updatePasswordHash,
 	db.deleteUser,
 	db.setzeMinusGrenzen,
+	db.setzeWochenziel,
 	db.setzeAssessmentBis
 ];
 

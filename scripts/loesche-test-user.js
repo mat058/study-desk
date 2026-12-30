@@ -44,7 +44,7 @@ try {
 		const anzahl = await loescheKonto(db, user._id);
 		console.log(
 			`✓ ${email}: User, ${anzahl.modules} Modul(e), ${anzahl.deadlines} Termin(e), ` +
-				`${anzahl.sessions} Session(s) gelöscht`
+				`${anzahl.lernzeiten} Lernsession(s), ${anzahl.sessions} Session(s) gelöscht`
 		);
 	}
 } catch (fehler) {

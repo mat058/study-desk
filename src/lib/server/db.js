@@ -4,6 +4,7 @@ import { STANDARD_ZEIT, STANDARD_PRIORITAET, STANDARD_STATUS } from '#lib/konsta
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
 import { vergleicheNachFrist } from '#lib/datum.js';
 import { loescheKonto } from '#lib/server/konto-loeschen.js';
+import { timerDauerMs } from '#lib/lernzeit.js';
 
 // Der einzige Ort mit Datenbankzugriff (siehe CLAUDE.md).
 // Regeln, die für ALLE Funktionen gelten:
@@ -51,7 +52,8 @@ async function verbinden() {
 			db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
 			// Fast jede Abfrage filtert nach userId, die Termine oft zusätzlich nach Modul
 			db.collection('modules').createIndex({ userId: 1 }),
-			db.collection('deadlines').createIndex({ userId: 1, moduleId: 1 })
+			db.collection('deadlines').createIndex({ userId: 1, moduleId: 1 }),
+			db.collection('lernzeiten').createIndex({ userId: 1, datum: -1 })
 		]);
 		return db;
 	} catch (fehler) {
@@ -78,6 +80,11 @@ async function users() {
 async function sessions() {
 	const db = await holeDb();
 	return db.collection('sessions');
+}
+
+async function lernzeiten() {
+	const db = await holeDb();
+	return db.collection('lernzeiten');
 }
 
 async function importe() {
@@ -162,6 +169,9 @@ const ABGABE_FELDER = [
 	'hinweis'
 ];
 
+// `art` ('manuell' oder 'timer') steht nur beim Anlegen fest und lässt sich nicht ändern
+const LERNZEIT_FELDER = ['moduleId', 'datum', 'minuten', 'notiz'];
+
 // Gehört das Modul diesem User? (Schutz davor, eine Abgabe an ein fremdes Modul zu hängen)
 async function modulGehoertUser(userId, moduleId) {
 	const oid = alsObjectId(moduleId);
@@ -225,7 +235,7 @@ async function getUserById(id) {
 	if (!oid) return null;
 	const sammlung = await users();
 	// Ausgeschlossene Felder (Passwort-Hash, Abo-Token) kommen gar nicht erst aus der Datenbank
-	const projection = { passwordHash: 0, icsToken: 0 };
+	const projection = { passwordHash: 0, icsToken: 0, timer: 0 };
 	return alsText(await sammlung.findOne({ _id: oid }, { projection }));
 }
 
@@ -374,7 +384,7 @@ async function countDeadlinesOfModule(userId, moduleId) {
 	return sammlung.countDocuments({ userId, moduleId });
 }
 
-// Löscht das Modul MIT seinen Abgaben (Entscheid D30) und gibt die Anzahl der
+// Löscht das Modul MIT seinen Abgaben (Entscheid D30) und Lernsessions (D64) und gibt die Anzahl der
 // gelöschten Abgaben zurück; null, wenn das Modul nicht existiert oder fremd ist.
 // Die Abgaben werden zuerst gelöscht: Bricht es dazwischen ab, bleibt höchstens
 // ein Modul ohne Abgaben übrig, aber nie Abgaben ohne Modul.
@@ -388,9 +398,16 @@ async function deleteModule(userId, id) {
 		{ projection: { _id: 1 } }
 	);
 	if (!modul) return null;
+	const lernSammlung = await lernzeiten();
+	await lernSammlung.deleteMany({ userId, moduleId: id });
+	await aendereKonto(userId, { 'timer.moduleId': id }, { $unset: { timer: '' } });
 	const abgabenSammlung = await deadlines();
 	const abgaben = await abgabenSammlung.deleteMany({ userId, moduleId: id });
 	await modulSammlung.deleteOne({ _id: oid, userId });
+	// Zweiter Durchgang: Ein zweiter Tab kann gestoppt oder gestartet haben, solange es das Modul
+	// noch gab. Ohne Transaktion bleibt nur ein sehr kleines Fenster.
+	await lernSammlung.deleteMany({ userId, moduleId: id });
+	await aendereKonto(userId, { 'timer.moduleId': id }, { $unset: { timer: '' } });
 	return abgaben.deletedCount;
 }
 
@@ -483,7 +500,8 @@ async function getKontoEinstellungen(userId) {
 			assessment: user?.minusGrenzen?.assessment ?? null,
 			hauptstudium: user?.minusGrenzen?.hauptstudium ?? null
 		},
-		icsToken: user?.icsToken ?? null
+		icsToken: user?.icsToken ?? null,
+		wochenzielStunden: user?.wochenzielStunden ?? null
 	};
 }
 
@@ -499,6 +517,15 @@ async function setzeMinusGrenzen(userId, { assessment, hauptstudium }) {
 	if (!oid) return;
 	const sammlung = await users();
 	await sammlung.updateOne({ _id: oid }, { $set: { minusGrenzen: { assessment, hauptstudium } } });
+}
+
+// Wochenziel der Lernzeit in Stunden; null = keines (D64)
+async function setzeWochenziel(userId, wochenzielStunden) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return;
+	const sammlung = await users();
+	await sammlung.updateOne({ _id: oid }, { $set: { wochenzielStunden } });
 }
 
 async function setzeAssessmentBis(userId, assessmentBis) {
@@ -517,7 +544,7 @@ async function setzeAssessmentBis(userId, assessmentBis) {
 // Hash brächte nichts: Wer die Datenbank lesen kann, sieht die Termine ohnehin.
 
 // Ändert das Konto des Users, aber nur, wenn `bedingung` zutrifft
-async function aendereAbo(userId, bedingung, aenderung) {
+async function aendereKonto(userId, bedingung, aenderung) {
 	pruefeUserId(userId);
 	const oid = alsObjectId(userId);
 	if (!oid) return;
@@ -527,16 +554,16 @@ async function aendereAbo(userId, bedingung, aenderung) {
 
 // Legt nur an, wenn noch keiner da ist: So ersetzt ein zweiter Tab keinen schon abonnierten Link
 async function erstelleIcsToken(userId, token) {
-	await aendereAbo(userId, { icsToken: { $exists: false } }, { $set: { icsToken: token } });
+	await aendereKonto(userId, { icsToken: { $exists: false } }, { $set: { icsToken: token } });
 }
 
 // Ersetzt nur einen vorhandenen: So belebt ein veralteter Tab kein beendetes Abo
 async function erneuereIcsToken(userId, token) {
-	await aendereAbo(userId, { icsToken: { $exists: true } }, { $set: { icsToken: token } });
+	await aendereKonto(userId, { icsToken: { $exists: true } }, { $set: { icsToken: token } });
 }
 
 async function loescheIcsToken(userId) {
-	await aendereAbo(userId, {}, { $unset: { icsToken: '' } });
+	await aendereKonto(userId, {}, { $unset: { icsToken: '' } });
 }
 
 // Zu welchem Konto gehört der Link? Liefert nur die userId oder null. Wie die Anmeldung eine
@@ -645,6 +672,162 @@ async function deleteDeadline(userId, id) {
 }
 
 // ---------------------------------------------------------------------------
+// Lernzeiten (Collection «lernzeiten», US-34, D64)
+// ---------------------------------------------------------------------------
+
+// Alle Sessions des Users; sortiert werden sie in lernzeit.js
+async function getLernzeiten(userId) {
+	pruefeUserId(userId);
+	const sammlung = await lernzeiten();
+	return (await sammlung.find({ userId }).toArray()).map(alsText);
+}
+
+async function getLernzeit(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const sammlung = await lernzeiten();
+	return alsText(await sammlung.findOne({ _id: oid, userId }));
+}
+
+// Legt eine Session an und gibt sie zurück; null, wenn das Modul nicht dem User gehört
+async function createLernzeit(userId, daten) {
+	pruefeUserId(userId);
+	if (!(await modulGehoertUser(userId, daten.moduleId))) return null;
+	const dokument = {
+		notiz: '',
+		...nurErlaubte(daten, LERNZEIT_FELDER),
+		art: daten.art === 'timer' ? 'timer' : 'manuell',
+		userId,
+		createdAt: new Date()
+	};
+	const sammlung = await lernzeiten();
+	const ergebnis = await sammlung.insertOne(dokument);
+	return alsText({ ...dokument, _id: ergebnis.insertedId });
+}
+
+// Gibt die geänderte Session zurück; null bei fremder ID oder fremdem Modul
+async function updateLernzeit(userId, id, daten) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return null;
+	const felder = nurErlaubte(daten, LERNZEIT_FELDER);
+	if (felder.moduleId !== undefined && !(await modulGehoertUser(userId, felder.moduleId))) {
+		return null;
+	}
+	if (Object.keys(felder).length === 0) return getLernzeit(userId, id);
+	const sammlung = await lernzeiten();
+	const geaendert = await sammlung.findOneAndUpdate(
+		{ _id: oid, userId },
+		{ $set: felder },
+		{ returnDocument: 'after' }
+	);
+	return alsText(geaendert);
+}
+
+async function deleteLernzeit(userId, id) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(id);
+	if (!oid) return false;
+	const sammlung = await lernzeiten();
+	const ergebnis = await sammlung.deleteOne({ _id: oid, userId });
+	return ergebnis.deletedCount === 1;
+}
+
+// Für die Rückfrage vor dem Löschen eines Moduls
+async function countLernzeitenOfModule(userId, moduleId) {
+	pruefeUserId(userId);
+	if (!alsObjectId(moduleId)) return 0;
+	const sammlung = await lernzeiten();
+	return sammlung.countDocuments({ userId, moduleId });
+}
+
+// ---------------------------------------------------------------------------
+// Lern-Timer (US-33, D64)
+// ---------------------------------------------------------------------------
+
+// Der laufende Timer steht als Feld `timer` am Konto, so kann es nur einen geben:
+// { id, moduleId, gestartetAm, laeuftSeit (null = pausiert), bisherMs }
+// Jede Änderung nennt die `id`: Ein alter Tab trifft keinen später gestarteten Timer.
+
+async function getTimer(userId) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid) return null;
+	const sammlung = await users();
+	const user = await sammlung.findOne({ _id: oid }, { projection: { timer: 1 } });
+	return user?.timer ?? null;
+}
+
+// false, wenn schon einer läuft oder das Modul nicht dem User gehört. Prüfen und Anlegen passieren
+// in EINEM Befehl, zwei gleichzeitige Klicks starten also nur einen.
+async function starteTimer(userId, moduleId, jetzt = new Date()) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid || !(await modulGehoertUser(userId, moduleId))) return false;
+	const id = new ObjectId().toString();
+	const timer = { id, moduleId, gestartetAm: jetzt, laeuftSeit: jetzt, bisherMs: 0 };
+	const sammlung = await users();
+	const vorher = await sammlung.findOneAndUpdate(
+		{ _id: oid, timer: { $exists: false } },
+		{ $set: { timer } }
+	);
+	return vorher !== null;
+}
+
+// Ohne echte id würde der Filter 'timer.id': null auch Konten OHNE Timer treffen
+function istTimerId(timerId) {
+	return typeof timerId === 'string' && timerId !== '';
+}
+
+async function pausiereTimer(userId, timerId, jetzt = new Date()) {
+	if (!istTimerId(timerId)) return;
+	const timer = await getTimer(userId);
+	if (timer?.id !== timerId || !timer.laeuftSeit) return;
+	// `laeuftSeit` in der Bedingung: Dieselbe Strecke wird nie zweimal gezählt
+	await aendereKonto(
+		userId,
+		{ 'timer.id': timerId, 'timer.laeuftSeit': timer.laeuftSeit },
+		{
+			$set: {
+				'timer.bisherMs': timerDauerMs(timer, jetzt),
+				'timer.laeuftSeit': null
+			}
+		}
+	);
+}
+
+async function setzeTimerFort(userId, timerId, jetzt = new Date()) {
+	pruefeUserId(userId);
+	if (!istTimerId(timerId)) return;
+	await aendereKonto(
+		userId,
+		{ 'timer.id': timerId, 'timer.laeuftSeit': null },
+		{ $set: { 'timer.laeuftSeit': jetzt } }
+	);
+}
+
+// Entfernt den Timer und gibt ihn zurück; null, wenn er schon weg ist. So bekommt ihn bei einem
+// Doppelklick nur eine Anfrage.
+async function nimmTimer(userId, timerId) {
+	pruefeUserId(userId);
+	const oid = alsObjectId(userId);
+	if (!oid || typeof timerId !== 'string') return null;
+	const sammlung = await users();
+	const vorher = await sammlung.findOneAndUpdate(
+		{ _id: oid, 'timer.id': timerId },
+		{ $unset: { timer: '' } },
+		{ returnDocument: 'before' }
+	);
+	return vorher?.timer ?? null;
+}
+
+// Legt einen genommenen Timer zurück, falls inzwischen kein neuer läuft
+async function setzeTimerZurueck(userId, timer) {
+	await aendereKonto(userId, { timer: { $exists: false } }, { $set: { timer } });
+}
+
+// ---------------------------------------------------------------------------
 // Zähler für den PDF-Import (Collection «importe», D47)
 // ---------------------------------------------------------------------------
 
@@ -742,6 +925,7 @@ export default {
 	setzeAssessmentBis,
 	getKontoEinstellungen,
 	setzeMinusGrenzen,
+	setzeWochenziel,
 	erstelleIcsToken,
 	erneuereIcsToken,
 	loescheIcsToken,
@@ -752,6 +936,18 @@ export default {
 	createDeadlines,
 	updateDeadline,
 	deleteDeadline,
+	getLernzeiten,
+	getLernzeit,
+	createLernzeit,
+	updateLernzeit,
+	deleteLernzeit,
+	countLernzeitenOfModule,
+	getTimer,
+	starteTimer,
+	pausiereTimer,
+	setzeTimerFort,
+	nimmTimer,
+	setzeTimerZurueck,
 	reserviereImport,
 	gibImportZurueck,
 	countImporte

@@ -167,3 +167,12 @@ export function pruefeDemoPasswort(passwort) {
 	if (fehler.passwort) return fehler.passwort;
 	return null;
 }
+
+// Lernsessions des Demo-Kontos (US-34). `tage` wie bei ABGABEN, nie in der Zukunft.
+export const LERNZEITEN = [
+	{ kuerzel: 'PT', tage: 0, minuten: 70, notiz: 'Figma-Wireframes' },
+	{ kuerzel: 'MA', tage: -1, minuten: 50, notiz: 'Serie 7 vorbereitet', art: 'timer' },
+	{ kuerzel: 'RE', tage: -1, minuten: 60, notiz: 'Use Cases lesen' },
+	{ kuerzel: 'PT', tage: -2, minuten: 90, notiz: 'Skizzen iPad' },
+	{ kuerzel: 'DA', tage: -8, minuten: 45, notiz: 'SQL Joins' }
+];

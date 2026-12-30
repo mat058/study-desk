@@ -217,13 +217,15 @@ _Umgesetzt in 10k (24.12.2026, #105)._
 
 ### E7 – Lernzeit erfassen
 **US-33** – Als **Julian** möchte ich **einen Lern-Timer pro Modul starten und stoppen**, damit **meine Lernzeit automatisch erfasst wird**.
-- [ ] Timer läuft weiter, auch wenn ich die Seite wechsle; beim Stopp wird die Session gespeichert
+- [x] Timer läuft weiter, auch wenn ich die Seite wechsle; beim Stopp wird die Session gespeichert
 
 **US-34** – Als **Leonie** möchte ich **eine Lernsession nachträglich erfassen** (Datum, Modul, Dauer, Notiz), damit **auch Lernen ohne Timer zählt**.
-- [ ] CRUD für Sessions mit Validierung (Dauer > 0)
+- [x] CRUD für Sessions mit Validierung (Dauer > 0)
 
 **US-35** – Als **Julian** möchte ich **eine Statistik meiner Lernzeit pro Woche und Modul**, damit **ich sehe, wo ich zu wenig investiere**.
-- [ ] Diagramm Stunden pro Woche, aufgeteilt nach Modul
+- [x] Diagramm Stunden pro Woche, aufgeteilt nach Modul
+
+_Umgesetzt in 10s (30.12.2026, #44, D64). US-35 zeigt die laufende Woche, keine Statistik über mehrere Wochen._
 
 ## 3. MoSCoW-Priorisierung
 
@@ -247,6 +249,6 @@ Leitlinie: **Must** = Mindestumfang (Teil A, 60 P.), muss bis zum Usability-Test
 | `users` | email, passwordHash, createdAt, dashboardWidgets (Liste sichtbarer Widgets), icsToken | US-01–03, 25, 27 |
 | `modules` | userId, name, kuerzel, semester («HS26»), ects, dozierende, farbe, archived, assessments[] (Leistungsnachweise: name, gewichtung %, note; gebaut als `leistungsnachweise[]` ohne Note, D54) | US-04–08, 17, 28–32 |
 | `deadlines` | userId, moduleId, titel, typ, datum, prioritaet, status, notiz, bestaetigt, aenderungen[] (altesDatum, neuesDatum, grund, am) | US-09–16, 18–19, 21–24, 26 |
-| `studySessions` | userId, moduleId, start, ende/dauerMin, notiz | US-33–35 |
+| `studySessions` (gebaut als `lernzeiten`: userId, moduleId, datum, minuten, notiz, art; D64) | userId, moduleId, start, ende/dauerMin, notiz | US-33–35 |
 
 Hinweise: `assessments` (Noten-Teile) sind ins Modul eingebettet, weil sie nur dort gebraucht werden; Deadlines sind eine eigene Collection, weil sie modulübergreifend angezeigt werden (Dashboard, Kalender, Liste).

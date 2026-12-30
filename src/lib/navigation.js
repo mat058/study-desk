@@ -11,6 +11,7 @@ export const NAV_EINTRAEGE = [
 	{ titel: 'Termine', pfad: '/abgaben', icon: 'abgaben' },
 	{ titel: 'Kalender', pfad: '/abgaben', ansicht: 'kalender', icon: 'calendar' },
 	{ titel: 'Module', pfad: '/module', icon: 'module' },
+	{ titel: 'Lernzeit', pfad: '/lernzeit', icon: 'timer' },
 	{ titel: 'Noten', pfad: '/noten', icon: 'noten' },
 	{ titel: 'Einstellungen', pfad: '/einstellungen', icon: 'einstellungen' }
 ];

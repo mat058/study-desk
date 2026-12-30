@@ -1,5 +1,5 @@
 <!--
-	Einstellungen (Mockup M16, M18, D59, D60): Name, Passwort, Noten-Grenzen, Kalender-Abo, Konto
+	Einstellungen (Mockup M16, M18, D59, D60): Name, Passwort, Noten-Grenzen, Wochenziel, Kalender-Abo, Konto
 	löschen. Einzelne Formulare, die auch ohne JavaScript gehen. Der Anker im action-Ziel führt nach einem Fehler zur richtigen Karte.
 	Das Demo-Konto ist auf dem Server gesperrt (ausser beim Kalender-Abo); die deaktivierten Knöpfe
 	zeigen es nur an.
@@ -34,7 +34,8 @@
 	<h1>Einstellungen</h1>
 	{#if data.istDemo}
 		<p class="hinweis">
-			Das ist das Demo-Konto. Name, Passwort, Noten-Angaben und Konto lassen sich hier nicht ändern.
+			Das ist das Demo-Konto. Name, Passwort, Noten-Angaben, Wochenziel und Konto lassen sich hier
+			nicht ändern.
 		</p>
 	{/if}
 
@@ -133,6 +134,22 @@
 				fehler={antwort('grenzen')?.fehler?.minusHauptstudium}
 			/>
 			<div class="knopf"><Button disabled={data.istDemo}>Grenzen speichern</Button></div>
+		</form>
+	</section>
+
+	<section class="karte" id="lernzeit" aria-labelledby="lernzeit-titel">
+		<h2 id="lernzeit-titel">Lernzeit</h2>
+		<p class="text">Freiwillig. Ohne Ziel zeigt «Lernzeit» nur die gelernte Zeit.</p>
+		<form method="POST" action="?/wochenziel#lernzeit" novalidate>
+			{#if antwort('wochenziel')?.meldung}<Meldung>{antwort('wochenziel').meldung}</Meldung>{/if}
+			<Feld
+				name="wochenziel"
+				label="Wochenziel in Stunden"
+				inputmode="decimal"
+				wert={antwort('wochenziel')?.werte?.wochenziel ?? data.wochenzielStunden ?? ''}
+				fehler={antwort('wochenziel')?.fehler?.wochenziel}
+			/>
+			<div class="knopf"><Button disabled={data.istDemo}>Ziel speichern</Button></div>
 		</form>
 	</section>
 

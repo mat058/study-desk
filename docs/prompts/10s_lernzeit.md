@@ -52,4 +52,4 @@ Studierende halten fest, wie viel sie pro Modul lernen, und sehen auf dem Dashbo
 - [ ] 390 px und 1440 px, Tastatur, ohne JavaScript; Tests, Lint und Build grün; kein Merge ohne «merge #Nr»
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Ausgeführt am 30.12.2026 mit PR #128: Teile A bis C, die Dashboard-Karte nach dem Merge von 10r (unter den vier Kennzahlen, über die ganze Breite). Abweichungen vom Rezept: Issue #44 weiterverwendet; «Verwerfen» und Korrekturfelder ab 12 Stunden (D64). Offen: `pruefe-db.js` gegen Atlas und Test auf der Preview (Matteo).

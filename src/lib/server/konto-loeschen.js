@@ -8,10 +8,10 @@
 // Der User kommt zuletzt: Bricht das Löschen dazwischen ab, kann man sich neu anmelden und es
 // nochmals versuchen.
 
-const SAMMLUNGEN = ['sessions', 'deadlines', 'modules', 'importe'];
+const SAMMLUNGEN = ['sessions', 'deadlines', 'lernzeiten', 'modules', 'importe'];
 
 // userObjectId ist die _id des Users in der Datenbank.
-// Gibt { deadlines, modules, importe, sessions } (Anzahl gelöschter Dokumente) zurück.
+// Gibt { deadlines, lernzeiten, modules, importe, sessions } (Anzahl gelöschter Dokumente) zurück.
 export async function loescheKonto(db, userObjectId) {
 	const userId = String(userObjectId);
 	const anzahl = {};

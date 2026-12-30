@@ -49,6 +49,11 @@
 		<path
 			d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"
 		/>
+	{:else if name === 'timer'}
+		<!-- timer: Menüpunkt «Lernzeit» -->
+		<line x1="10" x2="14" y1="2" y2="2" />
+		<line x1="12" x2="15" y1="14" y2="11" />
+		<circle cx="12" cy="14" r="8" />
 	{:else if name === 'noten'}
 		<!-- chart-column -->
 		<path d="M3 3v16a2 2 0 0 0 2 2h16" />

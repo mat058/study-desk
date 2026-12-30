@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+	pruefeSession,
+	pruefeWochenziel,
 	pruefeModul,
 	pruefeNeuesDatum,
 	pruefeAbgabe,
@@ -931,6 +933,65 @@ describe('pruefeMinusGrenzen (D60)', () => {
 			expect(ergebnis.ok, wert).toBe(false);
 			expect(Object.keys(ergebnis.fehler)).toEqual(['minusAssessment']);
 			expect(ergebnis.werte.minusAssessment).toBe(wert);
+		}
+	});
+});
+
+describe('pruefeSession (US-34)', () => {
+	const regeln = { modulIds: ['m1'], heute: '2026-12-30' };
+	const gueltig = {
+		moduleId: 'm1',
+		datum: '2026-12-30',
+		stunden: '1',
+		minuten: '10',
+		notiz: ' x '
+	};
+	const pruefe = (aenderung) => pruefeSession({ ...gueltig, ...aenderung }, regeln);
+
+	it('rechnet Stunden und Minuten zu Minuten zusammen', () => {
+		const { ok, werte } = pruefe({});
+		expect(ok).toBe(true);
+		expect(werte).toMatchObject({ moduleId: 'm1', dauer: 70, notiz: 'x' });
+	});
+
+	it('leere Felder zählen als 0; Grenzen 1 Minute und 24 Stunden', () => {
+		expect(pruefe({ stunden: '', minuten: '1' }).werte.dauer).toBe(1);
+		expect(pruefe({ stunden: '24', minuten: '' }).werte.dauer).toBe(1440);
+		expect(pruefe({ stunden: '', minuten: '' }).fehler.minuten).toBeTruthy();
+		expect(pruefe({ stunden: '24', minuten: '1' }).fehler.stunden).toBeTruthy();
+	});
+
+	it('lehnt Kommazahlen, negative Werte und 60 Minuten ab', () => {
+		expect(pruefe({ stunden: '1.5' }).fehler.stunden).toBeTruthy();
+		expect(pruefe({ minuten: '-5' }).fehler.minuten).toBeTruthy();
+		expect(pruefe({ minuten: '60' }).fehler.minuten).toBeTruthy();
+	});
+
+	it('lehnt Zukunft, ungültiges Datum und fremde Module ab', () => {
+		expect(pruefe({ datum: '2026-12-31' }).fehler.datum).toBeTruthy();
+		expect(pruefe({ datum: '2026-02-30' }).fehler.datum).toBeTruthy();
+		expect(pruefe({ datum: '' }).fehler.datum).toBeTruthy();
+		expect(pruefe({ moduleId: 'fremd' }).fehler.moduleId).toBeTruthy();
+	});
+
+	it('begrenzt die Notiz', () => {
+		expect(pruefe({ notiz: 'a'.repeat(201) }).fehler.notiz).toBeTruthy();
+	});
+});
+
+describe('pruefeWochenziel', () => {
+	const pruefe = (wochenziel) => pruefeWochenziel({ wochenziel });
+
+	it('leer heisst kein Ziel; halbe Stunden mit Komma oder Punkt', () => {
+		expect(pruefe('').werte.wochenziel).toBeNull();
+		expect(pruefe('10').werte.wochenziel).toBe(10);
+		expect(pruefe('7,5').werte.wochenziel).toBe(7.5);
+		expect(pruefe('100').ok).toBe(true);
+	});
+
+	it('lehnt 0, mehr als 100, Viertelstunden und Text ab', () => {
+		for (const wert of ['0', '101', '2.25', 'viel', '-3']) {
+			expect(pruefe(wert).fehler.wochenziel, wert).toBeTruthy();
 		}
 	});
 });
