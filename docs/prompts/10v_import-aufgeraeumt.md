@@ -50,7 +50,7 @@ Branch `feat/import-aufgeraeumt` von `origin/main`, **erst nach dem Merge von PR
 ## Modell und Werkzeuge
 - Plan-Modus mit Opus, Umsetzung Sonnet. `pr-reviewer` vor dem PR.
 - **Reihenfolge:** erst B und C (Logik mit Tests), dann D, dann A. Wird es knapp, sind B, D und A wichtiger als C; ohne C bleibt Präsenzpflicht ohne Datum wie heute.
-- **Abweichungen:** _keine_
+- **Abweichungen:** Plan-Exploration mit Opus, Planentwurf schon mit Sonnet (Modellwechsel mitten im Plan-Modus). Kein Token für die Modulfarben geändert: Die sieben Farben der App bleiben statt der gedeckten Töne im Entwurf. Zu Punkt 14: Auch eine eingetragene Uhrzeit hebt `ganzeWoche` auf, sonst wäre sie gespeichert, aber nirgends sichtbar, und «nur Freitag» liesse sich nicht wählen (Befund `pr-reviewer`).
 
 ## Akzeptanzkriterien
 - [ ] Seite entspricht dem Entwurf, ohne Seitwärts-Scrollen auf dem Handy
@@ -61,4 +61,9 @@ Branch `feat/import-aufgeraeumt` von `origin/main`, **erst nach dem Merge von PR
 - [ ] `pruefe-db.js` ohne Fehler (Matteo)
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Umgesetzt in der Reihenfolge B, C, D, A, je ein Commit mit Tests. Ergebnisbild: [`2026-12-30_import_ergebnis.png`](../03-decide/mockup-import/2026-12-30_import_ergebnis.png).
+
+- «Einzeln geändert» ist ein verstecktes Feld je Zeile (`einzeln-<n>`); darum übersteht der Schutz auch eine Fehlermeldung vom Server.
+- Die Präsenzwoche braucht im Kalender eigene IDs je Tag, sonst hätte sich beim Klick das Fenster eines anderen Tages geöffnet.
+- Erst im Browser gefunden und behoben: Die Statuszeile schob den Titel der PDF-Karte aus der Reihe, bei 1100 px stand «PDFs lesen» allein, der siebte Farbpunkt brach um.
+- Offen für Matteo: Preview mit den Test-PDFs aus A2, `pruefe-db.js`. «Termin bearbeiten» zeigt bei einer ganzen Woche den Freitag und darüber einen Hinweis auf die Woche.

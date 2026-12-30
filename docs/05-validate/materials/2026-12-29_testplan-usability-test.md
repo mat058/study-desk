@@ -2,6 +2,8 @@
 
 > Stand 29.12.2026, Testtermin: **3. Januar 2027**. Issue #107.
 > Nachgeführt nach den Fixes aus der [heuristischen Evaluation](../2026-12-29_heuristische-evaluation.md) (10q): neue Meldungen und «Ohne Datum».
+> Stand 30.12. (10v, D67): «Neues Modul» nutzt die ganze Breite mit zwei Spalten; die Karte heisst «Mit KI aus PDF ausfüllen», Anzahl Importe und Wochentag-Auswahl sind entfallen (betrifft die Beobachtung bei A2).
+>
 > Stand 30.12. (10t, D66): neuer Look, Dashboard-Blöcke sind anklickbar, «Verpasst» statt «Vorbei», die Zählzeile unter den Titeln ist entfernt (betrifft die Begründung von A7).
 > Entworfen mit Claude (Chat, Opus 5.6) nach den Folien SW14 und den Lehren aus dem [Kurztest vom 16.12.](../2026-12-16_kk_auswertung.md) (Kap. 9).
 > Dazu gehören: [Aufgaben und Fragebogen für die Testperson](2026-12-29_testaufgaben-usability-test.pdf) · [Protokoll für den Testleiter](2026-12-29_protokollvorlage-usability-test.pdf)
@@ -93,7 +95,7 @@ Den Wortlaut für die Testperson enthält das Aufgabenblatt. Diese Spalte sieht 
 | Nr. | Thema | Erfolg, wenn … | Darauf achten |
 |---|---|---|---|
 | A1 | Zugang anlegen | Dashboard des neuen Kontos ist offen | Die Startseite ist seit 10t (D66) die Landingpage: Wird «Konto erstellen» sofort gefunden? Was wird danach erwartet? |
-| A2 | Fach aus Unterlagen übernehmen | Fach ist gespeichert und enthält mindestens: Projektskizze 19.03.2027, Zwischenprüfung 15.04.2027, Projektbericht 30.05.2027 | Wird der PDF-Weg gefunden? Prüft die Person die Vorschau oder übernimmt sie blind? Wartezeit separat notieren. Das Fach liegt im FS27: Wird es danach gefunden, obwohl das Dashboard HS26 zeigt? |
+| A2 | Fach aus Unterlagen übernehmen | Fach ist gespeichert und enthält mindestens: Projektskizze 19.03.2027, Zwischenprüfung 15.04.2027, Projektbericht 30.05.2027 | Wird die Karte «Mit KI aus PDF ausfüllen» gefunden, stören die zwei Felder? Prüft die Person die Terminliste rechts oder übernimmt sie blind? Wird die Liste am unteren Rand oder rechts übersehen? Wartezeit separat notieren. Das Fach liegt im FS27: Wird es danach gefunden, obwohl das Dashboard HS26 zeigt? |
 | A3 | Termin erfassen | «Fallstudie» am 24.03.2027 beim richtigen Fach gespeichert | Zwischenzeit ab offenem Formular. Welche Felder irritieren? Vertippt sich jemand beim Jahr: Wird «Das Datum liegt in der Vergangenheit» in der Meldung bemerkt? |
 | A4 | Verschieben, dann entfernen | Termin steht auf dem 07.04.2027, danach ist er gelöscht | Wird das Zahnrad verstanden? Ist die Rückfrage klar? Nach dem Speichern bleibt die Ansicht mit ihren Filtern. |
 | A5 | Was ist dran? | nennt «Übung 10 – Use Cases» (heute fällig) und «Übung 4» als überfällig | Wohin geht der erste Blick? Werden die zwei Blöcke unterschieden? |
