@@ -97,7 +97,6 @@ describe('bereinigeVorschlaege', () => {
 				jahr: '',
 				ort: '',
 				bewertung: '',
-				gewichtung: '',
 				wochenDatum: '',
 				einzeln: false
 			}
@@ -435,25 +434,30 @@ describe('Art des Termins in der Vorschau (D49)', () => {
 		expect(vorschau([eintrag({ datum: neu })], vorhandene)[0].duplikat).toBe(duplikat);
 	});
 
-	it('übernimmt Ort und Gewichtung und verwirft Unsinn', () => {
-		expect(zeile({ ort: ' TS 0.23 ', gewichtung: '60 %' })).toMatchObject({
+	it('übernimmt den Ort, die Gewichtung nur als Hinweis (D68)', () => {
+		const gelesen = zeile({ ort: ' TS 0.23 ', gewichtung: '60 %', hinweis: 'Testat' });
+		expect(gelesen).toMatchObject({
 			ort: 'TS 0.23',
-			gewichtung: '60',
+			hinweis: 'Im PDF: Gewichtung 60 % · Testat',
 			unsicher: false
 		});
-		expect(zeile({ gewichtung: '150' })).toMatchObject({ gewichtung: '', unsicher: true });
+		expect(gelesen).not.toHaveProperty('gewichtung');
+		expect(zeile({ gewichtung: '150' })).toMatchObject({ hinweis: '', unsicher: true });
+		const lang = zeile({ gewichtung: '10', hinweis: 'x'.repeat(400) }).hinweis;
+		expect(lang).toHaveLength(300);
+		expect(lang.startsWith('Im PDF: Gewichtung 10 %')).toBe(true);
 	});
 });
 
 describe('Bewertung und Hinweis in der Vorschau (D51)', () => {
 	it.each([
 		['Note genannt', { bewertung: 'Note' }, { bewertung: 'note', unsicher: false }],
-		['nur Gewichtung', { gewichtung: '40' }, { bewertung: 'note', gewichtung: '40' }],
+		['nur Gewichtung', { gewichtung: '40' }, { bewertung: 'note' }],
 		['Pass/Fail', { bewertung: 'passfail' }, { bewertung: 'passfail' }],
 		[
 			'Pass/Fail mit Prozent',
 			{ bewertung: 'passfail', gewichtung: '40' },
-			{ bewertung: 'passfail', gewichtung: '', unsicher: true }
+			{ bewertung: 'passfail', unsicher: true }
 		],
 		['unbekannt', { bewertung: 'sterne' }, { bewertung: '', unsicher: true }]
 	])('%s', (_name, felder, erwartet) => {
@@ -596,7 +600,7 @@ describe('Präsenzpflicht im Import (D52)', () => {
 
 	it('leert eine gelieferte Bewertung und markiert die Zeile dann als unsicher', () => {
 		const [zeile] = bereinigeVorschlaege([{ ...eintrag, bewertung: 'note', gewichtung: '10' }]);
-		expect(zeile).toMatchObject({ bewertung: '', gewichtung: '', unsicher: true });
+		expect(zeile).toMatchObject({ bewertung: '', unsicher: true });
 	});
 });
 

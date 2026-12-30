@@ -7,7 +7,7 @@
 // Gleiche Titel bekommen die Woche angehängt («Quick Check (Woche 2)»), damit man sie unterscheidet.
 //
 // Eine Zeile der Vorschau: { uebernehmen, titel, typ, terminArt, datum, monat, jahr, zeit, ort,
-// bewertung, gewichtung, unsicher, hinweis, wochenDatum }
+// bewertung, unsicher, hinweis, wochenDatum }
 // wochenDatum: das ursprüngliche Datum, wenn die KI es aus einer Woche abgeleitet hat, sonst ''. Ab
 // diesem rechnet die gemeinsame Frist der Übungen (10l), auch wenn das Datum schon verschoben ist.
 // Dazu kommen für die Anzeige `gruende` (Texte) und nach einer fehlerhaften Prüfung `fehler`.
@@ -187,16 +187,12 @@ function bereinigeEintrag(eintrag) {
 	const bewertungRoh = kuerze(eintrag?.bewertung, 20).toLowerCase();
 	const bewertungOk = BEWERTUNGEN.some((option) => option.wert === bewertungRoh);
 	let bewertung = bewertungOk ? bewertungRoh : '';
-	let gewichtung = gewichtungOk ? gewichtungRoh : '';
-	if (bewertung === '' && bewertungOk && gewichtung !== '') bewertung = 'note';
-	const passfailMitProzent = bewertung === 'passfail' && gewichtung !== '';
-	if (passfailMitProzent) gewichtung = '';
+	const hatGewichtung = gewichtungOk && gewichtungRoh !== '';
+	if (bewertung === '' && bewertungOk && hatGewichtung) bewertung = 'note';
+	const passfailMitProzent = bewertung === 'passfail' && hatGewichtung;
 	// Die Präsenzpflicht hat keine Bewertung: Liefert die KI trotzdem eine, soll man hinschauen
-	const unpassend = !istBewertbar(typ) && (bewertung !== '' || gewichtung !== '');
-	if (!istBewertbar(typ)) {
-		bewertung = '';
-		gewichtung = '';
-	}
+	const unpassend = !istBewertbar(typ) && (bewertung !== '' || hatGewichtung);
+	if (!istBewertbar(typ)) bewertung = '';
 
 	return {
 		titel: kuerze(eintrag?.titel, MAX_TITEL),
@@ -209,7 +205,6 @@ function bereinigeEintrag(eintrag) {
 		zeit,
 		ort: kuerze(eintrag?.ort, MAX_ORT),
 		bewertung,
-		gewichtung,
 		unsicher:
 			// Bei der ganzen Woche fehlt nur der Tag, das ist nicht «unsicher». Prüffehler zählen weiter.
 			(!ganzeWoche && eintrag?.unsicher !== false) ||
@@ -220,7 +215,15 @@ function bereinigeEintrag(eintrag) {
 			!bewertungOk ||
 			passfailMitProzent ||
 			unpassend,
-		hinweis: kuerze(eintrag?.hinweis, MAX_HINWEIS),
+		// Die Gewichtung zählt beim Leistungsnachweis, nicht am Termin (D68). Als Text geht sie nicht
+		// verloren; sie steht vorne, damit die Kürzung sie nicht abschneidet.
+		hinweis: [
+			hatGewichtung ? `Im PDF: Gewichtung ${gewichtungRoh} %` : '',
+			kuerze(eintrag?.hinweis, MAX_HINWEIS)
+		]
+			.filter(Boolean)
+			.join(' · ')
+			.slice(0, MAX_HINWEIS),
 		wochenDatum,
 		// In der Vorschau selbst geändert, dann lässt die gemeinsame Frist die Übung in Ruhe (D67)
 		einzeln: false
@@ -453,7 +456,6 @@ export function leseZeilen(formular) {
 			zeit: feld('zeit'),
 			ort: feld('ort', 500),
 			bewertung: feld('bewertung'),
-			gewichtung: feld('gewichtung'),
 			unsicher: formular.get(`unsicher-${i}`) === 'true',
 			duplikat: formular.get(`duplikat-${i}`) === 'true',
 			hinweis: kuerze(formular.get(`hinweis-${i}`), MAX_HINWEIS),
@@ -487,7 +489,7 @@ export function pruefeZeilen(zeilen, moduleId) {
 	const geprueft = zeilen.map((zeile) => {
 		if (!zeile.uebernehmen) return { ...zeile, fehler: {} };
 		const { titel, typ, terminArt: art, datum, monat, jahr, zeit, ort, hinweis } = zeile;
-		const { bewertung, gewichtung } = zeile;
+		const { bewertung } = zeile;
 		const ganzeWoche = istGanzeWoche(zeile);
 		const { ok, fehler, werte } = pruefeAbgabe({
 			moduleId,
@@ -501,8 +503,7 @@ export function pruefeZeilen(zeilen, moduleId) {
 			// Ohne Datum verfällt die Uhrzeit beim Import weiterhin ohne Fehler
 			zeit: datum === '' ? '' : zeit,
 			ort,
-			bewertung,
-			gewichtung
+			bewertung
 		});
 		// Hinweis und ganze Woche kennt nur der Import: pruefeAbgabe lässt sie weg, damit «Termin
 		// bearbeiten» sie nicht überschreiben kann

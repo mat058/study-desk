@@ -168,6 +168,7 @@ const ABGABE_FELDER = [
 	'notiz',
 	'ort',
 	'bewertung',
+	// gewichtung, note, bestanden: nur noch alte Werte, die Formulare schreiben sie nicht mehr (D68)
 	'gewichtung',
 	'note',
 	'bestanden',

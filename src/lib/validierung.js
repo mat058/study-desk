@@ -298,46 +298,17 @@ export function bewertungVon({ bewertung, gewichtung }) {
 	return text(String(gewichtung ?? '')) === '' ? '' : 'note';
 }
 
-// Bewertung eines Termins (D51): alles freiwillig. Was nicht zur gewählten Art passt, wird geleert.
+// Bewertung eines Termins (D51, D68): nur die Art. Gewicht, Note und Ergebnis stehen beim
+// Leistungsnachweis. Weil sie hier nicht in `werte` sind, bleiben alte Werte am Termin beim Speichern
+// erhalten.
 export function pruefeBewertung(daten) {
 	const fehler = {};
-	// Ein Typ ohne Bewertung (Präsenzpflicht) leert alles, wie jede unpassende Angabe
+	// Ein Typ ohne Bewertung (Präsenzpflicht) hat keine
 	const art = istBewertbar(text(daten.typ)) ? bewertungVon(daten) : '';
-	const benotet = art === 'note';
-	const werte = {
-		bewertung: art,
-		gewichtung: benotet ? text(String(daten.gewichtung ?? '')) : '',
-		note: benotet ? text(String(daten.note ?? '')) : '',
-		bestanden: art === 'passfail' ? text(daten.bestanden) : ''
-	};
-
 	if (!BEWERTUNGEN.some((eintrag) => eintrag.wert === art)) {
 		fehler.bewertung = 'Bitte eine gültige Bewertung wählen.';
 	}
-	if (!BESTANDEN.some((eintrag) => eintrag.wert === werte.bestanden)) {
-		fehler.bestanden = 'Bitte «Bestanden» oder «Nicht bestanden» wählen.';
-	}
-
-	if (werte.gewichtung !== '') {
-		if (!/^\d{1,3}$/.test(werte.gewichtung) || Number(werte.gewichtung) > 100) {
-			fehler.gewichtung = 'Bitte eine ganze Zahl von 0 bis 100 eingeben.';
-		} else {
-			werte.gewichtung = Number(werte.gewichtung);
-		}
-	}
-
-	if (werte.note !== '') {
-		const zahl = alsNote(werte.note);
-		if (werte.gewichtung === '') {
-			fehler.note = 'Zuerst Gewichtung eingeben.';
-		} else if (zahl === null) {
-			fehler.note = NOTE_FEHLER;
-		} else {
-			werte.note = zahl;
-		}
-	}
-
-	return { fehler, werte };
+	return { fehler, werte: { bewertung: art } };
 }
 
 // Die eigene Notiz eines Termins; gleiche Grenze im Formular und in den Termin-Details
@@ -348,7 +319,7 @@ function pruefeNotiz(fehler, notiz) {
 }
 
 // Die Angaben, die man im Modul-Space direkt beim Termin ändert (D53): Bewertung und eigene Notiz.
-// `werte` enthält nur diese fünf Felder, alles andere aus der Anfrage fällt weg. `typ` ist der Typ
+// `werte` enthält nur diese zwei Felder, alles andere aus der Anfrage fällt weg. `typ` ist der Typ
 // des gespeicherten Termins, nie ein Wert aus dem Formular.
 export function pruefeAngaben(daten, typ) {
 	const bewertung = pruefeBewertung({ ...daten, typ });

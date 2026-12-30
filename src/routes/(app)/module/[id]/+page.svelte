@@ -7,7 +7,6 @@
 	To-dos am Modul, Modulnote mit «Einstellen» (M15).
 -->
 <script>
-	import { ordneNachweise } from '#lib/module.js';
 	import KpiKarte from '#lib/components/KpiKarte.svelte';
 	import AbgabenTabelle from '#lib/components/AbgabenTabelle.svelte';
 	import UebungenGruppe from '#lib/components/UebungenGruppe.svelte';
@@ -23,7 +22,6 @@
 	let neueAbgabe = $derived(`/abgaben/neu?modul=${data.modul._id}`);
 	// Ab drei Übungen stehen sie zusammengeklappt unter den anderen Terminen (10l)
 	let gruppen = $derived(teileUebungen(data.abgaben));
-	let nachweise = $derived(ordneNachweise(data.modul.leistungsnachweise, data.abgaben));
 	// Im Space sieht man immer alle Abgaben des Moduls, auch erledigte
 	let filter = $derived({ status: 'alle', modulId: data.modul._id });
 </script>
@@ -69,7 +67,6 @@
 			<!-- Nach einem Fehler gelten die Eingaben aus der Action, sonst der gespeicherte Stand -->
 			<TerminDetails
 				abgabe={data.offen}
-				nachweis={nachweise.zuTermin.get(data.offen._id)}
 				werte={form?.id === data.offen._id ? form.werte : undefined}
 				fehler={form?.id === data.offen._id ? form.fehler : undefined}
 				schliessenHref="{hierher}#termin-{data.offen._id}"

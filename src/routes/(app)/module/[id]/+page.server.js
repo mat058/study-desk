@@ -1,10 +1,11 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import db from '#lib/server/db.js';
 import { setzeFlash } from '#lib/server/flash.js';
-import { pruefeAngaben, pruefeNachweisNote } from '#lib/validierung.js';
+import { pruefeAngaben, pruefeNachweisNote, bewertungVon } from '#lib/validierung.js';
 import {
 	ohneNurKalender,
 	bereiteZeileAuf,
+	frueherText,
 	abgabeGespeichert,
 	ABGABE_NICHT_GEFUNDEN
 } from '#lib/abgaben.js';
@@ -72,21 +73,19 @@ function alsPosition(wert) {
 }
 
 // Was die aufgeklappten Details eines Termins brauchen (keine userId an den Browser).
-// Ältere Einträge haben einzelne Felder noch nicht; `bewertung` bleibt dann undefined, damit
-// bewertungVon sie an der Gewichtung erkennt.
+// Ältere Einträge haben einzelne Felder noch nicht; ohne `bewertung` erkennt bewertungVon sie an der
+// Gewichtung.
 function detailsVon(abgabe) {
-	const { _id, titel, typ, bewertung } = abgabe;
+	const { _id, titel, typ } = abgabe;
 	return {
 		_id,
 		titel,
 		typ,
-		bewertung,
+		bewertung: bewertungVon(abgabe),
 		ort: abgabe.ort ?? '',
 		hinweis: abgabe.hinweis ?? '',
 		notiz: abgabe.notiz ?? '',
-		gewichtung: abgabe.gewichtung ?? '',
-		note: abgabe.note ?? '',
-		bestanden: abgabe.bestanden ?? ''
+		frueher: frueherText(abgabe)
 	};
 }
 

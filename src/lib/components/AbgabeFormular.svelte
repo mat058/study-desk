@@ -12,12 +12,12 @@
 	import SegmentAuswahl from '#lib/components/SegmentAuswahl.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Meldung from '#lib/components/Meldung.svelte';
-	import BewertungFelder from '#lib/components/BewertungFelder.svelte';
-	import { TYPEN, PRIORITAETEN, STATI, istBewertbar, hatErgebnis } from '#lib/konstanten.js';
+	import { BEWERTUNGEN } from '#lib/validierung.js';
+	import { TYPEN, PRIORITAETEN, STATI, istBewertbar } from '#lib/konstanten.js';
 	import { statiFuer, gueltigerStatus } from '#lib/abgaben.js';
 
 	// werte: { moduleId, titel, typ, terminArt, datum, monat, jahr, zeit, prioritaet, status, notiz,
-	//          ort, bewertung, gewichtung, note, bestanden }
+	//          ort, bewertung }
 	// modulOptionen: [{ wert: modulId, label: 'PT – Prototyping (HS26)' }]
 	let {
 		werte = {},
@@ -101,7 +101,13 @@
 	<Feld name="ort" label="Ort" maxlength="100" wert={werte.ort} fehler={fehler.ort} />
 
 	<div hidden={mitJs && !istBewertbar(typ)}>
-		<BewertungFelder {werte} {fehler} mitErgebnis ohneErgebnis={mitJs && !hatErgebnis(typ)} />
+		<SegmentAuswahl
+			name="bewertung"
+			legende="Bewertung"
+			optionen={BEWERTUNGEN}
+			wert={werte.bewertung ?? ''}
+			fehler={fehler.bewertung}
+		/>
 	</div>
 
 	<TextFeld

@@ -2,7 +2,6 @@
 // `module` ist die Liste der Module des Users, wie sie db.getModules liefert.
 
 import { vergleicheSemesterNeuesteZuerst } from '#lib/semester.js';
-import { BEWERTUNGEN } from '#lib/validierung.js';
 import { formatiereSchnitt, formatiereZahl } from '#lib/noten.js';
 
 // Summe der Gewichtungen aller Leistungsnachweise; null, wenn keine angegeben ist (US-17).
@@ -98,90 +97,6 @@ export function modulMitTerminenMeldung(kuerzel, anzahl, imKalender = 0) {
 // Link für «E-Mail schreiben». Kodiert, damit eine Eingabe wie «a@b.ch?bcc=…» nichts anhängen kann.
 export function mailtoAdresse(email) {
 	return `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
-}
-
-// --- Leistungsnachweise und Termine im Modul (10r, D63) ---
-// Gespeichert ist keine Verknüpfung. Zugeordnet wird darum nur, was sicher ist (Entscheid Matteo:
-// gleicher Typ und ähnlicher Name, im Zweifel nicht). Ein nicht zugeordneter Nachweis bleibt sichtbar.
-
-// «Abgabe Projektbericht (Woche 5)» → ['abgabe', 'projektbericht']
-function woerter(name) {
-	return String(name ?? '')
-		.normalize('NFC')
-		.toLocaleLowerCase('de-CH')
-		.replace(/\((woche \d+|fakultativ)\)/g, ' ')
-		.split(/[^\p{L}\p{N}]+/u)
-		.filter(Boolean);
-}
-
-// Ein Nachweis hat keinen Typ: Er wird aus dem Namen gelesen; '' = unklar. Die Reihenfolge zählt
-// («Projektpräsentation» ist eine Präsentation, keine Arbeit).
-const TYP_WOERTER = [
-	['pruefung', /prüfung|klausur|\btest\b|quick check/],
-	['praesentation', /präsentation|vortrag/],
-	['uebung', /übung/],
-	['abgabe', /arbeit|bericht|abgabe/]
-];
-
-export function typAusName(name) {
-	const text = woerter(name).join(' ');
-	return TYP_WOERTER.find(([, muster]) => muster.test(text))?.[0] ?? '';
-}
-
-const gleicherName = (nachweis, termin) =>
-	woerter(nachweis.name).join(' ') === woerter(termin.titel).join(' ');
-
-// Gleicher Typ, alle Wörter des einen Namens im anderen und dieselben Zahlen («LN 1» ≠ «LN 2»)
-function aehnlich(nachweis, termin) {
-	if (typAusName(nachweis.name) !== termin.typ) return false;
-	const a = woerter(nachweis.name);
-	const b = woerter(termin.titel);
-	const zahlen = (liste) =>
-		liste
-			.filter((wort) => /\d/.test(wort))
-			.sort()
-			.join(' ');
-	const enthalten = (kurz, lang) => kurz.every((wort) => lang.includes(wort));
-	return zahlen(a) === zahlen(b) && (enthalten(a, b) || enthalten(b, a));
-}
-
-// Ergebnis: { zuTermin: Map Termin-ID → Nachweis, ohne: [Nachweise ohne sicheren Termin] }.
-// Erst die identischen Namen (hier zählt der Typ nicht), dann die ähnlichen.
-export function ordneNachweise(nachweise = [], termine = []) {
-	const zuTermin = new Map();
-	let ohne = [...nachweise];
-	for (const passt of [gleicherName, aehnlich]) {
-		const frei = termine.filter((termin) => !zuTermin.has(termin._id));
-		const nichtZugeordnet = [];
-		for (const nachweis of ohne) {
-			const termin = eindeutigerTermin(nachweis, ohne, frei, passt);
-			if (termin) zuTermin.set(termin._id, nachweis);
-			else nichtZugeordnet.push(nachweis);
-		}
-		ohne = nichtZugeordnet;
-	}
-	return { zuTermin, ohne };
-}
-
-// Nur eins zu eins: genau ein passender Termin, und kein anderer Nachweis will denselben
-function eindeutigerTermin(nachweis, alle, termine, passt) {
-	const passende = termine.filter((termin) => passt(nachweis, termin));
-	if (passende.length !== 1) return undefined;
-	const [termin] = passende;
-	const umstritten = alle.some((anderer) => anderer !== nachweis && passt(anderer, termin));
-	return umstritten ? undefined : termin;
-}
-
-// «schriftlich · Note · 60 % · 90 Min.»; nur was angegeben ist, 0 % zählt als Angabe
-export function nachweisText({ form, bewertung, gewichtung, dauer }) {
-	return [
-		form,
-		bewertung ? BEWERTUNGEN.find((eintrag) => eintrag.wert === bewertung)?.label : '',
-		typeof gewichtung === 'number' ? `${gewichtung} %` : '',
-		dauer ? `${dauer} Min.` : ''
-	]
-		.filter(Boolean)
-		.join(' · ');
 }
 
 // --- Leistungsnachweise mit Note (D68) ---

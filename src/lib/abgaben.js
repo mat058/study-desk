@@ -8,7 +8,6 @@ import {
 	PRIORITAETEN,
 	istEreignis,
 	istBewertbar,
-	hatErgebnis,
 	istNurKalender
 } from '#lib/konstanten.js';
 import { bewertungVon } from '#lib/validierung.js';
@@ -442,23 +441,23 @@ function formatiereNote(note) {
 	return zweiStellen.endsWith('0') ? zweiStellen.slice(0, -1) : zweiStellen;
 }
 
-// Kurzer Text zur Bewertung für die Zeile im Modul-Space (D53): «60 % · 5.5», «Bestanden» oder ''
+// Art der Bewertung für die Zeile im Modul-Space (D53, D68): «Note», «Pass/Fail» oder ''
 export function bewertungText(abgabe) {
 	if (!istBewertbar(abgabe.typ)) return '';
 	const art = bewertungVon(abgabe);
-	if (art === 'passfail') {
-		// Bei Übungen steht nie ein Ergebnis da, auch kein früher gespeichertes: Man könnte es nicht ändern
-		if (!hatErgebnis(abgabe.typ)) return 'Pass/Fail';
-		if (abgabe.bestanden === 'ja') return 'Bestanden';
-		if (abgabe.bestanden === 'nein') return 'Nicht bestanden';
-		return 'Pass/Fail';
-	}
-	if (art !== 'note') return '';
+	if (art === 'passfail') return 'Pass/Fail';
+	return art === 'note' ? 'Note' : '';
+}
 
+// Was früher am Termin eingetragen wurde (bis D68): «20 % · Note 5.0», sonst ''. Nur zum Lesen,
+// gerechnet wird damit nicht.
+export function frueherText({ gewichtung, note, bestanden }) {
 	const teile = [];
 	// 0 % ist eine Angabe, darum der Vergleich mit '' statt einer Wahrheitsprüfung
-	if ((abgabe.gewichtung ?? '') !== '') teile.push(`${abgabe.gewichtung} %`);
-	if ((abgabe.note ?? '') !== '') teile.push(formatiereNote(abgabe.note));
+	if ((gewichtung ?? '') !== '') teile.push(`${gewichtung} %`);
+	if ((note ?? '') !== '') teile.push(`Note ${formatiereNote(note)}`);
+	if (bestanden === 'ja') teile.push('Bestanden');
+	if (bestanden === 'nein') teile.push('Nicht bestanden');
 	return teile.join(' · ');
 }
 
@@ -496,9 +495,8 @@ export function bereiteZeileAuf(abgabe, modulNachId, jetzt = new Date()) {
 		_id: abgabe._id,
 		titel: abgabe.titel,
 		notiz: abgabe.notiz ?? '',
-		// Ältere Einträge haben Ort und Gewichtung noch nicht
+		// Ältere Einträge haben den Ort noch nicht
 		ort: abgabe.ort ?? '',
-		gewichtung: abgabe.gewichtung ?? '',
 		bewertungText: bewertungText(abgabe),
 		typ: abgabe.typ,
 		datum: abgabe.datum,
