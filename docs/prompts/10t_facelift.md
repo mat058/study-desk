@@ -49,14 +49,16 @@ Die App wirkt neben der neuen Landingpage alt. Sie bekommt einen moderneren Look
 
 ## Modell und Werkzeuge
 - **Plan:** Opus (Plan-Modus, `opusplan`) · **Umsetzung:** Sonnet · **Review:** Subagent `pr-reviewer` (Opus)
-- **Abweichungen:** _keine_
+- **Abweichungen:** Raster wechselt unter 1280 px (statt 1100 px) auf drei Spalten; Modul-Etikett ohne Rand
 
 ## Akzeptanzkriterien
 - [ ] Alle Seiten bei 1440, 1024 und 390 px geprüft, auch Registrieren, Import-Vorschau, Datenschutz, Leer-Zustände und Fehlermeldungen
-- [ ] Jeder Block führt an den richtigen Ort; Zahl «Überfällig» = Anzahl Zeilen in der gefilterten Liste
-- [ ] Verpasste Prüfung erscheint als «Verpasst», nach «Erledigt» verschwindet sie aus Block und Filter
+- [x] Jeder Block führt an den richtigen Ort; Zahl «Überfällig» = Anzahl Zeilen in der gefilterten Liste
+- [x] Verpasste Prüfung erscheint als «Verpasst», nach «Erledigt» verschwindet sie aus Block und Filter
 - [ ] Kontrast mindestens 4.5:1, Fokus sichtbar, Tastatur und ohne JavaScript geprüft
-- [ ] Tests, Lint und Build grün; ein PR, kein Merge ohne «merge #Nr»
+- [x] Tests, Lint und Build grün; ein PR, kein Merge ohne «merge #Nr»
 
 ## Ergebnis & eigene Anpassungen
-_nach der Ausführung_
+Umgesetzt am 30.12. (A, C, B, D, E in dieser Reihenfolge, weil B den Filter aus C verlinkt). Tests (866), Lint und Build grün; Sichtprüfung bei 390, 1024, 1280 und 1440 px mit fiktiven Daten in Headless-Chrome. Tastaturfokus sichtbar; ohne JavaScript geprüft am Server-HTML (Blöcke sind Links, Filter und `<details>` kommen fertig vom Server), nicht durch Bedienen mit abgeschaltetem JavaScript. Die Import-Vorschau wurde nicht angesehen (kein KI-Aufruf), nur die Import-Startseite.
+
+Nachträge aus Sichtprüfung und Review: Umbruch der Blöcke, Typ-Umschalter am Handy, runde Ecken in der Notenkarte, «Nichts überfällig.» bei leerem Filter.
